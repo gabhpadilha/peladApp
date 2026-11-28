@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { POSITION_LABELS } from "@/types/player";
 import { AccountDisclosure } from "./_components/account-disclosure";
 import { PushCard } from "./_components/push-card";
+import { WhatsAppCard } from "./_components/whatsapp-card";
 import { MyCards } from "./_components/my-cards";
 import { OwnPhotoCard } from "./_components/own-photo-card";
 import { OwnProfileCard } from "./_components/own-profile-card";
@@ -50,6 +51,8 @@ async function MeContent() {
   const isAdmin = userId ? await isPlatformAdmin(userId) : false;
   const deletionRequestedAt = (await (await createClient()).rpc("get_my_deletion_request")).data ?? null;
   const pendingDeletions = isAdmin ? await getDeletionRequestCount() : 0;
+  // Vínculo com o bot do WhatsApp: só o final do número sai daqui.
+  const { data: whatsapp } = await (await createClient()).from("whatsapp_links").select("phone").maybeSingle();
 
   return (
     <>
@@ -149,6 +152,8 @@ async function MeContent() {
         )}
 
         <PushCard />
+
+        <WhatsAppCard linkedEnding={whatsapp ? whatsapp.phone.slice(-4) : null} />
 
         <section className="flex items-start gap-3 rounded-xl border bg-card p-4">
           <GlobeIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />

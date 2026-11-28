@@ -1035,6 +1035,120 @@ export type Database = {
           },
         ]
       }
+      whatsapp_link_codes: {
+        Row: {
+          code: string
+          expires_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          expires_at: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          expires_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      whatsapp_links: {
+        Row: {
+          linked_at: string
+          phone: string
+          user_id: string
+        }
+        Insert: {
+          linked_at?: string
+          phone: string
+          user_id: string
+        }
+        Update: {
+          linked_at?: string
+          phone?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      whatsapp_notices: {
+        Row: {
+          day: string
+          kind: string
+          phone: string
+        }
+        Insert: {
+          day: string
+          kind: string
+          phone: string
+        }
+        Update: {
+          day?: string
+          kind?: string
+          phone?: string
+        }
+        Relationships: []
+      }
+      whatsapp_sessions: {
+        Row: {
+          attempts: number
+          bot_messages: number
+          goals: number | null
+          match_id: string
+          member_id: string
+          muted_until: string | null
+          phone: string
+          redo_used: boolean
+          scores: number[]
+          step: string
+          target_ids: string[]
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          bot_messages?: number
+          goals?: number | null
+          match_id: string
+          member_id: string
+          muted_until?: string | null
+          phone: string
+          redo_used?: boolean
+          scores?: number[]
+          step: string
+          target_ids?: string[]
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          bot_messages?: number
+          goals?: number | null
+          match_id?: string
+          member_id?: string
+          muted_until?: string | null
+          phone?: string
+          redo_used?: boolean
+          scores?: number[]
+          step?: string
+          target_ids?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      whatsapp_usage: {
+        Row: {
+          month: string
+          sent: number
+        }
+        Insert: {
+          month: string
+          sent?: number
+        }
+        Update: {
+          month?: string
+          sent?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1363,6 +1477,33 @@ export type Database = {
       pardon_missed_ratings: {
         Args: { is_pardoned?: boolean; target_match: string; target_member: string }
         Returns: undefined
+      }
+      bot_card_styles: {
+        Args: { target_match: string }
+        Returns: {
+          member_id: string
+          is_goalkeeper: boolean
+          vel: number | null
+          chu: number | null
+          pas: number | null
+          dri: number | null
+          def: number | null
+          fis: number | null
+          ref: number | null
+          ela: number | null
+          pos: number | null
+          sai: number | null
+          rep: number | null
+          pes: number | null
+        }[]
+      }
+      whatsapp_reserve_message: {
+        Args: { cap: number }
+        Returns: boolean
+      }
+      whatsapp_submit: {
+        Args: { target_match: string; voter: string; goal_count: number; scores: Json }
+        Returns: number
       }
       organizer_confirm_goals: {
         Args: { is_confirmed?: boolean; target_match: string; target_member: string }
