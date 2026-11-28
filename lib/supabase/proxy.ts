@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv, hasSupabaseEnv } from "./env";
 
 /** Rotas abertas sem login. Todo o resto exige sessão (contas são criadas pelo organizador). */
-const PUBLIC_PATH_PREFIXES = ["/entrar", "/auth", "/termos", "/privacidade"];
+const PUBLIC_PATH_PREFIXES = ["/entrar", "/auth", "/termos", "/privacidade", "/apresentacao"];
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATH_PREFIXES.some(
@@ -13,7 +13,7 @@ function isPublicPath(pathname: string): boolean {
 
 /**
  * Renova o token de acesso a cada requisição, devolve os cookies atualizados
- * e manda quem não está logado para /entrar (voltando à página pedida).
+ * e manda quem não está logado para /entrar (voltando à página pedida). Em "/", mostra a página de apresentação.
  */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -47,6 +47,16 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
 
   const { pathname, search } = request.nextUrl;
+  // Visitante sem login em "/": a página de apresentação, no mesmo endereço (quem chega pelo Instagram não cai no login).
+  if (!data?.claims && pathname === "/") {
+    const landingUrl = request.nextUrl.clone();
+    landingUrl.pathname = "/apresentacao";
+    const rewriteResponse = NextResponse.rewrite(landingUrl);
+    for (const cookie of response.cookies.getAll()) {
+      rewriteResponse.cookies.set(cookie);
+    }
+    return rewriteResponse;
+  }
   if (!data?.claims && !isPublicPath(pathname)) {
     const signInUrl = request.nextUrl.clone();
     signInUrl.pathname = "/entrar";
