@@ -2,9 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { BadgeCheckIcon, ClipboardCheckIcon, HourglassIcon, UserRoundXIcon } from "lucide-react";
-import { organizerConfirmGoals, reportGoals, unlockRatings } from "@/app/_actions/match-goals";
+import { BadgeCheckIcon, UserRoundXIcon } from "lucide-react";
+import { organizerConfirmGoals, reportGoals } from "@/app/_actions/match-goals";
 import { GoalBall, formatGoals } from "@/components/goal-ball";
 import { GoalStepper } from "@/components/goal-stepper";
 import { GoalsVoteList } from "@/components/goals-vote-list";
@@ -31,14 +30,12 @@ function useReportGoals(matchId: string) {
   return { report, error, isPending };
 }
 
-/** Os seus gols: informar (etapa dos gols) ou ver as confirmações e corrigir. */
+/** Os seus gols: informar (antes das suas notas) ou ver as confirmações e corrigir até a rodada fechar. */
 function MyGoals({ board }: { board: MatchBoard }) {
   const mine = board.goals.byMember[board.memberId];
   const [value, setValue] = useState(mine?.goals ?? 0);
   const [isEditing, setIsEditing] = useState(false);
   const { report, error, isPending } = useReportGoals(board.match.id);
-  // Depois que as notas abrem, só o organizador corrige gols já informados (etapa dos gols fechada).
-  const canEdit = board.isOrganizer || !board.goals.ratingsOpen;
 
   if (!mine || isEditing) {
     return (
@@ -46,6 +43,7 @@ function MyGoals({ board }: { board: MatchBoard }) {
         <p className="flex items-center gap-2 font-display text-xl font-bold uppercase">
           <GoalBall className="size-5" /> {mine ? "Corrigir seus gols" : "Quantos gols você fez?"}
         </p>
+        {!mine && <p className="text-sm text-muted-foreground">Informe os seus e já dê as notas. Ninguém precisa esperar ninguém.</p>}
         <GoalStepper value={value} onChange={setValue} size="sm" label="Seus gols na rodada" />
         <div className="flex w-full gap-2">
           {mine && (
@@ -85,38 +83,21 @@ function MyGoals({ board }: { board: MatchBoard }) {
           </p>
         )}
       </div>
-      {canEdit ? (
-        <button type="button" className="min-h-11 px-2 text-sm font-medium text-primary" onClick={() => setIsEditing(true)}>
-          Corrigir
-        </button>
-      ) : (
-        <p className="max-w-32 text-right text-xs text-muted-foreground">Etapa dos gols fechada. Para corrigir, fale com o organizador.</p>
-      )}
+      <button type="button" className="min-h-11 px-2 text-sm font-medium text-primary" onClick={() => setIsEditing(true)}>
+        Corrigir
+      </button>
     </div>
   );
 }
 
-/** Organizador: marca os gols de quem ainda não informou e "Liberar as notas". */
+/** Organizador: marca os gols de quem ainda não informou (quem não informar até fechar fica com 0). */
 function OrganizerGoals({ board }: { board: MatchBoard }) {
   const everyone = board.teams.flatMap((team) => [...team.starters, ...team.reserves]);
   const missing = everyone.filter((entry) => !board.goals.byMember[entry.player.id] && entry.player.id !== board.memberId);
   const [values, setValues] = useState<Record<string, number>>({});
   const { report, error, isPending } = useReportGoals(board.match.id);
-  const router = useRouter();
-  const [unlockError, setUnlockError] = useState<string | null>(null);
-  const [isUnlocking, startUnlock] = useTransition();
 
-  if (missing.length === 0 && board.goals.ratingsOpen) return null;
-  const pendingCheck = board.goals.pendingCheckIds.length;
-
-  function handleUnlock() {
-    setUnlockError(null);
-    startUnlock(async () => {
-      const result = await unlockRatings({ matchId: board.match.id });
-      if (!result.success) setUnlockError(result.message);
-      else router.refresh();
-    });
-  }
+  if (missing.length === 0) return null;
 
   return (
     <details className="group rounded-xl border bg-card">
@@ -125,13 +106,9 @@ function OrganizerGoals({ board }: { board: MatchBoard }) {
           <UserRoundXIcon className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium">
-            {missing.length > 0 ? "Ainda não informaram os gols" : "Ainda não concluíram a conferência dos gols"}
-          </span>
+          <span className="block text-sm font-medium">Ainda não informaram os gols</span>
           <span className="block text-xs text-muted-foreground">
-            {missing.length > 0
-              ? `${missing.length === 1 ? "1 jogador" : `${missing.length} jogadores`} · você pode marcar por eles`
-              : `${pendingCheck === 1 ? "1 jogador" : `${pendingCheck} jogadores`} · você pode liberar as notas`}
+            {missing.length === 1 ? "1 jogador" : `${missing.length} jogadores`} · você pode marcar por eles
           </span>
         </span>
         <span className="text-sm font-medium text-primary group-open:hidden">Marcar</span>
@@ -153,17 +130,10 @@ function OrganizerGoals({ board }: { board: MatchBoard }) {
             </div>
           </div>
         ))}
-        <p className="text-xs text-muted-foreground">Os gols que você marcar também precisam de {GOALS_MIN_CONFIRMATIONS} confirmações dos colegas.</p>
+        <p className="text-xs text-muted-foreground">
+          Quem não informar até você fechar a rodada fica com 0 gols. Os gols que você marcar valem com {GOALS_MIN_CONFIRMATIONS} confirmações dos colegas ou com a sua, no painel abaixo.
+        </p>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        {!board.goals.ratingsOpen && (
-          <>
-            <Button className="h-11 text-base" disabled={isUnlocking} onClick={handleUnlock}>
-              {isUnlocking ? "Liberando…" : "Liberar as notas"}
-            </Button>
-            <p className="text-xs text-muted-foreground">Quem ainda não informou fica com 0 gols nessa rodada.</p>
-            {unlockError && <p role="alert" className="text-sm text-destructive">{unlockError}</p>}
-          </>
-        )}
       </div>
     </details>
   );
@@ -240,63 +210,33 @@ function OrganizerConfirmGoals({ board, nameById }: { board: MatchBoard; nameByI
 }
 
 /**
- * Etapa dos gols na mesa tática: os seus gols, a espera pelos dos outros (as notas abrem
- * quando todos informam) e, para o organizador, os gols de quem ainda não informou.
+ * Gols na mesa tática: os seus (informar antes das suas notas ou corrigir), os dos colegas que você ainda não
+ * conferiu e, para o organizador, os de quem não informou e as confirmações que faltam. Nada disso trava as notas.
  */
 export function RoundGoals({ board }: { board: MatchBoard }) {
   if (board.match.status !== "open") return null;
   const everyone = board.teams.flatMap((team) => [...team.starters, ...team.reserves]);
   const nameById = new Map(everyone.map((entry) => [entry.player.id, entry.player.nickname]));
-  const namesOf = (ids: string[]) => ids.flatMap((id) => (nameById.has(id) ? [nameById.get(id) as string] : []));
-  const mine = board.goals.byMember[board.memberId];
-  const { missingIds, pendingCheckIds, myChecked, ratingsOpen } = board.goals;
-  // Gols dos colegas que ainda não respondi (depois que as notas abrem, só sobra isso se o organizador corrigiu um número).
-  const lateItems = ratingsOpen
-    ? goalsToCheck(board.goals, board.memberId).filter((goal) => board.goals.myVotes[goal.memberId] === undefined)
-    : [];
+  // Gols dos colegas que ainda não respondi (quem informou depois de mim, ou um número corrigido).
+  const toConfirm = goalsToCheck(board.goals, board.memberId).filter((goal) => board.goals.myVotes[goal.memberId] === undefined);
 
   return (
     <div className="flex flex-col gap-3">
       {board.isPresent && <MyGoals board={board} />}
-      {board.isPresent && !ratingsOpen && mine && missingIds.length > 0 && (
-        <p className="flex items-start gap-2 rounded-xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
-          <HourglassIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>
-            Etapa 1 de 2, gols. Falta {formatGoalsMissing(namesOf(missingIds))} informar. Depois vocês conferem os números e as notas abrem.
-          </span>
-        </p>
-      )}
-      {board.isPresent && !ratingsOpen && mine && missingIds.length === 0 && !myChecked && (
-        <div className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/10 p-4">
-          <p className="flex items-start gap-2 text-sm">
-            <ClipboardCheckIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>Todos informaram os gols. Confira os números dos colegas para as notas abrirem.</span>
-          </p>
-          <Button asChild size="lg" className="h-11 text-base">
-            <Link href={`/avaliar/${board.match.id}`}>Conferir os gols</Link>
-          </Button>
-        </div>
-      )}
-      {board.isPresent && !ratingsOpen && mine && missingIds.length === 0 && myChecked && (
-        <p className="flex items-start gap-2 rounded-xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
-          <HourglassIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>Sua conferência está feita. Falta {formatGoalsMissing(namesOf(pendingCheckIds))} concluir para as notas abrirem.</span>
-        </p>
-      )}
-      {board.isPresent && lateItems.length > 0 && (
+      {board.isPresent && toConfirm.length > 0 && (
         <details className="group rounded-xl border bg-card">
           <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4">
             <span className="min-w-0 flex-1 text-sm font-medium">
-              Gols para confirmar ({lateItems.length})
-              <span className="block text-xs font-normal text-muted-foreground">O organizador corrigiu um número: confirme de novo.</span>
+              Gols para confirmar ({toConfirm.length})
+              <span className="block text-xs font-normal text-muted-foreground">Opcional: confirme o que bate com o jogo.</span>
             </span>
             <span className="text-sm font-medium text-primary group-open:hidden">Abrir</span>
           </summary>
           <div className="border-t p-3">
             <GoalsVoteList
-              key={lateItems.map((goal) => `${goal.memberId}:${goal.goals}`).join("|")}
+              key={toConfirm.map((goal) => `${goal.memberId}:${goal.goals}`).join("|")}
               matchId={board.match.id}
-              items={lateItems.map((goal) => ({ goal, nickname: nameById.get(goal.memberId) ?? "Jogador", myVote: board.goals.myVotes[goal.memberId] }))}
+              items={toConfirm.map((goal) => ({ goal, nickname: nameById.get(goal.memberId) ?? "Jogador", myVote: board.goals.myVotes[goal.memberId] }))}
             />
           </div>
         </details>
@@ -305,10 +245,6 @@ export function RoundGoals({ board }: { board: MatchBoard }) {
       {board.isOrganizer && <OrganizerConfirmGoals board={board} nameById={nameById} />}
     </div>
   );
-}
-
-function formatGoalsMissing(names: string[]): string {
-  return names.length === 0 ? "ninguém" : new Intl.ListFormat("pt-BR", { type: "conjunction" }).format(names);
 }
 
 /** Bolinha dos gols confirmados embaixo da carta. */

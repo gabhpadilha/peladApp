@@ -28,17 +28,10 @@ export type RatingSession =
       status: "open";
       match: RoundInfo;
       targets: RatingTarget[];
-      /** Etapa dos gols (vem antes das notas). */
+      /** Gols da rodada (informados junto com as notas). */
       goals: RoundGoalsState;
-      /** Quem está logado (para a tela de gols). */
+      /** Quem está logado. */
       memberId: string;
-      isOrganizer: boolean;
-      /** Apelido de quem ainda não informou os gols (tela de espera). */
-      missingNicknames: string[];
-      /** Apelido de quem ainda não concluiu a conferência dos gols (tela de espera). */
-      pendingCheckNicknames: string[];
-      /** Apelidos por id de jogador (lista de conferência dos gols). */
-      nicknames: Record<string, string>;
     };
 
 /**
@@ -97,16 +90,11 @@ export async function getRatingSession(matchId: string): Promise<RatingSession> 
         a.player.nickname.localeCompare(b.player.nickname, "pt-BR"),
     );
 
-  const nicknameById = new Map(league.players.map((player) => [player.id, player.nickname]));
   return {
     status: "open",
     match: info,
     targets,
     goals,
     memberId: league.currentMemberId,
-    isOrganizer: league.membership.role === "organizer",
-    missingNicknames: goals.missingIds.flatMap((id) => (nicknameById.has(id) ? [nicknameById.get(id) as string] : [])),
-    pendingCheckNicknames: goals.pendingCheckIds.flatMap((id) => (nicknameById.has(id) ? [nicknameById.get(id) as string] : [])),
-    nicknames: Object.fromEntries(nicknameById),
   };
 }

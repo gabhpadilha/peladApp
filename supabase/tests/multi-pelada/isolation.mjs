@@ -192,7 +192,7 @@ await db.query("insert into public.card_skin_purchases (member_id, group_id, ski
   check(S, "quem desligou some da galeria", (await countOf(B.users[1], "select * from public.get_public_awards($1)", [A.ids[1]])) === 0);
 }
 
-// 10. Corrigir presença e times da rodada aberta (antes das notas abrirem)
+// 10. Corrigir presença e times da rodada aberta (as notas ficam sempre abertas desde a migration 20261120120000)
 {
   const S = "10 lista";
   const call = (who, match, ids, teams, res) => attempt(who, "select public.update_match_roster($1,$2::uuid[],$3::smallint[],$4::boolean[])", [match, ids, teams, res]);
@@ -217,16 +217,13 @@ await db.query("insert into public.card_skin_purchases (member_id, group_id, ski
   await db.query("update public.match_attendance set goals_checked_at = now() where match_id=$1", [mid]);
   pass(S, "tira quem informou gols", await call(A.users[0], mid, [A.ids[0], A.ids[1]], [1, 2], [false, false]));
   check(S, "os gols dele saíram junto", (await db.query("select 1 from public.match_goals where match_id=$1", [mid])).rows.length === 0);
-  check(S, "a conferência dos gols recomeçou", (await db.query("select count(*)::int c from public.match_attendance where match_id=$1 and goals_checked_at is not null", [mid])).rows[0].c === 0);
-  // Notas abertas travam a lista.
-  await db.query("update public.matches set ratings_unlocked_at = now() where id=$1", [mid]);
-  fail(S, "com as notas abertas a lista fica travada (PA012)", await call(A.users[0], mid, [A.ids[0], A.ids[1], A.ids[2]], [1, 2, 1], [false, false, false]), "PA012");
-  // Alguém com nota não sai (mesmo se a trava das notas fosse driblada).
-  await db.query("update public.matches set ratings_unlocked_at = null where id=$1", [mid]);
+  // Notas abertas não travam mais a lista (só quem tem nota não sai).
+  pass(S, "com as notas abertas a lista continua editável", await call(A.users[0], mid, [A.ids[0], A.ids[1], A.ids[2]], [1, 2, 1], [false, false, false]));
+  // Alguém com nota não sai.
   await db.query("insert into public.match_goals (group_id, match_id, member_id, goals, reported_by) select $1, $2, member_id, 0, member_id from public.match_attendance where match_id=$2", [A.group, mid]);
   await db.query("update public.match_attendance set goals_checked_at = now() where match_id=$1", [mid]);
   await db.query("insert into public.evaluations (match_id, evaluator_id, player_id, vel, chu, pas, dri, def, fis) values ($1,$2,$3,7,7,7,7,7,7)", [mid, A.ids[0], A.ids[1]]);
-  fail(S, "quem já tem nota não sai (PA012)", await call(A.users[0], mid, [A.ids[0]], [1], [false]), "PA012");
+  fail(S, "quem já tem nota não sai (PA012)", await call(A.users[0], mid, [A.ids[0], A.ids[2]], [1, 2], [false, false]), "PA012");
   // Rodada fechada trava.
   await db.query("update public.matches set status='closed' where id=$1", [mid]);
   fail(S, "rodada fechada não aceita edição (PA012)", await call(A.users[0], mid, [A.ids[0], A.ids[1]], [1, 2], [false, false]), "PA012");

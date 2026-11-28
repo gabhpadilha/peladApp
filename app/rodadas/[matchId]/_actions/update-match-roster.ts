@@ -17,11 +17,11 @@ const updateRosterSchema = z.object({
 export type UpdateMatchRosterInput = z.infer<typeof updateRosterSchema>;
 export type UpdateMatchRosterResult = { success: true } | { success: false; message: string };
 
-/** Erro de `update_match_roster`: lista travada (notas abertas, alguém com nota ou rodada fechada). */
+/** Erro de `update_match_roster`: lista travada (alguém com nota ou rodada fechada). */
 const ROSTER_LOCKED = "PA012";
 
 /**
- * Organizador corrige quem jogou e os times de uma rodada aberta, antes de as notas abrirem. O banco confere tudo de
+ * Organizador corrige quem jogou e os times de uma rodada aberta, até ela fechar. O banco confere tudo de
  * novo (`update_match_roster`): quem já tem nota não sai, e quem sai leva os gols que informou.
  */
 export async function updateMatchRoster(input: UpdateMatchRosterInput): Promise<UpdateMatchRosterResult> {
@@ -45,7 +45,7 @@ export async function updateMatchRoster(input: UpdateMatchRosterInput): Promise<
     if (error.code === ROSTER_LOCKED) {
       return {
         success: false,
-        message: "A lista já está travada: as notas abriram, a rodada fechou ou alguém que você tirou já tem nota.",
+        message: "Não deu para mudar: a rodada fechou ou alguém que você tirou já deu ou recebeu nota.",
       };
     }
     console.error("updateMatchRoster", error);

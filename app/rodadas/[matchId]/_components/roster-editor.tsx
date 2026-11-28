@@ -24,9 +24,9 @@ const SLOT_OPTIONS = [
 ] as const;
 
 /**
- * "Corrigir a lista" (organizador, rodada aberta e notas ainda fechadas; decisão do dono do app em 2026-11-06):
+ * "Corrigir a lista" (organizador, rodada aberta; decisão do dono do app em 2026-11-06; desde 2026-11-28 vale até fechar):
  * quem esqueceu de entrar entra, quem entrou errado sai e dá para trocar o time ou o banco de cada um, sem excluir a
- * rodada. Quem sai leva os gols que informou; a conferência dos gols recomeça.
+ * rodada. Quem sai leva os gols que informou; quem já deu ou recebeu nota não sai.
  */
 export function RosterEditor({ matchId, editor }: RosterEditorProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -75,7 +75,7 @@ export function RosterEditor({ matchId, editor }: RosterEditorProps) {
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium">Faltou alguém ou entrou alguém errado?</span>
           <span className="block truncate text-xs text-muted-foreground">
-            {presentCount} na rodada · dá para corrigir até as notas abrirem · só o organizador vê
+            {presentCount} na rodada · dá para corrigir até fechar · só o organizador vê
           </span>
         </span>
         <span className="text-sm font-medium text-primary">Corrigir</span>
@@ -86,7 +86,7 @@ export function RosterEditor({ matchId, editor }: RosterEditorProps) {
           <SheetHeader className="border-b pb-4 text-left">
             <SheetTitle className="font-display text-2xl font-bold">Quem jogou</SheetTitle>
             <SheetDescription>
-              Coloque quem faltou, tire quem entrou sem jogar e troque o time ou o banco. Vale só até as notas abrirem.
+              Coloque quem faltou, tire quem entrou sem jogar e troque o time ou o banco. Quem já deu ou recebeu nota não sai.
             </SheetDescription>
           </SheetHeader>
 
@@ -126,8 +126,8 @@ export function RosterEditor({ matchId, editor }: RosterEditorProps) {
 
           <div className="flex flex-col gap-2 border-t bg-background px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <p className="text-xs text-muted-foreground">
-              {draftPlayers.length} jogadores ({starters} titulares). Quem sair leva os gols que informou, e todo mundo
-              confere os gols de novo.
+              {draftPlayers.length} jogadores ({starters} titulares). Quem sair leva os gols que informou; quem
+              entrar fica faltando nas notas de quem já enviou.
             </p>
             {(error ?? (hasChanges ? problem : null)) && (
               <p role="alert" className="text-sm text-destructive">

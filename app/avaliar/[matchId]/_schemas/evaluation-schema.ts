@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GOALS_MAX } from "@/lib/goal-rules";
 import { SCORE_MAX, SCORE_MIN } from "@/lib/ovr";
 import { VOTE_AWARD_KINDS, type VoteAwardKind } from "@/types/award";
 import { GOALKEEPER_ATTRIBUTES, OUTFIELD_ATTRIBUTES } from "@/types/player";
@@ -36,6 +37,8 @@ export const roundVotesSchema = z.object(
 export const submitEvaluationsSchema = z.object({
   matchId: z.uuid(),
   votes: roundVotesSchema,
+  /** Os próprios gols na rodada, enviados junto com as notas (obrigatório para quem ainda não informou). */
+  goals: z.int().min(0).max(GOALS_MAX).optional(),
   evaluations: z
     .array(playerEvaluationSchema)
     .min(1, "Avalie pelo menos um jogador.")

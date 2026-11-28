@@ -17,7 +17,7 @@ export type SubmitEvaluationsResult =
   | { success: false; message: string };
 
 /**
- * Envia as notas e o voto no Gol da Rodada (VOTE_AWARD_KINDS) que o jogador
+ * Envia os próprios gols (se ainda não informou), as notas e o voto no Gol da Rodada (VOTE_AWARD_KINDS) que o jogador
  * logado deu na rodada. Tudo é conferido de novo aqui (rodada aberta, presença,
  * nota para todos, papel de cada avaliado); o banco ainda garante notas 1–10, sem
  * autoavaliação e só entre presentes.
@@ -30,7 +30,7 @@ export async function submitEvaluations(input: SubmitEvaluationsInput): Promise<
     const [firstIssue] = z.flattenError(validation.error).formErrors;
     return { success: false, message: firstIssue ?? "Alguma nota ficou fora do lugar. Volte à revisão e confira todas." };
   }
-  const { matchId, evaluations, votes } = validation.data;
+  const { matchId, evaluations, votes, goals } = validation.data;
 
   const session = await getRatingSession(matchId);
   if (session.status === "submitted") {
@@ -39,9 +39,10 @@ export async function submitEvaluations(input: SubmitEvaluationsInput): Promise<
   if (session.status !== "open") {
     return { success: false, message: "Essa rodada não está aceitando notas." };
   }
-  // Etapa dos gols antes das notas (o banco também recusa, com o código PA006).
-  if (!session.goals.ratingsOpen) {
-    return { success: false, message: "As notas abrem quando todo mundo informar e conferir os gols. Peça ao organizador para liberar." };
+  // Os gols vão junto com as notas: quem ainda não informou precisa mandar os seus (0 também vale).
+  const hasReportedGoals = session.memberId in session.goals.byMember;
+  if (!hasReportedGoals && goals === undefined) {
+    return { success: false, message: "Informe quantos gols você fez (0 também vale) antes de enviar." };
   }
 
   // Envio só completo: nota para todos os outros presentes (o banco só fecha a
@@ -90,6 +91,19 @@ export async function submitEvaluations(input: SubmitEvaluationsInput): Promise<
 
   const supabase = await createClient();
 
+  // Gols primeiro (mesmo número de novo não muda nada no banco, então reenviar é seguro).
+  if (goals !== undefined) {
+    const { error: goalsError } = await supabase.rpc("report_goals", {
+      target_match: matchId,
+      target_member: membership.memberId,
+      goal_count: goals,
+    });
+    if (goalsError) {
+      console.error("submitEvaluations: report_goals", goalsError);
+      return { success: false, message: "Não deu para salvar seus gols. Confira a conexão e toque em Enviar de novo." };
+    }
+  }
+
   // Votos primeiro e com upsert: se as notas falharem, reenviar não duplica votos.
   if (voteRows.length > 0) {
     const { error: voteError } = await supabase
@@ -103,6 +117,7 @@ export async function submitEvaluations(input: SubmitEvaluationsInput): Promise<
   // Uma única inserção: ou todas as notas entram, ou nenhuma.
   const { error } = await supabase.from("evaluations").insert(evaluationRows);
   if (error) {
+    console.error("submitEvaluations", error);
     return {
       success: false,
       message:

@@ -149,11 +149,11 @@ export async function getMatchBoard(matchId: string): Promise<MatchBoard | null>
     currentPlayer: playerById.get(league.currentMemberId),
     teams,
     isOrganizer: league.membership.role === "organizer",
-    // Notas só depois da etapa dos gols (todos informaram ou o organizador liberou).
-    canRate: match.status === "open" && isPresent && isPending && goals.ratingsOpen,
+    // Na mesa, as notas pedem só os próprios gols antes (o card "Quantos gols você fez?" fica logo acima); ninguém espera ninguém.
+    canRate: match.status === "open" && isPresent && isPending && league.currentMemberId in goals.byMember,
     canEditPositions: match.status === "open" && league.membership.role === "organizer",
     rosterEditor:
-      match.status === "open" && league.membership.role === "organizer" && !goals.ratingsOpen
+      match.status === "open" && league.membership.role === "organizer"
         ? {
             members: league.activePlayers
               .map((player) => ({ id: player.id, nickname: player.nickname, position: player.position, ovr: player.ovr }))

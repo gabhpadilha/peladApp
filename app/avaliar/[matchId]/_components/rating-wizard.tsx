@@ -18,6 +18,9 @@ import {
   type PlayerAttribute,
 } from "@/types/player";
 import { OffPositionBadge } from "@/components/off-position-badge";
+import { GoalBall } from "@/components/goal-ball";
+import { GoalStepper } from "@/components/goal-stepper";
+import type { MatchGoal } from "@/lib/goal-rules";
 import { submitEvaluations } from "../_actions/submit-evaluations";
 import type { RatingTarget } from "../_data-access/get-rating-session";
 import {
@@ -27,6 +30,7 @@ import {
 } from "../_schemas/evaluation-schema";
 import { RatingSliders } from "@/components/rating-sliders";
 import { usesThreeStats } from "@/lib/rating-stats";
+import { GoalConfirmInline } from "./goal-confirm-inline";
 import { VoteStep } from "./vote-step";
 
 type Draft = {
@@ -41,11 +45,15 @@ type RatingFormValues = {
 type RatingWizardProps = {
   match: { id: string; round: number; date: string };
   targets: RatingTarget[];
-  /** Gols de cada um, para confirmar na nota (etapa dos gols já feita). */
+  /** Quem está logado ainda não informou os próprios gols: a votação começa por eles e eles vão no envio. */
+  needsGoals: boolean;
+  /** Gols dos colegas que dá para confirmar na nota de cada um (por id do jogador). */
+  goalsToCheck: Record<string, { goal: MatchGoal; myVote: boolean | undefined }>;
 };
 
 /** Passo atual: um jogador, um prêmio para votar ou a revisão. */
 type Step =
+  | { type: "goals" }
   | { type: "player"; target: RatingTarget }
   | { type: "vote"; kind: VoteAwardKind }
   | { type: "review" };
@@ -61,25 +69,29 @@ function averageScore(draft: Draft): number {
 }
 
 /**
- * Notas da rodada, um jogador por vez (mobile, no vestiário): 6 sliders e
+ * Notas da rodada, um jogador por vez (mobile, no vestiário). Quem ainda não informou os gols começa
+ * por eles ("Quantos gols você fez?"), e eles vão no mesmo envio das notas. Depois, 3 (ou 6) sliders e
  * "Próximo" só com os 6 tocados. Todo mundo leva nota (o envio só vale completo).
  * Depois, um voto por prêmio (só o Gol da Rodada; o resto sai das notas), revisão
  * e envio de tudo de uma vez.
  */
-export function RatingWizard({ match, targets }: RatingWizardProps) {
+export function RatingWizard({ match, targets, needsGoals, goalsToCheck }: RatingWizardProps) {
   const steps: Step[] = [
+    ...(needsGoals ? [{ type: "goals" as const }] : []),
     ...targets.map((target) => ({ type: "player" as const, target })),
     ...VOTE_AWARD_KINDS.map((kind) => ({ type: "vote" as const, kind })),
     { type: "review" },
   ];
   const isThreeStats = usesThreeStats(match.date);
   const reviewIndex = steps.length - 1;
-  const firstVoteIndex = targets.length;
+  const firstPlayerIndex = needsGoals ? 1 : 0;
+  const firstVoteIndex = firstPlayerIndex + targets.length;
 
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<{ ratedCount: number; voteCount: number } | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [myGoals, setMyGoals] = useState(0);
   const form = useForm<RatingFormValues>({ defaultValues: { drafts: {}, votes: {} } });
   const drafts = useWatch({ control: form.control, name: "drafts" });
   const votes = useWatch({ control: form.control, name: "votes" });
@@ -128,7 +140,12 @@ export function RatingWizard({ match, targets }: RatingWizardProps) {
         : { playerId: player.id, role: "outfield", scores: Object.fromEntries(OUTFIELD_ATTRIBUTES.map((key) => [key, scores[key]])) as Extract<PlayerEvaluationInput, { role: "outfield" }>["scores"] };
     });
 
-    const validation = submitEvaluationsSchema.safeParse({ matchId: match.id, evaluations, votes });
+    const validation = submitEvaluationsSchema.safeParse({
+      matchId: match.id,
+      evaluations,
+      votes,
+      goals: needsGoals ? myGoals : undefined,
+    });
     if (!validation.success) {
       setSubmitError("Dê nota para todos os jogadores antes de enviar.");
       return;
@@ -164,8 +181,10 @@ export function RatingWizard({ match, targets }: RatingWizardProps) {
   }
 
   const progressLabel =
-    step.type === "player"
-      ? `${index + 1}/${targets.length}`
+    step.type === "goals"
+      ? "Gols"
+      : step.type === "player"
+      ? `${index - firstPlayerIndex + 1}/${targets.length}`
       : step.type === "vote"
         ? `Voto ${index - firstVoteIndex + 1}/${VOTE_AWARD_KINDS.length}`
         : "Revisão";
@@ -182,7 +201,7 @@ export function RatingWizard({ match, targets }: RatingWizardProps) {
           </Button>
           <div className="flex flex-1 flex-col">
             <p className="text-sm font-medium">Rodada {match.round}</p>
-            <p className="text-xs text-muted-foreground first-letter:uppercase">{formatWeekdayDate(match.date)} · Etapa 2 de 2: notas</p>
+            <p className="text-xs text-muted-foreground first-letter:uppercase">{formatWeekdayDate(match.date)}</p>
           </div>
           <p className="font-display text-lg font-bold tabular-nums" aria-live="polite">
             {progressLabel}
@@ -199,6 +218,20 @@ export function RatingWizard({ match, targets }: RatingWizardProps) {
       </header>
 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 pt-5 pb-32">
+        {step.type === "goals" && (
+          <div className="flex flex-col items-center gap-6 pt-5 text-center">
+            <span className="flex size-14 items-center justify-center rounded-full bg-white/5">
+              <GoalBall className="size-9" />
+            </span>
+            <div>
+              <h1 className="font-display text-3xl font-bold uppercase">Quantos gols você fez?</h1>
+              <p className="mt-1 text-sm text-muted-foreground">Os seus gols vão junto com as notas. Em seguida, as notas dos colegas.</p>
+            </div>
+            <GoalStepper value={myGoals} onChange={setMyGoals} label="Seus gols na rodada" />
+            <p className="text-sm text-muted-foreground">Não fez gol? Deixe no 0 e siga.</p>
+          </div>
+        )}
+
         {step.type === "player" && (
           <>
             <div className="flex items-center gap-4">
@@ -223,6 +256,16 @@ export function RatingWizard({ match, targets }: RatingWizardProps) {
                 onChange={(updates) => setScores(step.target.player.id, updates)}
               />
             </div>
+
+            {goalsToCheck[step.target.player.id] && (
+              <GoalConfirmInline
+                key={step.target.player.id}
+                matchId={match.id}
+                nickname={step.target.player.nickname}
+                goal={goalsToCheck[step.target.player.id].goal}
+                myVote={goalsToCheck[step.target.player.id].myVote}
+              />
+            )}
           </>
         )}
 
@@ -242,6 +285,8 @@ export function RatingWizard({ match, targets }: RatingWizardProps) {
             votes={votes}
             nameById={nameById}
             ratedCount={ratedTargets.length}
+            myGoals={needsGoals ? myGoals : null}
+            firstPlayerIndex={firstPlayerIndex}
             firstVoteIndex={firstVoteIndex}
             onEdit={goTo}
           />
@@ -284,7 +329,7 @@ export function RatingWizard({ match, targets }: RatingWizardProps) {
                 </Button>
               )}
               <Button size="lg" className="h-12 flex-1 text-base" disabled={!canAdvance} onClick={handleNext}>
-                {index === reviewIndex - 1 ? "Revisar" : "Próximo"}
+                {step.type === "goals" ? "Continuar para as notas" : index === reviewIndex - 1 ? "Revisar" : "Próximo"}
               </Button>
             </div>
           )}
@@ -303,11 +348,14 @@ type ReviewListProps = {
   votes: RoundVotesInput;
   nameById: Map<string, string>;
   ratedCount: number;
+  /** Os próprios gols que vão no envio (`null`: já informados antes). */
+  myGoals: number | null;
+  firstPlayerIndex: number;
   firstVoteIndex: number;
   onEdit: (index: number) => void;
 };
 
-function ReviewList({ targets, drafts, votes, nameById, ratedCount, firstVoteIndex, onEdit }: ReviewListProps) {
+function ReviewList({ targets, drafts, votes, nameById, ratedCount, myGoals, firstPlayerIndex, firstVoteIndex, onEdit }: ReviewListProps) {
   return (
     <section aria-labelledby="review-title" className="flex flex-col gap-6">
       <div>
@@ -316,6 +364,22 @@ function ReviewList({ targets, drafts, votes, nameById, ratedCount, firstVoteInd
           Você avaliou {ratedCount} de {targets.length}. Toque em um item para mudar.
         </p>
       </div>
+
+      {myGoals !== null && (
+        <div className="flex flex-col gap-1">
+          <h2 className="text-xs font-medium text-muted-foreground uppercase">Seus gols</h2>
+          <button
+            type="button"
+            onClick={() => onEdit(0)}
+            className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left transition-colors hover:bg-muted"
+          >
+            <GoalBall />
+            <span className="min-w-0 flex-1 font-medium">Gols na rodada</span>
+            <span className="font-display text-lg font-bold tabular-nums">{myGoals}</span>
+            <PencilIcon aria-hidden className="size-4 text-muted-foreground" />
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-col gap-1">
         <h2 className="text-xs font-medium text-muted-foreground uppercase">Seus votos</h2>
@@ -352,7 +416,7 @@ function ReviewList({ targets, drafts, votes, nameById, ratedCount, firstVoteInd
               <li key={player.id} className="border-t first:border-t-0">
                 <button
                   type="button"
-                  onClick={() => onEdit(targetIndex)}
+                  onClick={() => onEdit(firstPlayerIndex + targetIndex)}
                   className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left transition-colors hover:bg-muted"
                 >
                   <span className="flex min-w-0 flex-1 flex-col">

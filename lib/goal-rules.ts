@@ -28,20 +28,17 @@ export function isGoalConfirmed(goal: Pick<MatchGoal, "goals" | "yes" | "organiz
   return goal.goals > 0 && (goal.organizerConfirmed || goal.yes >= GOALS_MIN_CONFIRMATIONS);
 }
 
-/** Estado da etapa dos gols numa rodada aberta, do ponto de vista de quem está logado. */
+/**
+ * Gols de uma rodada aberta, do ponto de vista de quem está logado. Desde 2026-11-28 (migration 20261120120000)
+ * os gols vão junto com as notas: ninguém espera ninguém para votar.
+ */
 export type RoundGoalsState = {
   /** Gols informados de cada presente (quem não informou não aparece). */
   byMember: Record<string, MatchGoal>;
   /** Quem está logado já confirmou (true) ou negou (false) os gols de cada um. */
   myVotes: Record<string, boolean>;
-  /** Presentes que ainda não informaram. */
+  /** Presentes que ainda não informaram (quem não informar até a rodada fechar fica com 0). */
   missingIds: string[];
-  /** Presentes que informaram mas ainda não concluíram a conferência dos gols dos colegas. */
-  pendingCheckIds: string[];
-  /** Quem está logado já concluiu a conferência. */
-  myChecked: boolean;
-  /** Notas liberadas: todos informaram e conferiram (etapa dos gols fechada) ou o organizador liberou. */
-  ratingsOpen: boolean;
 };
 
 /** Gols dos colegas que quem está logado pode conferir (1 gol ou mais, informados por outra pessoa). */
