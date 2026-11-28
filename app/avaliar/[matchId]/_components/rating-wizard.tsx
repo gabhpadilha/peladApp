@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useForm, useWatch } from "react-hook-form";
-import { CheckCircle2Icon, ChevronLeftIcon, PencilIcon, XIcon } from "lucide-react";
+import { CheckCircle2Icon, ChevronLeftIcon, ListChecksIcon, PencilIcon, XIcon, ZapIcon } from "lucide-react";
 import { PlayerCard } from "@/components/player-card";
 import { Button } from "@/components/ui/button";
 import { formatWeekdayDate } from "@/lib/format-date";
@@ -32,6 +32,7 @@ import { RatingSliders } from "@/components/rating-sliders";
 import { usesThreeStats } from "@/lib/rating-stats";
 import { MISSED_RATINGS_PENALTY } from "@/lib/round-rules";
 import { GoalConfirmInline } from "./goal-confirm-inline";
+import { AttributeSlider } from "./attribute-slider";
 import { VoteStep } from "./vote-step";
 
 type Draft = {
@@ -55,6 +56,8 @@ type RatingWizardProps = {
 /** Passo atual: um jogador, um prêmio para votar ou a revisão. */
 type Step =
   | { type: "goals" }
+  | { type: "mode" }
+  | { type: "quick" }
   | { type: "player"; target: RatingTarget }
   | { type: "vote"; kind: VoteAwardKind }
   | { type: "review" };
@@ -77,31 +80,40 @@ function averageScore(draft: Draft): number {
  * e envio de tudo de uma vez.
  */
 export function RatingWizard({ match, targets, needsGoals, goalsToCheck }: RatingWizardProps) {
+  const isThreeStats = usesThreeStats(match.date);
+  // Votação rápida ou completa (2026-11-28): escolhida depois dos gols; rodadas antigas (6 atributos) só têm a completa.
+  const [chosenMode, setChosenMode] = useState<"quick" | "full" | null>(null);
+  const mode = isThreeStats ? chosenMode : "full";
   const steps: Step[] = [
     ...(needsGoals ? [{ type: "goals" as const }] : []),
-    ...targets.map((target) => ({ type: "player" as const, target })),
-    ...VOTE_AWARD_KINDS.map((kind) => ({ type: "vote" as const, kind })),
-    { type: "review" },
+    ...(isThreeStats ? [{ type: "mode" as const }] : []),
+    ...(mode === "quick" ? [{ type: "quick" as const }] : []),
+    ...(mode === "full" ? targets.map((target) => ({ type: "player" as const, target })) : []),
+    ...(mode ? VOTE_AWARD_KINDS.map((kind) => ({ type: "vote" as const, kind })) : []),
+    ...(mode ? [{ type: "review" as const }] : []),
   ];
-  const isThreeStats = usesThreeStats(match.date);
   const reviewIndex = steps.length - 1;
-  const firstPlayerIndex = needsGoals ? 1 : 0;
-  const firstVoteIndex = firstPlayerIndex + targets.length;
+  const firstPlayerIndex = (needsGoals ? 1 : 0) + (isThreeStats ? 1 : 0);
+  const firstVoteIndex = firstPlayerIndex + (mode === "quick" ? 1 : targets.length);
 
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<{ ratedCount: number; voteCount: number } | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [myGoals, setMyGoals] = useState(0);
+  const [quickScores, setQuickScores] = useState<Record<string, number>>({});
   const form = useForm<RatingFormValues>({ defaultValues: { drafts: {}, votes: {} } });
   const drafts = useWatch({ control: form.control, name: "drafts" });
   const votes = useWatch({ control: form.control, name: "votes" });
 
   const step = steps[index];
   const currentDraft = step.type === "player" ? drafts[step.target.player.id] : undefined;
-  const canAdvance = step.type === "player" ? isComplete(step.target, currentDraft) : true;
-  const ratedTargets = targets.filter((target) => isComplete(target, drafts[target.player.id]));
+  const ratedTargets = targets.filter((target) =>
+    mode === "quick" ? quickScores[target.player.id] !== undefined : isComplete(target, drafts[target.player.id]),
+  );
   const isAllRated = ratedTargets.length === targets.length;
+  const canAdvance =
+    step.type === "player" ? isComplete(step.target, currentDraft) : step.type === "quick" ? isAllRated : step.type === "mode" ? chosenMode !== null : true;
   const nameById = new Map(targets.map((target) => [target.player.id, target.player.nickname]));
 
   function setScores(playerId: string, updates: Partial<Record<PlayerAttribute, number>>) {
@@ -128,13 +140,19 @@ export function RatingWizard({ match, targets, needsGoals, goalsToCheck }: Ratin
     goTo(index + 1);
   }
 
+  function handleChooseMode(nextMode: "quick" | "full") {
+    setChosenMode(nextMode);
+    goTo(index + 1);
+  }
+
   function handleSubmit() {
     setSubmitError(null);
     if (!isAllRated) {
       setSubmitError("Dê nota para todos os jogadores antes de enviar.");
       return;
     }
-    const evaluations: PlayerEvaluationInput[] = ratedTargets.map(({ player, role }) => {
+    const quick = mode === "quick" ? targets.map(({ player }) => ({ playerId: player.id, score: quickScores[player.id] })) : undefined;
+    const evaluations: PlayerEvaluationInput[] = (mode === "quick" ? [] : ratedTargets).map(({ player, role }) => {
       const scores = drafts[player.id].scores;
       return role === "goalkeeper"
         ? { playerId: player.id, role: "goalkeeper", scores: Object.fromEntries(GOALKEEPER_ATTRIBUTES.map((key) => [key, scores[key]])) as Extract<PlayerEvaluationInput, { role: "goalkeeper" }>["scores"] }
@@ -144,6 +162,7 @@ export function RatingWizard({ match, targets, needsGoals, goalsToCheck }: Ratin
     const validation = submitEvaluationsSchema.safeParse({
       matchId: match.id,
       evaluations,
+      quickScores: quick,
       votes,
       goals: needsGoals ? myGoals : undefined,
     });
@@ -184,6 +203,10 @@ export function RatingWizard({ match, targets, needsGoals, goalsToCheck }: Ratin
   const progressLabel =
     step.type === "goals"
       ? "Gols"
+      : step.type === "mode"
+      ? "Modo"
+      : step.type === "quick"
+      ? `${ratedTargets.length}/${targets.length}`
       : step.type === "player"
       ? `${index - firstPlayerIndex + 1}/${targets.length}`
       : step.type === "vote"
@@ -231,6 +254,68 @@ export function RatingWizard({ match, targets, needsGoals, goalsToCheck }: Ratin
             </div>
             <GoalStepper value={myGoals} onChange={setMyGoals} label="Seus gols na rodada" />
             <p className="text-sm text-muted-foreground">Não fez gol? Deixe no 0 e siga.</p>
+          </div>
+        )}
+
+        {step.type === "mode" && (
+          <div className="flex flex-col gap-4 pt-2">
+            <div>
+              <h1 className="font-display text-3xl font-bold uppercase">Como você quer votar?</h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {targets.length === 1 ? "1 colega" : `${targets.length} colegas`} para avaliar. Na rápida, sua nota se espalha pelas 3
+                estatísticas seguindo o estilo da carta de cada um.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleChooseMode("quick")}
+              className={cn(
+                "flex items-start gap-3 rounded-xl border bg-card p-4 text-left transition-colors hover:border-primary",
+                chosenMode === "quick" && "border-primary bg-primary/10",
+              )}
+            >
+              <ZapIcon aria-hidden className="mt-0.5 size-6 shrink-0 text-primary" />
+              <span>
+                <span className="block font-display text-xl font-bold uppercase">Votação rápida</span>
+                <span className="block text-sm text-muted-foreground">1 nota por colega, numa tela só. Uns 30 segundos.</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleChooseMode("full")}
+              className={cn(
+                "flex items-start gap-3 rounded-xl border bg-card p-4 text-left transition-colors hover:border-primary",
+                chosenMode === "full" && "border-primary bg-primary/10",
+              )}
+            >
+              <ListChecksIcon aria-hidden className="mt-0.5 size-6 shrink-0 text-primary" />
+              <span>
+                <span className="block font-display text-xl font-bold uppercase">Votação completa</span>
+                <span className="block text-sm text-muted-foreground">3 notas por colega: Ataque, Criação e Defesa (no gol, Paredão, Leitura e Saída).</span>
+              </span>
+            </button>
+          </div>
+        )}
+
+        {step.type === "quick" && (
+          <div className="flex flex-col gap-5">
+            <div>
+              <h1 className="font-display text-3xl font-bold uppercase">Uma nota para cada</h1>
+              <p className="mt-1 text-sm text-muted-foreground">De 1 a 10, pelo jogo de cada um na rodada.</p>
+            </div>
+            <ul className="flex flex-col gap-5">
+              {targets.map((target) => (
+                <li key={target.player.id} className="flex flex-col gap-1 border-b pb-4 last:border-b-0">
+                  <AttributeSlider
+                    id={`quick-${target.player.id}`}
+                    abbreviation={target.player.nickname}
+                    name={`${target.team !== null ? `${teamRoleLabel(target.team, target.isReserve)} · ` : ""}${target.isOffPosition && target.role === "goalkeeper" ? "No gol" : POSITION_LABELS[target.player.position]}`}
+                    value={quickScores[target.player.id] ?? null}
+                    onChange={(value) => setQuickScores((current) => ({ ...current, [target.player.id]: value }))}
+                  />
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
@@ -288,6 +373,7 @@ export function RatingWizard({ match, targets, needsGoals, goalsToCheck }: Ratin
             nameById={nameById}
             ratedCount={ratedTargets.length}
             myGoals={needsGoals ? myGoals : null}
+            quickScores={mode === "quick" ? quickScores : null}
             firstPlayerIndex={firstPlayerIndex}
             firstVoteIndex={firstVoteIndex}
             onEdit={goTo}
@@ -352,12 +438,14 @@ type ReviewListProps = {
   ratedCount: number;
   /** Os próprios gols que vão no envio (`null`: já informados antes). */
   myGoals: number | null;
+  /** Votação rápida: a nota geral de cada colega (`null` na completa). */
+  quickScores: Record<string, number> | null;
   firstPlayerIndex: number;
   firstVoteIndex: number;
   onEdit: (index: number) => void;
 };
 
-function ReviewList({ targets, drafts, votes, nameById, ratedCount, myGoals, firstPlayerIndex, firstVoteIndex, onEdit }: ReviewListProps) {
+function ReviewList({ targets, drafts, votes, nameById, ratedCount, myGoals, quickScores, firstPlayerIndex, firstVoteIndex, onEdit }: ReviewListProps) {
   return (
     <section aria-labelledby="review-title" className="flex flex-col gap-6">
       <div>
@@ -413,12 +501,13 @@ function ReviewList({ targets, drafts, votes, nameById, ratedCount, myGoals, fir
           {targets.map((target, targetIndex) => {
             const { player, team, isReserve } = target;
             const draft = drafts[player.id];
-            const isRated = draft !== undefined && isComplete(target, draft);
+            const quickScore = quickScores?.[player.id];
+            const isRated = quickScores ? quickScore !== undefined : draft !== undefined && isComplete(target, draft);
             return (
               <li key={player.id} className="border-t first:border-t-0">
                 <button
                   type="button"
-                  onClick={() => onEdit(firstPlayerIndex + targetIndex)}
+                  onClick={() => onEdit(firstPlayerIndex + (quickScores ? 0 : targetIndex))}
                   className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left transition-colors hover:bg-muted"
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
@@ -434,7 +523,7 @@ function ReviewList({ targets, drafts, votes, nameById, ratedCount, myGoals, fir
                       !isRated && "text-sm font-medium text-muted-foreground",
                     )}
                   >
-                    {isRated ? averageScore(draft).toFixed(1).replace(".", ",") : "Falta"}
+                    {!isRated ? "Falta" : quickScores ? quickScore : averageScore(draft).toFixed(1).replace(".", ",")}
                   </span>
                   <PencilIcon aria-hidden className="size-4 text-muted-foreground" />
                 </button>

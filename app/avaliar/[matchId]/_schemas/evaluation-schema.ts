@@ -41,13 +41,24 @@ export const submitEvaluationsSchema = z.object({
   goals: z.int().min(0).max(GOALS_MAX).optional(),
   evaluations: z
     .array(playerEvaluationSchema)
-    .min(1, "Avalie pelo menos um jogador.")
     .refine(
       (evaluations) => new Set(evaluations.map((evaluation) => evaluation.playerId)).size === evaluations.length,
       "Jogador avaliado duas vezes.",
     ),
-});
+  /**
+   * Votação rápida: uma nota geral (1 a 10) por colega, no lugar de `evaluations`. O servidor espalha pelas 3
+   * estatísticas seguindo a carta de cada um (`spreadQuickScore`).
+   */
+  quickScores: z
+    .array(z.object({ playerId: z.uuid(), score: scoreSchema }))
+    .optional()
+    .refine(
+      (scores) => scores === undefined || new Set(scores.map((score) => score.playerId)).size === scores.length,
+      "Jogador avaliado duas vezes.",
+    ),
+}).refine((input) => input.evaluations.length > 0 || (input.quickScores?.length ?? 0) > 0, "Avalie pelo menos um jogador.");
 
 export type PlayerEvaluationInput = z.infer<typeof playerEvaluationSchema>;
+export type QuickScoreInput = { playerId: string; score: number };
 export type RoundVotesInput = z.infer<typeof roundVotesSchema>;
 export type SubmitEvaluationsInput = z.infer<typeof submitEvaluationsSchema>;

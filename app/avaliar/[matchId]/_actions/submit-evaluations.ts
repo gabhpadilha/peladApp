@@ -8,7 +8,8 @@ import { VOTE_AWARD_KINDS, canReceiveVote } from "@/types/award";
 import type { TablesInsert } from "@/types/database";
 import { hasEqualPairs, usesThreeStats } from "@/lib/rating-stats";
 import { getRatingSession } from "../_data-access/get-rating-session";
-import { submitEvaluationsSchema, type SubmitEvaluationsInput } from "../_schemas/evaluation-schema";
+import { spreadQuickScore } from "@/lib/quick-rating";
+import { submitEvaluationsSchema, type PlayerEvaluationInput, type SubmitEvaluationsInput } from "../_schemas/evaluation-schema";
 
 const UNIQUE_VIOLATION = "23505";
 
@@ -30,7 +31,7 @@ export async function submitEvaluations(input: SubmitEvaluationsInput): Promise<
     const [firstIssue] = z.flattenError(validation.error).formErrors;
     return { success: false, message: firstIssue ?? "Alguma nota ficou fora do lugar. Volte à revisão e confira todas." };
   }
-  const { matchId, evaluations, votes, goals } = validation.data;
+  const { matchId, votes, goals, quickScores } = validation.data;
 
   const session = await getRatingSession(matchId);
   if (session.status === "submitted") {
@@ -44,6 +45,20 @@ export async function submitEvaluations(input: SubmitEvaluationsInput): Promise<
   if (!hasReportedGoals && goals === undefined) {
     return { success: false, message: "Informe quantos gols você fez (0 também vale) antes de enviar." };
   }
+
+  // Votação rápida: a nota geral de cada colega vira as 3 estatísticas no estilo da carta dele (só nas rodadas de 3 notas).
+  if (quickScores && quickScores.length > 0 && !usesThreeStats(session.match.date)) {
+    return { success: false, message: "Essa rodada usa a votação completa. Recarregue a tela." };
+  }
+  const targetById = new Map(session.targets.map((target) => [target.player.id, target]));
+  const evaluations =
+    quickScores && quickScores.length > 0
+      ? quickScores.flatMap(({ playerId, score }) => {
+          const target = targetById.get(playerId);
+          if (!target) return [];
+          return [{ playerId, role: target.role, scores: spreadQuickScore(score, target.role, target.player) } as PlayerEvaluationInput];
+        })
+      : validation.data.evaluations;
 
   // Envio só completo: nota para todos os outros presentes (o banco só fecha a
   // rodada com envios completos).

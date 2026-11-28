@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { CheckCircle2Icon } from "lucide-react";
+import { CheckCircle2Icon, ZapIcon } from "lucide-react";
 import { submitEvaluations } from "@/app/avaliar/[matchId]/_actions/submit-evaluations";
 import {
   submitEvaluationsSchema,
@@ -161,6 +161,20 @@ export function MatchBoardView({ board }: MatchBoardViewProps) {
 
       {board.canEditPositions && <RoundPositions matchId={board.match.id} teams={board.teams} />}
 
+      {canRate && isThreeStats && (
+        <Link
+          href={`/avaliar/${board.match.id}`}
+          className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 transition-colors hover:border-primary"
+        >
+          <ZapIcon aria-hidden className="size-5 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium">Sem tempo? Votação rápida</span>
+            <span className="block text-xs text-muted-foreground">1 nota por colega, numa tela só</span>
+          </span>
+          <span className="text-sm font-medium text-primary">Votar</span>
+        </Link>
+      )}
+
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-6">
         {board.teams.map((team) => (
           <TeamPitch
@@ -207,7 +221,7 @@ export function MatchBoardView({ board }: MatchBoardViewProps) {
           <p className="text-center text-xs text-muted-foreground">
             Toque numa carta para dar as notas.{" "}
             <Link href={`/avaliar/${board.match.id}`} className="underline underline-offset-2">
-              Prefere um por vez?
+              Prefere um por vez ou a votação rápida?
             </Link>
           </p>
         </>
