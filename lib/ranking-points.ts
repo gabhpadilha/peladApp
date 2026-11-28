@@ -1,5 +1,6 @@
 import { computeOvr } from "@/lib/ovr";
 import { getClosedMatches } from "@/lib/players";
+import { getRoundPenalty } from "@/lib/round-rules";
 import { submissionKey, type ProgressionAward } from "@/lib/progression";
 import type { AwardKind } from "@/types/award";
 import type { Evaluation, Match } from "@/types/match";
@@ -87,8 +88,10 @@ export function computeRankingPoints({
       // Todas as rodadas pelo OVR da rodada, inclusive as de antes de 2026-11-02 (pontos recalculados a pedido do dono do
       // app, para ficar justo); o XP e as moedas dessas rodadas continuam como eram (`getRoundScore` em `lib/progression.ts`).
       const score = computeOvr(evaluationsByKey.get(key) ?? []);
+      // Quem não enviou as notas leva o desconto na nota da rodada (espelha `month_ranking_points` no banco).
+      const penalty = score === null ? 0 : getRoundPenalty(match, playerId);
       total.rounds += 1;
-      total.points += Math.round(score ?? 0) + (awardPointsByKey.get(key) ?? 0) + (confirmedGoals.get(key) ?? 0) * POINTS_PER_GOAL;
+      total.points += Math.round(score ?? 0) - penalty + (awardPointsByKey.get(key) ?? 0) + (confirmedGoals.get(key) ?? 0) * POINTS_PER_GOAL;
     }
   }
   return totals;
@@ -129,8 +132,10 @@ export type RoundRankingEntry = {
   /** Posição (empate divide a posição). */
   position: number;
   points: number;
-  /** OVR da rodada (a nota que entra nos pontos); `null` sem notas. */
+  /** OVR da rodada (a nota que entra nos pontos), já com o desconto; `null` sem notas. */
   score: number | null;
+  /** Desconto por não ter enviado as notas (0 sem punição). */
+  penalty: number;
   goals: number;
   goalPoints: number;
   awards: { kind: AwardKind; points: number }[];
@@ -170,12 +175,15 @@ export function computeRoundRanking({ match, players, evaluations, awards, confi
   }
 
   const rows = [...present].map((playerId) => {
-    const score = computeOvr(receivedBy.get(playerId) ?? []);
+    const rawScore = computeOvr(receivedBy.get(playerId) ?? []);
+    // Desconto de quem não enviou as notas: muda a ordem e a faixa do pacote, como `pack_round_ranking` no banco.
+    const penalty = rawScore === null ? 0 : getRoundPenalty(match, playerId);
+    const score = rawScore === null ? null : rawScore - penalty;
     const goals = confirmedGoals.get(submissionKey(match.id, playerId)) ?? 0;
     const playerAwards = awardsBy.get(playerId) ?? [];
     const goalPoints = goals * POINTS_PER_GOAL;
     const points = Math.round(score ?? 0) + playerAwards.reduce((sum, award) => sum + award.points, 0) + goalPoints;
-    return { playerId, nickname: nickById.get(playerId) ?? "?", points, score, goals, goalPoints, awards: playerAwards };
+    return { playerId, nickname: nickById.get(playerId) ?? "?", points, score, penalty, goals, goalPoints, awards: playerAwards };
   });
   // Ordem pela nota da rodada (decisão do dono do app em 2026-11-11): o 1º é sempre o Melhor Jogador e a posição é a
   // mesma do sorteio do pacote no banco (`pack_round_ranking`, empate na nota divide a posição). Os pontos só desempatam

@@ -15,6 +15,8 @@ export type Match = {
   status: MatchStatus;
   /** Ids de membro (`group_members.id`) de quem jogou. */
   presentPlayerIds: string[];
+  /** Quem jogou e não enviou as notas até a rodada fechar: leva -2 na nota da rodada (`MISSED_RATINGS_PENALTY`). */
+  missedRatingIds: string[];
 };
 
 /** Nota inteira de 1 a 10 dada a um atributo. */

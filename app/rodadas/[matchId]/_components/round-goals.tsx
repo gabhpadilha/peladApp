@@ -9,6 +9,7 @@ import { GoalStepper } from "@/components/goal-stepper";
 import { GoalsVoteList } from "@/components/goals-vote-list";
 import { Button } from "@/components/ui/button";
 import { GOALS_MIN_CONFIRMATIONS, goalsToCheck } from "@/lib/goal-rules";
+import { MISSED_RATINGS_PENALTY } from "@/lib/round-rules";
 import type { MatchBoard } from "../_data-access/get-match-board";
 
 /** Informa (ou corrige) os gols de alguém e atualiza a mesa. */
@@ -43,7 +44,11 @@ function MyGoals({ board }: { board: MatchBoard }) {
         <p className="flex items-center gap-2 font-display text-xl font-bold uppercase">
           <GoalBall className="size-5" /> {mine ? "Corrigir seus gols" : "Quantos gols você fez?"}
         </p>
-        {!mine && <p className="text-sm text-muted-foreground">Informe os seus e já dê as notas. Ninguém precisa esperar ninguém.</p>}
+        {!mine && (
+          <p className="text-sm text-muted-foreground">
+            Informe os seus e já dê as notas. Quem não votar até a rodada fechar leva −{MISSED_RATINGS_PENALTY} na nota da rodada.
+          </p>
+        )}
         <GoalStepper value={value} onChange={setValue} size="sm" label="Seus gols na rodada" />
         <div className="flex w-full gap-2">
           {mine && (

@@ -24,7 +24,7 @@ export async function world() {
   });
 
   // Cria uma pelada com `count` jogadores (o 1º é o Administrador/organizador) e uma rodada aberta com todos presentes.
-  async function scenario(label, { count = 10, positions = [], organizers = 1, members } = {}) {
+  async function scenario(label, { count = 10, positions = [], organizers = 1, members, date = "2026-11-12" } = {}) {
     const users = [], ids = [];
     for (let i = 0; i < count; i++) {
       const u = uuid(); users.push(u);
@@ -45,7 +45,7 @@ export async function world() {
     const flags = present.map(() => false);
     const match = (await as(users[0], () => db.query(
       "select public.create_match($1, $2, $3::uuid[], $4::smallint[], $5::boolean[]) as id",
-      [group, "2026-11-12", present, teams, flags],
+      [group, date, present, teams, flags],
     ))).rows[0].id;
     return { group, match, users, ids, present };
   }

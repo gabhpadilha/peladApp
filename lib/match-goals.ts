@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { isGoalConfirmed, type MatchGoal, type RoundGoalsState } from "@/lib/goal-rules";
+import { MISSED_RATINGS_PENALTY } from "@/lib/round-rules";
 import { createClient } from "@/lib/supabase/server";
 
 /** Leitura dos gols no servidor (as regras e os tipos ficam em `lib/goal-rules.ts`, que o navegador também usa). */
@@ -46,12 +47,17 @@ export const getRoundGoalsState = cache(
   },
 );
 
-/** Gols confirmados por rodada fechada, chave "rodada:membro" (bônus de Ataque do OVR, `computeCareerCard`), e a ordem das rodadas. */
-export async function getConfirmedGoalsByMember(groupId: string): Promise<{ goals: Map<string, number>; roundOrder: Map<string, number> }> {
+/**
+ * Gols confirmados por rodada fechada, chave "rodada:membro" (bônus de Ataque do OVR, `computeCareerCard`), a ordem das
+ * rodadas e o desconto de quem não enviou as notas (mesma chave, `MISSED_RATINGS_PENALTY`).
+ */
+export async function getConfirmedGoalsByMember(
+  groupId: string,
+): Promise<{ goals: Map<string, number>; roundOrder: Map<string, number>; penalties: Map<string, number> }> {
   const supabase = await createClient();
   const [goals, closedResult] = await Promise.all([
     getGroupGoals(groupId),
-    supabase.from("matches").select("id, round").eq("group_id", groupId).eq("status", "closed"),
+    supabase.from("matches").select("id, round, match_attendance(member_id, missed_ratings)").eq("group_id", groupId).eq("status", "closed"),
   ]);
   if (closedResult.error) throw closedResult.error;
   const closedIds = new Set(closedResult.data.map((match) => match.id));
@@ -60,5 +66,11 @@ export async function getConfirmedGoalsByMember(groupId: string): Promise<{ goal
     if (!goal.isConfirmed || !closedIds.has(goal.matchId)) continue;
     totals.set(`${goal.matchId}:${goal.memberId}`, goal.goals);
   }
-  return { goals: totals, roundOrder: new Map(closedResult.data.map((match) => [match.id, match.round])) };
+  const penalties = new Map<string, number>();
+  for (const match of closedResult.data) {
+    for (const attendance of match.match_attendance) {
+      if (attendance.missed_ratings) penalties.set(`${match.id}:${attendance.member_id}`, MISSED_RATINGS_PENALTY);
+    }
+  }
+  return { goals: totals, roundOrder: new Map(closedResult.data.map((match) => [match.id, match.round])), penalties };
 }

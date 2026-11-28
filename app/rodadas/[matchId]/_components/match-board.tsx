@@ -19,6 +19,7 @@ import { GOALKEEPER_ATTRIBUTES, OUTFIELD_ATTRIBUTES, type PlayerAttribute } from
 import type { BoardPlayer, MatchBoard } from "../_data-access/get-match-board";
 import type { RatingState } from "./board-card";
 import { RatePlayerSheet } from "./rate-player-sheet";
+import { MissingRaters } from "./missing-raters";
 import { RoundGoals } from "./round-goals";
 import { RoundPositions } from "./round-positions";
 import { RosterEditor } from "./roster-editor";
@@ -153,6 +154,8 @@ export function MatchBoardView({ board }: MatchBoardViewProps) {
       )}
 
       <RoundGoals board={board} />
+
+      {board.isOrganizer && <MissingRaters board={board} />}
 
       {board.rosterEditor && <RosterEditor matchId={board.match.id} editor={board.rosterEditor} />}
 

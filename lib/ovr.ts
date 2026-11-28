@@ -117,9 +117,10 @@ export type RoundCard = { attributes: Partial<Record<PlayerAttribute, number>>; 
  * `GOAL_ATTACK_BONUS_MAX`, sem goleiro) e o OVR da rodada sobe o quanto o Ataque maior fizer subir a média das 2 maiores
  * estatísticas (decisão do dono do app em 2026-11-10: os gols somam na nota da rodada, não na média geral).
  */
-function roundCard(totals: OvrTotals, goals: number): RoundCard {
+function roundCard(totals: OvrTotals, goals: number, penalty = 0): RoundCard {
+  // Quem não enviou as notas leva o desconto em todos os atributos da rodada (`MISSED_RATINGS_PENALTY`), antes dos gols.
   const attributes = Object.fromEntries(
-    [...totals].map(([key, total]) => [key, toCardScale(total.sum / total.count)]),
+    [...totals].map(([key, total]) => [key, Math.max(0, toCardScale(total.sum / total.count) - penalty)]),
   ) as Partial<Record<PlayerAttribute, number>>;
   const isGoalkeeper = GOALKEEPER_ATTRIBUTES.some((key) => totals.has(key));
   const bonus = isGoalkeeper ? 0 : getGoalAttackBonus(goals);
@@ -130,18 +131,18 @@ function roundCard(totals: OvrTotals, goals: number): RoundCard {
   return { attributes, ovr: totals.size === 0 ? null : getOvrFromStats(getStatsFromAttributes(isGoalkeeper ? "goalkeeper" : "outfield", attributes)) };
 }
 
-/** A carta de UMA rodada (atributos e OVR), com os gols dela; `null` sem notas. Alimenta a animação "Sua rodada". */
-export function computeRoundCard(evaluations: readonly Evaluation[], goals = 0): RoundCard | null {
+/** A carta de UMA rodada (atributos e OVR), com os gols dela e o desconto de quem não votou; `null` sem notas. Alimenta a animação "Sua rodada". */
+export function computeRoundCard(evaluations: readonly Evaluation[], goals = 0, penalty = 0): RoundCard | null {
   const totals: OvrTotals = new Map();
   for (const evaluation of evaluations) addToOvrTotals(totals, evaluation);
-  return totals.size === 0 ? null : roundCard(totals, goals);
+  return totals.size === 0 ? null : roundCard(totals, goals, penalty);
 }
 
 /** Nota de UMA rodada (OVR da rodada) já com os gols que o jogador fez nela. É a que aparece no histórico e na mesa tática. */
-export function computeRoundOvr(evaluations: readonly Evaluation[], goals = 0): number | null {
+export function computeRoundOvr(evaluations: readonly Evaluation[], goals = 0, penalty = 0): number | null {
   const totals: OvrTotals = new Map();
   for (const evaluation of evaluations) addToOvrTotals(totals, evaluation);
-  return roundCard(totals, goals).ovr;
+  return roundCard(totals, goals, penalty).ovr;
 }
 
 /**
@@ -157,6 +158,7 @@ export function computeCareerCard(
   evaluations: readonly Evaluation[],
   roundOrder: ReadonlyMap<string, number>,
   goalsByMatch: ReadonlyMap<string, number> = new Map(),
+  penaltyByMatch: ReadonlyMap<string, number> = new Map(),
 ): CareerCard {
   const byRound = new Map<string, OvrTotals>();
   for (const evaluation of evaluations) {
@@ -173,7 +175,7 @@ export function computeCareerCard(
   const attributeRounds = new Map<PlayerAttribute, number[]>();
   for (const [matchId, totals] of windowRounds) {
     const roundGoals = goalsByMatch.get(matchId) ?? 0;
-    const card = roundCard(totals, roundGoals);
+    const card = roundCard(totals, roundGoals, penaltyByMatch.get(matchId) ?? 0);
     if (card.ovr === null) continue;
     roundOvrs.push(card.ovr);
     for (const [key, value] of Object.entries(card.attributes) as [PlayerAttribute, number][]) {

@@ -592,7 +592,10 @@ export type Database = {
           group_id: string
           match_id: string
           member_id: string
+          missed_ratings: boolean
           plays_in_goal: boolean | null
+          ratings_pardoned_at: string | null
+          ratings_pardoned_by: string | null
           reserve: boolean
           team: number
         }
@@ -601,7 +604,10 @@ export type Database = {
           group_id: string
           match_id: string
           member_id: string
+          missed_ratings?: boolean
           plays_in_goal?: boolean | null
+          ratings_pardoned_at?: string | null
+          ratings_pardoned_by?: string | null
           reserve?: boolean
           team: number
         }
@@ -610,7 +616,10 @@ export type Database = {
           group_id?: string
           match_id?: string
           member_id?: string
+          missed_ratings?: boolean
           plays_in_goal?: boolean | null
+          ratings_pardoned_at?: string | null
+          ratings_pardoned_by?: string | null
           reserve?: boolean
           team?: number
         }
@@ -1212,6 +1221,13 @@ export type Database = {
           submitted: number
         }[]
       }
+      get_missing_raters: {
+        Args: { target_match: string }
+        Returns: {
+          member_id: string
+          pardoned: boolean
+        }[]
+      }
       get_member_submissions: {
         Args: { target_group: string }
         Returns: {
@@ -1315,6 +1331,10 @@ export type Database = {
       }
       market_release_expired: {
         Args: { target_purchase: string }
+        Returns: undefined
+      }
+      pardon_missed_ratings: {
+        Args: { is_pardoned?: boolean; target_match: string; target_member: string }
         Returns: undefined
       }
       organizer_confirm_goals: {

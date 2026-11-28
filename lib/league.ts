@@ -20,6 +20,7 @@ import {
   type RoundRewards,
 } from "@/lib/progression";
 import { computeRoundCard } from "@/lib/ovr";
+import { getRoundPenalty } from "@/lib/round-rules";
 import { THREE_STAT_RATINGS_FROM } from "@/lib/rating-stats";
 import { computeRankingPoints, computeRoundRanking, type RoundRankingEntry } from "@/lib/ranking-points";
 import { computeGoalTotals } from "@/lib/goal-ranking";
@@ -107,7 +108,7 @@ export async function getLeague(nextPath = "/") {
       membersWithProfiles,
       supabase
         .from("matches")
-        .select("id, round, played_on, status, match_attendance(member_id)")
+        .select("id, round, played_on, status, match_attendance(member_id, missed_ratings)")
         .eq("group_id", membership.groupId)
         .order("round"),
       getGroupEvaluations(membership.groupId),
@@ -140,6 +141,7 @@ export async function getLeague(nextPath = "/") {
     date: match.played_on,
     status: match.status,
     presentPlayerIds: match.match_attendance.map((attendance) => attendance.member_id),
+    missedRatingIds: match.match_attendance.filter((attendance) => attendance.missed_ratings).map((attendance) => attendance.member_id),
   }));
   const matchById = new Map(matches.map((match) => [match.id, match]));
 
@@ -238,7 +240,7 @@ export async function getLeague(nextPath = "/") {
       // Apelido e foto atuais; posição, OVR e atributos congelados no prêmio, ou a carta da rodada (abaixo).
       const isGoalkeeperCard = award.position === "GOL";
       const roundCard = usesRoundCard(award.kind, match.date)
-        ? computeRoundCard(roundEvaluations.get(ratedKey(award.match_id, award.member_id)) ?? [])
+        ? computeRoundCard(roundEvaluations.get(ratedKey(award.match_id, award.member_id)) ?? [], 0, getRoundPenalty(match, award.member_id))
         : null;
       const roundAttributes =
         roundCard && roundCard.ovr !== null && GOALKEEPER_ATTRIBUTES.some((key) => key in roundCard.attributes) === isGoalkeeperCard

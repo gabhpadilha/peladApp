@@ -71,8 +71,8 @@ export async function getRoster(): Promise<Roster> {
     );
   if (profilesError) throw profilesError;
   const profileByUser = new Map(profiles.map((profile) => [profile.id, profile]));
-  const { goals: confirmedGoals, roundOrder } = await getConfirmedGoalsByMember(membership.groupId);
-  const ovrByMember = getOvrByMember(evaluations, roundOrder, confirmedGoals);
+  const { goals: confirmedGoals, roundOrder, penalties } = await getConfirmedGoalsByMember(membership.groupId);
+  const ovrByMember = getOvrByMember(evaluations, roundOrder, confirmedGoals, penalties);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "";
 
   return {

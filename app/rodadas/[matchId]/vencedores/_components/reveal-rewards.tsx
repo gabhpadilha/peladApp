@@ -125,6 +125,20 @@ export function RevealRewards({ round, rewards, onDone }: RevealRewardsProps) {
         )}
 
         <div className={cn("flex flex-col gap-4", showFusion && "fusion-after")}>
+          {rewards.penalty > 0 && (
+            <p
+              role="status"
+              className="flex animate-[reveal-pop_0.45s_ease-out_0.2s_both] items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm"
+            >
+              <span className="font-display text-3xl leading-none font-extrabold text-destructive tabular-nums">−{rewards.penalty}</span>
+              <span>
+                <strong className="block">Não participou da votação</strong>
+                <span className="text-muted-foreground">
+                  Você não enviou as notas dessa rodada, então sua nota da rodada levou −{rewards.penalty}. Na próxima, vote antes de o organizador fechar.
+                </span>
+              </span>
+            </p>
+          )}
           {showFusion && (
             <p className="text-center text-sm text-muted-foreground">
               Sua nota na rodada <span className="font-semibold text-foreground">{score === null ? "–" : formatRoundScore(score / 10)}</span> ·{" "}

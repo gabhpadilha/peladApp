@@ -3,6 +3,7 @@ import { ClipboardListIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatWeekdayDate } from "@/lib/format-date";
 import type { PendingEvaluation } from "@/lib/players";
+import { MISSED_RATINGS_PENALTY } from "@/lib/round-rules";
 
 type PendingEvaluationsBannerProps = {
   pending: PendingEvaluation[];
@@ -30,6 +31,7 @@ export function PendingEvaluationsBanner({ pending }: PendingEvaluationsBannerPr
           Rodada {next.match.round} · {formatWeekdayDate(next.match.date)} ·{" "}
           {next.playersToRate} jogadores para avaliar
         </p>
+        <p className="text-xs text-muted-foreground">Quem não votar até a rodada fechar leva −{MISSED_RATINGS_PENALTY} na nota da rodada.</p>
       </div>
       <Button asChild size="lg">
         <Link href={`/rodadas/${next.match.id}`}>Avaliar</Link>

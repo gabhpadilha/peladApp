@@ -82,8 +82,8 @@ export async function getRoundsOverview(): Promise<RoundsOverview> {
   const submittedByMatch = new Map(
     submissionsResult.data.map((row) => [row.match_id, Number(row.submitted)]),
   );
-  const { goals: confirmedGoals, roundOrder } = await getConfirmedGoalsByMember(membership.groupId);
-  const ovrByMember = getOvrByMember(evaluations, roundOrder, confirmedGoals);
+  const { goals: confirmedGoals, roundOrder, penalties } = await getConfirmedGoalsByMember(membership.groupId);
+  const ovrByMember = getOvrByMember(evaluations, roundOrder, confirmedGoals, penalties);
   const kindOrder: readonly AwardKind[] = AWARD_KINDS;
   const awardsByMatch = new Map<string, typeof awards>();
   for (const award of awards) {

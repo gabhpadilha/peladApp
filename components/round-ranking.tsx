@@ -59,6 +59,7 @@ function RankingRow({
         <span className="flex shrink-0 flex-col items-end font-display leading-none font-extrabold tabular-nums">
           <span className="text-xs font-semibold text-muted-foreground uppercase">nota</span>
           <span className="text-2xl">{entry.score === null ? "–" : formatRoundScore(entry.score / 10)}</span>
+          {entry.penalty > 0 && <span className="text-xs font-semibold text-destructive">−{entry.penalty} sem votar</span>}
         </span>
         <ChevronDownIcon aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
       </button>
@@ -67,8 +68,16 @@ function RankingRow({
           <p className="text-xs text-muted-foreground">Pontos que essa rodada soma no ranking do mês:</p>
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Nota da rodada</dt>
-            <dd className="font-semibold tabular-nums">{entry.score === null ? "sem notas" : `+${Math.round(entry.score)}`}</dd>
+            <dd className="font-semibold tabular-nums">
+              {entry.score === null ? "sem notas" : `+${Math.round(entry.score + entry.penalty)}`}
+            </dd>
           </div>
+          {entry.penalty > 0 && (
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Não enviou as notas</dt>
+              <dd className="font-semibold text-destructive tabular-nums">−{entry.penalty}</dd>
+            </div>
+          )}
           {entry.awards.map((award) => (
             <div key={award.kind} className="flex justify-between">
               <dt className="text-muted-foreground">{AWARD_LABELS[award.kind].title}</dt>

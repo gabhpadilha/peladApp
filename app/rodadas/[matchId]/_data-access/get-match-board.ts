@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getLeague } from "@/lib/league";
 import { getRoundGoalsState, type MatchGoal, type RoundGoalsState } from "@/lib/match-goals";
 import { computeRoundOvr } from "@/lib/ovr";
+import { getRoundPenalty } from "@/lib/round-rules";
 import { getRoundRole, getRoundSlotPosition, type PlayerRole, type PlaysInGoal } from "@/lib/round-position";
 import { createClient } from "@/lib/supabase/server";
 import { teamName } from "@/lib/teams";
@@ -68,6 +69,11 @@ export type MatchBoard = {
   memberId: string;
   /** O logado jogou a rodada. */
   isPresent: boolean;
+  /**
+   * Organizador, rodada aberta: quem ainda não enviou as notas de todos (só quem, nunca as notas) e se já foi perdoado.
+   * Quem não enviar até fechar leva -2 na nota da rodada (`MISSED_RATINGS_PENALTY`). Vazio para os outros.
+   */
+  missingRaters: { id: string; nickname: string; pardoned: boolean }[];
 };
 
 /** Mesa tática de uma rodada: os dois times com titulares e reservas. `null` se não existir na pelada. */
@@ -84,7 +90,12 @@ export async function getMatchBoard(matchId: string): Promise<MatchBoard | null>
   ]);
   const match = league.matches.find((candidate) => candidate.id === matchId);
   if (!match) return null;
-  const goals = await getRoundGoalsState(league.membership.groupId, matchId, match.presentPlayerIds, league.currentMemberId);
+  const isOrganizer = league.membership.role === "organizer";
+  const [goals, missingResult] = await Promise.all([
+    getRoundGoalsState(league.membership.groupId, matchId, match.presentPlayerIds, league.currentMemberId),
+    isOrganizer && match.status === "open" ? supabase.rpc("get_missing_raters", { target_match: matchId }) : null,
+  ]);
+  if (missingResult?.error) throw missingResult.error;
 
   const { data: attendance, error } = attendanceResult;
   if (error) throw error;
@@ -104,7 +115,7 @@ export async function getMatchBoard(matchId: string): Promise<MatchBoard | null>
     }
   }
   const scoreByPlayer = new Map(
-    [...receivedByPlayer].map(([playerId, received]) => [playerId, computeRoundOvr(received, league.confirmedGoals.get(`${matchId}:${playerId}`) ?? 0)]),
+    [...receivedByPlayer].map(([playerId, received]) => [playerId, computeRoundOvr(received, league.confirmedGoals.get(`${matchId}:${playerId}`) ?? 0, getRoundPenalty(match, playerId))]),
   );
 
   const onBoard: BoardPlayer[] = attendance.flatMap((row) => {
@@ -167,5 +178,12 @@ export async function getMatchBoard(matchId: string): Promise<MatchBoard | null>
     goals,
     memberId: league.currentMemberId,
     isPresent,
+    missingRaters: (missingResult?.data ?? [])
+      .filter((row) => row.member_id !== league.currentMemberId)
+      .flatMap((row) => {
+        const player = playerById.get(row.member_id);
+        return player ? [{ id: row.member_id, nickname: player.nickname, pardoned: row.pardoned }] : [];
+      })
+      .toSorted((a, b) => a.nickname.localeCompare(b.nickname, "pt-BR")),
   };
 }

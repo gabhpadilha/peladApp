@@ -1,3 +1,4 @@
+import { getRoundPenalty } from "@/lib/round-rules";
 import { computeCareerCard, computeRoundCard, computeRoundOvr, getRoundScore, type CareerCard, type RoundCard } from "@/lib/ovr";
 import { getClosedMatches } from "@/lib/players";
 import { AWARD_LABELS, type AwardKind } from "@/types/award";
@@ -179,6 +180,7 @@ function* walkRounds({ playerId, matches, evaluations, awards, submissions, conf
   // OVR de carreira (média dos OVRs das últimas 5 rodadas + bônus de gols delas), acumulado rodada a rodada.
   const ovrEvaluations: Evaluation[] = [];
   const goalsByMatch = new Map<string, number>();
+  const penaltyByMatch = new Map<string, number>();
   const roundOrder = new Map<string, number>();
   const evaluationsByMatch = indexByPlayerAndMatch(evaluations, evaluationIndexes, (evaluation) => evaluation).get(playerId);
   const awardsByMatch = indexByPlayerAndMatch(awards, awardIndexes, (award) => ({
@@ -195,7 +197,9 @@ function* walkRounds({ playerId, matches, evaluations, awards, submissions, conf
     }
     roundOrder.set(match.id, match.round);
     goalsByMatch.set(match.id, confirmedGoals.get(submissionKey(match.id, playerId)) ?? 0);
-    const careerCard = computeCareerCard(ovrEvaluations, roundOrder, goalsByMatch);
+    const penalty = getRoundPenalty(match, playerId);
+    if (penalty > 0) penaltyByMatch.set(match.id, penalty);
+    const careerCard = computeCareerCard(ovrEvaluations, roundOrder, goalsByMatch, penaltyByMatch);
     const ovr = careerCard.ovr;
     const gains: RoundGain[] = [];
     const isLegacyRound = match.date < AWARD_XP_CUTOFF;
@@ -260,8 +264,9 @@ function* walkRounds({ playerId, matches, evaluations, awards, submissions, conf
     previousCard = careerCard;
     yield { match, gains, ovrBefore, ovrAfter: ovr, careerBefore, careerAfter: careerCard, received,
       // Nota que o jogador vê (a mesma do histórico, com os gols da rodada); XP e moedas usam `getRoundScore` acima.
-      score: computeRoundOvr(received, confirmedGoals.get(submissionKey(match.id, playerId)) ?? 0),
+      score: computeRoundOvr(received, confirmedGoals.get(submissionKey(match.id, playerId)) ?? 0, penalty),
       ratings: received.length,
+      penalty,
     };
   }
 }
@@ -299,6 +304,8 @@ export type RoundRewards = {
   /** OVR antes e depois da rodada (0–99); `null` enquanto não tinha notas. */
   ovrBefore: number | null;
   ovrAfter: number | null;
+  /** Desconto na nota da rodada por não ter enviado as notas (`MISSED_RATINGS_PENALTY`; 0 sem punição). */
+  penalty: number;
   /** A "fusão" da tela: sua carta antes, a carta da rodada (com os gols) e a carta depois; `null` sem notas na posição. */
   fusion: RoundFusion | null;
 };
@@ -320,12 +327,13 @@ function buildFusion(
   before: CareerCard | null,
   after: CareerCard,
   goals: number,
+  penalty: number,
 ): RoundFusion | null {
   // Só as notas na posição do cadastro entram na carta (quem jogou fora da posição não tem fusão).
   const onPosition = received.filter(isOvrEvaluation);
-  const round = computeRoundCard(onPosition, goals);
+  const round = computeRoundCard(onPosition, goals, penalty);
   if (!round || after.ovr === null) return null;
-  const roundWithoutGoals = goals > 0 ? computeRoundCard(onPosition, 0) : null;
+  const roundWithoutGoals = goals > 0 ? computeRoundCard(onPosition, 0, penalty) : null;
   const attackBonus = roundWithoutGoals ? Math.max(0, (round.attributes.chu ?? 0) - (roundWithoutGoals.attributes.chu ?? 0)) : 0;
   return { before, round, roundWithoutGoals, after, goals, attackBonus };
 }
@@ -333,7 +341,7 @@ function buildFusion(
 /** O que uma rodada fechada deu ao jogador; `null` se ela não deu nada (ou não está fechada). */
 export function computeRoundRewards(input: ProgressionInput & { matchId: string }): RoundRewards | null {
   let xpBefore = 0;
-  for (const { match, gains, ovrBefore, ovrAfter, score, ratings, careerBefore, careerAfter, received } of walkRounds(input)) {
+  for (const { match, gains, ovrBefore, ovrAfter, score, ratings, penalty, careerBefore, careerAfter, received } of walkRounds(input)) {
     const round = sumGains(gains);
     if (match.id !== input.matchId) {
       xpBefore += round.xp;
@@ -354,7 +362,8 @@ export function computeRoundRewards(input: ProgressionInput & { matchId: string 
       ratings,
       ovrBefore,
       ovrAfter,
-      fusion: buildFusion(received, careerBefore, careerAfter, input.confirmedGoals.get(submissionKey(match.id, input.playerId)) ?? 0),
+      penalty,
+      fusion: buildFusion(received, careerBefore, careerAfter, input.confirmedGoals.get(submissionKey(match.id, input.playerId)) ?? 0, penalty),
     };
   }
   return null;

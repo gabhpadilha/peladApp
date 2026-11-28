@@ -1,4 +1,5 @@
 import { computeCareerCard, computeRoundOvr } from "@/lib/ovr";
+import { getPenaltyByMatch, getRoundPenalty } from "@/lib/round-rules";
 import { isOvrEvaluation, type Evaluation, type Match } from "@/types/match";
 import {
   GOALKEEPER_ATTRIBUTES,
@@ -50,8 +51,9 @@ function buildPlayer(
   evaluations: readonly Evaluation[],
   roundOrder: ReadonlyMap<string, number>,
   goalsByMatch: ReadonlyMap<string, number>,
+  penaltyByMatch: ReadonlyMap<string, number>,
 ): Player {
-  const { ovr, attributes } = computeCareerCard(evaluations, roundOrder, goalsByMatch);
+  const { ovr, attributes } = computeCareerCard(evaluations, roundOrder, goalsByMatch, penaltyByMatch);
   if (profile.role === "goalkeeper") {
     return { ...profile, ovr, attributes: pickAttributes(attributes, GOALKEEPER_ATTRIBUTES) };
   }
@@ -95,9 +97,16 @@ export function buildPlayers(
   }
   const roundOrder = new Map(getClosedMatches(matches).map((match) => [match.id, match.round]));
   const noGoals = new Map<string, number>();
+  const countedMatches = matches.filter((match) => countedMatchIds.has(match.id));
 
   return profiles.map((profile) =>
-    buildPlayer(profile, receivedByPlayer.get(profile.id) ?? [], roundOrder, goalsByPlayer.get(profile.id) ?? noGoals),
+    buildPlayer(
+      profile,
+      receivedByPlayer.get(profile.id) ?? [],
+      roundOrder,
+      goalsByPlayer.get(profile.id) ?? noGoals,
+      getPenaltyByMatch(countedMatches, profile.id),
+    ),
   );
 }
 
@@ -129,7 +138,7 @@ export function getMatchPerformances(
       match,
       wasPresent: match.presentPlayerIds.includes(playerId),
       // Mesma régua em todas as rodadas (OVR da rodada + gols dela), inclusive as de antes de 2/11: só exibição; XP e moedas seguem `getRoundScore`.
-      score: computeRoundOvr(received, confirmedGoals.get(`${match.id}:${playerId}`) ?? 0),
+      score: computeRoundOvr(received, confirmedGoals.get(`${match.id}:${playerId}`) ?? 0, getRoundPenalty(match, playerId)),
       evaluationCount: received.length,
       offPosition: received.some((evaluation) => evaluation.offPosition),
     };

@@ -46,6 +46,8 @@ export function getOvrByMember(
   evaluations: readonly Evaluation[],
   roundOrder: ReadonlyMap<string, number>,
   confirmedGoals: ReadonlyMap<string, number> = new Map(),
+  /** Desconto por `matchId:memberId` de quem não enviou as notas (`MISSED_RATINGS_PENALTY`). */
+  penalties: ReadonlyMap<string, number> = new Map(),
 ): Map<string, number | null> {
   // Map.groupBy só existe a partir do Node 21; o projeto roda no 20.
   const byPlayer = new Map<string, Evaluation[]>();
@@ -58,11 +60,14 @@ export function getOvrByMember(
   return new Map(
     [...byPlayer].map(([playerId, received]) => {
       const goalsByMatch = new Map<string, number>();
+      const penaltyByMatch = new Map<string, number>();
       for (const evaluation of received) {
         const goals = confirmedGoals.get(`${evaluation.matchId}:${playerId}`);
         if (goals) goalsByMatch.set(evaluation.matchId, goals);
+        const penalty = penalties.get(`${evaluation.matchId}:${playerId}`);
+        if (penalty) penaltyByMatch.set(evaluation.matchId, penalty);
       }
-      return [playerId, computeCareerCard(received, roundOrder, goalsByMatch).ovr];
+      return [playerId, computeCareerCard(received, roundOrder, goalsByMatch, penaltyByMatch).ovr];
     }),
   );
 }

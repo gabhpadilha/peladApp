@@ -30,6 +30,7 @@ import {
 } from "../_schemas/evaluation-schema";
 import { RatingSliders } from "@/components/rating-sliders";
 import { usesThreeStats } from "@/lib/rating-stats";
+import { MISSED_RATINGS_PENALTY } from "@/lib/round-rules";
 import { GoalConfirmInline } from "./goal-confirm-inline";
 import { VoteStep } from "./vote-step";
 
@@ -226,6 +227,7 @@ export function RatingWizard({ match, targets, needsGoals, goalsToCheck }: Ratin
             <div>
               <h1 className="font-display text-3xl font-bold uppercase">Quantos gols você fez?</h1>
               <p className="mt-1 text-sm text-muted-foreground">Os seus gols vão junto com as notas. Em seguida, as notas dos colegas.</p>
+              <p className="mt-2 text-xs text-muted-foreground">Quem não votar até a rodada fechar leva −{MISSED_RATINGS_PENALTY} na nota da rodada.</p>
             </div>
             <GoalStepper value={myGoals} onChange={setMyGoals} label="Seus gols na rodada" />
             <p className="text-sm text-muted-foreground">Não fez gol? Deixe no 0 e siga.</p>
