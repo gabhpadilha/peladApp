@@ -17,6 +17,7 @@ import { isPlatformAdmin } from "@/lib/platform-admin";
 import { Button } from "@/components/ui/button";
 import { POSITION_LABELS } from "@/types/player";
 import { AccountDisclosure } from "./_components/account-disclosure";
+import { PushCard } from "./_components/push-card";
 import { MyCards } from "./_components/my-cards";
 import { OwnPhotoCard } from "./_components/own-photo-card";
 import { OwnProfileCard } from "./_components/own-profile-card";
@@ -146,6 +147,8 @@ async function MeContent() {
             <ChevronRightIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
           </Link>
         )}
+
+        <PushCard />
 
         <section className="flex items-start gap-3 rounded-xl border bg-card p-4">
           <GlobeIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />

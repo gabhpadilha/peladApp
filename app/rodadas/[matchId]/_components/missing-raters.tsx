@@ -2,10 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { UserRoundXIcon } from "lucide-react";
+import { BellRingIcon, UserRoundXIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MISSED_RATINGS_PENALTY } from "@/lib/round-rules";
 import { pardonMissedRatings } from "../_actions/pardon-missed-ratings";
+import { remindMissingRaters } from "../_actions/remind-missing-raters";
 import type { MatchBoard } from "../_data-access/get-match-board";
 
 /**
@@ -17,8 +18,19 @@ export function MissingRaters({ board }: { board: MatchBoard }) {
   const [error, setError] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+  const [reminded, setReminded] = useState<number | null>(null);
+  const [isReminding, startRemind] = useTransition();
   if (board.match.status !== "open" || board.missingRaters.length === 0) return null;
   const waiting = board.missingRaters.filter((rater) => !rater.pardoned).length;
+
+  function handleRemind() {
+    setError(null);
+    startRemind(async () => {
+      const result = await remindMissingRaters(board.match.id);
+      if (!result.success) setError(result.message);
+      else setReminded(result.sent);
+    });
+  }
 
   function handlePardon(memberId: string, pardoned: boolean) {
     setError(null);
@@ -68,6 +80,19 @@ export function MissingRaters({ board }: { board: MatchBoard }) {
           </li>
         ))}
       </ul>
+      <div className="flex flex-col gap-1 border-t px-3 py-3">
+        <Button variant="secondary" className="h-11" disabled={isReminding || reminded !== null || waiting === 0} onClick={handleRemind}>
+          <BellRingIcon aria-hidden />
+          {isReminding ? "Mandando…" : reminded !== null ? "Lembrete enviado" : "Lembrar quem falta"}
+        </Button>
+        {reminded !== null && (
+          <p className="text-xs text-muted-foreground">
+            {reminded === 0
+              ? "Ninguém da lista ativou as notificações ainda. Mande um toque no grupo."
+              : `Chegou em ${reminded === 1 ? "1 aparelho" : `${reminded} aparelhos`}. Quem não ativou as notificações não recebe.`}
+          </p>
+        )}
+      </div>
       <p className="border-t px-3 py-2 text-xs text-muted-foreground">
         Perdoe só quem tem um motivo justo (ex.: ficou sem celular). Quem enviar as notas sai da lista sozinho.
       </p>

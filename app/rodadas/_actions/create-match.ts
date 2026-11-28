@@ -1,5 +1,9 @@
 "use server";
 
+import { after } from "next/server";
+import { sendPushToMembers } from "@/lib/push";
+import { MISSED_RATINGS_PENALTY } from "@/lib/round-rules";
+
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActiveMembership } from "@/lib/session";
@@ -46,6 +50,16 @@ export async function createMatch(input: NewMatchInput): Promise<CreateMatchResu
   }
 
   const { data: match } = await supabase.from("matches").select("round").eq("id", matchId).single();
+  // Notificação para quem foi escalado (menos quem criou), depois da resposta: não atrasa a tela.
+  const round = match?.round ?? 0;
+  const notify = players.map((player) => player.memberId).filter((memberId) => memberId !== membership.memberId);
+  after(() =>
+    sendPushToMembers(notify, {
+      title: `Rodada ${round} aberta`,
+      body: `Informe seus gols e dê as notas. Quem não votar até fechar leva −${MISSED_RATINGS_PENALTY} na nota.`,
+      url: `/avaliar/${matchId}`,
+    }),
+  );
   revalidatePath("/rodadas");
   return { success: true, round: match?.round ?? 0, matchId };
 }

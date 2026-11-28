@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { sendPushToMembers } from "@/lib/push";
 import { z } from "zod";
 import { saveShowcase } from "@/lib/community-showcase";
 import { getLeague } from "@/lib/league";
@@ -34,7 +36,7 @@ export async function closeMatch(matchId: string): Promise<CloseMatchResult> {
   const supabase = await createClient();
   const { data: match } = await supabase
     .from("matches")
-    .select("played_on, status")
+    .select("played_on, status, round, match_attendance(member_id)")
     .eq("id", parsedMatchId.data)
     .eq("group_id", membership.groupId)
     .maybeSingle();
@@ -64,6 +66,14 @@ export async function closeMatch(matchId: string): Promise<CloseMatchResult> {
   } catch (showcaseError) {
     console.error("closeMatch: recorte da comunidade", showcaseError);
   }
+
+  // Notificação para quem jogou: o pacote e os vencedores já estão esperando.
+  after(() =>
+    sendPushToMembers(
+      match.match_attendance.map((attendance) => attendance.member_id),
+      { title: `Rodada ${match.round} fechada`, body: "Abra o pacote e veja os vencedores da rodada.", url: `/rodadas/${parsedMatchId.data}/vencedores` },
+    ),
+  );
 
   revalidatePath("/", "layout");
   return { success: true, awardCount: awardCount ?? 0 };
