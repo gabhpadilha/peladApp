@@ -14,7 +14,8 @@ import { SAMPLE_PLAYER } from "@/lib/sample-player";
 import type { AwardKind } from "@/types/award";
 import type { CardSkinKey } from "@/types/card-skin";
 import type { PackTier } from "@/lib/packs";
-import { ArrowRight, Check, Coins, Images, MessageCircle, Share2, Star, Store, Trophy, Users } from "lucide-react";
+import { ArrowRight, Check, Coins, Images, MessageCircle, Play, Share2, Star, Store, Trophy, Users } from "lucide-react";
+import { PatchVideoButton } from "@/components/patch-video-modal";
 import type { ReactNode } from "react";
 
 const EXAMPLE = { ...SAMPLE_PLAYER, nickname: "Seu apelido", fullName: "Cancha Club" };
@@ -86,6 +87,9 @@ function Bullet({ icon: Icon, children }: { icon: typeof Check; children: ReactN
 /** Preço do plano da pelada (decisão do dono do app em 2026-11-28: por pelada, não por jogador). */
 const PLAN_PRICE = "R$ 59,90";
 const PLAN_SPLIT_PLAYERS = 15;
+/** Vídeo manifesto (quadros renderizados das telas do app, 720 × 1280) e a capa dele. */
+const MANIFESTO_VIDEO = "/apresentacao/manifesto.mp4";
+const MANIFESTO_POSTER = "/apresentacao/manifesto-poster.jpg";
 const WHATSAPP_MESSAGE = "Oi! Vi o Cancha Club e quero na minha pelada.";
 
 /** Link do WhatsApp comercial (número em `NEXT_PUBLIC_WHATSAPP`, só dígitos com o 55); sem ele, o e-mail de contato. */
@@ -118,14 +122,23 @@ export function Landing({ contactEmail }: { contactEmail: string }) {
             Depois do jogo, a galera dá nota para os colegas. As notas viram o OVR da carta de cada um, e toda rodada fecha com
             premiação, pacotes de skins e ranking.
           </p>
-          {/* Lugar do vídeo de apresentação quando ele existir. */}
-          <div className="w-full overflow-hidden rounded-2xl border bg-card">
-            <div className="flex aspect-video items-center justify-center gap-2 bg-[radial-gradient(circle_at_50%_40%,oklch(0.3_0.08_135),transparent_70%)] px-6">
-              <ShowcaseCard skin="diluvio" className="w-[26%] -rotate-6 opacity-80" />
-              <ShowcaseCard award={{ kind: "craque", theme: "temporal" }} className="z-10 w-[30%]" />
-              <ShowcaseCard skin="lenda" className="w-[26%] rotate-6 opacity-80" />
-            </div>
-          </div>
+          {/* Vídeo manifesto (2026-11-29, aprovado pelo dono do app): o porquê do app, em 55 s. */}
+          <PatchVideoButton
+            src={MANIFESTO_VIDEO}
+            poster={MANIFESTO_POSTER}
+            title="Cancha Club em 1 minuto"
+            description="Vídeo de apresentação do Cancha Club."
+            className="group relative w-56 overflow-hidden rounded-2xl border bg-card shadow-lg"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- capa estática do vídeo, já no tamanho certo */}
+            <img src={MANIFESTO_POSTER} alt="" width={720} height={1280} className="aspect-[9/16] w-full object-cover" />
+            <span className="absolute inset-x-0 bottom-[14%] flex justify-center">
+              <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform group-hover:scale-105">
+                <Play className="ml-1 size-7 fill-current" />
+              </span>
+            </span>
+            <span className="absolute bottom-2 right-2 rounded bg-black/70 px-2 py-0.5 text-xs">Assista · 55 s</span>
+          </PatchVideoButton>
           <div className="grid w-full gap-3">
             <Button className="h-12 text-base" asChild>
               <a href="#plano">Quero na minha pelada</a>
