@@ -203,7 +203,7 @@ export function Landing({ contactEmail }: { contactEmail: string }) {
             </li>
           </ul>
           <ul className="flex flex-col gap-2">
-            <Bullet icon={Images}>A revelação dos vencedores é uma noite de premiação animada, como a abertura de pacote do FIFA.</Bullet>
+            <Bullet icon={Images}>A revelação dos vencedores é uma noite de premiação animada, com palco, holofote e cortina.</Bullet>
             <Bullet icon={Share2}>Dá para compartilhar a carta nos stories do Instagram.</Bullet>
           </ul>
         </Section>
