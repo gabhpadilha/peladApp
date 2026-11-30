@@ -16,7 +16,11 @@ O primeiro post do perfil do Cancha Club, publicado pelo dono do app no fim de s
 
 ## O que ele ensinou (revisão de 2026-11-30)
 
-- **Acento em título colado:** no slide 4, o til de "DÃO" encosta no S de "OS" da linha de cima. A entrelinha de 0,88 só serve para título sem acento na segunda linha em diante.
+- **Acento em título colado:** no slide 4, o til de "DÃO" encosta no S de "OS" da linha de cima. O guia passou a entrelinha do título para 1,05.
 - **Texto da carta:** no slide 3, "NIVEL" saiu sem acento (no slide 6 está "NÍVEL").
 - **Nomes dos prêmios:** o slide 5 diz "Gol mais bonito" e "Artilheiro", mas as cartas mostram "Gol da Rodada" e "Goleador da Rodada", os nomes do app.
 - **Preço:** "a partir de R$ 59,90" sugere outros planos; hoje só existe um.
+
+## Versão refeita no kit (2026-11-30)
+
+Em `render/`: os mesmos 9 slides montados com o kit de slides (`app/auth/marca/_posts/primeiro-carrossel.tsx`), como teste dos templates, já com as correções acima (entrelinha 1,05, "Gol da Rodada" e "Goleador", preço sem "a partir de"; o "NÍVEL" sai certo da própria carta). Não é para repostar: serve de modelo para os próximos.

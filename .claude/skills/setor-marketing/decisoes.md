@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-11-30 · Kit de slides em código
+Pedido do dono: templates para os próximos carrosséis saírem sempre iguais. Feito o kit (`app/auth/marca/`, rota só de desenvolvimento) e o exportador (`scripts/marca/render.mjs`, Playwright, 2160 × 2700). Teste: o primeiro carrossel refeito no kit (`docs/marca/posts/2026-11-primeiro-carrossel/render/`). No teste, a entrelinha 0,95 ainda deixava o til de "DÃO" encostar no "OS": o guia passou para 1,05. Como usar: guia, seção "Produção".
+
 ### 2026-11-30 · Carrossel no formato centralizado do primeiro post
 O dono mandou o primeiro carrossel que postou (9 slides, guardado em `docs/marca/posts/2026-11-primeiro-carrossel/`) e escolheu **adotar o formato centralizado dele como padrão**, no lugar do alinhado à esquerda da prévia do guia: logo no centro em cima, tudo centralizado, brilho verde suave no fundo, botões em pílula contornada, sem contador nem endereço nos slides do meio. Motivo: é o que o público já viu, e trocar quebraria a consistência. Junto, entraram no guia as lições do post: entrelinha 0,95 em título com acento (o til de "DÃO" encostou no "OS"), conferir acentos que vêm das telas ("NÍVEL"), os nomes dos prêmios iguais aos das cartas e o preço sem "a partir de".
 

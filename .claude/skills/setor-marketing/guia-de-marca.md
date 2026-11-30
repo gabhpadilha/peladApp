@@ -58,7 +58,7 @@ Só duas, sempre: **Barlow Condensed** e **Geist**.
 | Rótulo | Geist SemiBold, caixa alta, espaçamento largo (0,3 em), em lima | 24 a 28 px |
 | Texto | Geist Regular, em cinza apoio, centralizado | 28 a 32 px, até 3 linhas |
 
-- **Entrelinha do título: 0,95 quando houver acento em maiúscula** (Ã, Ê, É, Í…) da segunda linha em diante; 0,88 só sem acento. No primeiro carrossel, o til de "DÃO" encostou no "OS" de cima.
+- **Entrelinha do título: 1,05.** O til e o circunflexo da Barlow Condensed são altos: no primeiro carrossel, o til de "DÃO" encostou no "OS" de cima, e com 0,95 ainda encostava (testado no kit).
 - Nunca outra fonte, nunca título em minúscula.
 - Confira os acentos também no que vem das telas do app ("NÍVEL", não "NIVEL").
 
@@ -100,7 +100,13 @@ Só duas, sempre: **Barlow Condensed** e **Geist**.
 - Emoji como enfeite de título, degradê roxo, fonte diferente das duas, foto de banco de imagem.
 - Mais de uma ideia por slide, ou slide com parágrafo longo.
 
-## Produção
+## Produção (kit de slides, 2026-11-30)
 
-- Templates em código em `scripts/marca/` (próximo passo), com os componentes reais do app (a carta de verdade), renderizados como os vídeos dos patch notes e do manifesto.
-- Posts publicados e imagens em `docs/marca/posts/AAAA-MM-DD-<tema>/`.
+Todo post novo sai do kit, nunca montado à mão, para sair sempre igual.
+
+- **Kit:** `app/auth/marca/_components/slide-kit.tsx` (`Slide`, `Eyebrow`, `Title` com `Hi` para a palavra em lima, `Body`, `Pill`, `BigMark`, `Gap`). Os objetos dos slides são os componentes reais do app (`CanchaCard`, `ShowcaseCard`, `PackCover`, ícones dos prêmios), com jogadores inventados.
+- **Post novo:** um arquivo em `app/auth/marca/_posts/<AAAA-MM-tema>.tsx` (modelo: `primeiro-carrossel.tsx`) e uma linha em `_posts/index.ts`. O `slug` é o nome da pasta em `docs/marca/posts/`.
+- **Ver:** `npm run dev` e abrir `/auth/marca` (só existe em desenvolvimento; em produção dá 404).
+- **Exportar:** `node scripts/marca/render.mjs <slug>` (ou com o endereço, se o servidor não estiver na 3000). Sai em `docs/marca/posts/<slug>/render/slide-N.jpg`, em 2160 × 2700 (story: 2160 × 3840). Cartas com animação saem paradas.
+- **Antes de mandar ao dono:** olhar todos os slides juntos (folha de contato) e conferir conteúdo que transborda (nada encosta no logo nem na borda de baixo) e acentos.
+- Cada post publicado fica em `docs/marca/posts/AAAA-MM-<tema>/` com um `README.md` (o que tem em cada slide e o que ele ensinou).

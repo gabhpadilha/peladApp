@@ -12,6 +12,7 @@ Como o Cancha Club se apresenta para fora e o padrão que todo material segue. E
 - `conhecimento.md`: marca e logo, nome, apresentação e vídeo manifesto, patch notes.
 - `referencias.md`: as referências de marca do dono ("padrão NBA").
 - **`guia-de-marca.md`: leia sempre antes de produzir qualquer material** (voz, logo, cores, fontes, grade do carrossel e do story, pilares, proibições). Imagens e vídeos de posts vão para `docs/marca/`; templates para `scripts/marca/`.
+- **Posts do Instagram:** sempre pelo kit de slides (`app/auth/marca/`, exportados por `scripts/marca/render.mjs`); passo a passo no guia, seção "Produção".
 - Código: `components/brand-logo.tsx`, `app/apresentacao/`, `lib/patch-notes.ts`, `public/apresentacao/`, `public/patch-notes/`.
 
 ## Arquivos deste setor
