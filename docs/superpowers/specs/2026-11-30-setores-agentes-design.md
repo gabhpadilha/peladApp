@@ -138,9 +138,11 @@ Cada fase termina com o pedido de aprovação e o "Faço push direto na main?", 
 - **Imagens e vídeos não ficam dentro das pastas de skill.** Ficam em `docs/marca/` (posts publicados, referências salvas) e em `docs/cartas/` (que já existe); a skill só aponta para eles.
 - Os templates de post ficam em `scripts/marca/`, renderizados com o Playwright como os vídeos.
 
-## Pergunta em aberto
+## Dados de clientes e de cobrança (decidido com o dono em 2026-11-30)
 
-- **Onde guardar os dados de clientes e de dinheiro** (quem paga, quanto, quando). No repositório ficam junto do código, com histórico no Git. Fora dele, ficam no Notion ou numa planilha. Depende da resposta do dono.
+- **Ficam no banco do próprio app, vistos e mexidos pelo `/admin`.** Nunca no repositório (dado pessoal no histórico do Git não sai mais, o que é ruim para a LGPD), nem no Notion ou numa planilha. Separados do app, eles saem de sincronia com quem tem acesso, e é aí que se cobra errado ou se deixa de liberar alguém.
+- O motivo do dono: "cobrar errado ou não liberar acesso é queimação de cara". Com a cobrança e o acesso no mesmo lugar, o painel mostra quem está em dia, quem vence e quem está atrasado, e suspender e reativar é o mesmo botão.
+- Isso é **um projeto à parte** (muda o app e o banco), com design próprio, na fase 4. Até lá, com poucos clientes, o contato e as observações continuam em `group_private` (que só a chave secreta lê). O setor Financeiro guarda só as regras (preço, vencimento, carência), nunca os dados de clientes.
 
 ## O que fica com quem implementa
 
