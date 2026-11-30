@@ -15,6 +15,10 @@ Como o Cancha Club se apresenta para fora e o padrão que todo material segue. E
 - **Posts do Instagram:** sempre pelo kit de slides (`app/auth/marca/`, exportados por `scripts/marca/render.mjs`); passo a passo no guia, seção "Produção".
 - Código: `components/brand-logo.tsx`, `app/apresentacao/`, `lib/patch-notes.ts`, `public/apresentacao/`, `public/patch-notes/`.
 
+## Subagente deste setor
+
+`pesquisa-marketing` (`.claude/agents/pesquisa-marketing.md`): chame para o trabalho pesado e isolado do setor; ele devolve o resultado e a Direção decide com o dono e registra aqui.
+
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.

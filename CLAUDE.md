@@ -35,7 +35,14 @@ O dono do app fala só com a conversa principal (a **Direção**). A Direção i
 **Regra da Direção:**
 - Antes de trabalhar num assunto, carregue a skill do setor (pedido que toca dois setores carrega os dois).
 - Decisão nova do dono vai para o `decisoes.md` do setor, com data e motivo; se ela muda algo do `conhecimento.md`, corrija lá também. **Não acrescente mais decisões neste arquivo**: aqui fica só o que vale para todo o projeto.
-- Subagentes em `.claude/agents/` (fase 6 do design) começam pelo `SKILL.md` do setor e nunca decidem o que é do dono.
+- Subagentes em `.claude/agents/` (desde 2026-11-30), só para trabalho pesado e isolado; começam pelo `SKILL.md` do setor, devolvem o resultado à Direção e nunca decidem o que é do dono, publicam, fazem push, aplicam migration ou gastam:
+
+| Subagente | Setor | Para quê |
+|---|---|---|
+| `pesquisa-servicos` | Serviços e fornecedores | comparar fornecedores e planos, com fontes e datas |
+| `auditoria-engenharia` | Engenharia | auditoria de segurança e desempenho (só lê) |
+| `pesquisa-marketing` | Marca e marketing | referências, concorrentes, pautas e roteiros de post |
+| `montagem-cartas` | Estúdio de cartas | montar carta ou skin das peças do Gemini e gerar prévias |
 
 ## 🛠️ Tech Stack
 - **Instalado:** Next.js 16.4.6 (App Router, Turbopack; versão fixa, sem `^`: a 16.4.0 tinha falhas críticas de segurança, atualizada em 2026-10-28; a 16.4.3 tinha 7 falhas moderadas de cache e imagem, atualizada para a 16.4.6 em 2026-11-28), React 19.3, TypeScript 5 (`strict`), Tailwind CSS 4, ESLint 9 (flat config), shadcn/ui (base Radix, preset `nova`, ícones Lucide; config em `components.json`), React Hook Form + Zod 4 + `@hookform/resolvers`, `modern-screenshot` (story das cartas especiais).

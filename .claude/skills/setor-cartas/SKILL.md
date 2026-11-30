@@ -15,6 +15,10 @@ O visual das cartas e dos pacotes e o calendário de lançamentos de skins. As r
 - **Evento futuro ou carta nova:** `docs/calendario-eventos.md` (fica onde está; leia e atualize).
 - Código: `components/cancha-card.tsx` (`ROUPAS`, `skinRoupa`, `awardRoupa`), `types/card-skin.ts` (`CARD_SKINS`), `lib/card-themes.ts`, `lib/shop-events.ts`. Artes em `public/cartas/` e `docs/cartas/`; scripts em `scripts/cartas/`, `scripts/blender/` e `docs/superpowers/specs/2026-10-28-cartas-assets/prototipos/`.
 
+## Subagente deste setor
+
+`montagem-cartas` (`.claude/agents/montagem-cartas.md`): chame para o trabalho pesado e isolado do setor; ele devolve o resultado e a Direção decide com o dono e registra aqui.
+
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.

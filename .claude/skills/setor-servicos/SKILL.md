@@ -14,6 +14,10 @@ Os fornecedores do Cancha Club: o que usamos, quanto custa, até onde vai o plan
 - E-mail de contato (ImprovMX): `setor-juridico/conhecimento.md`, parágrafo "Pedido de exclusão da própria conta".
 - Supabase e Vercel: `CLAUDE.md` (Tech Stack) e `setor-engenharia/`.
 
+## Subagente deste setor
+
+`pesquisa-servicos` (`.claude/agents/pesquisa-servicos.md`): chame para o trabalho pesado e isolado do setor; ele devolve o resultado e a Direção decide com o dono e registra aqui.
+
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.

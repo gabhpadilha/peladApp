@@ -13,6 +13,10 @@ O que está por baixo: banco, segurança, desempenho e infraestrutura do código
 - Relatório de auditoria: `docs/auditoria-seguranca-performance-2026-11-12.md`. Pesquisa de recorte: `docs/pesquisa-recorte-gratuito.md`.
 - Código: `lib/supabase/`, `lib/session.ts`, `lib/fetch-all.ts`, `proxy.ts`, `next.config.ts`, `supabase/migrations/`, `supabase/tests/`.
 
+## Subagente deste setor
+
+`auditoria-engenharia` (`.claude/agents/auditoria-engenharia.md`): chame para o trabalho pesado e isolado do setor; ele devolve o resultado e a Direção decide com o dono e registra aqui.
+
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.
