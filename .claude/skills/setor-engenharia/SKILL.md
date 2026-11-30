@@ -1,0 +1,38 @@
+---
+name: setor-engenharia
+description: Setor Engenharia do Cancha Club. Use para Supabase (clients, login por usuário, sessão, schema, RLS, migrations, advisors, scripts de teste, consultas ao banco), segurança, desempenho e auditorias, várias peladas no mesmo app e o painel /admin, Comunidade entre peladas, notificações push, PWA e service worker, recorte de fundo da foto (Hugging Face, remove.bg, MODNet, onnxruntime), editar e desativar jogador e deploy.
+---
+
+# Setor: Engenharia
+
+O que está por baixo: banco, segurança, desempenho e infraestrutura do código. Escolher e contratar serviços é do setor Serviços e fornecedores.
+
+## O que ler
+
+- `conhecimento.md`: as regras do Supabase, multi-pelada, Comunidade, auditoria e recorte.
+- Relatório de auditoria: `docs/auditoria-seguranca-performance-2026-11-12.md`. Pesquisa de recorte: `docs/pesquisa-recorte-gratuito.md`.
+- Código: `lib/supabase/`, `lib/session.ts`, `lib/fetch-all.ts`, `proxy.ts`, `next.config.ts`, `supabase/migrations/`, `supabase/tests/`.
+
+## Arquivos deste setor
+
+- `SKILL.md`: este arquivo.
+- `conhecimento.md`: regras e decisões até 2026-11-30, movidas palavra por palavra do `CLAUDE.md` e do `design-system.md`.
+- `decisoes.md`: decisões a partir de 2026-11-30, a mais nova em cima.
+- `recusados.md`: o que o dono testou e recusou.
+- `referencias.md`: referências do dono e o que aproveitar delas.
+
+## Regras de ouro
+
+- Banco de produção (migration, Storage, dados): dry-run e o ok do dono antes de aplicar.
+- Nunca imprimir nem pedir chaves; a chave secreta só em Server Actions, depois de checar quem chama.
+- Toda migration nova: `npm run db:types` (ou `types/database.ts` à mão, avisando) e teste em PGlite quando mexe em RLS.
+- Leitura que pode passar de 1000 linhas: `fetchAllRows` com ordem estável.
+- Nunca rodar nada no projeto `vitrine-guaratuba`.
+
+## Ao terminar um pedido deste setor
+
+- **Decisão nova do dono** (aprovou, pediu, mudou uma regra): registre em `decisoes.md`, a mais nova em cima, com a data, a decisão, o motivo nas palavras dele e o que mudou no código. Se ela muda algo do `conhecimento.md`, corrija lá também, para os dois não se contradizerem.
+- **O dono recusou algo:** anote em `recusados.md` o que foi, por que e o que ele preferiu.
+- **Referência nova que o dono mandou:** anote em `referencias.md` o link ou a descrição e o que aproveitar dela.
+- Não acrescente decisões no `CLAUDE.md` nem no `design-system.md`: lá fica só o que vale para todo o projeto.
+- Assunto de outro setor: carregue também a skill dele (veja o mapa no `CLAUDE.md`).

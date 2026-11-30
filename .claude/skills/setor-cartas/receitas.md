@@ -1,11 +1,8 @@
----
-name: cartas-cancha
-description: Criar, redesenhar ou ajustar o visual das cartas do Cancha Club (cartas especiais, premium da Loja, prêmios e eventos). Use quando o dono do app pedir uma carta nova, um redesign, um prompt para o Gemini, montar peças de arte (fundo, borda, render), animação de raios ou gotas, ou quando uma carta aparecer errada no celular. Cobre o fluxo de camadas, os scripts com sharp, a roupa em `components/cancha-card.tsx`, as regras do iPhone e o que o dono já aprovou ou recusou.
----
+# Receitas do Estúdio de cartas
 
-# Cartas do Cancha Club
+Antes chamava `cartas-cancha` (skill própria); virou parte do setor em 2026-11-30, sem mudar o texto, a não ser onde ele mandava ler ou atualizar arquivos que mudaram de lugar.
 
-Leia antes: `.claude/rules/design-system.md` (decisões por carta) e `components/cancha-card.tsx` (`Roupa`, `ROUPAS`, `skinRoupa`, `awardRoupa`). Scripts e fontes ficam em `docs/superpowers/specs/2026-10-28-cartas-assets/prototipos/`; as imagens prontas, em `public/cartas/fundos/`.
+Leia antes: `conhecimento.md` deste setor (decisões por carta) e `components/cancha-card.tsx` (`Roupa`, `ROUPAS`, `skinRoupa`, `awardRoupa`). Scripts e fontes ficam em `docs/superpowers/specs/2026-10-28-cartas-assets/prototipos/`; as imagens prontas, em `public/cartas/fundos/`.
 
 ## Quem decide
 O dono do app aprova tudo por prévia (print no tamanho do celular). **Sempre** mande uma prévia antes de commitar e espere o ok. Responda em pt-BR. Projeto sem custos: nada pago, e os créditos do Gemini dele acabam (2026-11-04), então prefira reaproveitar arte já gerada.
@@ -36,7 +33,7 @@ O dono do app aprova tudo por prévia (print no tamanho do celular). **Sempre** 
    - Se um elemento indesejado tem simetria (nuvem em um canto), refaça espelhando o outro lado e esmaeça a emenda.
 4. **Roupa** em `cancha-card.tsx`: `background`, `overflow`, `window` (`"inner"` = conteúdo até o fio de ouro; `"ring"` = até o tubo, com `windowRadius`), `artFrame`, `clean`, `statsInset` (sobe as estatísticas do rodapé), `overflowBolts`/`innerBolts` + `glow` (raios que acendem), `drops` (gotas em código). Cartas ganhas antes mantêm o desenho antigo pelo tema gravado (`MONTH_ROUPA_CRISTAL`): zere os campos novos nelas.
 5. **Prévia**: página temporária `app/auth/previa/<nome>/page.tsx` com `PlayerCard` e `SAMPLE_PLAYER` (nunca o rosto de quem está logado); copie `.env.local` do repo principal; `npx next dev -p 3111`; Playwright em `/home/gabriellinux/node_modules/playwright` (viewport 390 × 640, escala 2). Vídeo com `recordVideo`; confira o que anima com `document.getAnimations().length`.
-6. **Limpeza antes de commitar**: apague a rota de prévia, o `.env.local` copiado, vídeos e arquivos de versões descartadas; rode `rm -rf .next && npx next typegen`, `npm run type-check` e `npm run lint`; atualize `CLAUDE.md` e `design-system.md`; pergunte "Faço push direto na main?" e a versão. Commits em inglês, no imperativo.
+6. **Limpeza antes de commitar**: apague a rota de prévia, o `.env.local` copiado, vídeos e arquivos de versões descartadas; rode `rm -rf .next && npx next typegen`, `npm run type-check` e `npm run lint`; registre em `decisoes.md` deste setor (e corrija o `conhecimento.md` se mudou algo de lá); pergunte "Faço push direto na main?" e a versão. Commits em inglês, no imperativo.
 
 ## Regras do iPhone (o WebKit quebra isto)
 - Na carta: **sem `filter`, `mix-blend-mode`, `backdrop-filter`** nem máscara com a URL da foto. Brilho é traço do contorno ou degradê assado na imagem; sombra atrás da pessoa usa SVG, não `radial-gradient`.
@@ -79,4 +76,4 @@ Receita das cartas de evento e premium, na qualidade da Destino e das de Natal:
 2. **Montar com `prototipos/montar-carta.cjs`** (medir a caixa da carta nas duas imagens; `OPAQUE` para peças escuras; `holeRect` só se um enfeite invadir o conteúdo). Conteúdo por baixo da borda, relevo por cima (`artInset`, `windowInset`, `contentPad`); enfeites que cobrem os números: `statsLift`, `statsPadX`, `namePadX`. Um pouco de enfeite sob os números é aceito.
 3. **Referência sem copiar:** cor, material e símbolo genérico; nada de nome, logo, traje ou rosto de obra existente (a Loja de dezembro, "Destino", alude a um vilão de cinema só por runas, ferro, verde-esmeralda e um capuz).
 4. **Carta premium de prestígio pode ganhar peças flutuantes animadas** (`floaters`: runas, cacos, círculo arcano; peças do Gemini sobre preto, `prototipos/destino-runas.cjs`; só `transform`, somem em carta pequena, paradas com movimento reduzido). Aprovado pelo dono ("irado") na Destino.
-5. **Fluxo:** prévia no celular (e vídeo quando houver animação) antes de commitar; guardar a carta em `ROUPAS` fora de `CARD_SKINS` até o evento existir; documentar em `CLAUDE.md`, design-system e `docs/calendario-eventos.md`.
+5. **Fluxo:** prévia no celular (e vídeo quando houver animação) antes de commitar; guardar a carta em `ROUPAS` fora de `CARD_SKINS` até o evento existir; documentar em `decisoes.md` deste setor e em `docs/calendario-eventos.md`.
