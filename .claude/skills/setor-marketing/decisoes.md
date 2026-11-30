@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-11-30 · Carrossel no formato centralizado do primeiro post
+O dono mandou o primeiro carrossel que postou (9 slides, guardado em `docs/marca/posts/2026-11-primeiro-carrossel/`) e escolheu **adotar o formato centralizado dele como padrão**, no lugar do alinhado à esquerda da prévia do guia: logo no centro em cima, tudo centralizado, brilho verde suave no fundo, botões em pílula contornada, sem contador nem endereço nos slides do meio. Motivo: é o que o público já viu, e trocar quebraria a consistência. Junto, entraram no guia as lições do post: entrelinha 0,95 em título com acento (o til de "DÃO" encostou no "OS"), conferir acentos que vêm das telas ("NÍVEL"), os nomes dos prêmios iguais aos das cartas e o preço sem "a partir de".
+
 ### 2026-11-30 · Guia de marca aprovado como esqueleto
 O dono aprovou a prévia do guia de marca (https://claude.ai/artifact/RHpTUFj1QzDSybUdjahf2s): "tá bem montado o esqueleto; a partir disso dá pra gente ir crescendo, buscando novas referências, mas sempre mantendo esse esqueleto principal". Virou `guia-de-marca.md`. Referência nova entra em `referencias.md` e só muda o guia com o ok dele.
 

@@ -1,6 +1,6 @@
 # Guia de marca do Cancha Club
 
-Aprovado pelo dono do app em 2026-11-30 como o esqueleto da marca: daqui em diante entram referências novas, mas sempre dentro deste padrão. Prévia visual: https://claude.ai/artifact/RHpTUFj1QzDSybUdjahf2s
+Aprovado pelo dono do app em 2026-11-30 como o esqueleto da marca: daqui em diante entram referências novas, mas sempre dentro deste padrão. Prévia visual da voz, do logo e das cores: https://claude.ai/artifact/RHpTUFj1QzDSybUdjahf2s (os slides de exemplo dela, alinhados à esquerda, foram trocados pelo formato centralizado; veja a seção 6).
 
 Todo material que pessoas de fora vão ver (post, story, reels, vídeo, página) segue este guia. Mudou alguma regra? Registre em `decisoes.md` e corrija aqui.
 
@@ -53,27 +53,36 @@ Só duas, sempre: **Barlow Condensed** e **Geist**.
 
 | Papel | Fonte | Tamanho no post de 1080 px |
 |---|---|---|
-| Título | Barlow Condensed ExtraBold, caixa alta, entrelinha 0,88 | 140 px, até 3 linhas |
+| Título | Barlow Condensed ExtraBold, caixa alta, centralizado | 80 a 100 px (capa e fechamento até 120), até 3 linhas |
 | Número grande | Barlow Condensed ExtraBold, em lima | à vontade, um por slide |
-| Rótulo | Geist SemiBold, caixa alta, espaçamento 0,18 em, em lima | 30 px |
-| Texto | Geist Regular | 39 px, até 3 linhas |
+| Rótulo | Geist SemiBold, caixa alta, espaçamento largo (0,3 em), em lima | 24 a 28 px |
+| Texto | Geist Regular, em cinza apoio, centralizado | 28 a 32 px, até 3 linhas |
 
-Nunca outra fonte, nunca título em minúscula.
+- **Entrelinha do título: 0,95 quando houver acento em maiúscula** (Ã, Ê, É, Í…) da segunda linha em diante; 0,88 só sem acento. No primeiro carrossel, o til de "DÃO" encostou no "OS" de cima.
+- Nunca outra fonte, nunca título em minúscula.
+- Confira os acentos também no que vem das telas do app ("NÍVEL", não "NIVEL").
 
-## 6. Carrossel
+## 6. Carrossel (formato centralizado, adotado em 2026-11-30)
 
-- **1080 × 1350**, margem de **72 px** nos quatro lados.
-- **Fixos em todo slide:** em cima, o logo horizontal à esquerda e o contador ("2/6") à direita; embaixo, `canchaclub.com.br`.
-- **5 a 7 slides:** capa, de 3 a 5 de conteúdo, fechamento.
+**Referência visual: o primeiro carrossel postado**, em `docs/marca/posts/2026-11-primeiro-carrossel/`. Todo carrossel novo segue aquela composição.
+
+- **1080 × 1350** (exportar em 2160 × 2700, o dobro, para ficar nítido). Margem lateral de **54 a 72 px**.
+- **Tudo centralizado.** Em cima, o **logo horizontal no centro** (~50 px do topo), em todo slide. Sem contador e sem endereço nos slides do meio: o Instagram já mostra as bolinhas.
+- **Fundo:** gramado noturno com um **brilho verde suave no centro** (degradê radial de lima bem escuro, que some antes das bordas), igual em todos os slides.
+- **Ordem vertical de um slide de conteúdo:** rótulo numerado em lima ("1 · Sua carta") → título com uma palavra em lima → o objeto (carta real, tela do app, lista) → até 3 linhas de texto em cinza.
+- **5 a 9 slides:** capa, o problema (opcional), de 3 a 6 de conteúdo, fechamento.
 - **Tipos de slide:**
-  - **Capa:** rótulo + título grande embaixo, sem carta; "Arraste →" no rodapé.
-  - **Conteúdo com carta:** rótulo numerado ("1 · Sua carta"), título em cima, a carta real do app no meio.
-  - **Conteúdo com número:** rótulo, número gigante em lima, título e no máximo 3 linhas de texto.
-  - **Fechamento:** fundo lima, marca escura, chamada única ("Quer na sua pelada?"), o preço discreto ("R$ 59,90 por mês por pelada, não por jogador"), "Link na bio" e `@canchaclub`.
+  - **Capa:** marca grande no centro, título-pergunta com uma palavra em lima, a frase da marca em cinza e o botão contornado "Arrasta para o lado →".
+  - **Problema:** a cena do dia a dia (ex.: a conversa do grupo) e uma frase de virada ("Até agora.").
+  - **Conteúdo:** como acima; o objeto é sempre a coisa real do app (carta, tela, cartas de prêmio, skins), com nomes inventados.
+  - **Fechamento:** marca grande, "Sua pelada vira jogo", uma frase de motivo, `canchaclub.com.br` em lima (fonte de título), o botão contornado "Link na bio" e o preço discreto embaixo: **"R$ 59,90 por mês por pelada"** (sem "a partir de" enquanto houver um plano só).
+- **Botões:** pílula com contorno lima fino, texto lima, sem preenchimento.
+- **Nomes do app, sempre iguais aos das cartas:** Melhor Jogador, Gol da Rodada, Goleador da Rodada, Bola Murcha, Time do Mês, Campeão do Mês. Nunca um apelido diferente para o mesmo prêmio ("Gol mais bonito", "Artilheiro").
+- **Cores de raridade** (comum, rara, épica, lendária) podem aparecer nos nomes das raridades, porque são a cor das cartas.
 
 ## 7. Story e reels
 
-- **1080 × 1920**, a mesma grade, com **220 px livres em cima e 280 px embaixo** (o Instagram cobre com o nome, a barra de resposta e os botões).
+- **1080 × 1920**, a mesma composição centralizada do carrossel, com **220 px livres em cima e 280 px embaixo** (o Instagram cobre com o nome, a barra de resposta e os botões).
 - Os mesmos tipos de slide do carrossel; o fechamento pode virar figurinha de link.
 
 ## 8. Pilares de conteúdo
