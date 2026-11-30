@@ -17,6 +17,10 @@ O que está por baixo: banco, segurança, desempenho e infraestrutura do código
 
 `auditoria-engenharia` (`.claude/agents/auditoria-engenharia.md`): chame para o trabalho pesado e isolado do setor; ele devolve o resultado e a Direção decide com o dono e registra aqui.
 
+## Skills externas deste setor
+
+Carregue quando o pedido pedir: `supabase`, `supabase-postgres-best-practices`, `security-and-hardening`, `webapp-testing`, `vercel-react-best-practices`. Lista completa e fontes em `skills-lock.json`.
+
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.

@@ -13,6 +13,10 @@ Como as telas são e se comportam. A base que vale para toda tela (tema, paleta,
 - Skills de apoio: `emil-design-eng`, `mobile-native`, `web-design-guidelines`, `break-ui`, `animate` e as outras de animação, `shadcn`.
 - Código: `components/`, `app/_components/`, `components/main-nav.tsx`, `lib/photo-cutout.ts`.
 
+## Skills externas deste setor
+
+Carregue quando o pedido pedir: `emil-design-eng`, `frontend-design`, `web-design-guidelines`, `mobile-native`, `apple-design`, `break-ui`, `prototype`, `pick-ui-library`, `shadcn`, `animate`, `choreograph`, `gestures`, `animation-performance`, `animation-vocabulary`, `find-animation-opportunities`, `improve-animations`, `review-animations`, `remove-animations`, `webapp-testing`. Lista completa e fontes em `skills-lock.json`.
+
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.

@@ -19,6 +19,10 @@ O visual das cartas e dos pacotes e o calendário de lançamentos de skins. As r
 
 `montagem-cartas` (`.claude/agents/montagem-cartas.md`): chame para o trabalho pesado e isolado do setor; ele devolve o resultado e a Direção decide com o dono e registra aqui.
 
+## Skills externas deste setor
+
+Carregue quando o pedido pedir: `blender-pro-workflow`, `blender-animation`, `blender-rendering`, `blender-materials`, `blender-lighting`. Todas as animações e renders 3D (palcos da noite de premiação, abertura de pacote, efeitos das cartas) são feitos no Blender, decisão do dono do app em 2026-11-30; scripts em `scripts/blender/`. As regras do iPhone e de camadas deste setor vencem a skill. Lista completa e fontes em `skills-lock.json`.
+
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.

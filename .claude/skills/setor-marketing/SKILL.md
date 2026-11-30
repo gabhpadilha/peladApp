@@ -19,6 +19,10 @@ Como o Cancha Club se apresenta para fora e o padrão que todo material segue. E
 
 `pesquisa-marketing` (`.claude/agents/pesquisa-marketing.md`): chame para o trabalho pesado e isolado do setor; ele devolve o resultado e a Direção decide com o dono e registra aqui.
 
+## Skills externas deste setor
+
+Carregue quando o pedido pedir: `copywriting`, `content-strategy`, `social`. Elas são genéricas e em inglês: o `guia-de-marca.md` sempre vence (voz, vocabulário, proibições), e o texto final sai em pt-BR. Lista completa e fontes em `skills-lock.json`.
+
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.

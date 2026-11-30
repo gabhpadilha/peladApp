@@ -12,6 +12,10 @@ Tudo que se ganha, se gasta ou se troca no jogo, e o ranking por pontos. O visua
 - `conhecimento.md`: procure pelo assunto (`grep -n "Mercado\|Pacotes\|Objetivos" conhecimento.md`).
 - Código: `lib/progression.ts`, `lib/packs.ts`, `lib/market.ts`, `lib/shop-sale.ts`, `lib/goals.ts`, `lib/ranking-points.ts`, `app/loja/`, `app/objetivos/`.
 
+## Skills externas deste setor
+
+Carregue quando o pedido pedir: `supabase-postgres-best-practices`. Lista completa e fontes em `skills-lock.json`.
+
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.

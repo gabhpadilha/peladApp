@@ -12,6 +12,10 @@ O que protege o dono e os jogadores: termos, privacidade e a formalização da e
 - `conhecimento.md`: termos e privacidade, exclusão de conta.
 - Código: `lib/terms.ts` (`TERMS_VERSION`, `CONTACT_EMAIL`), `app/termos/`, `app/privacidade/`, `app/aceitar-termos/`, `app/_components/legal-page.tsx`.
 
+## Skills externas deste setor
+
+Carregue quando o pedido pedir: `legal-risk-assessment`. Ela ajuda a levantar e classificar riscos; não substitui a advogada. Lista completa e fontes em `skills-lock.json`.
+
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.

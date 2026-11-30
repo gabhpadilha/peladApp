@@ -12,6 +12,10 @@ A rodada do começo ao fim e as contas de nota e OVR. O visual das cartas de pr�
 - `conhecimento.md`: procure pelo assunto (`grep -n "Gols\|Punição\|Votação rápida" conhecimento.md`). A parte "Do design-system.md" tem as telas (OVR, mesa tática, gols, tela de notas, fechamento e Draft).
 - Código: `lib/ovr.ts`, `lib/round-rules.ts`, `lib/draft.ts`, `lib/goal-rules.ts`, `lib/match-goals.ts`, `lib/quick-rating.ts`, `app/rodadas/`, `app/avaliar/`. Banco: `close_match`, `compute_match_awards`, `counted_evaluations`.
 
+## Skills externas deste setor
+
+Carregue quando o pedido pedir: `blender-pro-workflow`, `blender-animation`, `blender-rendering`, `supabase-postgres-best-practices`. As do Blender servem aos vídeos da noite de premiação (`scripts/blender/`); o banco usa a de Postgres. Lista completa e fontes em `skills-lock.json`.
+
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.

@@ -13,6 +13,10 @@ As regras de dinheiro do negócio: preço, cobrança, custos e a separação ent
 - Preço do plano e o botão de contato: `setor-marketing/conhecimento.md`, parágrafo "Página de apresentação" (`PLAN_PRICE`).
 - Regra "projeto sem custos": `CLAUDE.md`, "Como trabalhar com o dono do app".
 
+## Skills externas deste setor
+
+Carregue quando o pedido pedir: `pricing`. Genérica e em dólar: adapte ao Brasil (Pix, real) e às decisões do setor. Lista completa e fontes em `skills-lock.json`.
+
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.

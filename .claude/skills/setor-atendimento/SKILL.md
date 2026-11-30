@@ -14,6 +14,10 @@ A conversa com quem chega e com quem já usa: do primeiro contato à pelada func
 - Contas, senha gerada e permissões: `CLAUDE.md` (Supabase, Permissões) e `setor-engenharia/conhecimento.md`.
 - Roteiro e perguntas frequentes: ainda não existem (fase 5 do design).
 
+## Skills externas deste setor
+
+Carregue quando o pedido pedir: `onboarding`. Lista completa e fontes em `skills-lock.json`.
+
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.
