@@ -11,7 +11,7 @@ Como o Cancha Club se apresenta para fora e o padrão que todo material segue. E
 
 - `conhecimento.md`: marca e logo, nome, apresentação e vídeo manifesto, patch notes.
 - `referencias.md`: as referências de marca do dono ("padrão NBA").
-- Guia de marca: ainda não existe; é a fase 2 do design (`docs/superpowers/specs/2026-11-30-setores-agentes-design.md`). Imagens e vídeos de posts vão para `docs/marca/`; templates para `scripts/marca/`.
+- **`guia-de-marca.md`: leia sempre antes de produzir qualquer material** (voz, logo, cores, fontes, grade do carrossel e do story, pilares, proibições). Imagens e vídeos de posts vão para `docs/marca/`; templates para `scripts/marca/`.
 - Código: `components/brand-logo.tsx`, `app/apresentacao/`, `lib/patch-notes.ts`, `public/apresentacao/`, `public/patch-notes/`.
 
 ## Arquivos deste setor
@@ -20,6 +20,7 @@ Como o Cancha Club se apresenta para fora e o padrão que todo material segue. E
 - `conhecimento.md`: regras e decisões até 2026-11-30, movidas palavra por palavra do `CLAUDE.md` e do `design-system.md`.
 - `decisoes.md`: decisões a partir de 2026-11-30, a mais nova em cima.
 - `recusados.md`: o que o dono testou e recusou.
+- `guia-de-marca.md`: o padrão da marca, aprovado em 2026-11-30.
 - `referencias.md`: referências do dono e o que aproveitar delas.
 
 ## Regras de ouro
