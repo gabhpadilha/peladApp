@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { CameraIcon, ChartColumnIcon, GalleryVerticalEndIcon, InfoIcon } from "lucide-react";
 import { OvrDelta } from "@/components/ovr-delta";
@@ -16,6 +17,8 @@ type MyCardSummaryProps = {
   evaluationsReceived: number;
   /** Quantas cartas especiais o jogador tem na coleção. */
   awardCount: number;
+  /** Embaixo de Desempenho e Coleção: os objetivos do mês (`GoalsCard`), quando a pelada tem pacotes. */
+  footer?: ReactNode;
 };
 
 /**
@@ -29,6 +32,7 @@ export function MyCardSummary({
   gamesPlayed,
   evaluationsReceived,
   awardCount,
+  footer,
 }: MyCardSummaryProps) {
   const hasOvr = player.ovr !== null;
   const tierLabel = hasOvr ? `Patente ${CARD_TIER_LABELS[getCardTier(player.ovr ?? 0)]}` : "Sem OVR ainda";
@@ -125,6 +129,8 @@ export function MyCardSummary({
           <span className="rounded-md bg-muted px-1.5 text-xs tabular-nums">{awardCount}</span>
         </Link>
       </div>
+
+      {footer}
     </section>
   );
 }

@@ -4,7 +4,6 @@ import { ArrowRightIcon } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 import { GroupGate } from "@/components/group-gate";
 import { PendingEvaluationsBanner } from "@/components/pending-evaluations-banner";
-import { MenuList } from "@/components/menu-list";
 import { EmptyState } from "@/components/state-panels";
 import { NewsSlider } from "./_components/news-slider";
 import { MyCardSummary } from "./_components/my-card-summary";
@@ -73,6 +72,7 @@ async function HomeContent() {
               gamesPlayed={data.gamesPlayed}
               evaluationsReceived={data.evaluationsReceived}
               awardCount={data.myAwardCount}
+              footer={data.goals && <GoalsCard goals={data.goals} />}
             />
             <NewsSlider
               event={data.cardEvent}
@@ -80,11 +80,6 @@ async function HomeContent() {
               shopSale={data.shopSale}
               player={data.currentPlayer}
             />
-            {/* Atalhos numa lista só (pedido do dono do app em 2026-12-01: "mais enxuto"): antes eram 3 cartões empilhados.
-                O Painel da plataforma fica em Eu → Gestão e a Comunidade na barra de baixo ("Social"), então saíram daqui. */}
-            <MenuList>
-              {data.goals && <GoalsCard goals={data.goals} />}
-            </MenuList>
           </div>
 
           <div className="flex min-w-0 flex-col gap-6">
