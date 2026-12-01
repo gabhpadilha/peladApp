@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { GroupGate } from "@/components/group-gate";
-import { LevelProgressBar } from "@/components/level-progress";
 import { CoinPill } from "@/components/coin-pill";
 import { COIN_RULES } from "@/lib/progression";
 import { CoinRules } from "./_components/coin-rules";
@@ -19,7 +18,7 @@ export const metadata: Metadata = {
   title: "Loja · Cancha Club",
 };
 
-/** Loja de personalizações de carta, paga com CanchaCoins e liberada por nível. */
+/** Loja: pacotes de skins pagos com CanchaCoins (só pacotes desde 2026-12-01). */
 export default function ShopPage() {
   return (
     // A loja depende da sessão: faz streaming atrás do Suspense.
@@ -44,7 +43,7 @@ async function ShopPageContent() {
             <p className="text-sm text-muted-foreground">{shop.groupName}</p>
             <h1 className="font-display text-4xl leading-none font-extrabold uppercase">Loja</h1>
             <p className="text-sm text-muted-foreground">
-              Compre pacotes de skins e personalize a sua carta com CanchaCoins. As que você já tem ficam em{" "}
+              Compre pacotes de skins com CanchaCoins. As cartas que você já tem ficam em{" "}
               <Link href="/eu#minhas-cartas" className="text-primary underline-offset-2 hover:underline">
                 Eu → Minhas cartas
               </Link>
@@ -58,12 +57,9 @@ async function ShopPageContent() {
 
         <MyPacks packs={packs} />
 
-        <LevelProgressBar
-          progress={shop.progression}
-          hint={shop.nextUnlock ? `no nível ${shop.nextUnlock.level} libera a ${shop.nextUnlock.name}` : undefined}
-        />
-
-        <ShopContent sections={shop.sections} balance={shop.balance} sale={shop.sale}>
+        {/* Só pacotes desde 2026-12-01 (pedido do dono do app: "pode eliminar as personalizações premium, não faz mais sentido"):
+            as vitrines de cartas à venda saíram; quem já comprou continua usando em Eu → Minhas cartas. */}
+        <ShopContent sale={shop.sale}>
           {shop.packs && <ShopPacksSection packs={shop.packs} balance={shop.balance} />}
         </ShopContent>
 
@@ -79,12 +75,7 @@ function ShopSkeleton() {
       <AppHeader />
       <main aria-busy className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6">
         <div className="h-20 animate-pulse rounded-xl bg-card" />
-        <div className="h-24 animate-pulse rounded-xl bg-card" />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 4 }, (_, index) => (
-            <div key={index} className="h-72 animate-pulse rounded-xl bg-card" />
-          ))}
-        </div>
+        <div className="h-96 animate-pulse rounded-xl bg-card" />
       </main>
     </>
   );

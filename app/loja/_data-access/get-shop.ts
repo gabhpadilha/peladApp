@@ -4,8 +4,8 @@ import { PACK_RARITY_ORDER, PACK_SHOP_PRICES, PACK_SHOP_TIERS, isPackRarity, isP
 import { createAdminClient, hasAdminEnv } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveSale, getSalePrice, type ShopSale } from "@/lib/shop-sale";
-import { getCurrentShopEvent, type CurrentShopEvent } from "@/lib/shop-events";
-import { CARD_SKINS, isCardSkinKey, isCardSkinOnSale, type CardSkin, type CardSkinKey } from "@/types/card-skin";
+import { getCurrentShopEvent } from "@/lib/shop-events";
+import { CARD_SKINS, isCardSkinKey, type CardSkinKey } from "@/types/card-skin";
 import type { Player } from "@/types/player";
 import type { Progression } from "@/lib/progression";
 
@@ -23,15 +23,6 @@ export type ShopItem = {
   state: ShopItemState;
   /** Cópias extras (repetidas de pacote) desta skin, para vender; 0 na Loja. */
   spareCopies?: number;
-};
-
-/** Uma vitrine da Loja (cartas de evento ou cartas premium, as fixas). */
-export type ShopSection = {
-  key: "event" | "premium";
-  title: string;
-  /** Ex.: "Até 31 de out. · faltam 10 dias". */
-  event: CurrentShopEvent | null;
-  items: ShopItem[];
 };
 
 /** Um pacote à venda (uma faixa), com o preço de hoje e as chances de cada raridade neste mês. */
@@ -52,14 +43,11 @@ export type Shop = {
   progression: Progression;
   /** CanchaCoins ganhas − o que já gastou. */
   balance: number;
-  /** Cartas à venda que o jogador ainda não tem (as fixas; as de evento só saem em pacote). */
-  sections: ShopSection[];
   /** Pacotes à venda neste mês (`null` = sem conjunto cadastrado). */
   packs: ShopPacks | null;
   /** Promoção valendo hoje (ex.: Black Friday), ou nenhuma. */
   sale: ShopSale | null;
   /** Próxima carta à venda liberada por nível (ou nenhuma). */
-  nextUnlock: CardSkin | null;
 };
 
 /** "Hoje" no fuso da pelada, `AAAA-MM-DD` (o servidor roda em UTC). */
@@ -146,43 +134,17 @@ export async function getShop(): Promise<Shop | null> {
   if (!me) return null;
 
   const progression = league.getProgression(me.id);
-  const { owned, spent } = await getOwnPurchases(me.id);
-  const equipped = me.cardSkin ?? null;
+  const { spent } = await getOwnPurchases(me.id);
 
   const today = todayFormatter.format(new Date());
   const sale = getActiveSale(today);
-
-  const toItem = (skin: CardSkin): ShopItem => ({
-    skin: skin.key,
-    name: skin.name,
-    level: skin.level,
-    price: getSalePrice(skin.price, sale),
-    originalPrice: sale && skin.price > 0 ? skin.price : null,
-    state:
-      equipped === skin.key ? "equipped" : owned.has(skin.key) ? "owned" : progression.level >= skin.level ? "available" : "locked",
-  });
-
-  // À venda: o que o jogador ainda não tem (carta de evento só durante o evento).
-  const forSale = CARD_SKINS.filter((skin) => !owned.has(skin.key) && isCardSkinOnSale(skin, today));
-  const event = getCurrentShopEvent(today);
-  const eventSkins = forSale.filter((skin) => "event" in skin);
-  const premiumSkins = forSale.filter((skin) => !("event" in skin));
-
-  const sections: ShopSection[] = [
-    ...(eventSkins.length > 0
-      ? [{ key: "event" as const, title: `Evento · ${event.label}`, event, items: eventSkins.map(toItem) }]
-      : []),
-    ...(premiumSkins.length > 0 ? [{ key: "premium" as const, title: "Personalização premium", event: null, items: premiumSkins.map(toItem) }] : []),
-  ];
 
   return {
     me,
     groupName: league.membership.groupName,
     progression,
     balance: Math.max(0, progression.coinsEarned - spent),
-    sections,
     packs: await getShopPacks(today, sale),
     sale,
-    nextUnlock: forSale.filter((skin) => skin.level > progression.level).sort((a, b) => a.level - b.level)[0] ?? null,
   };
 }

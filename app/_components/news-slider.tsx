@@ -159,7 +159,8 @@ const EVENT_COPY: Record<CardThemeKey, { eyebrow: string; title: string; icon: L
 };
 
 const EVENT_FAN: [AwardKind, AwardKind, AwardKind] = ["gol", "craque", "bola_murcha"];
-const SHOP_FAN: [CardSkinKey, CardSkinKey, CardSkinKey] = ["safira", "esmeralda", "icone"];
+// Fora de lançamento e de evento, o leque da Loja mostra skins de pacote (a Loja só vende pacotes desde 2026-12-01).
+const SHOP_FAN: [CardSkinKey, CardSkinKey, CardSkinKey] = ["granizo", "marerei", "ciclone"];
 
 const listFormatter = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
 
@@ -342,7 +343,7 @@ export function NewsSlider({ event, today, shopSale, player }: NewsSliderProps) 
               ? packDrop.shopText
               : eventSkins.length > 0
                 ? describeEventSkins(eventSkins)
-                : "Troque o visual da sua carta por uma premium. Novas cartas liberam por nível; a Esmeralda é grátis para todo mundo."
+                : "Abra pacotes de skins com CanchaCoins e troque o visual da sua carta: comuns, raras, épicas e lendárias."
           }
           visual={
             <CardFan

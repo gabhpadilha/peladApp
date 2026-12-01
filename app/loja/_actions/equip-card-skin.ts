@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireActiveMembership } from "@/lib/session";
 import { createAdminClient, hasAdminEnv } from "@/lib/supabase/admin";
 import { getCardSkin, isCardSkinKey } from "@/types/card-skin";
-import type { ShopActionResult } from "./buy-card-skin";
+
+export type ShopActionResult = { success: true; message: string } | { success: false; message: string };
 
 /** Troca a carta em uso (`null` = carta padrão). Só vale para carta já comprada. */
 export async function equipCardSkin(skin: string | null): Promise<ShopActionResult> {

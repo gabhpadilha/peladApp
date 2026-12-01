@@ -1,20 +1,17 @@
 "use client";
 
-import { ShowcaseCard } from "@/components/showcase-card";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CoinsIcon, StoreIcon } from "lucide-react";
 import { formatCoins } from "@/components/coin-pill";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { getCardSkin } from "@/types/card-skin";
 import { dismissWelcomeBonus } from "../_actions/dismiss-welcome-bonus";
 
 type WelcomeBonusDialogProps = {
   coins: number;
 };
 
-const FEATURED_SKIN = getCardSkin("esmeralda");
 
 /** Aviso do prêmio de primeiro login (150 CC + Esmeralda grátis): aparece uma vez e some ao fechar. */
 export function WelcomeBonusDialog({ coins }: WelcomeBonusDialogProps) {
@@ -46,19 +43,9 @@ export function WelcomeBonusDialog({ coins }: WelcomeBonusDialogProps) {
             <span className="ml-1.5 text-xl text-amber-200/70">CC</span>
           </p>
           <DialogDescription>
-            Você recebeu {formatCoins(coins)} CanchaCoins na sua conta e a carta {FEATURED_SKIN.name} de graça: ela está na
-            Loja esperando por você.
+            Você recebeu {formatCoins(coins)} CanchaCoins na sua conta. Use na Loja para comprar pacotes de skins para a sua carta.
           </DialogDescription>
         </DialogHeader>
-
-        <div className="flex flex-col items-center gap-2">
-          <div className="w-32">
-            <ShowcaseCard skin={FEATURED_SKIN.key} />
-          </div>
-          <span className="rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-primary">
-            {FEATURED_SKIN.name} · Grátis
-          </span>
-        </div>
 
         <DialogFooter>
           <Button variant="ghost" size="lg" className="h-11 text-base" onClick={() => handleClose(false)} disabled={isPending}>
