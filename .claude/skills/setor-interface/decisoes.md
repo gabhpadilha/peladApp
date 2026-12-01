@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-01 · Topo de Eu centralizado, sem o título "EU"
+Pedido do dono: "Aquele Eu não faz sentido... o Magrão sou eu e tem um Eu, fica uma informação dúbia" e "o espaçamento entre a carta e o Magrão tá estranho, fica um espaço negativo do lado direito". Aprovado com a prévia: `MeHero` (`app/eu/_components/me-hero.tsx`) com tudo centralizado: a carta (58% da largura, até 240 px, abre o visualizador), o apelido como título da página, "posição · Nível N · pelada" numa linha e o saldo de CanchaCoins. Saíram o título "EU" e o nome da pelada no alto.
+
 ### 2026-12-01 · Interface mais enxuta: listas agrupadas no lugar de cartões empilhados
 Pedido do dono: "deixar o app mais enxuto possível, com menos informação bagunçada... sem perder nenhuma função", "aos poucos, sem grandes alterações". Novo padrão `components/menu-list.tsx` (`MenuList`, `MenuLink`, `MenuDisclosure`, `MenuBadge`): várias portas numa caixa só, linha de 52 px com ícone, título curto, detalhe pequeno à direita e a seta; o texto longo fica do outro lado. Aprovado com a prévia:
 - **Loja:** "Como ganhar CanchaCoins" virou uma linha que abre a tabela num painel de baixo (`coin-rules.tsx`).
