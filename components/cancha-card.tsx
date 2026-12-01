@@ -1031,7 +1031,7 @@ function AwardMedal({ kind, medal, showcase = false }: { kind: AwardKind; medal:
       className={cn(
         "pointer-events-none absolute z-[14] grid place-items-center rounded-full border-2 shadow-lg",
         // Na vitrine (só o design), o medalhão é o que diferencia um prêmio do outro: grande, no centro e em qualquer tamanho de carta.
-        showcase ? "top-1/2 left-1/2 aspect-square w-[40%] -translate-1/2" : "top-[27%] right-[7.5%] size-[17%] @max-[150px]:hidden",
+        showcase ? "top-1/2 left-1/2 aspect-square w-[40%] -translate-1/2" : "top-[27%] right-[7.5%] aspect-square w-[17%] @max-[150px]:hidden",
       )}
       style={{ backgroundColor: medal.bg, borderColor: medal.border, color: medal.fg }}
     >
