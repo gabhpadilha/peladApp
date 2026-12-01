@@ -49,15 +49,17 @@ export function MyCardSummary({
 
   return (
     <section aria-labelledby="my-card-title" className="flex flex-col gap-4 rounded-xl border bg-card p-4">
-      <div className="flex items-center gap-4">
+      {/* Carta e informações em duas metades iguais, cada uma centralizada na sua (2026-12-01, pedido do dono do app: antes o
+          texto encostava na carta e sobrava um vazio à direita, "tudo meio jogado à esquerda"). */}
+      <div className="grid grid-cols-2 items-center gap-4 sm:grid-cols-[15rem_minmax(0,1fr)]">
         {/* A carta escala pela largura do pai: é a carta do próprio jogador, o foco do jogo (maior desde 2026-10-29). */}
-        <div className="w-[52%] max-w-56 shrink-0 sm:w-60 sm:max-w-none">
+        <div className="mx-auto w-full max-w-56 sm:max-w-none">
           <CardViewer player={player}>
             <PlayerCard player={player} size="fill" />
           </CardViewer>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <div className="flex min-w-0 flex-col items-center gap-3 text-center">
           <div className="min-w-0">
             <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Minha carta</p>
             <h2 id="my-card-title" className="truncate font-display text-3xl leading-tight font-bold">
@@ -70,7 +72,7 @@ export function MyCardSummary({
 
           <div>
             <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">OVR</p>
-            <p className="flex items-baseline gap-2">
+            <p className="flex items-baseline justify-center gap-2">
               <span className="font-display text-5xl leading-none font-extrabold tabular-nums sm:text-7xl">
                 {player.ovr ?? "–"}
               </span>
