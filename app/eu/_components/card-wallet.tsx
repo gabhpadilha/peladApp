@@ -27,7 +27,7 @@ import type { Player } from "@/types/player";
 const SEARCH_MIN = 9;
 
 type Group = PackRarity | "loja";
-type Filter = "todas" | Group | "venda" | "repetidas";
+type Filter = "todas" | PackRarity;
 
 const GROUP_ORDER: readonly Group[] = ["lendaria", "epica", "rara", "comum", "loja"];
 const GROUP_TITLES: Record<Group, string> = { lendaria: "Lendárias", epica: "Épicas", rara: "Raras", comum: "Comuns", loja: "Outras" };
@@ -58,11 +58,14 @@ function normalize(text: string): string {
 }
 
 /** A carta do jogador no tamanho padrão das galerias. */
-function WalletCard({ player }: { player: Player }) {
+function WalletCard({ player, isSelected = false }: { player: Player; isSelected?: boolean }) {
   return (
-    <UniformCard player={player}>
-      <PlayerCard player={player} size="fill" />
-    </UniformCard>
+    // Em uso: contorno lima em volta, como carta selecionada (pedido do dono do app em 2026-12-01, no lugar da bolinha).
+    <span className={cn("block rounded-xl", isSelected && "ring-2 ring-primary ring-offset-2 ring-offset-background")}>
+      <UniformCard player={player}>
+        <PlayerCard player={player} size="fill" />
+      </UniformCard>
+    </span>
   );
 }
 
@@ -85,23 +88,22 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
   const keyOf = (item: ShopItem) => item.skin ?? "padrao";
   const isSpare = (item: ShopItem) => (item.spareCopies ?? 0) > 0;
 
+  const hasSpare = cards.some(isSpare);
+  const hasListed = cards.some((item) => Boolean(item.skin && market[item.skin]?.listing));
+
   const counts = useMemo(() => {
-    const result: Record<Filter, number> = { todas: cards.length, lendaria: 0, epica: 0, rara: 0, comum: 0, loja: 0, venda: 0, repetidas: 0 };
+    const result: Record<Filter | "loja", number> = { todas: cards.length, lendaria: 0, epica: 0, rara: 0, comum: 0, loja: 0 };
     for (const item of cards) {
       result[groupOf(item)] += 1;
-      if (item.skin && market[item.skin]?.listing) result.venda += 1;
-      if ((item.spareCopies ?? 0) > 0) result.repetidas += 1;
     }
     return result;
-  }, [cards, market]);
+  }, [cards]);
 
   const groups = useMemo(() => {
     const term = normalize(deferredQuery.trim());
     const visible = cards.filter((item) => {
       if (term && !normalize(item.name).includes(term)) return false;
       if (filter === "todas") return true;
-      if (filter === "venda") return Boolean(item.skin && market[item.skin]?.listing);
-      if (filter === "repetidas") return (item.spareCopies ?? 0) > 0;
       return groupOf(item) === filter;
     });
     const byGroup = new Map<Group, ShopItem[]>();
@@ -116,7 +118,7 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
       items.sort((a, b) => (a.skin === null ? 1 : b.skin === null ? -1 : a.name.localeCompare(b.name, "pt-BR")));
       return [{ group, items }];
     });
-  }, [cards, market, deferredQuery, filter]);
+  }, [cards, deferredQuery, filter]);
 
   const opened = cards.find((item) => keyOf(item) === openKey) ?? null;
   const total = groups.reduce((sum, { items }) => sum + items.length, 0);
@@ -172,8 +174,8 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
           )}
         </label>
         )}
-        {/* Filtros em duas linhas fixas, sem rolar para o lado (pedido do dono do app em 2026-12-01): na de cima, Todas e as raridades
-            (o cristal da raridade e a contagem; o nome vai no leitor de tela); na de baixo, Outras (sem raridade), À venda e Repetidas. Filtro sem carta fica apagado. */}
+        {/* Uma linha só de filtros (2026-12-01, pedido do dono do app: "tem muito filtro"): Todas e as 4 raridades, com o cristal e a
+            contagem (o nome vai no leitor de tela). Saíram Outras, À venda e Repetidas: as bolinhas ao lado do nome já mostram. */}
         <div className="grid grid-cols-[1.4fr_repeat(4,1fr)] gap-2">
           {renderChip("todas", <span>Todas</span>)}
           {[...PACK_RARITY_ORDER].reverse().map((rarity) =>
@@ -185,19 +187,15 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
             ),
           )}
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          {renderChip("loja", <span>Outras</span>)}
-          {renderChip("venda", <span>À venda</span>)}
-          {renderChip("repetidas", <span>Repetidas</span>)}
-        </div>
       </div>
 
-      {/* Legenda das bolinhas ao lado do nome. */}
-      <p className="-mt-1 flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1"><span aria-hidden className="size-1.5 rounded-full bg-primary" />Em uso</span>
-        <span className="flex items-center gap-1"><span aria-hidden className="size-1.5 rounded-full bg-foreground" />Repetida</span>
-        <span className="flex items-center gap-1"><span aria-hidden className="size-1.5 rounded-full bg-amber-400" />À venda</span>
-      </p>
+      {/* Legenda das bolinhas ao lado do nome, só quando alguma aparece. A carta em uso tem o contorno lima, sem bolinha. */}
+      {(hasSpare || hasListed) && (
+        <p className="-mt-1 flex items-center gap-3 text-xs text-muted-foreground">
+          {hasSpare && <span className="flex items-center gap-1"><span aria-hidden className="size-1.5 rounded-full bg-foreground" />Repetida</span>}
+          {hasListed && <span className="flex items-center gap-1"><span aria-hidden className="size-1.5 rounded-full bg-amber-400" />À venda</span>}
+        </p>
+      )}
 
       {total === 0 ? (
         <p className="rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
@@ -220,16 +218,16 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
                   <CardGridTile
                     key={keyOf(item)}
                     name={item.name}
+                    label={item.state === "equipped" ? `${item.name}, em uso` : undefined}
                     onSelect={() => setOpenKey(keyOf(item))}
                     aside={
                       <>
-                        {item.state === "equipped" && <StatusDot label="Em uso" className="bg-primary" />}
                         {isSpare(item) && <StatusDot label={`${(item.spareCopies ?? 0) + 1} cópias`} className="bg-foreground" />}
                         {listing && <StatusDot label={`À venda por ${listing.price}`} className="bg-amber-400" />}
                       </>
                     }
                   >
-                    <WalletCard player={{ ...me, cardSkin: item.skin }} />
+                    <WalletCard player={{ ...me, cardSkin: item.skin }} isSelected={item.state === "equipped"} />
                   </CardGridTile>
                 );
               })}
