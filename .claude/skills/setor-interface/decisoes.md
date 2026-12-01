@@ -2,6 +2,11 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-01 · Mesmo padrão de galeria na Loja e na Coleção
+Pedido do dono ("aplicar esse mesmo padrão tanto na galeria da loja quanto na galeria da premiação"), aprovado com as prévias. O padrão da carteira virou componente compartilhado (`components/card-grid.tsx`: `CardGrid`, `CardGridTile`, `UniformCard`, `StatusDot`), usado em Eu → Minhas cartas, na Loja e na Coleção do atleta; o antigo `CardSkinTile` saiu.
+- **Loja:** nome em cima com o preço ao lado (moeda; amarelo se dá para comprar, cinza se falta saldo; cadeado e nível se bloqueada). Tocar abre o painel de compra, agora também na bloqueada ("Libera no nível N"). O preço riscado da promoção fica só no botão de compra.
+- **Coleção:** filtros numa grade de 2 linhas (ícone do prêmio e contagem, sem rolar para o lado); grupos por evento no estilo da carteira; o nome do prêmio em cima (a rodada já vem na faixa da carta). Data, resultado, "Compartilhar nos stories" e "Publicar no feed" foram para o painel da carta. Nomes longos são cortados na grade.
+
 ### 2026-12-01 · Minhas cartas vira carteira (busca, filtros e grupos por raridade)
 O dono não aprovou a galeria alinhada abaixo ("bagunçado, não consigo sentir um padrão de visualização, cartas que tem menos botões em baixo do que as outras... uma carteira com muitas skins se torna quase inviável de procurar algo"). Em Eu → Minhas cartas, `CardWallet` (`app/eu/_components/card-wallet.tsx`):
 - **Mesmo cartão para todas:** só o nome e a carta, 3 por linha no celular, sem botões embaixo. Pedido do dono ao aprovar: "todas as cartas devem ter o mesmo tamanho visual, nenhuma maior ou menor"; as de moldura já ocupam os 84% do meio da caixa (`isTrimmedCard`), e a carta sem moldura (a base) ganha a mesma sobra de 8% (medido: o miolo de todas com 89 a 92 px de largura num celular de 390 px).
