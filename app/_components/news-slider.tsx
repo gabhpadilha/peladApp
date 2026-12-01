@@ -62,7 +62,10 @@ function Slide({
         {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
         <p className="mt-1 max-w-prose text-sm text-muted-foreground">{text}</p>
       </div>
-      <div className="relative flex flex-1 items-center justify-center">{visual}</div>
+      {/* Palco do visual: todos os slides têm a altura do mais alto, então a sobra vira palco em vez de buraco. */}
+      <div className="relative flex flex-1 items-center justify-center rounded-lg bg-[radial-gradient(70%_60%_at_50%_50%,rgb(255_255_255/0.06),transparent_75%)] bg-black/25 px-3 py-4">
+        {visual}
+      </div>
       <Link
         href={href}
         className="relative inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-muted text-base font-medium transition-colors hover:bg-muted/70"
@@ -77,7 +80,7 @@ function Slide({
 /** Três cartas em leque, a do meio maior (prêmios do evento ou cartas da Loja). */
 function CardFan({ cards }: { cards: [ReactNode, ReactNode, ReactNode] }) {
   return (
-    <div className="grid w-full max-w-64 grid-cols-[1fr_1.25fr_1fr] items-end gap-1.5 sm:max-w-96">
+    <div className="grid w-full max-w-80 grid-cols-[1fr_1.25fr_1fr] items-end gap-1.5 sm:max-w-96">
       <div className="translate-y-[-6%] -rotate-6">{cards[0]}</div>
       <div className="z-10">{cards[1]}</div>
       <div className="translate-y-[-6%] rotate-6">{cards[2]}</div>
@@ -187,13 +190,16 @@ export function NewsSlider({ event, today, shopSale, player }: NewsSliderProps) 
   // A carta de prestígio do evento (a Lenda do Trovão, a mais cara) vai no meio, maior; as outras duas dos lados (pedido do dono do app em 2026-11-02).
   const flagship = eventSkins.reduce<(typeof eventSkins)[number] | null>((best, skin) => (best === null || skin.price > best.price ? skin : best), null);
   const sideSkins = eventSkins.filter((skin) => skin !== flagship);
-  const shopFan: [CardSkinKey, CardSkinKey, CardSkinKey] =
-    flagship && sideSkins.length >= 2 ? [sideSkins[1].key, flagship.key, sideSkins[0].key] : SHOP_FAN;
-
-
-  const patch = LATEST_PATCH_NOTES;
   // Lançamento de skins nos pacotes (estilo evento do FIFA): primeiro slide enquanto vale.
   const packDrop = getPackDrop(today);
+  // Propaganda dos pacotes: enquanto o lançamento vale, a Loja mostra as cartas mais chamativas dele (pedido do dono do app em 2026-12-01).
+  const shopFan: [CardSkinKey, CardSkinKey, CardSkinKey] = packDrop
+    ? packDrop.shopFan
+    : flagship && sideSkins.length >= 2
+      ? [sideSkins[1].key, flagship.key, sideSkins[0].key]
+      : SHOP_FAN;
+
+  const patch = LATEST_PATCH_NOTES;
   const slides = [
     ...(packDrop ? [{ key: "lancamento", title: `${packDrop.title[0]} ${packDrop.title[1]}`, content: <PackDropSlide drop={packDrop} /> }] : []),
     {
@@ -320,19 +326,23 @@ export function NewsSlider({ event, today, shopSale, player }: NewsSliderProps) 
       content: (
         <Slide
           icon={StoreIcon}
-          eyebrow={eventSkins.length > 0 && shopEvent.label ? `Novidade · ${shopEvent.label}` : "Novidade"}
+          eyebrow={(packDrop || eventSkins.length > 0) && shopEvent.label ? `Novidade · ${shopEvent.label}` : "Novidade"}
           title="Loja de cartas"
           meta={
             shopSale
               ? `${shopSale.label}: -${shopSale.percent}% em tudo até ${formatShortDate(shopSale.end)}`
-              : eventSkins.length > 0 && shopEvent.endDate !== null && shopEvent.daysLeft !== null
-                ? `Cartas de evento até ${formatShortDate(shopEvent.endDate)} · ${formatDaysLeft(shopEvent.daysLeft)}`
-                : undefined
+              : packDrop && shopEvent.daysLeft !== null
+                ? `Pacotes do evento até ${formatShortDate(packDrop.until)} · ${formatDaysLeft(shopEvent.daysLeft)}`
+                : eventSkins.length > 0 && shopEvent.endDate !== null && shopEvent.daysLeft !== null
+                  ? `Cartas de evento até ${formatShortDate(shopEvent.endDate)} · ${formatDaysLeft(shopEvent.daysLeft)}`
+                  : undefined
           }
           text={
-            eventSkins.length > 0
-              ? describeEventSkins(eventSkins)
-              : "Troque o visual da sua carta por uma premium. Novas cartas liberam por nível; a Esmeralda é grátis para todo mundo."
+            packDrop
+              ? packDrop.shopText
+              : eventSkins.length > 0
+                ? describeEventSkins(eventSkins)
+                : "Troque o visual da sua carta por uma premium. Novas cartas liberam por nível; a Esmeralda é grátis para todo mundo."
           }
           visual={
             <CardFan

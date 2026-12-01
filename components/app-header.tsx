@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
+import { ChristmasLights, ChristmasLogoSnow, ChristmasSnowfall } from "@/components/christmas-decor";
 import { MainNav, MainNavPlaceholder, type MainNavProps } from "@/components/main-nav";
 import { LevelBadge } from "@/components/player-card";
 import { getUnopenedPackCount } from "@/lib/pack-count";
@@ -29,8 +30,10 @@ export function AppHeader({ currentPlayer }: AppHeaderProps) {
     <>
       <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-4">
-          <Link href="/">
+          <Link href="/" className="relative">
             <BrandLogo />
+            {/* Natal: neve no canto de cima da marca (a marca tem ~22 px de largura). */}
+            <ChristmasLogoSnow className="-top-[3px] left-[14px]" />
           </Link>
           <Suspense fallback={<MainNavPlaceholder variant="top" currentPlayer={currentPlayer} />}>
             <NavWithAccess variant="top" currentPlayer={currentPlayer} />
@@ -46,7 +49,9 @@ export function AppHeader({ currentPlayer }: AppHeaderProps) {
             </Link>
           )}
         </div>
+        <ChristmasLights placement="header" className="top-full" />
       </header>
+      <ChristmasSnowfall />
       {/* Fora do header: o backdrop-blur dele prenderia o `fixed` dentro do cabeçalho. */}
       <Suspense fallback={<MainNavPlaceholder variant="bottom" />}>
         <NavWithAccess variant="bottom" />
