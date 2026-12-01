@@ -4,6 +4,7 @@ import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { CheckIcon, ClockIcon, SearchIcon, TagIcon, XIcon } from "lucide-react";
 import type { MyCardMarket } from "@/app/eu/_data-access/get-me";
 import type { ShopItem } from "@/app/loja/_data-access/get-shop";
+import { isTrimmedCard } from "@/components/cancha-card";
 import { CardViewer } from "@/components/card-viewer";
 import { PlayerCard } from "@/components/player-card";
 import { RarityLabel } from "@/components/rarity-label";
@@ -26,7 +27,7 @@ type Group = PackRarity | "loja";
 type Filter = "todas" | Group | "venda" | "repetidas";
 
 const GROUP_ORDER: readonly Group[] = ["lendaria", "epica", "rara", "comum", "loja"];
-const GROUP_TITLES: Record<Group, string> = { lendaria: "Lendárias", epica: "Épicas", rara: "Raras", comum: "Comuns", loja: "Da Loja" };
+const GROUP_TITLES: Record<Group, string> = { lendaria: "Lendárias", epica: "Épicas", rara: "Raras", comum: "Comuns", loja: "Outras" };
 /** Cor da raridade no título do grupo e no filete embaixo do nome (a mesma da `RarityLabel` compacta). */
 const GROUP_TEXT: Record<Group, string> = {
   lendaria: "text-amber-400",
@@ -58,6 +59,18 @@ function eventLabel(skin: string | null): string | null {
 /** Tira acentos e caixa para a busca achar "ima" em "Ímã". */
 function normalize(text: string): string {
   return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+
+/**
+ * A carta no mesmo tamanho de todas (pedido do dono do app em 2026-12-01: "nenhuma deve ser maior ou menor que a outra"): as cartas de
+ * moldura ocupam os 84% do meio da caixa (`isTrimmedCard`); a carta sem moldura (a base, Bronze, Prata ou Ouro) ganha a mesma sobra.
+ */
+function WalletCard({ player }: { player: Player }) {
+  return (
+    <span className="block" style={isTrimmedCard(player) ? undefined : { padding: "8%" }}>
+      <PlayerCard player={player} size="fill" />
+    </span>
+  );
 }
 
 export type CardWalletProps = {
@@ -147,7 +160,7 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
           className="flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/5 p-3 text-left transition-transform active:scale-[0.98]"
         >
           <div className="w-14 shrink-0">
-            <PlayerCard player={{ ...me, cardSkin: equipped.skin }} size="fill" />
+            <WalletCard player={{ ...me, cardSkin: equipped.skin }} />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="flex items-center gap-1 text-xs font-semibold tracking-[0.14em] text-primary uppercase">
@@ -188,7 +201,7 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
           )}
         </label>
         {/* Filtros em duas linhas fixas, sem rolar para o lado (pedido do dono do app em 2026-12-01): na de cima, Todas e as raridades
-            (o cristal da raridade e a contagem; o nome vai no leitor de tela); na de baixo, Loja, À venda e Repetidas. Filtro sem carta fica apagado. */}
+            (o cristal da raridade e a contagem; o nome vai no leitor de tela); na de baixo, Outras (sem raridade), À venda e Repetidas. Filtro sem carta fica apagado. */}
         <div className="grid grid-cols-[1.4fr_repeat(4,1fr)] gap-2">
           {renderChip("todas", <span>Todas</span>)}
           {[...PACK_RARITY_ORDER].reverse().map((rarity) =>
@@ -201,7 +214,7 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
           )}
         </div>
         <div className="grid grid-cols-3 gap-2">
-          {renderChip("loja", <span>Da Loja</span>)}
+          {renderChip("loja", <span>Outras</span>)}
           {renderChip("venda", <span>À venda</span>)}
           {renderChip("repetidas", <span>Repetidas</span>)}
         </div>
@@ -231,7 +244,7 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
                       className="flex w-full flex-col gap-2.5 text-left transition-transform active:scale-[0.97]"
                     >
                       <span className="relative block">
-                        <PlayerCard player={{ ...me, cardSkin: item.skin }} size="fill" />
+                        <WalletCard player={{ ...me, cardSkin: item.skin }} />
                         {item.state === "equipped" && (
                           <span className="absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-2 ring-background">
                             <CheckIcon aria-label="Em uso" className="size-3.5" strokeWidth={3} />
@@ -320,7 +333,7 @@ function CardDetails({ me, item, info, isPending, onEquip, onSell, onCancel }: C
       <SheetHeader className="items-center gap-1.5 p-0 text-center">
         <div className="w-44 py-2">
           <CardViewer player={player}>
-            <PlayerCard player={player} size="fill" />
+            <WalletCard player={player} />
           </CardViewer>
         </div>
         <SheetTitle className="font-display text-2xl leading-none font-extrabold uppercase">{item.name}</SheetTitle>

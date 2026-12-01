@@ -2,6 +2,14 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-01 · Minhas cartas vira carteira (busca, filtros e grupos por raridade)
+O dono não aprovou a galeria alinhada abaixo ("bagunçado, não consigo sentir um padrão de visualização, cartas que tem menos botões em baixo do que as outras... uma carteira com muitas skins se torna quase inviável de procurar algo"). Em Eu → Minhas cartas, `CardWallet` (`app/eu/_components/card-wallet.tsx`):
+- **Mesmo cartão para todas:** só a carta e o nome (com um filete na cor da raridade), 3 por linha no celular, sem botões embaixo. Pedido do dono ao aprovar: "todas as cartas devem ter o mesmo tamanho visual, nenhuma maior ou menor"; as de moldura já ocupam os 84% do meio da caixa (`isTrimmedCard`), e a carta sem moldura (a base) ganha a mesma sobra de 8% (medido: o miolo de todas com 89 a 92 px de largura num celular de 390 px).
+- **Estado em selo na carta:** ✓ verde (em uso), "×N" âmbar (cópias, quando repetida) e a etiqueta âmbar com o preço (anunciada no Mercado).
+- **Achar fácil:** a carta em uso fixa no topo ("Trocar"); busca pelo nome sem acento; filtros em duas linhas fixas, **sem rolar para o lado** (pedido do dono: "gosto de tudo dentro da página sem scroll lateral"): Todas e as 4 raridades (cristal e contagem) em cima, Outras, À venda e Repetidas embaixo; filtro sem carta fica apagado, não some. Cartas em grupos (Lendárias, Épicas, Raras, Comuns, Outras), em ordem alfabética.
+- **Ações num painel de baixo:** tocar numa carta abre a carta grande, raridade, evento, cópias e as ações daquele estado (Usar esta carta, Vender uma cópia ou Vender no Mercado, Cancelar o anúncio), sempre na mesma ordem; quando não dá para vender, o painel explica. A carta grande ainda abre o visualizador.
+- A Loja continua com o `CardSkinTile` da entrada abaixo.
+
 ### 2026-12-01 · Galeria de skins (Minhas cartas e Loja) alinhada
 O dono achou a galeria de Eu → Minhas cartas "feia" e pediu "mais bonita, padrão, com espaçamentos iguais". `CardSkinTile` refeito: o cartão ocupa 3 linhas da grade (`row-span-3` + `subgrid`), então carta, nome e ações ficam na mesma altura em toda a fileira; respiro igual nos quatro lados (`p-3`); a raridade virou etiqueta compacta (`RarityLabel compact`: cristal pequeno e o nome na cor da raridade; a versão grande segue no visualizador, na folha de venda e no pacote); a Padrão mostra "Carta base" na mesma linha. Avisos encurtados para uma linha ("Não pode ser vendida", "Use outra para vender"); "Usar" e "Vender" com texto de 14 px e o ícone do "Vender" só do `sm:` em diante. Vale também para a Loja (mesmo componente). A lista precisa ser `grid` para o `subgrid` funcionar.
 
