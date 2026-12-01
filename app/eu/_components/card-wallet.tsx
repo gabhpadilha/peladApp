@@ -23,6 +23,9 @@ import type { Player } from "@/types/player";
  * (Usar, Vender, Cancelar anúncio) ficam no painel que abre ao tocar na carta.
  */
 
+/** A busca só aparece com mais cartas que isto (com poucas, os filtros bastam). */
+const SEARCH_MIN = 9;
+
 type Group = PackRarity | "loja";
 type Filter = "todas" | Group | "venda" | "repetidas";
 
@@ -115,7 +118,6 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
     });
   }, [cards, market, deferredQuery, filter]);
 
-  const equipped = cards.find((item) => item.state === "equipped") ?? null;
   const opened = cards.find((item) => keyOf(item) === openKey) ?? null;
   const total = groups.reduce((sum, { items }) => sum + items.length, 0);
 
@@ -143,32 +145,11 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
 
   return (
     <div className="flex flex-col gap-4">
-      {equipped && (
-        <button
-          type="button"
-          onClick={() => setOpenKey(keyOf(equipped))}
-          className="flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/5 p-3 text-left transition-transform active:scale-[0.98]"
-        >
-          <div className="w-14 shrink-0">
-            <WalletCard player={{ ...me, cardSkin: equipped.skin }} />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="flex items-center gap-1 text-xs font-semibold tracking-[0.14em] text-primary uppercase">
-              <CheckIcon aria-hidden className="size-3.5" />
-              Em uso
-            </span>
-            <span className="truncate font-display text-xl leading-none font-bold uppercase">{equipped.name}</span>
-            {getSkinRarity(equipped.skin) ? (
-              <RarityLabel rarity={getSkinRarity(equipped.skin) as PackRarity} compact />
-            ) : (
-              <span className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">Carta da Loja</span>
-            )}
-          </div>
-          <span className="shrink-0 text-sm font-medium text-muted-foreground">Trocar</span>
-        </button>
-      )}
+      {/* Sem o destaque "Em uso" no topo desde 2026-12-01 (pedido do dono do app: "excesso de informação"): a carta em uso já
+          aparece grande no topo de Eu e tem a bolinha lima na grade. A busca só aparece quando a carteira passa de 9 cartas. */}
 
       <div className="flex flex-col gap-2">
+        {cards.length > SEARCH_MIN && (
         <label className="relative">
           <span className="sr-only">Buscar carta pelo nome</span>
           <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -190,6 +171,7 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
             </button>
           )}
         </label>
+        )}
         {/* Filtros em duas linhas fixas, sem rolar para o lado (pedido do dono do app em 2026-12-01): na de cima, Todas e as raridades
             (o cristal da raridade e a contagem; o nome vai no leitor de tela); na de baixo, Outras (sem raridade), À venda e Repetidas. Filtro sem carta fica apagado. */}
         <div className="grid grid-cols-[1.4fr_repeat(4,1fr)] gap-2">

@@ -1,8 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
-import { StoreIcon, WalletCardsIcon } from "lucide-react";
 import { cancelListing } from "@/app/_actions/market";
 import type { MyCardMarket } from "@/app/eu/_data-access/get-me";
 import { equipCardSkin } from "@/app/loja/_actions/equip-card-skin";
@@ -55,22 +53,11 @@ export function MyCards({ me, cards, market }: MyCardsProps) {
 
   return (
     <section id="minhas-cartas" aria-labelledby="my-cards-title" className="flex scroll-mt-20 flex-col gap-3">
-      <div className="flex items-end justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
-          <h2 id="my-cards-title" className="flex items-center gap-2 font-display text-xl font-bold tracking-wide uppercase">
-            <WalletCardsIcon aria-hidden className="size-5 text-primary" />
-            Minhas cartas · {cards.length}
-          </h2>
-          <p className="text-sm text-muted-foreground">Toque numa carta para usar ou vender no Mercado.</p>
-        </div>
-        <Link
-          href="/loja"
-          className="flex h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary hover:bg-muted"
-        >
-          <StoreIcon aria-hidden className="size-4" />
-          Ver a Loja
-        </Link>
-      </div>
+      {/* Só o título e a contagem (2026-12-01, pedido do dono do app: "mais enxuto"): saíram a frase de apoio e o "Ver a Loja",
+          que já está na barra de baixo. */}
+      <h2 id="my-cards-title" className="font-display text-xl font-bold tracking-wide uppercase">
+        Minhas cartas <span className="text-muted-foreground tabular-nums">{cards.length}</span>
+      </h2>
 
       {message && (
         <p role="status" className={cn("text-sm", message.kind === "saved" ? "text-success" : "text-destructive")}>
