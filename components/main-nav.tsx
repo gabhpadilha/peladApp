@@ -12,6 +12,7 @@ import {
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
+import { ChristmasLights } from "@/components/christmas-decor";
 import { LevelBadge } from "@/components/player-card";
 import { cn } from "@/lib/utils";
 import type { Player } from "@/types/player";
@@ -159,6 +160,7 @@ export function MainNavView({ variant, isOwner, currentPlayer, unopenedPacks = 0
       data-bottom-nav
       className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
     >
+      <ChristmasLights placement="bottom" className="top-0" />
       {/* 5 colunas iguais; a Comunidade aparece como "Social" para o espaçamento ficar uniforme. */}
       <ul className="grid h-16 grid-cols-5">
         {items.map(({ href, label, shortLabel, icon: Icon, isActive }) => {
