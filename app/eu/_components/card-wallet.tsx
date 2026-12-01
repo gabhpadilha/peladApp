@@ -58,14 +58,11 @@ function normalize(text: string): string {
 }
 
 /** A carta do jogador no tamanho padrão das galerias. */
-function WalletCard({ player, isSelected = false }: { player: Player; isSelected?: boolean }) {
+function WalletCard({ player }: { player: Player }) {
   return (
-    // Em uso: contorno lima em volta, como carta selecionada (pedido do dono do app em 2026-12-01, no lugar da bolinha).
-    <span className={cn("block rounded-xl", isSelected && "ring-2 ring-primary ring-offset-2 ring-offset-background")}>
-      <UniformCard player={player}>
-        <PlayerCard player={player} size="fill" />
-      </UniformCard>
-    </span>
+    <UniformCard player={player}>
+      <PlayerCard player={player} size="fill" />
+    </UniformCard>
   );
 }
 
@@ -189,7 +186,7 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
         </div>
       </div>
 
-      {/* Legenda das bolinhas ao lado do nome, só quando alguma aparece. A carta em uso tem o contorno lima, sem bolinha. */}
+      {/* Legenda das bolinhas ao lado do nome, só quando alguma aparece. A carta em uso tem o nome em lima e um traço embaixo, sem bolinha. */}
       {(hasSpare || hasListed) && (
         <p className="-mt-1 flex items-center gap-3 text-xs text-muted-foreground">
           {hasSpare && <span className="flex items-center gap-1"><span aria-hidden className="size-1.5 rounded-full bg-foreground" />Repetida</span>}
@@ -219,6 +216,7 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
                     key={keyOf(item)}
                     name={item.name}
                     label={item.state === "equipped" ? `${item.name}, em uso` : undefined}
+                    isSelected={item.state === "equipped"}
                     onSelect={() => setOpenKey(keyOf(item))}
                     aside={
                       <>
@@ -227,7 +225,7 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
                       </>
                     }
                   >
-                    <WalletCard player={{ ...me, cardSkin: item.skin }} isSelected={item.state === "equipped"} />
+                    <WalletCard player={{ ...me, cardSkin: item.skin }} />
                   </CardGridTile>
                 );
               })}

@@ -33,11 +33,13 @@ type CardGridTileProps = {
   aside?: ReactNode;
   /** Nome completo para o leitor de tela (ex.: "Destino, em uso"). */
   label?: string;
+  /** Carta escolhida (ex.: a carta em uso): nome em lima e um traço curto embaixo da carta, sem mexer no desenho dela. */
+  isSelected?: boolean;
   onSelect: () => void;
   children: ReactNode;
 };
 
-export function CardGridTile({ name, aside, label, onSelect, children }: CardGridTileProps) {
+export function CardGridTile({ name, aside, label, isSelected = false, onSelect, children }: CardGridTileProps) {
   return (
     <li>
       <button
@@ -48,10 +50,13 @@ export function CardGridTile({ name, aside, label, onSelect, children }: CardGri
       >
         {/* Alinhado às bordas do miolo da carta (a sobra de 8% da caixa). */}
         <span className="flex h-4 min-w-0 items-center gap-1 px-[8%]">
-          <span className="min-w-0 truncate text-xs leading-none font-medium text-muted-foreground">{name}</span>
+          <span className={cn("min-w-0 truncate text-xs leading-none font-medium", isSelected ? "text-primary" : "text-muted-foreground")}>
+            {name}
+          </span>
           {aside}
         </span>
         {children}
+        {isSelected && <span aria-hidden className="mx-auto h-1 w-6 rounded-full bg-primary" />}
       </button>
     </li>
   );
