@@ -9,6 +9,10 @@ export const CARD_THEMES = [
   // O evento de novembro (chave `temporal`, o nome do começo; na tela "Toró") foi ligado um dia
   // antes, em 31/10, a pedido do dono do app. As cartas já ganhas guardam o tema delas.
   { key: "temporal", label: "Toró", startMonthDay: "10-31", endMonthDay: "11-30" },
+  // Dezembro: Natal (2026-12-01, pedido do dono do app: "Natal na mesa"). Os prêmios já vestem a carta-base de Natal
+  // (`awardRoupa`); o tema muda o cenário da mesa tática, o slide do evento, o aviso de vencedores e a abertura dos prêmios.
+  // A Loja e os pacotes seguem o evento "Destino" (`lib/shop-events.ts`).
+  { key: "natal", label: "Natal", startMonthDay: "12-01", endMonthDay: "12-31" },
 ] as const;
 
 export type CardThemeKey = "default" | (typeof CARD_THEMES)[number]["key"];

@@ -66,7 +66,9 @@ export function PlayerCardDefs() {
  * sazonal; o Time do Mês não veste tema). Ver `awardDesignKind`.
  */
 type ThemedAwardKind = Exclude<AwardDesignKind, "jogador_do_mes" | "campeao_do_mes">;
-type AwardDesign = AwardDesignKind | `${ThemedAwardKind}-${Exclude<CardThemeKey, "default">}`;
+/** Temas com visual próprio no desenho antigo (comparação); do Natal em diante, o visual padrão. */
+type LegacyTheme = "halloween" | "temporal";
+type AwardDesign = AwardDesignKind | `${ThemedAwardKind}-${LegacyTheme}`;
 type CardDesign = CardTier | AwardDesign;
 
 type Design = {
@@ -268,7 +270,7 @@ function getDesign(player: Player, award: PlayerCardAward | undefined): CardDesi
   if (!award) return getCardTier(player.ovr ?? 0);
   // Destaques (Gol e prêmios das estatísticas) dividem o visual do Gol; só o ícone muda.
   const kind = awardDesignKind(award.kind);
-  if (kind === "jogador_do_mes" || kind === "campeao_do_mes" || award.theme === "default") return kind;
+  if (kind === "jogador_do_mes" || kind === "campeao_do_mes" || (award.theme !== "halloween" && award.theme !== "temporal")) return kind;
   return `${kind}-${award.theme}`;
 }
 

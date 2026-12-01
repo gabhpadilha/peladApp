@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CloudLightningIcon, GhostIcon } from "lucide-react";
+import { GiftIcon, CloudLightningIcon, GhostIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CardThemeKey } from "@/lib/card-themes";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,17 @@ const BANNER_THEMES: Record<CardThemeKey, { box: string; eyebrow: string; cards:
   default: {
     box: "border-award-craque-frame/50 bg-[radial-gradient(circle_at_85%_30%,oklch(0.4_0.08_85/0.55),transparent_55%),linear-gradient(160deg,oklch(0.24_0.01_80),oklch(0.11_0.005_80))]",
     eyebrow: "text-award-craque-foreground",
+    cards: [
+      "from-award-time-da-semana-frame to-award-time-da-semana-to",
+      "from-award-gol-frame to-award-gol-to",
+      "bg-award-craque-frame",
+      "from-award-craque-from to-award-craque-to text-award-craque-foreground",
+    ],
+  },
+  // Natal: vermelho e verde-pinheiro; as cartinhas do leque usam as cores padrão (os prêmios de dezembro vestem a carta-base).
+  natal: {
+    box: "border-red-400/45 bg-[radial-gradient(circle_at_85%_30%,oklch(0.45_0.15_25/0.5),transparent_55%),linear-gradient(160deg,oklch(0.25_0.05_155),oklch(0.11_0.03_155))]",
+    eyebrow: "text-red-200",
     cards: [
       "from-award-time-da-semana-frame to-award-time-da-semana-to",
       "from-award-gol-frame to-award-gol-to",
@@ -72,6 +83,7 @@ export function WinnersBanner({ alert }: WinnersBannerProps) {
       {alert.theme === "temporal" && (
         <CloudLightningIcon aria-hidden className="absolute -bottom-6 -left-5 size-28 text-white/6" />
       )}
+      {alert.theme === "natal" && <GiftIcon aria-hidden className="absolute -bottom-6 -left-5 size-28 text-white/6" />}
 
       {/* Três cartas viradas em leque (a do meio com "?"), flutuando. */}
       <div aria-hidden className="absolute top-4 right-3 h-30 w-33">

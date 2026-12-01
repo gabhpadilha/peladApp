@@ -66,4 +66,15 @@ export const PACK_THEMES: Record<
     art: "bg-[url(/cartas/fundos/premio-craque-temporal.webp)]",
     field: "bg-[#060a12] bg-[url(/mesa/temporal.webp)] bg-[length:100%_100%]",
   },
+  // Natal: capa do pacote com a arte da carta-base dos prêmios de dezembro e o campinho com o cenário da mesa.
+  natal: {
+    screen: "bg-[radial-gradient(circle_at_50%_40%,oklch(0.24_0.05_155),oklch(0.09_0.02_155)_70%)]",
+    cap: "bg-linear-to-b from-[oklch(0.55_0.18_25)] to-[oklch(0.72_0.13_85)]",
+    body: "bg-linear-160 from-[oklch(0.32_0.12_25)] to-[oklch(0.16_0.06_155)]",
+    text: "text-red-100",
+    border: "border-red-300/50",
+    label: "Natal",
+    art: "bg-[url(/cartas/fundos/premium-natal-craque.webp)]",
+    field: "bg-[#0c2318] bg-[url(/mesa/natal.webp)] bg-[length:100%_100%]",
+  },
 };

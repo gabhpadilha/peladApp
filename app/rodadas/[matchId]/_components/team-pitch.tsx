@@ -26,6 +26,7 @@ const PITCH_SCENES: Record<CardThemeKey, string | null> = {
   default: null,
   halloween: "border-orange-500/30 bg-[#0b0f07] bg-[url(/mesa/halloween.webp)] bg-[length:100%_100%]",
   temporal: "border-sky-300/25 bg-[#060a12] bg-[url(/mesa/temporal.webp)] bg-[length:100%_100%]",
+  natal: "border-red-300/25 bg-[#0c2318] bg-[url(/mesa/natal.webp)] bg-[length:100%_100%]",
 };
 
 /** Linhas do campo (meio de campo em cima, área do goleiro embaixo), só de fundo. */

@@ -382,11 +382,14 @@ const CRAQUE_COLORS: Record<CardThemeKey, AwardColors> = {
   default: { frame: "#b8902f", hairline: "#fff1c2", accent: "#e9c86a", light: "255 225 150", bar: "#070605", muted: "#e9c86a", neon: "#ffc83d" },
   halloween: { frame: "#c2560f", hairline: "#ffd29a", accent: "#ffb04a", light: "255 176 74", bar: "#0a0410", muted: "#ffc98a", neon: "#ff8a1f" },
   temporal: { frame: "#d9a400", hairline: "#fff6c8", accent: "#ffe066", light: "190 225 255", bar: "#03040a", muted: "#ffe9a0", neon: "#ffd84a" },
+  // Natal em diante: os prêmios vestem a carta-base (`awardRoupa`); estas cores ficam só para o tipo.
+  natal: { frame: "#b8902f", hairline: "#fff1c2", accent: "#e9c86a", light: "255 225 150", bar: "#070605", muted: "#e9c86a", neon: "#ffc83d" },
 };
 const HIGHLIGHT_COLORS: Record<CardThemeKey, AwardColors> = {
   default: { frame: "#2f6fd6", hairline: "#cfe2ff", accent: "#8fc2ff", light: "190 220 255", bar: "#040c22", muted: "#a9cbff", neon: "#36a6ff" },
   halloween: { frame: "#6a2bb0", hairline: "#c9ff8a", accent: "#b6ff5c", light: "210 180 255", bar: "#0d0418", muted: "#c9ff8a", neon: "#9dff3a" },
   temporal: { frame: "#b8902f", hairline: "#fff1c2", accent: "#f3d27a", light: "255 225 150", bar: "#01030a", muted: "#f3d27a", neon: "#ffc83d" },
+  natal: { frame: "#2f6fd6", hairline: "#cfe2ff", accent: "#8fc2ff", light: "190 220 255", bar: "#040c22", muted: "#a9cbff", neon: "#36a6ff" },
 };
 /** Prêmios com arte própria do ícone ao lado (cartas antigas de Fair Play vestem o Gol). */
 const HIGHLIGHT_ART = new Set<AwardKind>(["atacante", "criativo", "defensor", "goleiro", "gol", "foguete", "garcom", "drible", "motor"]);
