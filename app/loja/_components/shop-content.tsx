@@ -2,8 +2,9 @@
 
 import { ShowcaseCard } from "@/components/showcase-card";
 import { useState, useTransition, type ReactNode } from "react";
-import { CloudLightningIcon, CoinsIcon, CrownIcon, GhostIcon, SparklesIcon, type LucideIcon } from "lucide-react";
-import { CardSkinTile } from "@/components/card-skin-tile";
+import { CloudLightningIcon, CoinsIcon, CrownIcon, GhostIcon, LockIcon, SparklesIcon, type LucideIcon } from "lucide-react";
+import { CardGrid, CardGridTile, UniformCard } from "@/components/card-grid";
+import { CardViewer } from "@/components/card-viewer";
 import type { ShopEventKey } from "@/lib/shop-events";
 import { SAMPLE_PLAYER } from "@/lib/sample-player";
 import { Button } from "@/components/ui/button";
@@ -31,17 +32,6 @@ const EVENT_ICONS: Record<ShopEventKey, LucideIcon> = {
   temporal: CloudLightningIcon,
   destino: CrownIcon,
 };
-
-/** Preço com o de tabela riscado ao lado quando há promoção. */
-function Price({ item }: { item: ShopItem }) {
-  if (item.price === 0) return <span className="font-semibold">Grátis</span>;
-  return (
-    <>
-      {item.originalPrice !== null && <span className="text-sm line-through opacity-60">{formatCoins(item.originalPrice)}</span>}
-      <span className="font-semibold">{formatCoins(item.price)}</span>
-    </>
-  );
-}
 
 /** Faixa da promoção (ex.: Black Friday), no topo da Loja. */
 function SaleBanner({ sale }: { sale: ShopSale }) {
@@ -105,34 +95,49 @@ export function ShopContent({ sections, balance, sale, children }: ShopContentPr
   }
 
   function renderGrid(items: ShopItem[]) {
+    // Mesmo padrão de Eu → Minhas cartas (2026-12-01): nome pequeno em cima, o preço ao lado e a compra no painel da carta.
+    // Só o que o jogador ainda não tem aparece aqui; as dele ficam em Eu → Minhas cartas.
     return (
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <CardGrid>
         {items.map((item) => {
           const isLocked = item.state === "locked";
           const isShort = !isLocked && balance < item.price;
-          // Só o que o jogador ainda não tem aparece aqui; as dele ficam em Eu → Minhas cartas.
           return (
-            <CardSkinTile key={item.skin ?? "padrao"} player={withSkin(item)} name={item.name} showcase>
-              {item.state === "available" && !isShort ? (
-                <Button type="button" className="h-10 w-full gap-1.5" disabled={isPending} onClick={() => setSelected(item)}>
-                  <CoinsIcon aria-hidden className="size-4" />
-                  <Price item={item} />
-                </Button>
-              ) : (
-                <div className="flex w-full flex-col items-center gap-1">
-                  <Button type="button" variant="secondary" className="h-10 w-full gap-1.5" disabled>
-                    <CoinsIcon aria-hidden className="size-4" />
-                    <Price item={item} />
-                  </Button>
-                  <p className="text-center text-xs text-muted-foreground">
-                    {isLocked ? `Libera no nível ${item.level}` : `Faltam ${formatCoins(item.price - balance)} CC`}
-                  </p>
-                </div>
-              )}
-            </CardSkinTile>
+            <CardGridTile
+              key={item.skin ?? "padrao"}
+              name={item.name}
+              onSelect={() => {
+                setMessage(null);
+                setSelected(item);
+              }}
+              aside={
+                isLocked ? (
+                  <span className="ml-auto flex shrink-0 items-center gap-0.5 text-xs leading-none text-muted-foreground tabular-nums">
+                    <LockIcon aria-hidden className="size-3" />
+                    <span className="sr-only">Libera no nível </span>
+                    {item.level}
+                  </span>
+                ) : (
+                  <span
+                    className={cn(
+                      "ml-auto flex shrink-0 items-center gap-0.5 text-xs leading-none font-semibold tabular-nums",
+                      isShort ? "text-muted-foreground" : "text-amber-300",
+                    )}
+                  >
+                    {item.price > 0 && <CoinsIcon aria-hidden className="size-3" />}
+                    {item.price === 0 ? "Grátis" : formatCoins(item.price)}
+                    {item.price > 0 && <span className="sr-only"> CanchaCoins</span>}
+                  </span>
+                )
+              }
+            >
+              <UniformCard player={withSkin(item)}>
+                <ShowcaseCard skin={item.skin} />
+              </UniformCard>
+            </CardGridTile>
           );
         })}
-      </ul>
+      </CardGrid>
     );
   }
 
@@ -168,16 +173,22 @@ export function ShopContent({ sections, balance, sale, children }: ShopContentPr
           {selected?.skin && (
             <>
               <SheetHeader className="items-center gap-1 pt-8 text-center">
-                <div className="mb-4 w-40">
-                  <ShowcaseCard skin={selected.skin} />
+                <div className="mb-4 w-44">
+                  <CardViewer player={withSkin(selected)} showcase>
+                    <UniformCard player={withSkin(selected)}>
+                      <ShowcaseCard skin={selected.skin} />
+                    </UniformCard>
+                  </CardViewer>
                 </div>
                 <SheetTitle className="font-display text-3xl font-extrabold uppercase">{selected.name}</SheetTitle>
                 <SheetDescription>
-                  {selected.price === 0 ? "Prêmio de primeiro login" : `Liberada no nível ${selected.level}`} · sua para sempre
+                  {selected.state === "locked"
+                    ? `Libera no nível ${selected.level}`
+                    : `${selected.price === 0 ? "Prêmio de primeiro login" : `Liberada no nível ${selected.level}`} · sua para sempre`}
                 </SheetDescription>
               </SheetHeader>
               <div className="flex flex-col gap-3 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                {selected.price > 0 && (
+                {selected.price > 0 && selected.state !== "locked" && (
                   <div className="flex items-center justify-between rounded-xl border px-4 py-3 text-sm">
                     <span className="text-muted-foreground">Seu saldo</span>
                     <span className="flex items-center gap-1.5 font-display text-base font-bold tabular-nums">
@@ -186,7 +197,11 @@ export function ShopContent({ sections, balance, sale, children }: ShopContentPr
                     </span>
                   </div>
                 )}
-                {balance < selected.price ? (
+                {selected.state === "locked" ? (
+                  <p className="text-center text-sm text-muted-foreground">
+                    Suba até o nível {selected.level} para comprar por {formatCoins(selected.price)} CanchaCoins.
+                  </p>
+                ) : balance < selected.price ? (
                   <p className="text-center text-sm text-muted-foreground">
                     Faltam {formatCoins(selected.price - balance)} CanchaCoins. Jogue, avalie e ganhe prêmios para juntar.
                   </p>

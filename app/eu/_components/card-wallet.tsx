@@ -4,7 +4,7 @@ import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { CheckIcon, ClockIcon, SearchIcon, TagIcon, XIcon } from "lucide-react";
 import type { MyCardMarket } from "@/app/eu/_data-access/get-me";
 import type { ShopItem } from "@/app/loja/_data-access/get-shop";
-import { isTrimmedCard } from "@/components/cancha-card";
+import { CardGrid, CardGridTile, StatusDot, UniformCard } from "@/components/card-grid";
 import { CardViewer } from "@/components/card-viewer";
 import { PlayerCard } from "@/components/player-card";
 import { RarityLabel } from "@/components/rarity-label";
@@ -54,21 +54,13 @@ function normalize(text: string): string {
   return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
-/**
- * A carta no mesmo tamanho de todas (pedido do dono do app em 2026-12-01: "nenhuma deve ser maior ou menor que a outra"): as cartas de
- * moldura ocupam os 84% do meio da caixa (`isTrimmedCard`); a carta sem moldura (a base, Bronze, Prata ou Ouro) ganha a mesma sobra.
- */
+/** A carta do jogador no tamanho padrão das galerias. */
 function WalletCard({ player }: { player: Player }) {
   return (
-    <span className="block" style={isTrimmedCard(player) ? undefined : { padding: "8%" }}>
+    <UniformCard player={player}>
       <PlayerCard player={player} size="fill" />
-    </span>
+    </UniformCard>
   );
-}
-
-/** Selo de estado da carta na grade: bolinha de 6 px ao lado do nome; lima = em uso, branca = repetida, âmbar = à venda. */
-function Seal({ label, className }: { label: string; className: string }) {
-  return <span role="img" aria-label={label} className={cn("size-1.5 shrink-0 rounded-full", className)} />;
 }
 
 export type CardWalletProps = {
@@ -238,31 +230,28 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
               </span>
               <span className="text-sm text-muted-foreground tabular-nums">{items.length}</span>
             </h3>
-            <ul className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-6">
+            <CardGrid>
               {items.map((item) => {
                 const listing = item.skin ? market[item.skin]?.listing : null;
+                // Estado em bolinhas ao lado do nome, nada por cima da carta (pedido do dono do app em 2026-12-01).
                 return (
-                  <li key={keyOf(item)}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenKey(keyOf(item))}
-                      className="flex w-full flex-col gap-1 text-left transition-transform active:scale-[0.97]"
-                    >
-                      {/* Nome em cima da carta, pequeno e alinhado às bordas do miolo dela (a sobra de 8% da caixa), com os selos em bolinhas
-                          discretas ao lado (pedido do dono do app em 2026-12-01: nada por cima da carta, "o que importa é o design da carta").
-                          Embaixo, o nome ficava ambíguo entre a fileira de cima e a de baixo. Preço e cópias por extenso ficam no painel da carta. */}
-                      <span className="flex h-4 min-w-0 items-center gap-1 px-[8%]">
-                        <span className="min-w-0 truncate text-xs leading-none font-medium text-muted-foreground">{item.name}</span>
-                        {item.state === "equipped" && <Seal label="Em uso" className="bg-primary" />}
-                        {isSpare(item) && <Seal label={`${(item.spareCopies ?? 0) + 1} cópias`} className="bg-foreground" />}
-                        {listing && <Seal label={`À venda por ${listing.price}`} className="bg-amber-400" />}
-                      </span>
-                      <WalletCard player={{ ...me, cardSkin: item.skin }} />
-                    </button>
-                  </li>
+                  <CardGridTile
+                    key={keyOf(item)}
+                    name={item.name}
+                    onSelect={() => setOpenKey(keyOf(item))}
+                    aside={
+                      <>
+                        {item.state === "equipped" && <StatusDot label="Em uso" className="bg-primary" />}
+                        {isSpare(item) && <StatusDot label={`${(item.spareCopies ?? 0) + 1} cópias`} className="bg-foreground" />}
+                        {listing && <StatusDot label={`À venda por ${listing.price}`} className="bg-amber-400" />}
+                      </>
+                    }
+                  >
+                    <WalletCard player={{ ...me, cardSkin: item.skin }} />
+                  </CardGridTile>
                 );
               })}
-            </ul>
+            </CardGrid>
           </section>
         ))
       )}
