@@ -2,6 +2,11 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-01 · Objetivos dentro do cartão "Minha carta" da Home e o cartão alinhado
+Pedido do dono: os objetivos "são uma coisa particular do jogador" e "ficam muito escondidos: o pessoal abre a Home e nem sabe que tem objetivo". Aprovado com a prévia:
+- `GoalsCard` virou uma linha em destaque (contorno e fundo lima) dentro do `MyCardSummary` (prop `footer`), embaixo de Desempenho e Coleção: "Objetivos do mês", 3 bolinhas e uma frase que muda ("Escolha 3 e ganhe até 3 pacotes", "1 de 3 cumpridos · 30 dias", "1 pacote ganho para abrir" em amarelo). Saiu a lista separada da Home.
+- Topo do cartão: carta e informações em duas metades iguais, cada uma centralizada (pedido: "tá tudo meio jogado à esquerda"); no celular a carta ficou com metade da largura.
+
 ### 2026-12-01 · Rodadas enxuta: "Criar rodada" em painel e o resumo da última rodada fora da Home
 Pedido do dono: "em vez de ter esse card aberto com todos os atletas, com a data, com tudo, um botão criar rodada que abre um modal" e levar "o resumo da rodada anterior da tela inicial da home para rodadas". Aprovado com a prévia:
 - Rodadas: título, o botão "Criar rodada" (só organizador; `create-match-sheet.tsx`, painel de 94% da tela, sem foco automático na data para o iPhone não abrir o seletor), o resumo da última rodada (`latest-round-card.tsx`, movido de `app/_components/`, dados em `get-latest-round.ts`) e a lista de rodadas. Saiu o parágrafo de explicação do topo. O `NewMatchForm` ganhou o modo `bare` e segue para a página da rodada ao criar.
