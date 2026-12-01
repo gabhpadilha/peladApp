@@ -29,8 +29,22 @@ const FORMAT_LOGO_TOP: Record<SlideFormat, string> = {
   story: "top-[230px]",
 };
 
+/**
+ * Cor de destaque do slide. O guia de marca: nos posts de um evento, a cor do evento entra no
+ * lugar do lima (rótulo, palavra do título, botão e brilho do fundo), só naquela série; o logo
+ * continua lima. Evento novo = linha nova aqui.
+ */
+export type SlideTone = "marca" | "destino";
+
+const TONE_VARS: Record<SlideTone, string> = {
+  marca: "[--slide-accent:#b4f24e] [--slide-glow:rgba(132,196,30,0.20)]",
+  // Verde-esmeralda das runas da Destino (mais frio que o lima, para não se confundir com a marca).
+  destino: "[--slide-accent:#4ee0a6] [--slide-glow:rgba(30,170,120,0.24)]",
+};
+
 type SlideProps = {
   format?: SlideFormat;
+  tone?: SlideTone;
   /** Esconde o logo de cima (capa e fechamento já têm a marca grande). */
   hideLogo?: boolean;
   /** Distribuição vertical do conteúdo. */
@@ -39,10 +53,10 @@ type SlideProps = {
 };
 
 /** Um slide inteiro. O script de exportação fotografa cada `[data-slide]`. */
-export function Slide({ format = "post", hideLogo = false, align = "center", children }: SlideProps) {
+export function Slide({ format = "post", tone = "marca", hideLogo = false, align = "center", children }: SlideProps) {
   return (
-    <section data-slide className={cn("relative isolate shrink-0 overflow-hidden bg-[#0b130f] font-sans text-[#f2f6f3]", FORMAT_SIZE[format])}>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_62%_44%_at_50%_54%,rgba(132,196,30,0.20),rgba(11,19,15,0)_100%)]" />
+    <section data-slide className={cn("relative isolate shrink-0 overflow-hidden bg-[#0b130f] font-sans text-[#f2f6f3]", TONE_VARS[tone], FORMAT_SIZE[format])}>
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_62%_44%_at_50%_54%,var(--slide-glow),rgba(11,19,15,0)_100%)]" />
       {hideLogo ? null : (
         <div className={cn("absolute inset-x-0 flex justify-center", FORMAT_LOGO_TOP[format])}>
           <BrandLogo markClassName="h-[66px]" textClassName="text-[48px] tracking-[0.01em]" className="gap-[22px]" />
@@ -62,9 +76,9 @@ export function Slide({ format = "post", hideLogo = false, align = "center", chi
   );
 }
 
-/** Rótulo numerado em lima: "1 · Sua carta". */
+/** Rótulo numerado na cor de destaque: "1 · Sua carta". */
 export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="text-[27px] font-semibold tracking-[0.3em] text-primary uppercase">{children}</p>;
+  return <p className="text-[27px] font-semibold tracking-[0.3em] text-(--slide-accent) uppercase">{children}</p>;
 }
 
 /**
@@ -86,9 +100,9 @@ export function Title({ children, size = "md", className }: { children: ReactNod
   );
 }
 
-/** A palavra do título em lima. */
+/** A palavra do título na cor de destaque (lima, ou a cor do evento). */
 export function Hi({ children }: { children: ReactNode }) {
-  return <span className="text-primary">{children}</span>;
+  return <span className="text-(--slide-accent)">{children}</span>;
 }
 
 /** Texto de apoio em cinza, até 3 linhas. */
@@ -99,7 +113,7 @@ export function Body({ children, className }: { children: ReactNode; className?:
 /** Botão em pílula contornada (não é clicável: é imagem). */
 export function Pill({ children, arrow = false }: { children: ReactNode; arrow?: boolean }) {
   return (
-    <span className="inline-flex h-[98px] items-center gap-[22px] rounded-full border-[3px] border-primary/55 px-[56px] text-[38px] font-semibold text-primary">
+    <span className="inline-flex h-[98px] items-center gap-[22px] rounded-full border-[3px] border-(--slide-accent)/55 px-[56px] text-[38px] font-semibold text-(--slide-accent)">
       {children}
       {arrow ? <ArrowRight className="size-[40px]" strokeWidth={2.4} /> : null}
     </span>
