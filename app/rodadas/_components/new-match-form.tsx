@@ -32,6 +32,8 @@ type NewMatchFormProps = {
   today: string;
   /** Dia do jogo da pelada (0 = domingo ... 6 = sábado), se cadastrado: só gera um aviso. */
   playWeekday: number | null;
+  /** Dentro do painel "Criar rodada" (2026-12-01): sem caixa nem título próprios, o painel já tem os dois. */
+  bare?: boolean;
 };
 
 /** Branco (1) e Preto (2), na ordem em que aparecem. */
@@ -70,7 +72,7 @@ function getOffDayWarning(date: string | undefined, playWeekday: number | null):
 }
 
 /** Data + confirmados do WhatsApp + sorteio: Branco e Preto, titulares e reservas equilibrados pelo OVR. */
-export function NewMatchForm({ members, today, playWeekday }: NewMatchFormProps) {
+export function NewMatchForm({ members, today, playWeekday, bare = false }: NewMatchFormProps) {
   const [confirmedIds, setConfirmedIds] = useState<string[]>([]);
   const [createdRound, setCreatedRound] = useState<number | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -140,15 +142,20 @@ export function NewMatchForm({ members, today, playWeekday }: NewMatchFormProps)
   }
 
   return (
-    <section aria-labelledby="new-match-title" className="flex flex-col gap-4 rounded-xl border bg-card p-4">
-      <div>
-        <h2 id="new-match-title" className="font-display text-lg font-bold tracking-wide uppercase">
-          Nova rodada
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Marque quem confirmou no WhatsApp e sorteie o time Branco e o time Preto pelo OVR.
-        </p>
-      </div>
+    <section
+      aria-labelledby={bare ? undefined : "new-match-title"}
+      className={bare ? "flex flex-col gap-4" : "flex flex-col gap-4 rounded-xl border bg-card p-4"}
+    >
+      {!bare && (
+        <div>
+          <h2 id="new-match-title" className="font-display text-lg font-bold tracking-wide uppercase">
+            Nova rodada
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Marque quem confirmou no WhatsApp e sorteie o time Branco e o time Preto pelo OVR.
+          </p>
+        </div>
+      )}
 
       {createdRound !== null && (
         <p role="status" className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm">

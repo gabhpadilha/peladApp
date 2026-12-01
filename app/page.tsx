@@ -7,7 +7,6 @@ import { PendingEvaluationsBanner } from "@/components/pending-evaluations-banne
 import { MenuList } from "@/components/menu-list";
 import { EmptyState } from "@/components/state-panels";
 import { NewsSlider } from "./_components/news-slider";
-import { LatestRoundCard } from "./_components/latest-round-card";
 import { MyCardSummary } from "./_components/my-card-summary";
 import { GoalsCard } from "./_components/goals-card";
 import { OpenRoundCard } from "./_components/open-round-card";
@@ -100,14 +99,7 @@ async function HomeContent() {
               currentPlayerId={data.currentPlayer.id}
             />
 
-            {data.latestRound && (
-              <LatestRoundCard
-                match={data.latestRound.match}
-                awards={data.latestRound.awards}
-                ranking={data.latestRound.ranking}
-                myId={data.currentPlayer.id}
-              />
-            )}
+            {/* O resumo da última rodada mudou para Rodadas em 2026-12-01; a novidade segue no "Agora" (aviso dos vencedores). */}
 
             {!hasRounds && (
               <EmptyState

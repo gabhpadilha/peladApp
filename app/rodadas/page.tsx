@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/app-header";
 import { MatchesList } from "./_components/matches-list";
-import { NewMatchForm } from "./_components/new-match-form";
+import { CreateMatchSheet } from "./_components/create-match-sheet";
+import { LatestRoundCard } from "./_components/latest-round-card";
+import { getLatestRound } from "./_data-access/get-latest-round";
 import { getRoundsOverview } from "./_data-access/get-rounds-overview";
 
 export const metadata: Metadata = {
@@ -25,35 +27,25 @@ export default function RoundsPage() {
 }
 
 async function RoundsContent() {
-  const overview = await getRoundsOverview();
-  const openCount = overview.matches.filter((match) => match.status === "open").length;
+  const [overview, latest] = await Promise.all([getRoundsOverview(), getLatestRound()]);
 
+  // Enxuto desde 2026-12-01 (pedido do dono do app): o formulário virou o botão "Criar rodada" (painel), o resumo da última
+  // rodada veio da Home para cá e saiu o parágrafo de explicação do topo.
   return (
     <>
       <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">{overview.membership.groupName}</p>
         <h1 className="font-display text-4xl font-extrabold uppercase">Rodadas</h1>
-        <p className="max-w-prose text-sm text-muted-foreground">
-          {overview.isOrganizer
-            ? "Marque quem confirmou no WhatsApp, sorteie os times pelo OVR e crie a rodada. Depois do jogo, todo mundo avalia e você fecha a rodada para as cartas saírem."
-            : "Aqui ficam as rodadas da pelada. Quando uma estiver em avaliação, dê suas notas e vote nas cartas especiais."}
-          {openCount > 0 && (
-            <span className="font-medium text-foreground">
-              {" "}
-              {openCount === 1 ? "1 rodada em avaliação." : `${openCount} rodadas em avaliação.`}
-            </span>
-          )}
-        </p>
       </div>
 
-      {overview.isOrganizer ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <NewMatchForm members={overview.members} today={overview.today} playWeekday={overview.playWeekday} />
-          <MatchesList matches={overview.matches} isOrganizer />
-        </div>
-      ) : (
-        <MatchesList matches={overview.matches} isOrganizer={false} />
+      {overview.isOrganizer && (
+        <CreateMatchSheet members={overview.members} today={overview.today} playWeekday={overview.playWeekday} />
       )}
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+        {latest && <LatestRoundCard match={latest.match} awards={latest.awards} ranking={latest.ranking} myId={latest.myId} />}
+        <MatchesList matches={overview.matches} isOrganizer={overview.isOrganizer} />
+      </div>
     </>
   );
 }
