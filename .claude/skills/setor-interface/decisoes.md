@@ -5,7 +5,7 @@ A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o 
 ### 2026-12-01 · Interface mais enxuta: listas agrupadas no lugar de cartões empilhados
 Pedido do dono: "deixar o app mais enxuto possível, com menos informação bagunçada... sem perder nenhuma função", "aos poucos, sem grandes alterações". Novo padrão `components/menu-list.tsx` (`MenuList`, `MenuLink`, `MenuDisclosure`, `MenuBadge`): várias portas numa caixa só, linha de 52 px com ícone, título curto, detalhe pequeno à direita e a seta; o texto longo fica do outro lado. Aprovado com a prévia:
 - **Loja:** "Como ganhar CanchaCoins" virou uma linha que abre a tabela num painel de baixo (`coin-rules.tsx`).
-- **Home:** objetivos e Comunidade numa lista só; os objetivos viraram uma linha com 3 bolinhas (cumprido, escolhido, vaga livre), os dias que faltam ou o pacote ganho. O Painel da plataforma saiu da Home (fica em Eu).
+- **Home:** os objetivos numa linha só ("Objetivos do mês"; a Comunidade saiu depois, a pedido do dono: "já está na navbar"); os objetivos viraram uma linha com 3 bolinhas (cumprido, escolhido, vaga livre), os dias que faltam ou o pacote ganho. O Painel da plataforma saiu da Home (fica em Eu).
 - **Eu:** "Gestão" (Gerenciar elenco, Painel da plataforma com a contagem de pedidos de exclusão) e "Conta" (Notificações, Você na Comunidade, Seu nome e apelido, Sua senha, Apagar minha conta, cada uma abre na própria linha). Saiu o `AccountDisclosure`; o `PushCard` ganhou o modo `bare`. Sua foto e Sair continuam iguais.
 - Use este padrão para qualquer porta ou ajuste novo, em vez de um cartão com título e frase.
 

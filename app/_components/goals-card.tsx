@@ -18,7 +18,7 @@ export function GoalsCard({ goals }: { goals: MyGoals }) {
     <MenuLink
       href="/objetivos"
       icon={TargetIcon}
-      label={`Objetivos de ${goals.month.name}`}
+      label="Objetivos do mês"
       aside={
         <>
           {goals.unopenedPacks > 0 ? (

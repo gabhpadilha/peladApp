@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRightIcon, GlobeIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 import { GroupGate } from "@/components/group-gate";
 import { PendingEvaluationsBanner } from "@/components/pending-evaluations-banner";
-import { MenuLink, MenuList } from "@/components/menu-list";
+import { MenuList } from "@/components/menu-list";
 import { EmptyState } from "@/components/state-panels";
 import { NewsSlider } from "./_components/news-slider";
 import { LatestRoundCard } from "./_components/latest-round-card";
@@ -82,10 +82,9 @@ async function HomeContent() {
               player={data.currentPlayer}
             />
             {/* Atalhos numa lista só (pedido do dono do app em 2026-12-01: "mais enxuto"): antes eram 3 cartões empilhados.
-                O Painel da plataforma saiu daqui: fica em Eu → Gestão, como o Gerenciar elenco. */}
+                O Painel da plataforma fica em Eu → Gestão e a Comunidade na barra de baixo ("Social"), então saíram daqui. */}
             <MenuList>
               {data.goals && <GoalsCard goals={data.goals} />}
-              <MenuLink href="/comunidade" icon={GlobeIcon} label="Comunidade" />
             </MenuList>
           </div>
 
