@@ -7,13 +7,15 @@ import type { MarketingPost } from "./types";
 
 /*
  * Lançamento do evento de dezembro de 2026 ("Destino"), pilar "Lançamentos" do guia de marca.
- * Só o que está no ar em 1º/12: o conjunto de pacotes de dezembro no banco (3 lendárias e 8 épicas).
+ * Só o que está no ar em 1º/12: o conjunto de pacotes de dezembro no banco (3 lendárias, 8 épicas, 6 raras e 6 comuns).
  * Na cor do evento (verde-esmeralda); o fechamento volta ao lima da marca.
  * Só alusões: nada de nome, logo ou personagem de filme.
  */
 
 const LEGENDARIES: CardSkinKey[] = ["tormenta", "destino", "embuste"];
 const EPICS: CardSkinKey[] = ["rajada", "pedreira", "cartada", "ima", "miragem", "elastico", "labareda", "garra"];
+const RARES: CardSkinKey[] = ["runas", "runasgelo", "runasfogo", "runasouro", "runasarcanas", "runasprata"];
+const COMMONS: CardSkinKey[] = ["forja", "geada", "brasa", "ferro", "bronze", "sombra"];
 
 function SkinName({ skin, size = "md" }: { skin: CardSkinKey; size?: "md" | "sm" }) {
   return (
@@ -81,9 +83,36 @@ export const destino: MarketingPost = {
       </div>
     </Slide>,
 
-    // 4 · Como ganhar
+    // 4 · Raras e comuns
+    <Slide key="raras-comuns" tone="destino">
+      <Eyebrow>3 · Para colecionar</Eyebrow>
+      <Gap size={24} />
+      <Title>
+        Raras e <Hi>comuns</Hi>
+      </Title>
+      <Gap size={48} />
+      {[
+        { label: "6 raras", skins: RARES },
+        { label: "6 comuns", skins: COMMONS },
+      ].map((group) => (
+        <div key={group.label} className="flex w-full flex-col items-center gap-[18px]">
+          <span className="text-[28px] font-semibold tracking-[0.2em] text-[#9ca89e] uppercase">{group.label}</span>
+          <div className="grid w-full grid-cols-6 gap-[20px]">
+            {group.skins.map((skin) => (
+              <div key={skin} className="flex flex-col items-center gap-[10px]">
+                <ShowcaseCard skin={skin} />
+                <span className="text-[22px] leading-tight font-semibold">{getCardSkin(skin).name}</span>
+              </div>
+            ))}
+          </div>
+          <Gap size={24} />
+        </div>
+      ))}
+    </Slide>,
+
+    // 5 · Como ganhar
     <Slide key="como-ganhar" tone="destino">
-      <Eyebrow>3 · Como ganhar</Eyebrow>
+      <Eyebrow>4 · Como ganhar</Eyebrow>
       <Gap size={24} />
       <Title>
         Jogou, <Hi>ganhou</Hi>
@@ -103,9 +132,9 @@ export const destino: MarketingPost = {
       <Body className="text-[36px]">Tem pacote também na Loja, com CanchaCoins, e nos objetivos do mês.</Body>
     </Slide>,
 
-    // 5 · Só em dezembro
+    // 6 · Só em dezembro
     <Slide key="so-dezembro" tone="destino">
-      <Eyebrow>4 · Só em dezembro</Eyebrow>
+      <Eyebrow>5 · Só em dezembro</Eyebrow>
       <Gap size={24} />
       <Title size="lg">
         Passou,
@@ -128,7 +157,7 @@ export const destino: MarketingPost = {
       <Body className="text-[36px]">Os pacotes do Destino saem até 31 de dezembro. Depois, só no Mercado, de quem tiver.</Body>
     </Slide>,
 
-    // 6 · Fechamento (volta à cor da marca)
+    // 7 · Fechamento (volta à cor da marca)
     <Slide key="fechamento">
       <BigMark />
       <Gap size={80} />

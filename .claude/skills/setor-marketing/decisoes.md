@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-01 · Lançamento do Destino: carrossel e cor do evento
+Primeiro post na cor do evento (verde-esmeralda; `tone` no kit de slides). Carrossel de 7 slides em `docs/marca/posts/2026-12-destino/`: capa, lendárias, épicas, raras e comuns, como ganhar, "Passou, não volta" e fechamento. Lição: num post, as lendárias aparecem só com o design (`ShowcaseCard`), porque as molduras delas ficam por cima do nome.
+
 ### 2026-11-30 · Kit de slides em código
 Pedido do dono: templates para os próximos carrosséis saírem sempre iguais. Feito o kit (`app/auth/marca/`, rota só de desenvolvimento) e o exportador (`scripts/marca/render.mjs`, Playwright, 2160 × 2700). Teste: o primeiro carrossel refeito no kit (`docs/marca/posts/2026-11-primeiro-carrossel/render/`). No teste, a entrelinha 0,95 ainda deixava o til de "DÃO" encostar no "OS": o guia passou para 1,05. Como usar: guia, seção "Produção".
 

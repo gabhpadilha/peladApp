@@ -20,10 +20,11 @@ const TIER_LOOKS: Record<PackTier, TierLook> = {
 /** Nome de cada faixa (Craque, Destaque, Pelada, Reserva). */
 export const PACK_TIER_NAMES: Record<PackTier, string> = { A: TIER_LOOKS.A.name, B: TIER_LOOKS.B.name, C: TIER_LOOKS.C.name, D: TIER_LOOKS.D.name };
 
-/** Padrão de fundo por evento (mês do conjunto, `AAAA-MM`). Evento novo = uma linha aqui e um caso em `PatternLayer`. */
-type PackPatternKind = "storm" | "plain";
+/** Padrão de fundo por evento (mês do conjunto, `AAAA-MM`). Evento novo = uma linha aqui e um caso em `PatternLayer` (dezembro de 2026: runas do Destino). */
+type PackPatternKind = "storm" | "runes" | "plain";
 const PACK_PATTERNS: Record<string, { kind: PackPatternKind; label: string }> = {
   "2026-11": { kind: "storm", label: "Toró · Nov 2026" },
+  "2026-12": { kind: "runes", label: "Destino · Dez 2026" },
 };
 
 export function getPackPattern(month: string | null | undefined): { kind: PackPatternKind; label: string | null } {
@@ -45,7 +46,48 @@ function Bolt({ rgb, style }: { rgb: string; style: CSSProperties }) {
   );
 }
 
+/** Runas de um alfabeto inventado (as mesmas das skins do Destino): tronco e traços, em caixa 10 x 16. */
+const RUNE_PATHS = [
+  "M3 0V16M3 3L8 6.5M3 8L8 11.5",
+  "M5 0V16M5 4L0 7M5 4L10 7",
+  "M3 0V16M7 0V16M3 5L7 9",
+  "M3 0V16M3 2L7 4.5L3 7",
+  "M5 0V16M1 6L9 10M9 6L1 10",
+  "M3 0V16M3 9L8 5.5M3 13L8 9.5",
+];
+
+/** Runa em traço (sem preenchimento), no tom da faixa. */
+function Rune({ rgb, index, style }: { rgb: string; index: number; style: CSSProperties }) {
+  return (
+    <svg aria-hidden viewBox="-2 -2 14 20" className="absolute" style={style} fill="none" stroke={`rgb(${rgb})`} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d={RUNE_PATHS[index % RUNE_PATHS.length]} />
+    </svg>
+  );
+}
+
+/** Onde ficam as runas da capa do Destino (em % da capa), fora do miolo com o texto. */
+const RUNE_SPOTS: readonly { left: string; top: string; width: string; opacity: number; rotate: number }[] = [
+  { left: "6%", top: "22%", width: "9%", opacity: 0.5, rotate: -8 },
+  { left: "84%", top: "28%", width: "8%", opacity: 0.42, rotate: 10 },
+  { left: "8%", top: "58%", width: "7%", opacity: 0.36, rotate: 6 },
+  { left: "86%", top: "64%", width: "9%", opacity: 0.5, rotate: -6 },
+  { left: "14%", top: "84%", width: "7%", opacity: 0.32, rotate: 12 },
+  { left: "78%", top: "86%", width: "7%", opacity: 0.34, rotate: -10 },
+];
+
 function PatternLayer({ kind, rgb }: { kind: PackPatternKind; rgb: string }) {
+  if (kind === "runes") {
+    return (
+      <>
+        {/* Destino: pedra com veios finos, brilho de esmeralda no alto e runas soltas nas laterais. */}
+        <div aria-hidden className="absolute inset-0" style={{ background: `repeating-linear-gradient(60deg, transparent 0 6cqw, rgba(${rgb},.07) 6cqw 6.4cqw), repeating-linear-gradient(-60deg, transparent 0 6cqw, rgba(${rgb},.07) 6cqw 6.4cqw)` }} />
+        <div aria-hidden className="absolute inset-x-0 top-[14%] h-[38%]" style={{ background: `radial-gradient(70% 90% at 50% 0%, rgba(${rgb},.24), transparent 72%)` }} />
+        {RUNE_SPOTS.map((spot, index) => (
+          <Rune key={index} rgb={rgb} index={index} style={{ left: spot.left, top: spot.top, width: spot.width, opacity: spot.opacity, transform: `rotate(${spot.rotate}deg)` }} />
+        ))}
+      </>
+    );
+  }
   if (kind !== "storm") return null;
   return (
     <>

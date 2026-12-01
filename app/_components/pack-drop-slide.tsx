@@ -3,6 +3,7 @@ import { ArrowRightIcon } from "lucide-react";
 import { ShowcaseCard } from "@/components/showcase-card";
 import { formatShortDate } from "@/lib/format-date";
 import { getCardSkin, type CardSkinKey } from "@/types/card-skin";
+import { getSkinRarity, type PackRarity } from "@/lib/packs";
 import { cn } from "@/lib/utils";
 
 /**
@@ -21,7 +22,7 @@ type PackDrop = {
   /** Carta do meio, maior. */
   hero: CardSkinKey;
   heroRarity: string;
-  /** Cartas dos lados (a 1ª à esquerda, a 2ª à direita) e a fileira de baixo. */
+  /** Cartas dos lados (a 1ª à esquerda, a 2ª à direita) e a fileira de baixo (3 cartas, cada uma com a etiqueta da sua raridade). */
   sides: [CardSkinKey, CardSkinKey];
   row: readonly CardSkinKey[];
   /** Tons do evento: fundo, brilho atrás da carta do meio e cor do destaque. */
@@ -38,8 +39,21 @@ const PACK_DROPS: readonly PackDrop[] = [
     hero: "marerei",
     heroRarity: "Lendária",
     sides: ["diluvio", "granizo"],
-    row: ["ciclone", "enxurrada"],
+    row: ["granizo", "ciclone", "enxurrada"],
     look: { from: "#04141a", to: "#02070c", glow: "rgba(63,224,176,.35)", accent: "#f2cf6b" },
+  },
+  {
+    // Evento Destino (2026-12-01): as 3 lendárias no destaque e, embaixo, uma de cada outra raridade.
+    month: "2026-12",
+    until: "2026-12-31",
+    eventLabel: "Evento Destino · Pacotes",
+    title: ["Chegou o", "Destino"],
+    subtitle: "3 lendárias, 8 épicas, 6 raras e 6 comuns nos pacotes de dezembro",
+    hero: "destino",
+    heroRarity: "Lendária",
+    sides: ["tormenta", "embuste"],
+    row: ["labareda", "runas", "forja"],
+    look: { from: "#06150f", to: "#020806", glow: "rgba(62,224,160,.35)", accent: "#4ee0a6" },
   },
 ];
 
@@ -47,7 +61,16 @@ export function getPackDrop(today: string): PackDrop | null {
   return PACK_DROPS.find((drop) => today.startsWith(drop.month) && today <= drop.until) ?? null;
 }
 
-function Badge({ children, tone }: { children: string; tone: "new" | "legend" | "epic" }) {
+const RARITY_BADGE: Record<PackRarity, { label: string; tone: BadgeTone }> = {
+  comum: { label: "Comum", tone: "common" },
+  rara: { label: "Rara", tone: "rare" },
+  epica: { label: "Épica", tone: "epic" },
+  lendaria: { label: "Lendária", tone: "legend" },
+};
+
+type BadgeTone = "new" | "legend" | "epic" | "rare" | "common";
+
+function Badge({ children, tone }: { children: string; tone: BadgeTone }) {
   return (
     <span
       className={cn(
@@ -55,6 +78,8 @@ function Badge({ children, tone }: { children: string; tone: "new" | "legend" | 
         tone === "new" && "bg-primary text-primary-foreground",
         tone === "legend" && "bg-amber-300 text-black",
         tone === "epic" && "bg-violet-400 text-black",
+        tone === "rare" && "bg-sky-400 text-black",
+        tone === "common" && "bg-zinc-300 text-black",
       )}
     >
       {children}
@@ -110,13 +135,16 @@ export function PackDropSlide({ drop }: { drop: PackDrop }) {
       </div>
 
       <ul className="relative grid grid-cols-3 gap-2">
-        {[drop.sides[1], ...drop.row].map((skin) => (
-          <li key={skin} className="flex flex-col items-center gap-1.5 rounded-lg border border-white/10 bg-black/35 px-1.5 py-2">
-            <div className="w-14"><ShowcaseCard skin={skin} /></div>
-            <span className="font-display text-sm leading-none font-bold uppercase">{getCardSkin(skin).name}</span>
-            <Badge tone="epic">Épica</Badge>
-          </li>
-        ))}
+        {drop.row.map((skin) => {
+          const rarity = RARITY_BADGE[getSkinRarity(skin) ?? "epica"];
+          return (
+            <li key={skin} className="flex flex-col items-center gap-1.5 rounded-lg border border-white/10 bg-black/35 px-1.5 py-2">
+              <div className="w-14"><ShowcaseCard skin={skin} /></div>
+              <span className="font-display text-sm leading-none font-bold uppercase">{getCardSkin(skin).name}</span>
+              <Badge tone={rarity.tone}>{rarity.label}</Badge>
+            </li>
+          );
+        })}
       </ul>
 
       <Link
