@@ -5,18 +5,15 @@ import { BellIcon, GlobeIcon, KeyRoundIcon, LogOutIcon, ShieldIcon, Trash2Icon, 
 import { MenuBadge, MenuDisclosure, MenuLink, MenuList } from "@/components/menu-list";
 import { signOut } from "@/app/_actions/sign-out";
 import { AppHeader } from "@/components/app-header";
-import { CoinPill } from "@/components/coin-pill";
 import { GroupGate } from "@/components/group-gate";
-import { CardViewer } from "@/components/card-viewer";
-import { PlayerCard } from "@/components/player-card";
 import { getActiveMembership, getUserId } from "@/lib/session";
 import { AccountDeletionCard } from "./_components/account-deletion-card";
 import { getDeletionRequestCount } from "@/app/admin/_data-access/get-deletion-requests";
 import { createClient } from "@/lib/supabase/server";
 import { isPlatformAdmin } from "@/lib/platform-admin";
 import { Button } from "@/components/ui/button";
-import { POSITION_LABELS } from "@/types/player";
 import { PushCard } from "./_components/push-card";
+import { MeHero } from "./_components/me-hero";
 import { MyCards } from "./_components/my-cards";
 import { OwnPhotoCard } from "./_components/own-photo-card";
 import { OwnProfileCard } from "./_components/own-profile-card";
@@ -58,23 +55,7 @@ async function MeContent() {
       <AppHeader currentPlayer={me} />
       {/* key: trocou de conta na mesma aba, os formulários recomeçam do zero. */}
       <main key={me.id} className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6">
-        <div className="flex flex-col gap-1">
-          <p className="text-sm text-muted-foreground">{data.groupName}</p>
-          <h1 className="font-display text-4xl leading-none font-extrabold uppercase">Eu</h1>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <CardViewer player={me} className="w-[46%] max-w-52 shrink-0 sm:w-60 sm:max-w-none">
-            <PlayerCard player={me} size="fill" />
-          </CardViewer>
-          <div className="flex min-w-0 flex-col items-start gap-1.5">
-            <p className="truncate font-display text-3xl leading-none font-bold">{me.nickname}</p>
-            <p className="text-sm text-muted-foreground">
-              {POSITION_LABELS[me.position]} · Nível {data.progression.level}
-            </p>
-            <CoinPill value={data.balance} />
-          </div>
-        </div>
+        <MeHero me={me} level={data.progression.level} groupName={data.groupName} balance={data.balance} />
 
         {/* "Minha carreira" (Estatísticas e Coleção) saiu em 2026-12-01: as duas portas já estão na Home, embaixo da sua carta
             (pedido do dono do app: "não vejo a necessidade de estar aqui se já estão na home"). */}
