@@ -8,6 +8,7 @@ import type { MarketingPost } from "./types";
 
 /*
  * O clima de Natal no Cancha Club (dezembro de 2026), pilar "Novidades" do guia de marca.
+ * O Natal é o clima do app, não um evento: o evento de dezembro é o Destino (decisão do dono do app em 2026-12-01).
  * Só o que está no app: os prêmios de dezembro na carta de Natal (a carta-base vermelha, com o medalhão de cada
  * prêmio) e a Bola Murcha de Natal. A mesa tática de Natal entra num post próprio quando o render do Blender ficar pronto.
  * Cuidado de texto: a carta-base vermelha continua depois de dezembro (decisão de 2026-11-09); não dizer "só em dezembro".
@@ -58,10 +59,10 @@ export const natal: MarketingPost = {
   slides: [
     // 1 · Capa
     <Slide key="capa" tone="natal">
-      <Eyebrow>Evento de dezembro</Eyebrow>
+      <Eyebrow>Dezembro no Cancha Club</Eyebrow>
       <Gap size={24} />
       <Title size="lg">
-        Natal na <Hi>pelada</Hi>
+        O Natal <Hi>chegou</Hi>
       </Title>
       <Gap size={48} />
       <CanchaCard player={TICO} award={{ kind: "craque", theme: "natal", round: 14 }} photoSizes="440px" className="w-[440px]" />

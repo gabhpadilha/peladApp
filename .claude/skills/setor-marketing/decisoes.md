@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-01 · Natal é clima, não evento
+O dono: "gostaria de não tratar o Natal como um evento do jogo, pois o evento atual é o Destino; algo mais no sentido de o Natal chegou no Cancha Club". Em material de fora e no app, "evento" é só o da Loja e dos pacotes (Destino em dezembro); o Natal aparece como clima do mês ("Dezembro no Cancha Club · O Natal chegou"). Post do Natal e slide da Home ajustados.
+
 ### 2026-12-01 · Textos de anúncio na norma culta
 O dono não gostou dos textos de apoio do carrossel do Destino: "concordância meio informal demais para um anúncio, a estruturação das frases está soando amadora". Regra nova no guia (seção 2): títulos curtos podem ter punch, mas textos de apoio, legendas e botões seguem a norma culta, com imperativo formal, escritos com a skill `copywriting`. Carrossel e legenda refeitos.
 

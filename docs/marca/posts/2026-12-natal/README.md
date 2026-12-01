@@ -1,10 +1,10 @@
 # Natal no Cancha Club (dezembro de 2026)
 
-Carrossel de 6 slides, pilar "Novidades" do guia de marca, montado no kit (`app/auth/marca/_posts/natal.tsx`) e exportado em `render/` (2160 × 2700). Na cor do evento (vermelho das cartas de Natal, `tone="natal"`); o fechamento volta ao lima da marca.
+Carrossel de 6 slides, pilar "Novidades" do guia de marca, montado no kit (`app/auth/marca/_posts/natal.tsx`) e exportado em `render/` (2160 × 2700). Na cor do Natal (vermelho das cartas de Natal, `tone="natal"`). **O Natal é tratado como o clima do app, não como evento**: o evento de dezembro é o Destino (decisão do dono do app em 2026-12-01); o fechamento volta ao lima da marca.
 
 | Slide | Conteúdo |
 |---|---|
-| 1 | Capa: "Evento de dezembro · Natal na pelada", a carta de Melhor Jogador de Natal |
+| 1 | Capa: "Dezembro no Cancha Club · O Natal chegou", a carta de Melhor Jogador de Natal |
 | 2 | "1 · Prêmios da rodada · Uma carta, vários prêmios": Melhor Jogador, Gol da Rodada e Goleador, com o medalhão de cada um |
 | 3 | "2 · Os destaques · Quem se destacou": Atacante, Criativo, Defensor e Goleiro |
 | 4 | "3 · Prêmios do mês · Os mais raros": Time do Mês e Campeão do Mês |

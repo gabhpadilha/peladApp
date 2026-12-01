@@ -150,7 +150,8 @@ const POINTS_CHIPS: readonly Chip[] = [
 const EVENT_COPY: Record<CardThemeKey, { eyebrow: string; title: string; icon: LucideIcon }> = {
   halloween: { eyebrow: "Evento de outubro", title: "Halloween na pelada", icon: GhostIcon },
   temporal: { eyebrow: "Evento de novembro", title: "Toró na pelada", icon: CloudLightningIcon },
-  natal: { eyebrow: "Evento de dezembro", title: "Natal na pelada", icon: GiftIcon },
+  // Natal é o clima do app em dezembro, não um evento (o evento é o Destino; decisão do dono do app em 2026-12-01).
+  natal: { eyebrow: "Dezembro no Cancha Club", title: "O Natal chegou", icon: GiftIcon },
   default: { eyebrow: "Coleção", title: "Cartas especiais", icon: SparklesIcon },
 };
 
