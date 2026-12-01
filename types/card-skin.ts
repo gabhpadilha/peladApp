@@ -56,6 +56,16 @@ export const CARD_SKINS = [
   { key: "elastico", name: "Elástico", level: 0, price: 0, event: { theme: "destino", year: 2026 }, packOnly: true },
   { key: "labareda", name: "Labareda", level: 0, price: 0, event: { theme: "destino", year: 2026 }, packOnly: true },
   { key: "garra", name: "Garra", level: 0, price: 0, event: { theme: "destino", year: 2026 }, packOnly: true },
+  // Comuns e raras de dezembro de 2026 (evento Destino, só de pacote; 2026-12-01): feitas em código por Claude, a pedido do dono ("designs genéricos
+  // só para encher os pacotes", um desenho por raridade e as outras cores girando o tom), `prototipos/forja-runas.cjs`.
+  { key: "forja", name: "Forja", level: 0, price: 0, event: { theme: "destino", year: 2026 }, packOnly: true },
+  { key: "geada", name: "Geada", level: 0, price: 0, event: { theme: "destino", year: 2026 }, packOnly: true },
+  { key: "brasa", name: "Brasa", level: 0, price: 0, event: { theme: "destino", year: 2026 }, packOnly: true },
+  { key: "ferro", name: "Ferro", level: 0, price: 0, event: { theme: "destino", year: 2026 }, packOnly: true },
+  { key: "runas", name: "Runas", level: 0, price: 0, event: { theme: "destino", year: 2026 }, packOnly: true },
+  { key: "runasgelo", name: "Runas de Gelo", level: 0, price: 0, event: { theme: "destino", year: 2026 }, packOnly: true },
+  { key: "runasfogo", name: "Runas de Fogo", level: 0, price: 0, event: { theme: "destino", year: 2026 }, packOnly: true },
+  { key: "runasouro", name: "Runas de Ouro", level: 0, price: 0, event: { theme: "destino", year: 2026 }, packOnly: true },
   // Épicas novas de novembro de 2026 (evento Toró, só de pacote; 2026-11-12): fundo e borda do dono no Gemini, montados por `scripts/cartas/montar-epica.py`.
   { key: "granizo", name: "Granizo", level: 0, price: 0, event: { theme: "temporal", year: 2026 }, packOnly: true },
   // Lendária nova de novembro de 2026 (evento Toró, só de pacote; 2026-11-12): o rei dos mares na tempestade, só alusões (sem nome nem traje de personagem).
