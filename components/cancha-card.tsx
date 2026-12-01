@@ -977,6 +977,8 @@ export type CanchaCardAward = {
 type CanchaCardProps = {
   /** Design puro (vitrine da abertura de pacote): só fundo, borda, arte que vaza e itens flutuantes; sem nome, selo, faixa nem estatísticas. */
   pure?: boolean;
+  /** Com `pure`: mostra o medalhão do prêmio no centro (vitrines de prêmios da carta-base, que sem ele ficam iguais). */
+  showMedal?: boolean;
   player: Player;
   award?: CanchaCardAward;
   /** Largura (e outras classes) vinda do `PlayerCard`. */
@@ -1006,12 +1008,16 @@ export function getCanchaCardLook(player: Player, award?: CanchaCardAward) {
 }
 
 /** Medalhão com o ícone do prêmio, abaixo do selo de OVR (só nas cartas-base dos prêmios; some nas miniaturas). */
-function AwardMedal({ kind, medal }: { kind: AwardKind; medal: NonNullable<Roupa["awardMedal"]> }) {
+function AwardMedal({ kind, medal, showcase = false }: { kind: AwardKind; medal: NonNullable<Roupa["awardMedal"]>; showcase?: boolean }) {
   const Icon = AWARD_ICONS[kind];
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute top-[27%] right-[7.5%] z-[14] grid size-[17%] place-items-center rounded-full border-2 shadow-lg @max-[150px]:hidden"
+      className={cn(
+        "pointer-events-none absolute z-[14] grid place-items-center rounded-full border-2 shadow-lg",
+        // Na vitrine (só o design), o medalhão é o que diferencia um prêmio do outro: grande, no centro e em qualquer tamanho de carta.
+        showcase ? "top-1/2 left-1/2 aspect-square w-[40%] -translate-1/2" : "top-[27%] right-[7.5%] size-[17%] @max-[150px]:hidden",
+      )}
       style={{ backgroundColor: medal.bg, borderColor: medal.border, color: medal.fg }}
     >
       <Icon className="size-[58%]" strokeWidth={2.4} />
@@ -1040,7 +1046,7 @@ function FloaterPieces({ items, layer }: { items: readonly Floater[]; layer: "ba
     ));
 }
 
-export function CanchaCard({ player, award, className, photoSizes, photoFrame = "atual", pure = false }: CanchaCardProps) {
+export function CanchaCard({ player, award, className, photoSizes, photoFrame = "atual", pure = false, showMedal = false }: CanchaCardProps) {
   const { roupa, rank, stats, band, subtitle } = getCanchaCardLook(player, award);
   const lift = roupa.statsLift ?? 0;
   const frame = PHOTO_FRAMES[roupa.photoFrame ?? photoFrame];
@@ -1230,6 +1236,7 @@ export function CanchaCard({ player, award, className, photoSizes, photoFrame = 
         <img aria-hidden alt="" src={`/cartas/fundos/${roupa.overflow}.webp`} className={cn("pointer-events-none absolute top-0 left-0 z-[11] h-full select-none", roupa.overflowWidth ? "max-w-none" : "w-full")} style={roupa.overflowWidth ? { width: `${roupa.overflowWidth * 100}%`, left: `${-(roupa.overflowLeft ?? 0) * 100}%` } : undefined} />
       )}
       {award && roupa.awardMedal && !pure && <AwardMedal kind={award.kind} medal={roupa.awardMedal} />}
+      {award && roupa.awardMedal && pure && showMedal && <AwardMedal kind={award.kind} medal={roupa.awardMedal} showcase />}
       {roupa.floaters && <FloaterPieces items={roupa.floaters} layer="front" />}
       {roupa.drops && <WaterDrops />}
       {roupa.overflowBolts && (

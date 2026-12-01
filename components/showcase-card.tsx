@@ -8,6 +8,17 @@ import type { CardSkinKey } from "@/types/card-skin";
  * prêmio, como na abertura do pacote, sem foto, nome, selo do OVR nem estatísticas (pedido do dono do app em 2026-11-09: nada de
  * jogador de exemplo no app). A carta com foto e números aparece só quando é do próprio jogador.
  */
-export function ShowcaseCard({ skin = null, award, className }: { skin?: CardSkinKey | null; award?: CanchaCardAward; className?: string }) {
-  return <CanchaCard player={{ ...SAMPLE_PLAYER, cardSkin: skin }} award={award} pure photoSizes="160px" className={cn("w-full", className)} />;
+export function ShowcaseCard({
+  skin = null,
+  award,
+  showMedal = false,
+  className,
+}: {
+  skin?: CardSkinKey | null;
+  award?: CanchaCardAward;
+  /** Mostra o medalhão do prêmio no centro: sem ele, os prêmios da carta-base ficam iguais. */
+  showMedal?: boolean;
+  className?: string;
+}) {
+  return <CanchaCard player={{ ...SAMPLE_PLAYER, cardSkin: skin }} award={award} pure showMedal={showMedal} photoSizes="160px" className={cn("w-full", className)} />;
 }

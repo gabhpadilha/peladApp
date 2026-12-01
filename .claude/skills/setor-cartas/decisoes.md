@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-01 · Medalhão nas vitrines de prêmios
+Na Home, o slide do ranking mostrava o Time do Mês e o Campeão do Mês como duas cartas vermelhas iguais: na vitrine (`ShowcaseCard`, modo `pure`) o medalhão não aparecia, e ele é o que diferencia os prêmios da carta-base. O dono escolheu mostrar o medalhão ("fica mais coerente") em vez de voltar às cartas próprias dos prêmios do mês. `showMedal` na `ShowcaseCard`/`CanchaCard`: medalhão redondo no centro, em qualquer tamanho. Usado no slide do ranking e no leque do slide de prêmios da rodada.
+
 ### 2026-12-01 · Destino com o capuz 3D e as comuns e raras de dezembro
 - **Destino:** o capuz pintado da moldura tinha o miolo transparente ("a toca vazada"). Trocado pelo capuz 3D aprovado no teste do Blender (2026-11-11), menor e assentado em cima da moldura, para não cobrir o apelido (com 262 px de largura cobria). `scripts/cartas/destino-capuz.py` apaga o pintado, refaz o trilho de aço e grava `premium-destino-vaza-v2.webp`. O dono pediu "quero ela completa".
 - **Comuns e raras de dezembro:** o dono pediu para fazer aqui, "designs mais genéricos só para encher os pacotes", um desenho por raridade girando a cor, e depois "mais umas 2 de cada, pra ter bastante". Comuns Forja, Geada, Brasa, Ferro, Bronze e Sombra (ferro escovado com runas gravadas, tubo de neon); raras Runas, de Gelo, de Fogo, de Ouro, Arcanas e de Prata (fileiras de runas acesas, moldura de ferro com runas nos cantos). `prototipos/forja-runas.cjs`. Aprovadas ("Boa") e postas nos pacotes de dezembro pelo `supabase/scripts/pack-set-2026-12-comuns-raras.sql`.
