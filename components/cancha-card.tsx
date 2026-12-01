@@ -304,16 +304,20 @@ const ROUPAS = {
   labareda: { background: "premium-labareda", overflow: "premium-labareda-vaza", statsLift: 6, photoDrop: 4, artInset: { x: 1.43, y: 1.02, radius: 7.5 }, window: "ring", windowInset: { x: 1.43, y: 1.02 }, windowRadius: 7.5, contentPad: 6.25, artFrame: true, trim: null, metal: ["#4a5466", "#4a5466", "#ffe2b8"], accent: "#ffb04a", light: "255 180 90", bar: "#140904", muted: "#ffd9ad", sparkles: false, neon: "#ff8a1f" },
   // Garra (cortes de garra em metal escuro; presilha de aço no topo)
   garra: { background: "premium-garra", overflow: "premium-garra-vaza", statsLift: 6, photoDrop: 4, artInset: { x: 1.43, y: 1.02, radius: 7.5 }, window: "ring", windowInset: { x: 1.43, y: 1.02 }, windowRadius: 7.5, contentPad: 6.25, artFrame: true, trim: null, metal: ["#8a8f96", "#8a8f96", "#f5f2e6"], accent: "#f2c94c", light: "255 225 140", bar: "#0a0b0d", muted: "#e6e3d6", sparkles: false, neon: "#f2c94c" },
-  // Comuns de dezembro (Forja, Geada, Brasa, Ferro; `prototipos/forja-runas.cjs`): ferro escovado com runas gravadas apagadas e o tubo de neon simples como borda.
+  // Comuns de dezembro (Forja, Geada, Brasa, Ferro, Bronze, Sombra; `prototipos/forja-runas.cjs`): ferro escovado com runas gravadas apagadas e o tubo de neon simples como borda.
   forja: { background: "skin-forja", metal: ["#4f7a66", "#4f7a66", "#d6f5e4"], accent: "#c4ecd6", light: "190 255 220", bar: "#07110c", muted: "#bfe8d2", sparkles: false, neon: "#6ff2b0", trim: null },
   geada: { background: "skin-geada", metal: ["#5a7590", "#5a7590", "#dcebf8"], accent: "#c8dcef", light: "190 220 255", bar: "#070d14", muted: "#c0d6ec", sparkles: false, neon: "#8fc8ff", trim: null },
   brasa: { background: "skin-brasa", metal: ["#8a5a4c", "#8a5a4c", "#f8e0d6"], accent: "#f0cbbd", light: "255 200 175", bar: "#140806", muted: "#e8c2b4", sparkles: false, neon: "#ff8a5c", trim: null },
   ferro: { background: "skin-ferro", metal: ["#6e7378", "#6e7378", "#eceff1"], accent: "#d8dcdf", light: "225 230 235", bar: "#0b0d0e", muted: "#cfd4d8", sparkles: false, neon: "#cfd6dc", trim: null },
-  // Raras de dezembro (Runas, de Gelo, de Fogo, de Ouro; mesmo script): fileiras de runas acesas sobre pedra e moldura de ferro com runas em relevo nos cantos.
+  bronze: { background: "skin-bronze", metal: ["#7d6a44", "#7d6a44", "#f1e5c4"], accent: "#e9d7a8", light: "255 225 160", bar: "#110d05", muted: "#e2d3aa", sparkles: false, neon: "#f2c94c", trim: null },
+  sombra: { background: "skin-sombra", metal: ["#6a5a86", "#6a5a86", "#e4dcf5"], accent: "#d4c8ef", light: "215 195 255", bar: "#0c0814", muted: "#cdc0ea", sparkles: false, neon: "#b08cff", trim: null },
+  // Raras de dezembro (Runas, de Gelo, de Fogo, de Ouro, Arcanas, de Prata; mesmo script): fileiras de runas acesas sobre pedra e moldura de ferro com runas em relevo nos cantos.
   runas: { background: "premium-runas", overflow: "premium-runas-vaza", artInset: { x: 1.43, y: 1.02, radius: 7.5 }, window: "ring", windowInset: { x: 1.43, y: 1.02 }, windowRadius: 7.5, contentPad: 6.25, artFrame: true, trim: null, metal: ["#526a5f", "#526a5f", "#d6e8df"], accent: "#bfe8d2", light: "150 255 200", bar: "#06100c", muted: "#bfe8d2", sparkles: false, neon: "#4ee0a6" },
   runasgelo: { background: "premium-runasgelo", overflow: "premium-runasgelo-vaza", artInset: { x: 1.43, y: 1.02, radius: 7.5 }, window: "ring", windowInset: { x: 1.43, y: 1.02 }, windowRadius: 7.5, contentPad: 6.25, artFrame: true, trim: null, metal: ["#536a85", "#536a85", "#dbe7f3"], accent: "#c6dcef", light: "170 215 255", bar: "#060c14", muted: "#c0d6ec", sparkles: false, neon: "#6fb8ff" },
   runasfogo: { background: "premium-runasfogo", overflow: "premium-runasfogo-vaza", artInset: { x: 1.43, y: 1.02, radius: 7.5 }, window: "ring", windowInset: { x: 1.43, y: 1.02 }, windowRadius: 7.5, contentPad: 6.25, artFrame: true, trim: null, metal: ["#86584a", "#86584a", "#f3ddd4"], accent: "#f0c6b6", light: "255 180 150", bar: "#130806", muted: "#e8c0b0", sparkles: false, neon: "#ff7a4a" },
   runasouro: { background: "premium-runasouro", overflow: "premium-runasouro-vaza", artInset: { x: 1.43, y: 1.02, radius: 7.5 }, window: "ring", windowInset: { x: 1.43, y: 1.02 }, windowRadius: 7.5, contentPad: 6.25, artFrame: true, trim: null, metal: ["#7d7044", "#7d7044", "#f1e7c8"], accent: "#ead9a6", light: "255 225 150", bar: "#110e05", muted: "#e4d6ae", sparkles: false, neon: "#f2c94c" },
+  runasarcanas: { background: "premium-runasarcanas", overflow: "premium-runasarcanas-vaza", artInset: { x: 1.43, y: 1.02, radius: 7.5 }, window: "ring", windowInset: { x: 1.43, y: 1.02 }, windowRadius: 7.5, contentPad: 6.25, artFrame: true, trim: null, metal: ["#655a86", "#655a86", "#e1dbf5"], accent: "#d0c5ef", light: "205 185 255", bar: "#0b0816", muted: "#cdc2ea", sparkles: false, neon: "#a77bff" },
+  runasprata: { background: "premium-runasprata", overflow: "premium-runasprata-vaza", artInset: { x: 1.43, y: 1.02, radius: 7.5 }, window: "ring", windowInset: { x: 1.43, y: 1.02 }, windowRadius: 7.5, contentPad: 6.25, artFrame: true, trim: null, metal: ["#6b7176", "#6b7176", "#eceff1"], accent: "#d6dadd", light: "225 232 238", bar: "#0a0c0d", muted: "#cdd3d7", sparkles: false, neon: "#d3dde4" },
   // Épicas novas de novembro de 2026 (evento Toró, só de pacote; 2026-11-12), mesma montagem das de dezembro.
   // Granizo (pedras de gelo; moldura de prata com geada, três pedras de gelo no topo)
   granizo: { background: "premium-granizo", overflow: "premium-granizo-vaza", statsLift: 6, photoDrop: 6, nameDrop: 4, artInset: { x: 1.43, y: 1.02, radius: 7.5 }, window: "ring", windowInset: { x: 1.43, y: 1.02 }, windowRadius: 7.5, contentPad: 6.25, artFrame: true, trim: null, metal: ["#8d98a6", "#8d98a6", "#eef6ff"], accent: "#b8e2ff", light: "190 228 255", bar: "#06101c", muted: "#d4ecff", sparkles: false, neon: "#9fd6ff" },
@@ -609,6 +613,10 @@ function skinRoupa(skin: CardSkinKey): RoupaKey {
     case "runasgelo": return "runasgelo";
     case "runasfogo": return "runasfogo";
     case "runasouro": return "runasouro";
+    case "bronze": return "bronze";
+    case "sombra": return "sombra";
+    case "runasarcanas": return "runasarcanas";
+    case "runasprata": return "runasprata";
     case "granizo": return "granizo";
     case "enxurrada": return "enxurrada";
     case "ciclone": return "ciclone";

@@ -4,12 +4,13 @@
 //
 // COMUM (regra: borda simples, que o app desenha como tubo de neon, e fundo de textura leve):
 //   fundo de ferro escovado com runas gravadas bem apagadas, um brilho na cor no alto e poucas faíscas.
-//   `skin-forja.webp` (verde-esmeralda) e o mesmo desenho girado: Geada (azul-gelo), Brasa (vermelho) e Ferro (cinza). 600 x 860.
+//   `skin-forja.webp` (verde-esmeralda) e o mesmo desenho girado: Geada (azul-gelo), Brasa (vermelho), Ferro (cinza), Bronze (dourado) e Sombra (roxo). 600 x 860.
 // RARA (regra: borda trabalhada de leve e fundo com pattern próprio, 2 peças):
 //   fundo = pedra escura com fileiras de runas acesas (o pattern), aurora leve no alto e névoa;
 //   moldura = ferro escovado de ~3% da carta com fio claro por dentro, suportes de canto com uma runa em relevo
 //   e um losango com runa no meio de baixo. `premium-runas.webp` (700 x 1004) e `premium-runas-vaza.webp`
-//   (1000 x 1400, a carta nos 84% do meio), e as cores Runas de Gelo, Runas de Fogo e Runas de Ouro.
+//   (1000 x 1400, a carta nos 84% do meio), e as cores Runas de Gelo, de Fogo, de Ouro, Arcanas (roxo) e de Prata (cinza).
+// 2026-12-01: o dono pediu mais 2 cores de cada raridade "pra ter bastante" (6 comuns e 6 raras).
 // Tudo em SVG assado em WebP (sem `filter` na carta, por causa do iPhone).
 // Uso: node forja-runas.cjs <pasta de saída> <raiz do repo>
 const path = require("path");
@@ -150,12 +151,12 @@ const frameSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CW}" height="
   const moldura = await sharp(Buffer.from(frameSvg)).png().toBuffer();
   await sharp(comum).webp({ quality: 90 }).toFile(path.join(OUT, "skin-forja.webp"));
   // Comuns: o mesmo desenho com o tom girado (o verde da Forja vira azul, vermelho; o Ferro é ele sem cor).
-  const comuns = { geada: { hue: 55, saturation: 1.05 }, brasa: { hue: -140, saturation: 1.3 }, ferro: { saturation: 0.12, brightness: 1.05 } };
+  const comuns = { geada: { hue: 55, saturation: 1.05 }, brasa: { hue: -140, saturation: 1.3 }, ferro: { saturation: 0.12, brightness: 1.05 }, bronze: { hue: -105, saturation: 1.1, brightness: 1.05 }, sombra: { hue: 130, saturation: 1.1 } };
   for (const [name, tone] of Object.entries(comuns)) await sharp(comum).modulate(tone).webp({ quality: 90 }).toFile(path.join(OUT, `skin-${name}.webp`));
   await sharp(fundo).webp({ quality: 90 }).toFile(path.join(OUT, "premium-runas.webp"));
   await sharp(moldura).webp({ quality: 92, alphaQuality: 100 }).toFile(path.join(OUT, "premium-runas-vaza.webp"));
   // Raras: fundo e moldura giram juntos.
-  const raras = { runasgelo: { hue: 55, saturation: 1.05 }, runasfogo: { hue: -140, saturation: 1.35 }, runasouro: { hue: -105, saturation: 1.1, brightness: 1.05 } };
+  const raras = { runasgelo: { hue: 55, saturation: 1.05 }, runasfogo: { hue: -140, saturation: 1.35 }, runasouro: { hue: -105, saturation: 1.1, brightness: 1.05 }, runasarcanas: { hue: 130, saturation: 1.15 }, runasprata: { saturation: 0.12, brightness: 1.05 } };
   for (const [name, tone] of Object.entries(raras)) {
     await sharp(fundo).modulate(tone).webp({ quality: 90 }).toFile(path.join(OUT, `premium-${name}.webp`));
     await sharp(moldura).modulate(tone).webp({ quality: 92, alphaQuality: 100 }).toFile(path.join(OUT, `premium-${name}-vaza.webp`));
