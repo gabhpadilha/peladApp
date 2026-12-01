@@ -980,6 +980,11 @@ export type CanchaCardAward = {
 type CanchaCardProps = {
   /** Design puro (vitrine da abertura de pacote): só fundo, borda, arte que vaza e itens flutuantes; sem nome, selo, faixa nem estatísticas. */
   pure?: boolean;
+  /**
+   * O que aparece no lugar da foto quando o jogador não tem: as iniciais (padrão, no app), uma silhueta de jogador
+   * ou nada. Silhueta e vazio são para material de divulgação (posts), onde as iniciais de um nome inventado ficam estranhas.
+   */
+  noPhoto?: "initials" | "silhouette" | "empty";
   /** Com `pure`: mostra o medalhão do prêmio no centro (vitrines de prêmios da carta-base, que sem ele ficam iguais). */
   showMedal?: boolean;
   player: Player;
@@ -1010,6 +1015,16 @@ export function getCanchaCardLook(player: Player, award?: CanchaCardAward) {
   return { roupa, rank, stats, band, subtitle, trim };
 }
 
+/** Busto genérico de jogador (cabeça e ombros), no lugar da foto em material de divulgação. Cor = a do texto da carta, bem apagada. */
+function PlayerSilhouette() {
+  return (
+    <svg aria-hidden viewBox="0 0 100 86" preserveAspectRatio="xMidYMax meet" className="absolute inset-x-[8%] bottom-0 h-[92%] w-[84%] opacity-[0.16]">
+      <ellipse cx="50" cy="30" rx="15" ry="18" fill="currentColor" />
+      <path d="M50 52c-9 0-15-3-17-6-2 2-3 4-3 6-14 3-25 10-28 22-1 4 0 8 0 12h96c0-4 1-8 0-12-3-12-14-19-28-22 0-2-1-4-3-6-2 3-8 6-17 6z" fill="currentColor" />
+    </svg>
+  );
+}
+
 /** Medalhão com o ícone do prêmio, abaixo do selo de OVR (só nas cartas-base dos prêmios; some nas miniaturas). */
 function AwardMedal({ kind, medal, showcase = false }: { kind: AwardKind; medal: NonNullable<Roupa["awardMedal"]>; showcase?: boolean }) {
   const Icon = AWARD_ICONS[kind];
@@ -1019,7 +1034,7 @@ function AwardMedal({ kind, medal, showcase = false }: { kind: AwardKind; medal:
       className={cn(
         "pointer-events-none absolute z-[14] grid place-items-center rounded-full border-2 shadow-lg",
         // Na vitrine (só o design), o medalhão é o que diferencia um prêmio do outro: grande, no centro e em qualquer tamanho de carta.
-        showcase ? "top-1/2 left-1/2 aspect-square w-[40%] -translate-1/2" : "top-[27%] right-[7.5%] size-[17%] @max-[150px]:hidden",
+        showcase ? "top-1/2 left-1/2 aspect-square w-[40%] -translate-1/2" : "top-[27%] right-[7.5%] aspect-square w-[17%] @max-[150px]:hidden",
       )}
       style={{ backgroundColor: medal.bg, borderColor: medal.border, color: medal.fg }}
     >
@@ -1049,7 +1064,7 @@ function FloaterPieces({ items, layer }: { items: readonly Floater[]; layer: "ba
     ));
 }
 
-export function CanchaCard({ player, award, className, photoSizes, photoFrame = "atual", pure = false, showMedal = false }: CanchaCardProps) {
+export function CanchaCard({ player, award, className, photoSizes, photoFrame = "atual", pure = false, showMedal = false, noPhoto = "initials" }: CanchaCardProps) {
   const { roupa, rank, stats, band, subtitle } = getCanchaCardLook(player, award);
   const lift = roupa.statsLift ?? 0;
   const frame = PHOTO_FRAMES[roupa.photoFrame ?? photoFrame];
@@ -1132,7 +1147,9 @@ export function CanchaCard({ player, award, className, photoSizes, photoFrame = 
               unoptimized={player.photo.url.startsWith("blob:")}
               className={frame.image}
             />
-          ) : (
+          ) : noPhoto === "silhouette" ? (
+            <PlayerSilhouette />
+          ) : noPhoto === "empty" ? null : (
             <div className="flex size-full items-end justify-center pb-[6cqw]">
               <span aria-hidden className="text-[34cqw] leading-none font-extrabold opacity-30">
                 {getInitials(player.fullName)}

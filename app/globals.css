@@ -362,6 +362,15 @@
  * direção de cada faísca.
  */
 /* Barra de nível da tela "Você ganhou": anda de --fill-from até a largura final. */
+/* Natal (components/christmas-decor.tsx): halo das lâmpadas do pisca-pisca e flocos de neve caindo. */
+@keyframes xmas-glow {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+@keyframes xmas-fall {
+  from { transform: translate3d(0, -10vh, 0); }
+  to { transform: translate3d(var(--xmas-drift, 0px), 110vh, 0); }
+}
 /* Brilhos da carta nova (branch de testes da identidade própria). */
 @keyframes cc-twinkle {
   0%, 100% { transform: scale(0.4) rotate(0deg); opacity: 0.2; }

@@ -75,7 +75,7 @@ function AwardColumn({ kind, label, player }: { kind: AwardKind; label: string; 
   const Icon = AWARD_ICONS[kind];
   return (
     <div className="flex w-[300px] flex-col items-center gap-[26px]">
-      <CanchaCard player={player} award={{ kind, theme: "temporal", round: 12 }} photoSizes="300px" className="w-full" />
+      <CanchaCard noPhoto="silhouette" player={player} award={{ kind, theme: "temporal", round: 12 }} photoSizes="300px" className="w-full" />
       <Icon className="size-[52px] text-primary" strokeWidth={2} />
       <span className="text-[38px] leading-tight font-semibold">{label}</span>
     </div>
@@ -151,7 +151,7 @@ export const primeiroCarrossel: MarketingPost = {
         vira <Hi>carta</Hi>
       </Title>
       <Gap size={48} />
-      <CanchaCard player={YOU} photoSizes="440px" className="w-[440px]" />
+      <CanchaCard noPhoto="silhouette" player={YOU} photoSizes="440px" className="w-[440px]" />
       <Gap size={48} />
       <Body>O OVR sai das notas das últimas 5 rodadas. Jogou bem, sobe. Ataque, Criação e Defesa, rumo à patente Lenda.</Body>
     </Slide>,
@@ -204,7 +204,7 @@ export const primeiroCarrossel: MarketingPost = {
       <div className="flex w-full items-center justify-center gap-[56px]">
         <PackCover tier="A" month="2026-11" round={12} className="w-[230px]" />
         <span className="font-display text-[90px] font-extrabold text-primary">→</span>
-        <CanchaCard player={{ ...YOU, cardSkin: "marerei" }} photoSizes="340px" className="w-[340px]" />
+        <CanchaCard noPhoto="silhouette" player={{ ...YOU, cardSkin: "marerei" }} photoSizes="340px" className="w-[340px]" />
       </div>
       <Gap size={48} />
       <div className="grid w-[840px] grid-cols-4 gap-[36px]">
@@ -227,8 +227,8 @@ export const primeiroCarrossel: MarketingPost = {
       <Gap size={64} />
       <div className="grid w-full grid-cols-3 items-start gap-[48px]">
         {[
-          { month: "Outubro", name: "Halloween", card: <CanchaCard player={TICO} award={{ kind: "craque", theme: "halloween", round: 3 }} photoSizes="300px" className="w-full" /> },
-          { month: "Novembro", name: "Toró", card: <CanchaCard player={{ ...YOU, cardSkin: "lenda" }} photoSizes="300px" className="w-full" /> },
+          { month: "Outubro", name: "Halloween", card: <CanchaCard noPhoto="silhouette" player={TICO} award={{ kind: "craque", theme: "halloween", round: 3 }} photoSizes="300px" className="w-full" /> },
+          { month: "Novembro", name: "Toró", card: <CanchaCard noPhoto="silhouette" player={{ ...YOU, cardSkin: "lenda" }} photoSizes="300px" className="w-full" /> },
           {
             month: "Dezembro",
             name: "Em breve",
