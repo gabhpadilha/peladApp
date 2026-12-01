@@ -14,17 +14,19 @@ Carrossel de 7 slides, pilar "Lançamentos" do guia de marca, montado no kit (`a
 
 Fonte do conteúdo: o conjunto de pacotes de dezembro no banco de produção em 1º/12/2026 (3 lendárias, 8 épicas, 6 raras e 6 comuns). Só alusões: nada de nome, logo ou personagem de filme.
 
-## Legenda sugerida (revista em 2026-12-01 com a skill de copy)
+## Legenda publicada (2026-12-01)
 
-O Destino chegou ao Cancha Club.
+Escolhida pelo dono entre três opções, sem "Link na bio". As linhas com "⠀" (caractere invisível) seguram o espaço entre os parágrafos, porque o Instagram apaga linha vazia; copie do bloco.
 
-O evento de dezembro traz 23 skins novas aos pacotes: 3 lendárias (Tormenta, Destino e Embuste), 8 épicas, 6 raras e 6 comuns.
-
-Cada rodada encerrada rende um pacote, e quem joga melhor recebe um pacote melhor. Os pacotes também estão à venda na Loja e são prêmio dos objetivos do mês.
-
-As skins do Destino estão nos pacotes somente até 31 de dezembro.
-
-Quer o Cancha Club na sua pelada? Acesse o link na bio.
+```
+O Destino chegou.
+⠀
+São 23 skins novas nos pacotes de dezembro, com três lendárias: Tormenta, Destino e Embuste.
+⠀
+Disponíveis somente até 31 de dezembro.
+⠀
+Cancha Club. O fantasy da sua pelada.
+```
 
 ## O que ensinou
 
