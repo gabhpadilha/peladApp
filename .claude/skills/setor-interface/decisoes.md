@@ -2,6 +2,12 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-01 · Minhas cartas mais enxuta: sem o topo "Em uso", uma linha de filtros e a carta em uso discreta
+Pedido do dono: "excesso de informação" no topo de Minhas cartas e "tem muito filtro". Aprovado com a prévia ("ficou bom assim"):
+- Topo: só "Minhas cartas N". Saíram a frase de apoio, o "Ver a Loja" (está na barra de baixo) e o destaque "Em uso" (a carta em uso já aparece grande no topo de Eu).
+- Busca só com mais de 9 cartas (`SEARCH_MIN`). Filtros numa linha: Todas e as 4 raridades. Saíram Outras, À venda e Repetidas (as bolinhas ao lado do nome mostram); a legenda das bolinhas só aparece quando alguma existe.
+- Carta em uso: nome em lima e um traço curto lima embaixo da carta (`CardGridTile` `isSelected`). Recusados: a bolinha lima e o contorno lima em volta da carta ("muito brusco, destacado demais, quase colando no texto").
+
 ### 2026-12-01 · Objetivos dentro do cartão "Minha carta" da Home e o cartão alinhado
 Pedido do dono: os objetivos "são uma coisa particular do jogador" e "ficam muito escondidos: o pessoal abre a Home e nem sabe que tem objetivo". Aprovado com a prévia:
 - `GoalsCard` virou uma linha em destaque (contorno e fundo lima) dentro do `MyCardSummary` (prop `footer`), embaixo de Desempenho e Coleção: "Objetivos do mês", 3 bolinhas e uma frase que muda ("Escolha 3 e ganhe até 3 pacotes", "1 de 3 cumpridos · 30 dias", "1 pacote ganho para abrir" em amarelo). Saiu a lista separada da Home.
