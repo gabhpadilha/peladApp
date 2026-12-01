@@ -73,6 +73,15 @@ function WalletCard({ player }: { player: Player }) {
   );
 }
 
+/** Selo de estado da carta na grade (em uso, cópias, à venda): mesmo tamanho e forma para todos, só a cor muda. */
+function Seal({ className, children }: { className: string; children: ReactNode }) {
+  return (
+    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 rounded-md border px-1.5 text-xs font-semibold whitespace-nowrap tabular-nums", className)}>
+      {children}
+    </span>
+  );
+}
+
 export type CardWalletProps = {
   me: Player;
   cards: ShopItem[];
@@ -241,30 +250,36 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
                     <button
                       type="button"
                       onClick={() => setOpenKey(keyOf(item))}
-                      className="flex w-full flex-col gap-2.5 text-left transition-transform active:scale-[0.97]"
+                      className="flex w-full flex-col gap-2 text-left transition-transform active:scale-[0.97]"
                     >
-                      <span className="relative block">
-                        <WalletCard player={{ ...me, cardSkin: item.skin }} />
-                        {item.state === "equipped" && (
-                          <span className="absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-2 ring-background">
-                            <CheckIcon aria-label="Em uso" className="size-3.5" strokeWidth={3} />
-                          </span>
-                        )}
-                        {isSpare(item) && (
-                          <span className="absolute -top-1 -left-1 rounded-full bg-amber-400 px-1.5 text-xs leading-5 font-bold text-amber-950 tabular-nums shadow-md ring-2 ring-background">
-                            ×{(item.spareCopies ?? 0) + 1}
-                          </span>
-                        )}
-                        {listing && (
-                          <span className="absolute -bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-amber-400 px-2 text-xs leading-5 font-bold whitespace-nowrap text-amber-950 tabular-nums shadow-md ring-2 ring-background">
-                            <TagIcon aria-hidden className="size-3" />
-                            {listing.price}
-                          </span>
-                        )}
-                      </span>
-                      <span className="flex min-w-0 items-center gap-1.5">
-                        <span aria-hidden className={cn("h-3 w-1 shrink-0 rounded-full", GROUP_BAR[group])} />
-                        <span className="truncate text-sm leading-tight font-semibold">{item.name}</span>
+                      <WalletCard player={{ ...me, cardSkin: item.skin }} />
+                      <span className="flex min-w-0 flex-col gap-1.5">
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <span aria-hidden className={cn("h-3 w-1 shrink-0 rounded-full", GROUP_BAR[group])} />
+                          <span className="truncate text-sm leading-tight font-semibold">{item.name}</span>
+                        </span>
+                        {/* Selos embaixo do nome, fora da carta e todos no mesmo formato (pedido do dono do app em 2026-12-01: "todos os selos
+                            padrões, sem atravessar as cartas"). A linha existe mesmo vazia, para todos os cartões terem a mesma altura. */}
+                        <span className="flex h-6 min-w-0 items-center gap-1 overflow-hidden">
+                          {item.state === "equipped" && (
+                            <Seal className="border-primary/50 bg-primary/10 text-primary">
+                              <CheckIcon aria-hidden className="size-3" strokeWidth={3} />
+                              Em uso
+                            </Seal>
+                          )}
+                          {isSpare(item) && (
+                            <Seal className="border-border bg-muted text-foreground">
+                              <span className="sr-only">Cópias: </span>×{(item.spareCopies ?? 0) + 1}
+                            </Seal>
+                          )}
+                          {listing && (
+                            <Seal className="border-amber-400/50 bg-amber-400/10 text-amber-300">
+                              <TagIcon aria-hidden className="size-3" />
+                              <span className="sr-only">À venda por </span>
+                              {listing.price}
+                            </Seal>
+                          )}
+                        </span>
                       </span>
                     </button>
                   </li>
