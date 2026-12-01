@@ -110,5 +110,5 @@ Todo post novo sai do kit, nunca montado à mão, para sair sempre igual.
 - **Post novo:** um arquivo em `app/auth/marca/_posts/<AAAA-MM-tema>.tsx` (modelo: `primeiro-carrossel.tsx`) e uma linha em `_posts/index.ts`. O `slug` é o nome da pasta em `docs/marca/posts/`.
 - **Ver:** `npm run dev` e abrir `/auth/marca` (só existe em desenvolvimento; em produção dá 404).
 - **Exportar:** `node scripts/marca/render.mjs <slug>` (ou com o endereço, se o servidor não estiver na 3000). Sai em `docs/marca/posts/<slug>/render/slide-N.jpg`, em 2160 × 2700 (story: 2160 × 3840). Cartas com animação saem paradas.
-- **Antes de mandar ao dono:** olhar todos os slides juntos (folha de contato) e conferir conteúdo que transborda (nada encosta no logo nem na borda de baixo) e acentos.
+- **Antes de mandar ao dono:** olhar todos os slides juntos (folha de contato) e conferir conteúdo que transborda (nada encosta no logo nem na borda de baixo) e acentos. Conferir também os cantos: o botão de desenvolvimento do Next (o "N" redondo) saía fotografado no canto de baixo até 2026-12-01; o exportador agora o esconde.
 - Cada post publicado fica em `docs/marca/posts/AAAA-MM-<tema>/` com um `README.md` (o que tem em cada slide e o que ele ensinou).

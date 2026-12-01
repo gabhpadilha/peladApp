@@ -30,6 +30,8 @@ try {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(`${base}/auth/marca/${slug}`, { waitUntil: "networkidle" });
   if (!response || !response.ok()) throw new Error(`O endereço respondeu ${response?.status()}: o post existe e o servidor está ligado?`);
+  // Esconde o botão de desenvolvimento do Next (o "N" fixo no canto de baixo), que saía fotografado nos slides.
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await page.evaluate(() => document.fonts.ready);
   // Espera todas as imagens (fundos das cartas) terminarem de carregar.
   await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete));
