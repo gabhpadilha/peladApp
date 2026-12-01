@@ -32,6 +32,13 @@ Argumentos: `frames` (lista `1,5,9` ou faixa `a-b`), `rx`/`ry` (resolução), `s
   `public/revelacao/pacote-{comum,rara,epica,lendaria}.*`; o rasgo antes dele é o `pacote.py` (quadros 1 a 84, um por faixa,
   `public/revelacao/pacote-rasgo-{A,B,C,D}.*`). A carta (verso e skin) entra por cima no app (`components/pack-stage.tsx`).
 - `quadra-toro.py`: quadra de futsal molhada (tema Toró) para o fundo do quadro tático, imagem única 800x1480 (`public/mesa/temporal.webp`); as cartas entram por cima pela grade do app.
+- `mesa-natal.py`: mesa tática de Natal (2026-12-01), vista de cima, imagem 800x1480: gramado verde-pinheiro, bolas de Natal nos
+  galhos dos cantos de cima, presentes com laço nos cantos de baixo, neve com volume nos cantos e na borda de baixo e um cordão de
+  pisca-pisca em cima e embaixo. **O pisca-pisca é feito em camadas, sem vídeo:** `pass=base` (lâmpadas quase apagadas) e
+  `pass=A`, `B` e `C` (um grupo de lâmpadas aceso por vez, mesma câmera e semente; `bulbs.json` guarda onde cada lâmpada cai na tela);
+  `pass=compose src=... out=public/mesa` aplica o halo e grava `natal.webp` e `natal-luzes-{a,b,c}.webp` (transparentes, só perto das
+  lâmpadas do grupo, montadas para que base·(1−α) + cor·α dê o render aceso). O app anima só a opacidade das camadas. ~2,5 min por
+  passe em 1200x2220 com 40 amostras (CPU, 4 núcleos); teste rápido `rx=400 ry=740 samples=12` (~7 s).
 - `fusao.py`: fusão das cartas em "Sua rodada" (2026-11-11): duas plataformas sob feixes de luz, fios de energia que convergem para a
   plataforma do meio, clarão no quadro 125 e um aro de luz em volta da carta nova. Vídeo 4:5 (640x800), 5 s; as três cartas entram por cima,
   ao vivo, sobre as plataformas (`slots.json`, usado em `reveal-fusion.tsx`).
@@ -96,3 +103,4 @@ Na GPU dá para subir as amostras (`samples=64` a `128`) e a resolução (`rx=10
 | `fusao.py` (vídeo 4:5, `rx=640 ry=800`) | 1-150 (e `slots.json`, base de cada plataforma na tela) | `f_` |
 | `pacote-palco.py` (`pass=base`, `luz` e `extra`, depois `pass=compose rarity=...`) | 1-100 (extra: 38-95; e `slots.json`) | `b_`, `l_`, `x_` (EXR) e `c_` (PNG) |
 | `quadra-toro.py` (`flip=1` = lado do time Preto) | imagem única | `out=arquivo.png` |
+| `mesa-natal.py` (`pass=base`, `A`, `B`, `C`, depois `pass=compose src=... out=public/mesa`) | imagem única | `base.png`, `A.png`... e `bulbs.json` |
