@@ -2,6 +2,13 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-01 · Coleção agrupada por mês, com os meses antigos fechados
+Pedido do dono: simular 20 meses de prêmios e ver se a galeria aguenta "sem excesso de scrolls". Na simulação (95 cartas), a página tinha 6.963 px (8 telas), o grupo "Clássica 2027" juntava 44 cartas iguais, o Time do Mês de dezembro (carta Clássica) furava a ordem e o celular montava 83 imagens e 56 animações. Aprovado:
+- Grupos por mês do jogo ("Maio 2028"), do mais novo para o mais antigo (antes: evento e ano).
+- Os 2 meses mais recentes abertos; os outros fechados numa linha com o mês, a contagem e os ícones dos prêmios, que abre ao toque. Com filtro ativo, todos abrem (a lista é curta).
+- Só as cartas dos meses abertos são montadas.
+- Resultado na mesma simulação: 2.327 px (menos de 3 telas), 9 imagens, nenhuma animação de fora da tela.
+
 ### 2026-12-01 · Mesmo padrão de galeria na Loja e na Coleção
 Pedido do dono ("aplicar esse mesmo padrão tanto na galeria da loja quanto na galeria da premiação"), aprovado com as prévias. O padrão da carteira virou componente compartilhado (`components/card-grid.tsx`: `CardGrid`, `CardGridTile`, `UniformCard`, `StatusDot`), usado em Eu → Minhas cartas, na Loja e na Coleção do atleta; o antigo `CardSkinTile` saiu.
 - **Loja:** nome em cima com o preço ao lado (moeda; amarelo se dá para comprar, cinza se falta saldo; cadeado e nível se bloqueada). Tocar abre o painel de compra, agora também na bloqueada ("Libera no nível N"). O preço riscado da promoção fica só no botão de compra.
