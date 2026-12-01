@@ -36,13 +36,6 @@ const GROUP_TEXT: Record<Group, string> = {
   comum: "text-slate-300",
   loja: "text-muted-foreground",
 };
-const GROUP_BAR: Record<Group, string> = {
-  lendaria: "bg-amber-400",
-  epica: "bg-violet-400",
-  rara: "bg-sky-400",
-  comum: "bg-slate-400",
-  loja: "bg-muted-foreground/50",
-};
 
 function groupOf(item: ShopItem): Group {
   return getSkinRarity(item.skin) ?? "loja";
@@ -73,17 +66,9 @@ function WalletCard({ player }: { player: Player }) {
   );
 }
 
-/** Selo de estado da carta na grade (em uso, cópias, à venda): bolinha de 20 px, só a cor e o ícone mudam. */
-function Seal({ label, className, children }: { label: string; className: string; children: ReactNode }) {
-  return (
-    <span
-      role="img"
-      aria-label={label}
-      className={cn("flex size-5 shrink-0 items-center justify-center rounded-full text-xs leading-none font-bold tabular-nums shadow-md ring-2 ring-black/70", className)}
-    >
-      {children}
-    </span>
-  );
+/** Selo de estado da carta na grade: bolinha de 6 px ao lado do nome; lima = em uso, branca = repetida, âmbar = à venda. */
+function Seal({ label, className }: { label: string; className: string }) {
+  return <span role="img" aria-label={label} className={cn("size-1.5 shrink-0 rounded-full", className)} />;
 }
 
 export type CardWalletProps = {
@@ -233,6 +218,13 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
         </div>
       </div>
 
+      {/* Legenda das bolinhas ao lado do nome. */}
+      <p className="-mt-1 flex items-center gap-3 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1"><span aria-hidden className="size-1.5 rounded-full bg-primary" />Em uso</span>
+        <span className="flex items-center gap-1"><span aria-hidden className="size-1.5 rounded-full bg-foreground" />Repetida</span>
+        <span className="flex items-center gap-1"><span aria-hidden className="size-1.5 rounded-full bg-amber-400" />À venda</span>
+      </p>
+
       {total === 0 ? (
         <p className="rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
           Nenhuma carta com esse nome.
@@ -254,37 +246,18 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
                     <button
                       type="button"
                       onClick={() => setOpenKey(keyOf(item))}
-                      className="flex w-full flex-col gap-2 text-left transition-transform active:scale-[0.97]"
+                      className="flex w-full flex-col gap-1 text-left transition-transform active:scale-[0.97]"
                     >
-                      <span className="relative block">
-                        <WalletCard player={{ ...me, cardSkin: item.skin }} />
-                        {/* Selos dentro da carta, no canto de cima à esquerda, sobre o nome do jogador (pedido do dono do app em 2026-12-01: "padrão, simples e minimalista",
-                            sem atravessar a carta): bolinhas do mesmo tamanho, só com ícone, no mesmo lugar em toda carta.
-                            O nome ali é o seu em todas as suas cartas, então o selo não esconde nada; o detalhe fica no painel da carta. */}
-                        {(item.state === "equipped" || isSpare(item) || listing) && (
-                          <span className="absolute top-[calc(8%+4px)] left-[calc(8%+4px)] z-30 flex gap-1">
-                            {item.state === "equipped" && (
-                              <Seal label="Em uso" className="bg-primary text-primary-foreground">
-                                <CheckIcon aria-hidden className="size-3" strokeWidth={3} />
-                              </Seal>
-                            )}
-                            {isSpare(item) && (
-                              <Seal label={`${(item.spareCopies ?? 0) + 1} cópias`} className="bg-foreground text-background">
-                                {(item.spareCopies ?? 0) + 1}
-                              </Seal>
-                            )}
-                            {listing && (
-                              <Seal label={`À venda por ${listing.price}`} className="bg-amber-400 text-amber-950">
-                                <TagIcon aria-hidden className="size-3" strokeWidth={2.5} />
-                              </Seal>
-                            )}
-                          </span>
-                        )}
+                      {/* Nome em cima da carta, pequeno e alinhado às bordas do miolo dela (a sobra de 8% da caixa), com os selos em bolinhas
+                          discretas ao lado (pedido do dono do app em 2026-12-01: nada por cima da carta, "o que importa é o design da carta").
+                          Embaixo, o nome ficava ambíguo entre a fileira de cima e a de baixo. Preço e cópias por extenso ficam no painel da carta. */}
+                      <span className="flex h-4 min-w-0 items-center gap-1 px-[8%]">
+                        <span className="min-w-0 truncate text-xs leading-none font-medium text-muted-foreground">{item.name}</span>
+                        {item.state === "equipped" && <Seal label="Em uso" className="bg-primary" />}
+                        {isSpare(item) && <Seal label={`${(item.spareCopies ?? 0) + 1} cópias`} className="bg-foreground" />}
+                        {listing && <Seal label={`À venda por ${listing.price}`} className="bg-amber-400" />}
                       </span>
-                      <span className="flex min-w-0 items-center gap-1.5">
-                        <span aria-hidden className={cn("h-3 w-1 shrink-0 rounded-full", GROUP_BAR[group])} />
-                        <span className="truncate text-sm leading-tight font-semibold">{item.name}</span>
-                      </span>
+                      <WalletCard player={{ ...me, cardSkin: item.skin }} />
                     </button>
                   </li>
                 );
