@@ -19,6 +19,8 @@ Todo material que pessoas de fora vão ver (post, story, reels, vídeo, página)
 | Confiante | Afirma, não pede licença; sem exclamação em toda frase | Sua pelada vira jogo. | Que tal tentar deixar sua pelada mais divertida?? |
 | De boleiro | Fala de vestiário, sem gíria forçada nem palavrão | Quem jogou bem, sobe. Quem sumiu, a galera lembra. | Otimize a performance do seu elenco. |
 
+**Registro de anúncio (2026-12-01, pedido do dono):** títulos podem ser curtos e com punch ("Chegou o Destino", "Passou, não volta"), mas os **textos de apoio, legendas e botões seguem a norma culta**: frases completas, concordância certa, sem gíria nem fala de conversa ("tem pacote", "de quem tiver") e imperativo formal ("Arraste", "Acesse", não "Arrasta"). Escreva-os com a skill `copywriting` e passe pelo teste dela antes de entregar.
+
 **Vocabulário fixo (o mesmo do app):** nota (nunca "avaliação" em texto de fora), carta (nunca "cartinha"), rodada, organizador, skin, pacote, CanchaCoins (CC). O nome é sempre **Cancha Club**, com espaço; nunca "Cancha Clube", "CanchaClub" em texto corrido nem "PeladApp".
 
 ## 3. Logo
@@ -72,10 +74,10 @@ Só duas, sempre: **Barlow Condensed** e **Geist**.
 - **Ordem vertical de um slide de conteúdo:** rótulo numerado em lima ("1 · Sua carta") → título com uma palavra em lima → o objeto (carta real, tela do app, lista) → até 3 linhas de texto em cinza.
 - **5 a 9 slides:** capa, o problema (opcional), de 3 a 6 de conteúdo, fechamento.
 - **Tipos de slide:**
-  - **Capa:** marca grande no centro, título-pergunta com uma palavra em lima, a frase da marca em cinza e o botão contornado "Arrasta para o lado →".
+  - **Capa:** marca grande no centro, título-pergunta com uma palavra em lima, a frase da marca em cinza e o botão contornado "Arraste para o lado →".
   - **Problema:** a cena do dia a dia (ex.: a conversa do grupo) e uma frase de virada ("Até agora.").
   - **Conteúdo:** como acima; o objeto é sempre a coisa real do app (carta, tela, cartas de prêmio, skins), com nomes inventados.
-  - **Fechamento:** marca grande, "Sua pelada vira jogo", uma frase de motivo, `canchaclub.com.br` em lima (fonte de título), o botão contornado "Link na bio" e o preço discreto embaixo: **"R$ 59,90 por mês por pelada"** (sem "a partir de" enquanto houver um plano só).
+  - **Fechamento:** marca grande, "Sua pelada vira jogo", uma frase de motivo, `canchaclub.com.br` em lima (fonte de título), o botão contornado "Link na bio" e o preço discreto embaixo: **"Plano de R$ 59,90 por mês para a pelada inteira"** (sem "a partir de" enquanto houver um plano só).
 - **Botões:** pílula com contorno lima fino, texto lima, sem preenchimento.
 - **Nomes do app, sempre iguais aos das cartas:** Melhor Jogador, Gol da Rodada, Goleador da Rodada, Bola Murcha, Time do Mês, Campeão do Mês. Nunca um apelido diferente para o mesmo prêmio ("Gol mais bonito", "Artilheiro").
 - **Cores de raridade** (comum, rara, épica, lendária) podem aparecer nos nomes das raridades, porque são a cor das cartas.

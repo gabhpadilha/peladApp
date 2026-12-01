@@ -42,7 +42,7 @@ export const destino: MarketingPost = {
         <ShowcaseCard skin="destino" />
       </div>
       <Gap size={48} />
-      <Pill arrow>Arrasta para o lado</Pill>
+      <Pill arrow>Arraste para o lado</Pill>
     </Slide>,
 
     // 2 · As lendárias
@@ -62,7 +62,7 @@ export const destino: MarketingPost = {
         ))}
       </div>
       <Gap size={64} />
-      <Body className="text-[36px]">Ferro, runas e peças que saem da carta. A raridade mais alta dos pacotes.</Body>
+      <Body className="text-[36px]">Molduras de ferro, runas gravadas e peças em 3D que ultrapassam a carta. É a raridade mais alta dos pacotes.</Body>
     </Slide>,
 
     // 3 · As épicas
@@ -81,6 +81,8 @@ export const destino: MarketingPost = {
           </div>
         ))}
       </div>
+      <Gap size={48} />
+      <Body className="text-[34px]">Oito artes inéditas, disponíveis apenas nos pacotes de dezembro.</Body>
     </Slide>,
 
     // 4 · Raras e comuns
@@ -126,10 +128,10 @@ export const destino: MarketingPost = {
       </div>
       <Gap size={48} />
       <Body className="text-[36px]">
-        Toda rodada fechada dá um pacote. Quem joga melhor ganha pacote melhor.
+        Cada rodada encerrada rende um pacote ao jogador. Quanto melhor a nota na rodada, melhor o pacote.
       </Body>
       <Gap size={24} />
-      <Body className="text-[36px]">Tem pacote também na Loja, com CanchaCoins, e nos objetivos do mês.</Body>
+      <Body className="text-[36px]">Os pacotes também estão à venda na Loja, em CanchaCoins, e são prêmio dos objetivos do mês.</Body>
     </Slide>,
 
     // 6 · Só em dezembro
@@ -154,7 +156,7 @@ export const destino: MarketingPost = {
         </div>
       </div>
       <Gap size={48} />
-      <Body className="text-[36px]">Os pacotes do Destino saem até 31 de dezembro. Depois, só no Mercado, de quem tiver.</Body>
+      <Body className="text-[36px]">As skins do Destino estão nos pacotes somente até 31 de dezembro. Depois dessa data, só no Mercado, entre jogadores.</Body>
     </Slide>,
 
     // 7 · Fechamento (volta à cor da marca)
@@ -167,13 +169,13 @@ export const destino: MarketingPost = {
         vira <Hi>jogo</Hi>
       </Title>
       <Gap size={48} />
-      <Body className="text-[38px]">Carta, nota, prêmio, pacote e ranking. Toda semana.</Body>
+      <Body className="text-[38px]">Cartas, notas, prêmios e ranking para a pelada de toda semana.</Body>
       <Gap size={64} />
       <span className="font-display text-[84px] leading-none font-extrabold text-primary">canchaclub.com.br</span>
       <Gap size={48} />
       <Pill>Link na bio</Pill>
       <Gap size={48} />
-      <Body className="text-[30px]">R$ 59,90 por mês por pelada</Body>
+      <Body className="text-[30px]">Plano de R$ 59,90 por mês para a pelada inteira</Body>
     </Slide>,
   ],
 };

@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-01 · Textos de anúncio na norma culta
+O dono não gostou dos textos de apoio do carrossel do Destino: "concordância meio informal demais para um anúncio, a estruturação das frases está soando amadora". Regra nova no guia (seção 2): títulos curtos podem ter punch, mas textos de apoio, legendas e botões seguem a norma culta, com imperativo formal, escritos com a skill `copywriting`. Carrossel e legenda refeitos.
+
 ### 2026-12-01 · Lançamento do Destino: carrossel e cor do evento
 Primeiro post na cor do evento (verde-esmeralda; `tone` no kit de slides). Carrossel de 7 slides em `docs/marca/posts/2026-12-destino/`: capa, lendárias, épicas, raras e comuns, como ganhar, "Passou, não volta" e fechamento. Lição: num post, as lendárias aparecem só com o design (`ShowcaseCard`), porque as molduras delas ficam por cima do nome.
 
