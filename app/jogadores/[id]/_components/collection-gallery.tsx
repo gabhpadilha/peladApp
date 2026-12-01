@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ChevronDownIcon } from "lucide-react";
 import { CardGrid, CardGridTile, UniformCard } from "@/components/card-grid";
 import { PlayerCard } from "@/components/player-card";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -27,21 +28,27 @@ type CollectionGalleryProps = {
 
 type AwardGroup = { key: string; label: string; awards: Award[] };
 
-/** Agrupa por evento e ano ("Halloween 2026", "Clássica 2026"), na ordem em que chegam. */
-function groupByEvent(awards: readonly Award[]): AwardGroup[] {
+const MONTH_NAMES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+/** Meses abertos ao chegar na galeria (os mais recentes); os outros ficam fechados até o toque. */
+const OPEN_MONTHS = 2;
+
+/**
+ * Agrupa por mês do jogo ("Maio 2028"), do mais novo para o mais antigo. Era por evento e ano até 2026-12-01: com muitos meses
+ * sem tema, o grupo "Clássica" juntava dezenas de cartas iguais e o Time do Mês de dezembro (carta Clássica) furava a ordem.
+ */
+function groupByMonth(awards: readonly Award[]): AwardGroup[] {
   const groups = new Map<string, AwardGroup>();
   for (const award of awards) {
-    const year = award.date.slice(0, 4);
-    const key = `${award.theme}-${year}`;
-    const group = groups.get(key) ?? { key, label: `${CARD_THEME_LABELS[award.theme]} ${year}`, awards: [] };
+    const key = award.date.slice(0, 7);
+    const group = groups.get(key) ?? { key, label: `${MONTH_NAMES[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`, awards: [] };
     group.awards.push(award);
     groups.set(key, group);
   }
-  return [...groups.values()];
+  return [...groups.values()].sort((a, b) => b.key.localeCompare(a.key));
 }
 
 /**
- * Galeria filtrável das cartas especiais, agrupada por evento. Mesmo padrão de Eu → Minhas cartas e da Loja (2026-12-01): filtros
+ * Galeria filtrável das cartas especiais, agrupada por mês (os 2 mais recentes abertos, os outros fechados). Mesmo padrão de Eu → Minhas cartas e da Loja (2026-12-01): filtros
  * sem rolar para o lado, 3 cartas por linha, o nome do prêmio pequeno em cima (a rodada já está na faixa da carta), e o resto (data, resultado,
  * compartilhar e publicar) no painel que abre ao tocar na carta.
  */
@@ -49,7 +56,10 @@ export function CollectionGallery({ awards, shareableIds, publishableIds = [], g
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
   const visible = filter === "all" ? awards : awards.filter((award) => award.kind === filter);
-  const groups = groupByEvent(visible);
+  const groups = groupByMonth(visible);
+  // Mês aberto ou fechado pelo toque; sem toque, vale o padrão (os mais recentes abertos; com filtro, todos, porque a lista é curta).
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const isOpen = (key: string, index: number) => toggled[key] ?? (filter !== "all" || index < OPEN_MONTHS);
   const opened = awards.find((award) => award.id === openId) ?? null;
 
   const filters: { key: Filter; label: string; count: number }[] = [
@@ -94,28 +104,55 @@ export function CollectionGallery({ awards, shareableIds, publishableIds = [], g
       {groups.length === 0 ? (
         <p className="text-sm text-muted-foreground">Ainda sem cartas desse prêmio. Quem sabe na próxima rodada.</p>
       ) : (
-        groups.map((group) => (
-          <div key={group.key} className="flex flex-col gap-2">
-            <h3 className="flex items-baseline gap-2">
-              <span className="font-display text-lg font-bold tracking-wide uppercase">{group.label}</span>
-              <span className="text-sm text-muted-foreground tabular-nums">{group.awards.length}</span>
-            </h3>
-            <CardGrid>
-              {group.awards.map((award) => (
-                <CardGridTile
-                  key={award.id}
-                  name={AWARD_LABELS[award.kind].title}
-                  label={`${AWARD_LABELS[award.kind].title}, rodada ${award.round}`}
-                  onSelect={() => setOpenId(award.id)}
+        <div className="flex flex-col gap-3">
+          {groups.map((group, index) => {
+            const open = isOpen(group.key, index);
+            const kinds = [...new Set(group.awards.map((award) => award.kind))];
+            return (
+              <div key={group.key} className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => setToggled((current) => ({ ...current, [group.key]: !open }))}
+                  className="flex h-11 items-center gap-2 text-left"
                 >
-                  <UniformCard player={award.card} award={award}>
-                    <PlayerCard player={award.card} award={award} size="fill" />
-                  </UniformCard>
-                </CardGridTile>
-              ))}
-            </CardGrid>
-          </div>
-        ))
+                  <span className="font-display text-lg font-bold tracking-wide uppercase">{group.label}</span>
+                  <span className="text-sm text-muted-foreground tabular-nums">{group.awards.length}</span>
+                  {/* Fechado: os ícones dos prêmios do mês, para lembrar o que tem lá sem abrir. */}
+                  {!open && (
+                    <span aria-hidden className="ml-1 flex min-w-0 items-center gap-1.5 overflow-hidden text-muted-foreground">
+                      {kinds.map((kind) => {
+                        const Icon = AWARD_ICONS[kind];
+                        return <Icon key={kind} className="size-3.5 shrink-0" />;
+                      })}
+                    </span>
+                  )}
+                  <ChevronDownIcon
+                    aria-hidden
+                    className={cn("ml-auto size-5 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
+                  />
+                </button>
+                {/* Só monta as cartas do mês aberto: com muitos meses, o celular não carrega dezenas de cartas animadas fora da tela. */}
+                {open && (
+                  <CardGrid>
+                    {group.awards.map((award) => (
+                      <CardGridTile
+                        key={award.id}
+                        name={AWARD_LABELS[award.kind].title}
+                        label={`${AWARD_LABELS[award.kind].title}, rodada ${award.round}`}
+                        onSelect={() => setOpenId(award.id)}
+                      >
+                        <UniformCard player={award.card} award={award}>
+                          <PlayerCard player={award.card} award={award} size="fill" />
+                        </UniformCard>
+                      </CardGridTile>
+                    ))}
+                  </CardGrid>
+                )}
+              </div>
+            );
+          })}
+        </div>
       )}
 
       <Sheet open={opened !== null} onOpenChange={(isOpen) => !isOpen && setOpenId(null)}>
