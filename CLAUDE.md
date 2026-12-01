@@ -35,6 +35,7 @@ O dono do app fala só com a conversa principal (a **Direção**). A Direção i
 **Regra da Direção:**
 - Antes de trabalhar num assunto, carregue a skill do setor (pedido que toca dois setores carrega os dois).
 - Decisão nova do dono vai para o `decisoes.md` do setor, com data e motivo; se ela muda algo do `conhecimento.md`, corrija lá também. **Não acrescente mais decisões neste arquivo**: aqui fica só o que vale para todo o projeto.
+- **Só a Direção sobe na `main`** (decisão do dono do app em 2026-12-01, depois de três sessões mexerem no app ao mesmo tempo). As outras sessões (inclusive as abertas à parte, como a do Blender) trabalham **na própria branch**, nunca na `main`, e avisam a Direção quando terminam (`send_message` para a sessão "[Direção] Organização por setores", ou o dono traz o resultado). A Direção junta com a `main` atual, confere (tipos, lint, build e a tela) e sobe com o ok do dono. Antes de começar, toda sessão faz `git fetch origin main` e parte da `main` mais nova.
 - Subagentes em `.claude/agents/` (desde 2026-11-30), só para trabalho pesado e isolado; começam pelo `SKILL.md` do setor, devolvem o resultado à Direção e nunca decidem o que é do dono, publicam, fazem push, aplicam migration ou gastam:
 
 | Subagente | Setor | Para quê |

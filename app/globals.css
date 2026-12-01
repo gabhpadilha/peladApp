@@ -377,6 +377,26 @@
   50% { transform: scale(1) rotate(45deg); opacity: 1; }
 }
 /* Relâmpago: apagado, dois estalos rápidos e some de novo (mini raios nas nuvens da Nuvem carregada). */
+/* Pisca-pisca da mesa de Natal: três grupos de lâmpadas, cada um num ritmo, só opacidade. */
+@keyframes cc-xmas-a {
+  0%, 34% { opacity: 1; }
+  40%, 58% { opacity: 0; }
+  64%, 100% { opacity: 1; }
+}
+@keyframes cc-xmas-b {
+  0%, 8% { opacity: 0; }
+  14%, 44% { opacity: 1; }
+  50%, 70% { opacity: 0; }
+  76%, 90% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+@keyframes cc-xmas-c {
+  0%, 18% { opacity: 1; }
+  24%, 32% { opacity: 0; }
+  38%, 58% { opacity: 1; }
+  64%, 86% { opacity: 0; }
+  92%, 100% { opacity: 1; }
+}
 @keyframes cc-thunder-flash {
   0%, 100% { opacity: 0; }
   2% { opacity: 1; }

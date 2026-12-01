@@ -20,14 +20,37 @@ type TeamPitchProps = {
 /**
  * Cenário de cada evento em volta do campo (pedido do dono do app em 2026-10-30): a arte
  * fica nos cantos e nas bordas, onde o 1-2-1 não põe carta. Imagens em `public/mesa/`,
- * geradas por `prototipos/mesa-<tema>.cjs` (docs). Tema novo: arte nova e uma linha aqui.
+ * geradas por `prototipos/mesa-<tema>.cjs` (docs) ou pelo Blender
+ * (`scripts/blender/`: Toró e Natal). Tema novo: arte nova e uma linha aqui.
  */
 const PITCH_SCENES: Record<CardThemeKey, string | null> = {
   default: null,
   halloween: "border-orange-500/30 bg-[#0b0f07] bg-[url(/mesa/halloween.webp)] bg-[length:100%_100%]",
   temporal: "border-sky-300/25 bg-[#060a12] bg-[url(/mesa/temporal.webp)] bg-[length:100%_100%]",
-  natal: "border-red-300/25 bg-[#0c2318] bg-[url(/mesa/natal.webp)] bg-[length:100%_100%]",
+  natal: "border-red-300/25 bg-[#06140b] bg-[url(/mesa/natal.webp?v=2)] bg-[length:100%_100%]",
 };
+
+/**
+ * Pisca-pisca da mesa de Natal (render do Blender, `scripts/blender/mesa-natal.py`): cada camada
+ * tem só a luz de um grupo de lâmpadas, alinhada pixel a pixel com `natal.webp`, e pisca num
+ * tempo próprio animando só a opacidade (nada de filter ou blend, por causa do iPhone). Com
+ * movimento reduzido, as luzes ficam paradas e acesas.
+ */
+const CHRISTMAS_LIGHTS = [
+  "bg-[url(/mesa/natal-luzes-a.webp?v=2)] animate-[cc-xmas-a_2.6s_ease-in-out_infinite]",
+  "bg-[url(/mesa/natal-luzes-b.webp?v=2)] animate-[cc-xmas-b_3.4s_ease-in-out_infinite]",
+  "bg-[url(/mesa/natal-luzes-c.webp?v=2)] animate-[cc-xmas-c_2.1s_ease-in-out_infinite]",
+];
+
+function ChristmasLights() {
+  return CHRISTMAS_LIGHTS.map((layer) => (
+    <div
+      key={layer}
+      aria-hidden
+      className={cn("pointer-events-none absolute inset-0 bg-[length:100%_100%] motion-reduce:animate-none", layer)}
+    />
+  ));
+}
 
 /** Linhas do campo (meio de campo em cima, área do goleiro embaixo), só de fundo. */
 function PitchLines() {
@@ -100,6 +123,7 @@ export function TeamPitch({ team, mode, ratingOf, onRate, theme }: TeamPitchProp
           scene ?? "bg-gradient-to-b from-card to-background/40",
         )}
       >
+        {theme === "natal" && <ChristmasLights />}
         <PitchLines />
         {/* Listras do gramado, bem sutis (o cenário já traz as dele) */}
         {scene === null && (
