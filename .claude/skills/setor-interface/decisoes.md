@@ -2,6 +2,12 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-01 · Rodadas enxuta: "Criar rodada" em painel e o resumo da última rodada fora da Home
+Pedido do dono: "em vez de ter esse card aberto com todos os atletas, com a data, com tudo, um botão criar rodada que abre um modal" e levar "o resumo da rodada anterior da tela inicial da home para rodadas". Aprovado com a prévia:
+- Rodadas: título, o botão "Criar rodada" (só organizador; `create-match-sheet.tsx`, painel de 94% da tela, sem foco automático na data para o iPhone não abrir o seletor), o resumo da última rodada (`latest-round-card.tsx`, movido de `app/_components/`, dados em `get-latest-round.ts`) e a lista de rodadas. Saiu o parágrafo de explicação do topo. O `NewMatchForm` ganhou o modo `bare` e segue para a página da rodada ao criar.
+- Home: sem o resumo da última rodada; a novidade da rodada fechada segue no "Agora" (aviso dos vencedores).
+- Atenção: no `SheetContent` de baixo, altura fixa precisa de `data-[side=bottom]:h-[…]` (o `data-[side=bottom]:h-auto` do componente vence um `h-[…]` simples).
+
 ### 2026-12-01 · Topo de Eu centralizado, sem o título "EU"
 Pedido do dono: "Aquele Eu não faz sentido... o Magrão sou eu e tem um Eu, fica uma informação dúbia" e "o espaçamento entre a carta e o Magrão tá estranho, fica um espaço negativo do lado direito". Aprovado com a prévia: `MeHero` (`app/eu/_components/me-hero.tsx`) com tudo centralizado: a carta (58% da largura, até 240 px, abre o visualizador), o apelido como título da página, "posição · Nível N · pelada" numa linha e o saldo de CanchaCoins. Saíram o título "EU" e o nome da pelada no alto.
 
