@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { BarChart3Icon, ChevronRightIcon, GlobeIcon, Layers3Icon, LogOutIcon, ShieldIcon, UsersIcon } from "lucide-react";
+import { BarChart3Icon, BellIcon, ChevronRightIcon, GlobeIcon, KeyRoundIcon, Layers3Icon, LogOutIcon, ShieldIcon, Trash2Icon, UserRoundPenIcon, UsersIcon } from "lucide-react";
+import { MenuBadge, MenuDisclosure, MenuLink, MenuList } from "@/components/menu-list";
 import { signOut } from "@/app/_actions/sign-out";
 import { AppHeader } from "@/components/app-header";
 import { CoinPill } from "@/components/coin-pill";
@@ -16,13 +17,15 @@ import { createClient } from "@/lib/supabase/server";
 import { isPlatformAdmin } from "@/lib/platform-admin";
 import { Button } from "@/components/ui/button";
 import { POSITION_LABELS } from "@/types/player";
-import { AccountDisclosure } from "./_components/account-disclosure";
 import { PushCard } from "./_components/push-card";
 import { MyCards } from "./_components/my-cards";
 import { OwnPhotoCard } from "./_components/own-photo-card";
 import { OwnProfileCard } from "./_components/own-profile-card";
 import { PasswordCard } from "./_components/password-card";
 import { getMe } from "./_data-access/get-me";
+
+/** Notificações só existem com a chave pública configurada (a mesma checagem do `PushCard`). */
+const HAS_PUSH = Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
 
 export const metadata: Metadata = {
   title: "Eu · Cancha Club",
@@ -118,61 +121,54 @@ async function MeContent() {
 
         <MyCards me={me} cards={data.cards} market={data.market} />
 
-        {isOwner && (
-          <Link
-            href="/elenco"
-            className="flex min-h-16 items-center gap-3 rounded-xl border bg-card px-4 transition-colors hover:bg-muted"
-          >
-            <UsersIcon aria-hidden className="size-5 shrink-0 text-primary" />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-base font-medium">Gerenciar elenco</span>
-              <span className="text-sm text-muted-foreground">Cadastrar jogadores, redefinir senhas e dar acesso de organizador.</span>
-            </span>
-            <ChevronRightIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-          </Link>
-        )}
-
-        {isAdmin && (
-          <Link
-            href="/admin"
-            className="flex min-h-16 items-center gap-3 rounded-xl border bg-card px-4 transition-colors hover:bg-muted"
-          >
-            <ShieldIcon aria-hidden className="size-5 shrink-0 text-primary" />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-base font-medium">Painel da plataforma</span>
-              <span className="text-sm text-muted-foreground">
-                {pendingDeletions > 0 ? `${pendingDeletions} ${pendingDeletions === 1 ? "pedido" : "pedidos"} de exclusão de conta · ` : ""}Peladas, planos, suspensão e novas peladas.
-              </span>
-            </span>
-            <ChevronRightIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-          </Link>
-        )}
-
-        <PushCard />
-
-        <section className="flex items-start gap-3 rounded-xl border bg-card p-4">
-          <GlobeIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
-          <div className="min-w-0">
-            <p className="text-base font-medium">Você faz parte da Comunidade</p>
-            <p className="text-sm text-muted-foreground">
-              Sua carta, seu apelido, seus pontos, gols e suas conquistas aparecem para outras peladas. Suas notas, seu nome
-              completo e seu usuário nunca aparecem.
-            </p>
-          </div>
-        </section>
-
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
+        {/* Gestão e conta em listas agrupadas (pedido do dono do app em 2026-12-01: "mais enxuto, sem perder nenhuma função"):
+            antes, cada porta era um cartão com título e frase, um embaixo do outro. */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
           <OwnPhotoCard member={data.photoMember} />
-          <div className="flex flex-col gap-3">
-            <AccountDisclosure title="Seu nome e apelido">
-              <OwnProfileCard />
-            </AccountDisclosure>
-            <AccountDisclosure title="Sua senha">
-              <PasswordCard login={data.login} />
-            </AccountDisclosure>
-            <AccountDisclosure title="Apagar minha conta">
-              <AccountDeletionCard requestedAt={deletionRequestedAt} />
-            </AccountDisclosure>
+          <div className="flex flex-col gap-6">
+            {(isOwner || isAdmin) && (
+              <MenuList title="Gestão">
+                {isOwner && <MenuLink href="/elenco" icon={UsersIcon} label="Gerenciar elenco" />}
+                {isAdmin && (
+                  <MenuLink
+                    href="/admin"
+                    icon={ShieldIcon}
+                    label="Painel da plataforma"
+                    aside={
+                      pendingDeletions > 0 && (
+                        <MenuBadge label={`${pendingDeletions} ${pendingDeletions === 1 ? "pedido" : "pedidos"} de exclusão de conta`}>
+                          {pendingDeletions}
+                        </MenuBadge>
+                      )
+                    }
+                  />
+                )}
+              </MenuList>
+            )}
+
+            <MenuList title="Conta">
+              {HAS_PUSH && (
+                <MenuDisclosure icon={BellIcon} label="Notificações">
+                  <PushCard bare />
+                </MenuDisclosure>
+              )}
+              <MenuDisclosure icon={GlobeIcon} label="Você na Comunidade">
+                <p className="text-sm text-muted-foreground">
+                  Sua carta, seu apelido, seus pontos, gols e suas conquistas aparecem para outras peladas. Suas notas, seu nome
+                  completo e seu usuário nunca aparecem.
+                </p>
+              </MenuDisclosure>
+              <MenuDisclosure icon={UserRoundPenIcon} label="Seu nome e apelido">
+                <OwnProfileCard />
+              </MenuDisclosure>
+              <MenuDisclosure icon={KeyRoundIcon} label="Sua senha">
+                <PasswordCard login={data.login} />
+              </MenuDisclosure>
+              <MenuDisclosure icon={Trash2Icon} iconClassName="text-muted-foreground" label="Apagar minha conta">
+                <AccountDeletionCard requestedAt={deletionRequestedAt} />
+              </MenuDisclosure>
+            </MenuList>
+
             <form action={signOut}>
               <Button
                 type="submit"

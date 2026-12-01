@@ -12,7 +12,7 @@ import { updateOwnProfile } from "../_actions/update-own-profile";
 const EMPTY_FORM: OwnProfileInput = { fullName: "", nickname: "" };
 
 /**
- * Formulário de "Seu nome e apelido" (página Eu, dentro de `AccountDisclosure`).
+ * Formulário de "Seu nome e apelido" (página Eu, dentro da lista "Conta").
  * Todo jogador edita o próprio nome e apelido (o resto do cadastro é com o
  * dono). Campos em branco, como os de senha: preenche só o que quer trocar.
  */

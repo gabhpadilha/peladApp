@@ -33,7 +33,7 @@ function detect(): PushState {
  * "Notificações" (página Eu, 2026-11-28): ativa neste aparelho os avisos de rodada aberta, lembrete do organizador e
  * rodada fechada. No iPhone só funciona com o app instalado na tela de início (iOS 16.4+).
  */
-export function PushCard() {
+export function PushCard({ bare = false }: { bare?: boolean }) {
   const [state, setState] = useState<PushState>("loading");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -107,9 +107,18 @@ export function PushCard() {
 
   if (!PUBLIC_KEY) return null;
 
+  const description = (
+    <p className="text-sm text-muted-foreground">
+      {state === "on"
+        ? "Ligadas neste aparelho: rodada aberta, lembrete para votar e rodada fechada."
+        : "Avisamos quando a rodada abrir, quando faltar o seu voto e quando ela fechar."}
+    </p>
+  );
+
+  // `bare`: dentro da linha "Notificações" da lista da conta (Eu, 2026-12-01), sem caixa nem título próprios.
   return (
-    <section aria-labelledby="push-title" className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-      <div className="flex items-start gap-3">
+    <section aria-labelledby={bare ? undefined : "push-title"} className={bare ? "flex flex-col gap-3" : "flex flex-col gap-3 rounded-xl border bg-card p-4"}>
+      {bare ? description : <div className="flex items-start gap-3">
         {state === "on" ? (
           <BellIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
         ) : (
@@ -119,13 +128,9 @@ export function PushCard() {
           <h2 id="push-title" className="font-display text-lg font-bold tracking-wide uppercase">
             Notificações
           </h2>
-          <p className="text-sm text-muted-foreground">
-            {state === "on"
-              ? "Ligadas neste aparelho: rodada aberta, lembrete para votar e rodada fechada."
-              : "Avisamos quando a rodada abrir, quando faltar o seu voto e quando ela fechar."}
-          </p>
+          {description}
         </div>
-      </div>
+      </div>}
       {state === "ios-install" && (
         <p className="rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
           No iPhone, primeiro instale o app: no Safari, toque em Compartilhar → «Adicionar à Tela de Início» e abra o Cancha

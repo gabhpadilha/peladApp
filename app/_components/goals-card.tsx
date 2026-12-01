@@ -1,62 +1,47 @@
-import Link from "next/link";
-import { ChevronRightIcon, TargetIcon } from "lucide-react";
-import { SectionTitle } from "@/components/section-title";
+import { TargetIcon } from "lucide-react";
 import type { MyGoals } from "@/app/objetivos/_data-access/get-goals";
-import { GOAL_LEVEL_NAMES, formatDaysLeft } from "@/lib/goals";
+import { MenuLink } from "@/components/menu-list";
+import { GOAL_LEVEL_NAMES } from "@/lib/goals";
 import { cn } from "@/lib/utils";
 
-/** Cartão da Home: objetivos do mês (3 vagas) e a porta para `/objetivos`. Só aparece em pelada com pacotes ligados. */
+/**
+ * Linha da Home com os objetivos do mês (3 vagas), na lista de atalhos; leva a `/objetivos`. Era um cartão com título, frase e
+ * a lista dos 3 objetivos até 2026-12-01 (pedido do dono do app: "mais enxuto"): agora são 3 bolinhas (cheia = cumprido,
+ * contorno = escolhido, apagada = vaga livre), os dias que faltam e, se houver, o pacote ganho para abrir. O detalhe fica na página.
+ * Só aparece em pelada com pacotes ligados.
+ */
 export function GoalsCard({ goals }: { goals: MyGoals }) {
-  const chosenSlots = goals.slots.filter((slot) => slot.chosen);
+  const done = goals.slots.filter((slot) => slot.chosen?.completedAt).length;
+  const chosen = goals.slots.filter((slot) => slot.chosen).length;
+  const daysLeft = goals.month.daysLeft;
   return (
-    <section aria-labelledby="goals-title" className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-      <SectionTitle id="goals-title" aside={formatDaysLeft(goals.month.daysLeft)}>
-        Objetivos de {goals.month.name}
-      </SectionTitle>
-
-      {chosenSlots.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Escolha 3 objetivos e ganhe até 3 pacotes de skin. Vale só o que você fizer depois de aceitar.
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-2.5">
-          {goals.slots.map((slot) => (
-            <li key={slot.level} className="flex items-center gap-3 text-sm">
+    <MenuLink
+      href="/objetivos"
+      icon={TargetIcon}
+      label={`Objetivos de ${goals.month.name}`}
+      aside={
+        <>
+          {goals.unopenedPacks > 0 ? (
+            <span className="font-medium text-amber-300">
+              {goals.unopenedPacks === 1 ? "1 pacote" : `${goals.unopenedPacks} pacotes`}
+            </span>
+          ) : (
+            <span>{daysLeft <= 0 ? "termina hoje" : `${daysLeft} ${daysLeft === 1 ? "dia" : "dias"}`}</span>
+          )}
+          <span role="img" aria-label={`${done} de 3 cumpridos, ${chosen} escolhidos`} className="flex gap-1">
+            {goals.slots.map((slot) => (
               <span
-                aria-hidden
+                key={slot.level}
+                title={GOAL_LEVEL_NAMES[slot.level]}
                 className={cn(
-                  "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold",
-                  slot.chosen?.completedAt ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground",
+                  "size-2 rounded-full",
+                  slot.chosen?.completedAt ? "bg-primary" : slot.chosen ? "border border-primary" : "bg-muted-foreground/40",
                 )}
-              >
-                {slot.chosen?.completedAt ? "✓" : GOAL_LEVEL_NAMES[slot.level][0]}
-              </span>
-              <span className="min-w-0 flex-1 truncate">
-                {slot.chosen
-                  ? `${slot.chosen.label} · ${slot.chosen.completedAt ? "cumprido" : `${slot.chosen.progress} de ${slot.chosen.target}`}`
-                  : `${GOAL_LEVEL_NAMES[slot.level]}: ainda não escolhido`}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {goals.unopenedPacks > 0 && (
-        <p className="rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm text-amber-300">
-          {goals.unopenedPacks === 1 ? "Você ganhou 1 pacote!" : `Você ganhou ${goals.unopenedPacks} pacotes!`} Em Loja → Meus pacotes.
-        </p>
-      )}
-
-      <Link
-        href="/objetivos"
-        className="flex h-11 items-center justify-between rounded-lg bg-secondary px-3 text-sm font-medium transition-colors hover:bg-muted"
-      >
-        <span className="flex items-center gap-2">
-          <TargetIcon aria-hidden className="size-4 text-primary" />
-          Ver objetivos
-        </span>
-        <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" />
-      </Link>
-    </section>
+              />
+            ))}
+          </span>
+        </>
+      }
+    />
   );
 }

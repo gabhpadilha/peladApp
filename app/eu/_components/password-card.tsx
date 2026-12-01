@@ -5,7 +5,7 @@ type PasswordCardProps = {
   login: string;
 };
 
-/** Formulário de "Sua senha" (página Eu, dentro de `AccountDisclosure`). */
+/** Formulário de "Sua senha" (página Eu, dentro da lista "Conta"). */
 export function PasswordCard({ login }: PasswordCardProps) {
   return (
     <div className="flex flex-col gap-4">
