@@ -29,9 +29,30 @@ const LOOKS: Record<PackRarity, { text: string; line: string; glow: string }> = 
   },
 };
 
-export function RarityLabel({ rarity, className }: { rarity: PackRarity; className?: string }) {
+/** Cor lisa de cada raridade na versão compacta (grade de cartas: o degradê e os filetes pesam demais em tamanho pequeno). */
+const COMPACT_TEXT: Record<PackRarity, string> = {
+  comum: "text-slate-300",
+  rara: "text-sky-400",
+  epica: "text-violet-400",
+  lendaria: "text-amber-400",
+};
+
+export function RarityLabel({ rarity, compact = false, className }: { rarity: PackRarity; compact?: boolean; className?: string }) {
   const look = LOOKS[rarity];
   const name = PACK_RARITY_NAMES[rarity];
+  // Compacta (grade de Minhas cartas e da Loja, desde 2026-12-01): cristal pequeno e o nome numa linha, sem brilho nem filetes.
+  if (compact) {
+    return (
+      <span className={cn("inline-flex items-center gap-1", className)}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- ícone estático (public/rarity), sem o otimizador do Next */}
+        <img src={`/rarity/${rarity}.webp`} alt="" aria-hidden className="h-4 w-auto" />
+        <span className={cn("text-xs leading-none font-semibold tracking-[0.14em] uppercase", COMPACT_TEXT[rarity])}>
+          <span className="sr-only">Raridade </span>
+          {name}
+        </span>
+      </span>
+    );
+  }
   return (
     <span
       style={{ background: `radial-gradient(60% 120% at 50% 50%, ${look.glow}, transparent 70%)` }}

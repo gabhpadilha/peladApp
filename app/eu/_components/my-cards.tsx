@@ -53,14 +53,15 @@ export function MyCards({ me, cards, market }: MyCardsProps) {
       <Button
         type="button"
         variant="outline"
-        className="h-10 w-full gap-1"
+        className="h-10 w-full gap-1 px-2 text-sm"
         disabled={isPending}
         onClick={() => {
           setMessage(null);
           setSelling(item);
         }}
       >
-        <TagIcon aria-hidden className="size-4" />
+        {/* No celular o botão divide a linha com o "Usar" (~70 px): sem o ícone, o texto não encosta na borda. */}
+        <TagIcon aria-hidden className="hidden size-4 sm:block" />
         {spare > 0 && item.state === "equipped" ? "Vender repetida" : "Vender"}
       </Button>
     );
@@ -73,7 +74,7 @@ export function MyCards({ me, cards, market }: MyCardsProps) {
           </span>
           {spareBadge}
           {spare > 0 && info?.range && !info.listing ? sellButton : null}
-          {spare === 0 && info?.range && <p className="text-center text-xs text-muted-foreground">Para vender, use outra carta antes.</p>}
+          {spare === 0 && info?.range && <p className="text-center text-xs text-muted-foreground">Use outra para vender</p>}
         </>
       );
     }
@@ -102,7 +103,7 @@ export function MyCards({ me, cards, market }: MyCardsProps) {
       );
     }
     const useButton = (
-      <Button type="button" variant="secondary" className="h-10 w-full" disabled={isPending} onClick={() => handleEquip(item)}>
+      <Button type="button" variant="secondary" className="h-10 w-full px-2 text-sm" disabled={isPending} onClick={() => handleEquip(item)}>
         Usar
       </Button>
     );
@@ -111,7 +112,7 @@ export function MyCards({ me, cards, market }: MyCardsProps) {
         <>
           {spareBadge}
           {useButton}
-          {item.skin && <p className="text-center text-xs text-muted-foreground">Carta grátis: não dá para vender.</p>}
+          {item.skin && <p className="text-center text-xs text-muted-foreground">Não pode ser vendida</p>}
         </>
       );
     }
