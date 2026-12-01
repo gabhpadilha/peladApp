@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { CheckIcon, ClockIcon, SearchIcon, TagIcon, XIcon } from "lucide-react";
 import type { MyCardMarket } from "@/app/eu/_data-access/get-me";
 import type { ShopItem } from "@/app/loja/_data-access/get-shop";
@@ -9,7 +9,7 @@ import { PlayerCard } from "@/components/player-card";
 import { RarityLabel } from "@/components/rarity-label";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { getSkinRarity, type PackRarity } from "@/lib/packs";
+import { getSkinRarity, PACK_RARITY_ORDER, type PackRarity } from "@/lib/packs";
 import { SHOP_EVENTS } from "@/lib/shop-events";
 import { cn } from "@/lib/utils";
 import { CARD_SKINS } from "@/types/card-skin";
@@ -116,13 +116,27 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
   const opened = cards.find((item) => keyOf(item) === openKey) ?? null;
   const total = groups.reduce((sum, { items }) => sum + items.length, 0);
 
-  const allChips: { value: Filter; label: string }[] = [
-    { value: "todas", label: "Todas" },
-    ...GROUP_ORDER.map((group): { value: Filter; label: string } => ({ value: group, label: GROUP_TITLES[group] })),
-    { value: "venda", label: "À venda" },
-    { value: "repetidas", label: "Repetidas" },
-  ];
-  const chips = allChips.filter((chip) => chip.value === "todas" || counts[chip.value] > 0);
+  function renderChip(value: Filter, label: ReactNode, srLabel?: string) {
+    const isActive = filter === value;
+    const isEmpty = value !== "todas" && counts[value] === 0;
+    return (
+      <button
+        key={value}
+        type="button"
+        aria-pressed={isActive}
+        aria-label={srLabel ? `${srLabel}: ${counts[value]}` : undefined}
+        disabled={isEmpty}
+        onClick={() => setFilter(isActive && value !== "todas" ? "todas" : value)}
+        className={cn(
+          "flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-40",
+          isActive ? "border-primary bg-primary text-primary-foreground" : "bg-card text-foreground",
+        )}
+      >
+        {label}
+        <span className={cn("tabular-nums", isActive ? "text-primary-foreground/70" : "text-muted-foreground")}>{counts[value]}</span>
+      </button>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -173,29 +187,23 @@ export function CardWallet({ me, cards, market, isPending, onEquip, onSell, onCa
             </button>
           )}
         </label>
-        {/* Filtros em uma linha que rola para o lado (no celular não cabem todos). */}
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-          {chips.map((chip) => {
-            const isActive = filter === chip.value;
-            const tone = chip.value in GROUP_TEXT && !isActive ? GROUP_TEXT[chip.value as Group] : undefined;
-            return (
-              <button
-                key={chip.value}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setFilter(isActive && chip.value !== "todas" ? "todas" : chip.value)}
-                className={cn(
-                  "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors",
-                  isActive ? "border-primary bg-primary text-primary-foreground" : "bg-card text-foreground",
-                )}
-              >
-                <span className={tone}>{chip.label}</span>
-                <span className={cn("tabular-nums", isActive ? "text-primary-foreground/70" : "text-muted-foreground")}>
-                  {counts[chip.value]}
-                </span>
-              </button>
-            );
-          })}
+        {/* Filtros em duas linhas fixas, sem rolar para o lado (pedido do dono do app em 2026-12-01): na de cima, Todas e as raridades
+            (o cristal da raridade e a contagem; o nome vai no leitor de tela); na de baixo, Loja, À venda e Repetidas. Filtro sem carta fica apagado. */}
+        <div className="grid grid-cols-[1.4fr_repeat(4,1fr)] gap-2">
+          {renderChip("todas", <span>Todas</span>)}
+          {[...PACK_RARITY_ORDER].reverse().map((rarity) =>
+            renderChip(
+              rarity,
+              // eslint-disable-next-line @next/next/no-img-element -- ícone estático (public/rarity), sem o otimizador do Next
+              <img src={`/rarity/${rarity}.webp`} alt="" aria-hidden className="h-5 w-auto" />,
+              GROUP_TITLES[rarity],
+            ),
+          )}
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {renderChip("loja", <span>Da Loja</span>)}
+          {renderChip("venda", <span>À venda</span>)}
+          {renderChip("repetidas", <span>Repetidas</span>)}
         </div>
       </div>
 
