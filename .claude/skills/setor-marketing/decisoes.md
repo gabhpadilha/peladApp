@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-01 · Sem iniciais nas cartas dos posts
+O dono não gostou da "letra desbotada" (as iniciais) no lugar da foto das cartas de exemplo. Opção nova `noPhoto` na `CanchaCard`: silhueta nos posts que explicam o app e vazio nos de prêmios e skins (escolha dele: "a combinação sugerida"). Post do Natal refeito com vazio; o primeiro carrossel, com silhueta. Junto, o medalhão do prêmio na carta ficou redondo (saía levemente oval).
+
 ### 2026-12-01 · Natal é clima, não evento
 O dono: "gostaria de não tratar o Natal como um evento do jogo, pois o evento atual é o Destino; algo mais no sentido de o Natal chegou no Cancha Club". Em material de fora e no app, "evento" é só o da Loja e dos pacotes (Destino em dezembro); o Natal aparece como clima do mês ("Dezembro no Cancha Club · O Natal chegou"). Post do Natal e slide da Home ajustados.
 

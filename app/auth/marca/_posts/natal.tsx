@@ -43,7 +43,7 @@ function AwardCard({ kind, label, player, width = "w-[300px]" }: { kind: AwardKi
   const Icon = AWARD_ICONS[kind];
   return (
     <div className={`flex ${width} flex-col items-center gap-[22px]`}>
-      <CanchaCard player={player} award={{ kind, theme: "natal", round: 14 }} photoSizes="300px" className="w-full" />
+      <CanchaCard noPhoto="empty" player={player} award={{ kind, theme: "natal", round: 14 }} photoSizes="300px" className="w-full" />
       <div className="flex items-center gap-[12px]">
         <Icon className="size-[40px] text-(--slide-accent)" strokeWidth={2} />
         <span className="text-[32px] leading-tight font-semibold whitespace-nowrap">{label}</span>
@@ -65,7 +65,7 @@ export const natal: MarketingPost = {
         O Natal <Hi>chegou</Hi>
       </Title>
       <Gap size={48} />
-      <CanchaCard player={TICO} award={{ kind: "craque", theme: "natal", round: 14 }} photoSizes="440px" className="w-[440px]" />
+      <CanchaCard noPhoto="empty" player={TICO} award={{ kind: "craque", theme: "natal", round: 14 }} photoSizes="440px" className="w-[440px]" />
       <Gap size={48} />
       <Pill arrow>Arraste para o lado</Pill>
     </Slide>,
@@ -135,7 +135,7 @@ export const natal: MarketingPost = {
         Bola Murcha <Hi>de Natal</Hi>
       </Title>
       <Gap size={48} />
-      <CanchaCard player={NENO} award={{ kind: "bola_murcha", theme: "natal", round: 14 }} photoSizes="420px" className="w-[420px]" />
+      <CanchaCard noPhoto="empty" player={NENO} award={{ kind: "bola_murcha", theme: "natal", round: 14 }} photoSizes="420px" className="w-[420px]" />
       <Gap size={48} />
       <Body className="text-[34px]">A menor nota da rodada também recebe a sua carta, agora com o visual de Natal.</Body>
     </Slide>,
