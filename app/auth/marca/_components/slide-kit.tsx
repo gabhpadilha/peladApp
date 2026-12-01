@@ -34,12 +34,14 @@ const FORMAT_LOGO_TOP: Record<SlideFormat, string> = {
  * lugar do lima (rótulo, palavra do título, botão e brilho do fundo), só naquela série; o logo
  * continua lima. Evento novo = linha nova aqui.
  */
-export type SlideTone = "marca" | "destino";
+export type SlideTone = "marca" | "destino" | "natal";
 
 const TONE_VARS: Record<SlideTone, string> = {
   marca: "[--slide-accent:#b4f24e] [--slide-glow:rgba(132,196,30,0.20)]",
   // Verde-esmeralda das runas da Destino (mais frio que o lima, para não se confundir com a marca).
   destino: "[--slide-accent:#4ee0a6] [--slide-glow:rgba(30,170,120,0.24)]",
+  // Vermelho das cartas de Natal (as de prêmio de dezembro), com o brilho quente atrás.
+  natal: "[--slide-accent:#ff6b5e] [--slide-glow:rgba(190,40,40,0.26)]",
 };
 
 type SlideProps = {
