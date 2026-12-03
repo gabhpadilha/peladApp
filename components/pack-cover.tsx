@@ -76,12 +76,45 @@ const RUNE_SPOTS: readonly { left: string; top: string; width: string; opacity: 
   { left: "78%", top: "86%", width: "7%", opacity: 0.34, rotate: -10 },
 ];
 
+/**
+ * Listras finas do fundo, desenhadas como linhas num SVG (caixa 21 x 32, a proporção da capa). Até 2026-12-03 eram
+ * `repeating-linear-gradient` com faixas de menos de 1 px: em algumas GPUs de Android o Chrome não conseguia desenhar e a Loja
+ * aparecia rasgada. `angle` segue o ângulo do degradê do CSS; `period` e `width` em % da largura da capa.
+ */
+function Stripes({ rgb, alpha, angles, period, width }: { rgb: string; alpha: number; angles: readonly number[]; period: number; width: number }) {
+  const boxWidth = 21;
+  const boxHeight = 32;
+  const step = (period / 100) * boxWidth;
+  const strokeWidth = (width / 100) * boxWidth;
+  const path = angles
+    .map((angle) => {
+      const radians = (angle * Math.PI) / 180;
+      const gx = Math.sin(radians);
+      const gy = -Math.cos(radians);
+      const length = Math.abs(boxWidth * gx) + Math.abs(boxHeight * gy);
+      const segments: string[] = [];
+      for (let offset = -length / 2 + step - strokeWidth / 2; offset < length / 2; offset += step) {
+        const cx = boxWidth / 2 + gx * offset;
+        const cy = boxHeight / 2 + gy * offset;
+        const reach = length;
+        segments.push(`M${(cx + gy * reach).toFixed(2)} ${(cy - gx * reach).toFixed(2)}L${(cx - gy * reach).toFixed(2)} ${(cy + gx * reach).toFixed(2)}`);
+      }
+      return segments.join("");
+    })
+    .join("");
+  return (
+    <svg aria-hidden viewBox={`0 0 ${boxWidth} ${boxHeight}`} preserveAspectRatio="none" className="absolute inset-0 size-full">
+      <path d={path} fill="none" stroke={`rgba(${rgb},${alpha})`} strokeWidth={strokeWidth} />
+    </svg>
+  );
+}
+
 function PatternLayer({ kind, rgb }: { kind: PackPatternKind; rgb: string }) {
   if (kind === "runes") {
     return (
       <>
         {/* Destino: pedra com veios finos, brilho de esmeralda no alto e runas soltas nas laterais. */}
-        <div aria-hidden className="absolute inset-0" style={{ background: `repeating-linear-gradient(60deg, transparent 0 6cqw, rgba(${rgb},.07) 6cqw 6.4cqw), repeating-linear-gradient(-60deg, transparent 0 6cqw, rgba(${rgb},.07) 6cqw 6.4cqw)` }} />
+        <Stripes rgb={rgb} alpha={0.07} angles={[60, -60]} period={6.4} width={0.4} />
         <div aria-hidden className="absolute inset-x-0 top-[14%] h-[38%]" style={{ background: `radial-gradient(70% 90% at 50% 0%, rgba(${rgb},.24), transparent 72%)` }} />
         {RUNE_SPOTS.map((spot, index) => (
           <Rune key={index} rgb={rgb} index={index} style={{ left: spot.left, top: spot.top, width: spot.width, opacity: spot.opacity, transform: `rotate(${spot.rotate}deg)` }} />
@@ -93,7 +126,7 @@ function PatternLayer({ kind, rgb }: { kind: PackPatternKind; rgb: string }) {
   return (
     <>
       {/* Chuva: riscos inclinados em todo o fundo, nuvem pesada no alto e raios dos dois lados. */}
-      <div aria-hidden className="absolute inset-0" style={{ background: `repeating-linear-gradient(105deg, transparent 0 3.2cqw, rgba(${rgb},.17) 3.2cqw 3.6cqw)` }} />
+      <Stripes rgb={rgb} alpha={0.17} angles={[105]} period={3.6} width={0.4} />
       <div aria-hidden className="absolute inset-x-0 top-[14%] h-[34%]" style={{ background: `radial-gradient(70% 90% at 50% 0%, rgba(${rgb},.22), transparent 72%)` }} />
       <Bolt rgb={rgb} style={{ left: "6%", top: "30%", width: "13%", opacity: 0.5 }} />
       <Bolt rgb={rgb} style={{ right: "7%", top: "52%", width: "10%", opacity: 0.4, transform: "scaleX(-1)" }} />

@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-03 · Listras da capa do pacote desenhadas como linhas (Loja rasgada no Android, 3ª tentativa)
+O dono confirmou que só a Loja quebra, logo ao abrir. No print, as faixas quebradas ocupam a largura toda (blocos de desenho do Chrome do Android) exatamente onde estão as capas grandes; cabeçalho e barra de baixo intactos. A capa do Destino (desde 2026-12-01) tinha duas listras cruzadas de `repeating-linear-gradient` com menos de 1 px. Agora as listras (Destino e Toró) são linhas num SVG (`Stripes` em `components/pack-cover.tsx`), com o mesmo visual. Regra: nada de `repeating-*-gradient` com faixas de menos de 1 px; textura fina vai em SVG.
+
 ### 2026-12-03 · Cabeçalho e barra de baixo sem desfoque de fundo (Loja ainda rasgada no Android)
 A neve em canvas não resolveu sozinha: a Loja seguiu rasgada logo ao abrir. Segunda suspeita: o `backdrop-blur` do cabeçalho e da barra de baixo, com as luzes de Natal piscando dentro deles e a neve mudando atrás a cada quadro. Os dois agora têm fundo sólido (`bg-background`), sem desfoque. A capa do pacote trocou o serrilhado do `clip-path` de `cqw` para % (mesmo desenho). Regra: nada de `backdrop-blur` em barra que tenha animação dentro ou atrás.
 
