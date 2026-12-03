@@ -2,6 +2,12 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-03 · Loja nova: vitrine com destaque e capas em imagem
+A Loja seguiu rasgada no Android depois de três correções, e o dono pediu para "redefinir a tela da loja". Aprovado com a prévia ("gostei desse layout"):
+- **Vitrine:** o pacote mais caro (Craque) num cartão em destaque, com selo "Destaque de Natal" (em dezembro; "Destaque" nos outros meses), capa grande, texto da faixa, barra de chances por raridade (as duas mais altas escritas embaixo) e o botão de preço largo. Os outros pacotes ficam numa lista compacta (capa pequena, nome, texto e preço). Tocar no preço abre o mesmo painel de compra de antes.
+- **Capas em imagem:** na Loja a capa é um WebP pronto (`ShopPackCover` em `app/loja/_components/shop-pack-cover.tsx`); mês sem imagem cai na capa em código. Imagem é o que o Android desenha com mais segurança.
+- Os kits de 3 e 5 pacotes da prévia ficaram para depois: o dono vai definir os pacotes novos em outra sessão.
+
 ### 2026-12-03 · Listras da capa do pacote desenhadas como linhas (Loja rasgada no Android, 3ª tentativa)
 O dono confirmou que só a Loja quebra, logo ao abrir. No print, as faixas quebradas ocupam a largura toda (blocos de desenho do Chrome do Android) exatamente onde estão as capas grandes; cabeçalho e barra de baixo intactos. A capa do Destino (desde 2026-12-01) tinha duas listras cruzadas de `repeating-linear-gradient` com menos de 1 px. Agora as listras (Destino e Toró) são linhas num SVG (`Stripes` em `components/pack-cover.tsx`), com o mesmo visual. Regra: nada de `repeating-*-gradient` com faixas de menos de 1 px; textura fina vai em SVG.
 
