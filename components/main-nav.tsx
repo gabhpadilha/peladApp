@@ -158,7 +158,7 @@ export function MainNavView({ variant, isOwner, currentPlayer, unopenedPacks = 0
       aria-label="Principal"
       // `data-bottom-nav`: o <body> reserva o espaço da barra só onde ela aparece.
       data-bottom-nav
-      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background pb-[env(safe-area-inset-bottom)] sm:hidden"
     >
       <ChristmasLights placement="bottom" className="top-0" />
       {/* 5 colunas iguais; a Comunidade aparece como "Social" para o espaçamento ficar uniforme. */}

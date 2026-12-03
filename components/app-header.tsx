@@ -28,7 +28,8 @@ async function NavWithAccess(props: Omit<MainNavProps, "isOwner">) {
 export function AppHeader({ currentPlayer }: AppHeaderProps) {
   return (
     <>
-      <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur">
+      {/* Fundo sólido, sem `backdrop-blur`: com as luzes de Natal piscando dentro, o desfoque de fundo quebrava a tela no Android (2026-12-03). */}
+      <header className="sticky top-0 z-20 border-b bg-background">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-4">
           <Link href="/" className="relative">
             <BrandLogo />
@@ -52,7 +53,7 @@ export function AppHeader({ currentPlayer }: AppHeaderProps) {
         <ChristmasLights placement="header" className="top-full" />
       </header>
       <ChristmasSnowfall />
-      {/* Fora do header: o backdrop-blur dele prenderia o `fixed` dentro do cabeçalho. */}
+      {/* Fora do header: a barra de baixo é `fixed` e não depende do cabeçalho. */}
       <Suspense fallback={<MainNavPlaceholder variant="bottom" />}>
         <NavWithAccess variant="bottom" />
       </Suspense>

@@ -34,8 +34,9 @@ export function getPackPattern(month: string | null | undefined): { kind: PackPa
 /** Altura da tampa (a parte que voa na abertura), em % da capa. */
 export const PACK_CAP_PERCENT = 14.4;
 
+/** Serrilhado de cima em % (antes em `cqw`: unidade de contêiner dentro do `clip-path`, evitada por segurança no Android). */
 const CRIMP =
-  "polygon(0% 2.6cqw,5% 0,10% 2.6cqw,15% 0,20% 2.6cqw,25% 0,30% 2.6cqw,35% 0,40% 2.6cqw,45% 0,50% 2.6cqw,55% 0,60% 2.6cqw,65% 0,70% 2.6cqw,75% 0,80% 2.6cqw,85% 0,90% 2.6cqw,95% 0,100% 2.6cqw,100% 100%,0% 100%)";
+  "polygon(0% 1.7%,5% 0,10% 1.7%,15% 0,20% 1.7%,25% 0,30% 1.7%,35% 0,40% 1.7%,45% 0,50% 1.7%,55% 0,60% 1.7%,65% 0,70% 1.7%,75% 0,80% 1.7%,85% 0,90% 1.7%,95% 0,100% 1.7%,100% 100%,0% 100%)";
 
 /** Raio em traço (sem preenchimento), no tom da faixa. */
 function Bolt({ rgb, style }: { rgb: string; style: CSSProperties }) {
