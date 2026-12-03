@@ -21,7 +21,7 @@ returns date
 language sql
 immutable
 set search_path = ''
-as $$ select date '2026-12-04' $$;
+as $$ select date '2026-12-03' $$;
 grant execute on function public.login_launch_date() to authenticated;
 
 -- Histórico de acessos: um por participação por dia (data de Brasília). É daqui que saem as CC e as metas.

@@ -6,7 +6,7 @@
 import type { PackTier } from "@/lib/packs";
 
 /** Dia em que o bônus diário, a Garra e os 40 CC por rodada passam a valer (`login_launch_date()` no banco). */
-export const LOGIN_LAUNCH_DATE = "2026-12-04";
+export const LOGIN_LAUNCH_DATE = "2026-12-03";
 
 export const LOGIN_DAY_COINS = 20;
 /** Dias do mês em que o prêmio é o Pacote Pelada (4º dia de cada bloco de 7). */
