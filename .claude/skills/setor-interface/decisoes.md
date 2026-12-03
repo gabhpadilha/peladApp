@@ -6,6 +6,7 @@ A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o 
 A Loja seguiu rasgada no Android depois de três correções, e o dono pediu para "redefinir a tela da loja". Aprovado com a prévia ("gostei desse layout"):
 - **Vitrine:** o pacote mais caro (Craque) num cartão em destaque, com selo "Destaque de Natal" (em dezembro; "Destaque" nos outros meses), capa grande, texto da faixa, barra de chances por raridade (as duas mais altas escritas embaixo) e o botão de preço largo. Os outros pacotes ficam numa lista compacta (capa pequena, nome, texto e preço). Tocar no preço abre o mesmo painel de compra de antes.
 - **Capas em imagem:** na Loja a capa é um WebP pronto (`ShopPackCover` em `app/loja/_components/shop-pack-cover.tsx`); mês sem imagem cai na capa em código. Imagem é o que o Android desenha com mais segurança.
+- **Confirmado pelo dono no Android (3.54.0): a Loja parou de rasgar.** A culpa era da capa grande desenhada em CSS; neve em canvas e barras sem desfoque ficaram como estão. Regra: capa ou arte grande e complexa vai como imagem.
 - Os kits de 3 e 5 pacotes da prévia ficaram para depois: o dono vai definir os pacotes novos em outra sessão.
 
 ### 2026-12-03 · Listras da capa do pacote desenhadas como linhas (Loja rasgada no Android, 3ª tentativa)
