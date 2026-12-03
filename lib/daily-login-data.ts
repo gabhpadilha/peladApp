@@ -15,7 +15,11 @@ export async function getMyLoginCalendar(groupId: string): Promise<LoginCalendar
   if (today < LOGIN_LAUNCH_DATE) return null;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_my_login_days", { target_group: groupId });
-  if (error) throw error;
+  // Sem a migration no banco, o bônus diário fica escondido em vez de derrubar a Loja.
+  if (error) {
+    console.error("getMyLoginCalendar: dias de login indisponíveis", error);
+    return null;
+  }
   const row = data[0];
   if (!row) return null;
   return buildLoginCalendar(row.days, row.start_day, today);
