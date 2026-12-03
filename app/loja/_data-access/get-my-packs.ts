@@ -42,6 +42,7 @@ export async function getMyPacks(): Promise<MyPack[]> {
         tier: pack.tier as MyPack["tier"],
         odds,
         openedAt: pack.opened_at,
+        createdAt: pack.created_at,
         skin: pack.skin,
         rarity: pack.rarity !== null && isPackRarity(pack.rarity) ? pack.rarity : null,
         wasDuplicate: pack.was_duplicate,

@@ -106,6 +106,8 @@ export type MyPack = {
   /** Chance real de cada raridade neste pacote, em % (já com a proteção contra azar). */
   odds: Partial<Record<PackRarity, number>>;
   openedAt: string | null;
+  /** Quando o pacote foi entregue (o aviso do bônus diário mostra os de hoje). */
+  createdAt: string;
   skin: string | null;
   rarity: PackRarity | null;
   wasDuplicate: boolean;

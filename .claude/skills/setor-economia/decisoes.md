@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-03 · O aviso do bônus abre no 1º acesso do dia (versão 3.55.2)
+Pedido do dono: "abri o app pela primeira vez no dia, já abre com o modalzinho indicando o que eu ganhei; do jeito que tá fica meio escondido". Antes, o aviso só abria quando o banco registrava o dia naquele exato acesso; se o dia já tinha sido registrado (outro aparelho, ou uma versão antiga do app no ar), não aparecia nada. Agora `claimDailyLogin` devolve o calendário e os pacotes do bônus que saíram hoje, e o `DailyLoginClaimer` abre o aviso no 1º acesso do dia **em cada aparelho** (chave `cancha:daily-login-seen` no `localStorage`), mostrando o +20 CC (dia comum) ou os pacotes do dia. Pacote já aberto em outro aparelho aparece como "Já aberto" e fica fora do "Abrir agora". Sem calendário (banco fora), não marca e tenta de novo na próxima tela.
+
 ### 2026-12-03 · Bônus diário, Garra e 40 CC por rodada (no ar desde 2026-12-03, versão 3.55.1)
 O dono nunca tirou uma lendária e achou o jogo "inacessível demais", com CC baixo nas rodadas; quer também um login diário como o do Marvel Future Fight. Meta dele: "todo mundo ter a oportunidade de tirar uma lendária pelo menos 1 vez por mês, no máximo estourando 2 meses". Decidido (detalhes e escolhas de Claude em `docs/superpowers/specs/2026-12-03-login-diario-garra-design.md`):
 - **Bônus diário** em calendário mensal: 20 CC por dia; um dia por semana, Pacote Pelada; 6 de 7 dias na semana, Pacote Destaque; 25 dias no mês, **Pacote do Mês** (5 skins). Faltou um dia, segue de onde parou e só perde aquele prêmio. Fecha dentro de cada mês, com o evento. No lançamento e para quem entra no meio do mês, meta proporcional (dias restantes − 5; semana − 1).

@@ -8,7 +8,8 @@ import type { LoginCalendar } from "@/lib/daily-login";
 import type { MyPack } from "@/lib/packs";
 
 const todayFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" });
-const STORAGE_KEY = "cancha:daily-login";
+/** Último dia em que ESTE aparelho mostrou o aviso (o banco guarda o recolhimento; aqui é só para não repetir o popup no dia). */
+const STORAGE_KEY = "cancha:daily-login-seen";
 
 function readClaimedDay(): string | null {
   try {
@@ -22,15 +23,16 @@ function writeClaimedDay(day: string) {
   try {
     window.localStorage.setItem(STORAGE_KEY, day);
   } catch {
-    // Sem armazenamento (aba anônima): só chama de novo na próxima tela; o banco não paga duas vezes.
+    // Sem armazenamento (aba anônima): o aviso pode voltar numa próxima tela; o banco não paga duas vezes.
   }
 }
 
-type Claimed = { calendar: LoginCalendar; newPacks: MyPack[] };
+type Claimed = { calendar: LoginCalendar; todayPacks: MyPack[] };
 
 /**
- * Recolhe o bônus diário no primeiro acesso do dia, em qualquer tela logada (fica no cabeçalho). O banco decide e não paga duas
- * vezes; o `localStorage` só evita chamar a cada navegação. Dia novo: abre o aviso com o calendário e atualiza o saldo.
+ * Primeiro acesso do dia neste aparelho, em qualquer tela logada (fica no cabeçalho): recolhe o bônus (o banco não paga duas vezes)
+ * e SEMPRE abre o aviso com o que o jogador ganhou hoje, mesmo que o dia já tivesse sido registrado em outro aparelho (pedido do
+ * dono do app em 2026-12-03: "abri o app pela primeira vez no dia, já abre com o modalzinho indicando o que eu ganhei").
  */
 export function DailyLoginClaimer() {
   const router = useRouter();
@@ -43,10 +45,10 @@ export function DailyLoginClaimer() {
     let isStale = false;
     void claimDailyLogin()
       .then((result) => {
-        if (isStale || !result.success) return;
+        // Sem calendário (antes do lançamento ou banco fora): não marca, tenta de novo na próxima tela.
+        if (isStale || !result.success || !result.calendar?.isTodayDone) return;
         writeClaimedDay(today);
-        if (!result.isNew || !result.calendar) return;
-        setClaimed({ calendar: result.calendar, newPacks: result.newPacks });
+        setClaimed({ calendar: result.calendar, todayPacks: result.todayPacks });
         setIsOpen(true);
         router.refresh();
       })
@@ -57,5 +59,5 @@ export function DailyLoginClaimer() {
   }, [router]);
 
   if (!claimed) return null;
-  return <DailyLoginDialog calendar={claimed.calendar} newPacks={claimed.newPacks} mode="claimed" open={isOpen} onOpenChange={setIsOpen} />;
+  return <DailyLoginDialog calendar={claimed.calendar} todayPacks={claimed.todayPacks} mode="claimed" open={isOpen} onOpenChange={setIsOpen} />;
 }

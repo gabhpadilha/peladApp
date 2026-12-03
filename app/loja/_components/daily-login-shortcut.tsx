@@ -31,7 +31,7 @@ export function DailyLoginShortcut({ calendar }: { calendar: LoginCalendar }) {
         </span>
         <span className="text-sm text-primary">Ver calendário</span>
       </button>
-      <DailyLoginDialog calendar={calendar} newPacks={[]} mode="view" open={isOpen} onOpenChange={setIsOpen} />
+      <DailyLoginDialog calendar={calendar} todayPacks={[]} mode="view" open={isOpen} onOpenChange={setIsOpen} />
     </>
   );
 }

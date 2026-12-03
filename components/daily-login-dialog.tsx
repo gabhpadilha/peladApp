@@ -119,8 +119,8 @@ export function LoginCalendarView({ calendar, month }: { calendar: LoginCalendar
 
 type DailyLoginDialogProps = {
   calendar: LoginCalendar;
-  /** Pacotes que saíram agora (dia de pacote, semana, mês ou Garra); vazio só olhando o calendário. */
-  newPacks: readonly MyPack[];
+  /** Pacotes do bônus que saíram hoje (dia de pacote, semana, mês); vazio só olhando o calendário. */
+  todayPacks: readonly MyPack[];
   /** `claimed` = acabou de recolher o dia; `view` = aberto pela Loja. */
   mode: "claimed" | "view";
   open: boolean;
@@ -128,14 +128,16 @@ type DailyLoginDialogProps = {
 };
 
 /** Aviso do bônus diário (prévia aprovada pelo dono do app em 2026-12-03): prêmio de hoje, calendário e Pacote do Mês. */
-export function DailyLoginDialog({ calendar, newPacks, mode, open, onOpenChange }: DailyLoginDialogProps) {
+export function DailyLoginDialog({ calendar, todayPacks, mode, open, onOpenChange }: DailyLoginDialogProps) {
   const [opening, setOpening] = useState<readonly MyPack[] | null>(null);
   const dayNumber = Number(calendar.today.slice(8, 10));
   const title = mode === "claimed" ? `Dia ${dayNumber} recolhido!` : "Bônus diário";
+  // Só os ainda lacrados vão para o "Abrir agora" (abertos em outro aparelho continuam na lista do que ganhou hoje).
+  const sealed = todayPacks.filter((pack) => pack.openedAt === null);
 
   function handleOpenPacks() {
     onOpenChange(false);
-    setOpening(newPacks);
+    setOpening(sealed);
   }
 
   return (
@@ -150,7 +152,7 @@ export function DailyLoginDialog({ calendar, newPacks, mode, open, onOpenChange 
 
           {mode === "claimed" && (
             <ul className="flex flex-col gap-2">
-              {newPacks.length === 0 && (
+              {calendar.todayReward === "coins" && (
                 <li className="flex items-center gap-3 rounded-xl border border-amber-300/30 bg-amber-300/10 p-3">
                   <CoinsIcon aria-hidden className="size-8 text-amber-300" />
                   <div>
@@ -159,12 +161,12 @@ export function DailyLoginDialog({ calendar, newPacks, mode, open, onOpenChange 
                   </div>
                 </li>
               )}
-              {newPacks.map((pack) => (
+              {todayPacks.map((pack) => (
                 <li key={pack.id} className="flex items-center gap-3 rounded-xl border border-lime-300/30 bg-lime-300/10 p-3">
                   <AnyPackCover pack={pack} className="w-11" />
                   <div>
                     <p className="font-display text-xl leading-none font-bold">{getPackName(pack)}</p>
-                    <p className="text-sm text-muted-foreground">{packReason(pack)}</p>
+                    <p className="text-sm text-muted-foreground">{pack.openedAt ? "Já aberto" : packReason(pack)}</p>
                   </div>
                 </li>
               ))}
@@ -174,13 +176,13 @@ export function DailyLoginDialog({ calendar, newPacks, mode, open, onOpenChange 
           <LoginCalendarView calendar={calendar} month={calendar.month} />
 
           <DialogFooter>
-            {mode === "claimed" && newPacks.length > 0 ? (
+            {mode === "claimed" && sealed.length > 0 ? (
               <>
                 <Button variant="ghost" size="lg" className="h-11 text-base" onClick={() => onOpenChange(false)}>
                   Guardar
                 </Button>
                 <Button size="lg" className="h-11 text-base" onClick={handleOpenPacks}>
-                  {newPacks.length > 1 ? `Abrir agora (${newPacks.length})` : "Abrir agora"}
+                  {sealed.length > 1 ? `Abrir agora (${sealed.length})` : "Abrir agora"}
                 </Button>
               </>
             ) : (
