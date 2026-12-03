@@ -5,6 +5,7 @@ import type { GroupDetailsInput } from "@/types/group-schema";
 export function toGroupColumns(input: GroupDetailsInput) {
   return {
     name: input.groupName,
+    format: input.format,
     slug: input.slug === "" ? null : input.slug,
     city: input.city,
     state: input.state,

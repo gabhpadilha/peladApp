@@ -454,6 +454,7 @@ export type Database = {
           city: string | null
           created_at: string
           created_by: string
+          format: string
           id: string
           invite_code: string
           listed_at: string | null
@@ -475,6 +476,7 @@ export type Database = {
           city?: string | null
           created_at?: string
           created_by: string
+          format?: string
           id?: string
           invite_code?: string
           listed_at?: string | null
@@ -496,6 +498,7 @@ export type Database = {
           city?: string | null
           created_at?: string
           created_by?: string
+          format?: string
           id?: string
           invite_code?: string
           listed_at?: string | null
@@ -1471,7 +1474,7 @@ export type Database = {
         | "campeao_do_mes"
       match_status: "open" | "closed"
       member_role: "organizer" | "player"
-      player_position: "FIX" | "ALA" | "PIV" | "GOL"
+      player_position: "FIX" | "ALA" | "PIV" | "GOL" | "ZAG" | "LAT" | "VOL" | "MEI" | "ATA"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1620,7 +1623,7 @@ export const Constants = {
       ],
       match_status: ["open", "closed"],
       member_role: ["organizer", "player"],
-      player_position: ["FIX", "ALA", "PIV", "GOL"],
+      player_position: ["FIX", "ALA", "PIV", "GOL", "ZAG", "LAT", "VOL", "MEI", "ATA"],
     },
   },
 } as const

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { MemberProfileFields } from "@/components/member-profile-fields";
+import type { PlayerPosition } from "@/types/player";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -14,12 +15,14 @@ import type { GroupMemberSummary } from "../_data-access/get-roster";
 
 type EditPlayerFormProps = {
   member: GroupMemberSummary;
+  /** Posições do formato da pelada (mais a atual do jogador, se for de outro formato). */
+  positions: readonly PlayerPosition[];
   /** Fecha o formulário (salvou ou cancelou). */
   onDone: () => void;
 };
 
 /** Organizador corrige nome, apelido, posição e usuário de um jogador. */
-export function EditPlayerForm({ member, onDone }: EditPlayerFormProps) {
+export function EditPlayerForm({ member, positions, onDone }: EditPlayerFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const hasUsername = member.username !== null;
@@ -53,7 +56,12 @@ export function EditPlayerForm({ member, onDone }: EditPlayerFormProps) {
   return (
     <form onSubmit={form.handleSubmit(handleSubmit)} noValidate aria-label={`Editar ${member.nickname}`}>
       <FieldGroup>
-        <MemberProfileFields control={form.control} idPrefix={idPrefix} nameLabel="Nome" />
+        <MemberProfileFields
+          control={form.control}
+          idPrefix={idPrefix}
+          nameLabel="Nome"
+          positions={positions.includes(member.position) ? positions : [member.position, ...positions]}
+        />
         {hasUsername && (
           <Controller
             name="username"

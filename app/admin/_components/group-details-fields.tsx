@@ -1,10 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Controller, type Control, type FieldValues, type Path } from "react-hook-form";
+import { Controller, useWatch, type Control, type FieldValues, type Path } from "react-hook-form";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { BRAZIL_STATES, WEEKDAY_LABELS } from "@/lib/platform";
+import { MATCH_FORMATS, MATCH_FORMAT_INFO, toMatchFormat } from "@/lib/match-format";
 import type { GroupDetailsInput } from "@/types/group-schema";
 
 type GroupDetailsFieldsProps<Values extends FieldValues & GroupDetailsInput> = {
@@ -63,6 +64,7 @@ function TextField<Values extends FieldValues>({ control, name, id, label, hint,
 /** Cadastro da pelada (nome, código, cidade, dia e horário, local, plano) e as anotações só do admin. */
 export function GroupDetailsFields<Values extends FieldValues & GroupDetailsInput>({ control, idPrefix }: GroupDetailsFieldsProps<Values>) {
   const text = { control, idPrefix } as const;
+  const selectedFormat = toMatchFormat(useWatch({ control, name: "format" as Path<Values> }));
   return (
     <>
       <TextField {...text} name="groupName" id={`${idPrefix}-name`} label="Nome da pelada" placeholder="Racha do Bairro" maxLength={60} hint="Não pode repetir o nome de outra pelada." />
@@ -86,6 +88,24 @@ export function GroupDetailsFields<Values extends FieldValues & GroupDetailsInpu
           )}
         />
       </div>
+      <Controller
+        name={"format" as Path<Values>}
+        control={control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={`${idPrefix}-format`}>Formato</FieldLabel>
+            <select {...field} id={`${idPrefix}-format`} aria-invalid={fieldState.invalid} className={SELECT_CLASS}>
+              {MATCH_FORMATS.map((format) => (
+                <option key={format} value={format}>
+                  {MATCH_FORMAT_INFO[format].label} · {MATCH_FORMAT_INFO[format].playersPerTeam} por time
+                </option>
+              ))}
+            </select>
+            <FieldDescription>Define o sorteio, as posições do Elenco e a mesa tática.</FieldDescription>
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
       <div className="grid grid-cols-2 gap-3">
         <Controller
           name={"playWeekday" as Path<Values>}
@@ -110,7 +130,7 @@ export function GroupDetailsFields<Values extends FieldValues & GroupDetailsInpu
         <TextField {...text} name="usualPlayers" id={`${idPrefix}-players`} label="Jogadores por jogo" placeholder="10" inputMode="numeric" maxLength={2} hint="Opcional." />
         <TextField {...text} name="weeklyRoundLimit" id={`${idPrefix}-limit`} label="Rodadas por semana" placeholder="1" inputMode="numeric" maxLength={1} hint="Plano. Vazio = sem limite." />
       </div>
-      <TextField {...text} name="packMinPlayers" id={`${idPrefix}-packmin`} label="Mínimo de jogadores para gerar pacotes" placeholder="10" inputMode="numeric" maxLength={2} hint="Rodada com menos presentes não gera pacote." />
+      <TextField {...text} name="packMinPlayers" id={`${idPrefix}-packmin`} label="Mínimo de jogadores para gerar pacotes" placeholder="10" inputMode="numeric" maxLength={2} hint={`Rodada com menos presentes não gera pacote. Para ${MATCH_FORMAT_INFO[selectedFormat].label.toLowerCase()}, o sugerido é ${MATCH_FORMAT_INFO[selectedFormat].suggestedPackMinPlayers} (2 times completos).`} />
       <TextField {...text} name="ownerContact" id={`${idPrefix}-contact`} label="Contato do dono (só você vê)" placeholder="(41) 99999-0000" maxLength={40} />
       <TextField {...text} name="adminNotes" id={`${idPrefix}-notes`} label="Observações (só você vê)" maxLength={1000} />
     </>

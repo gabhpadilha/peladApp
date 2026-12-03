@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { USERNAME_PATTERN, USERNAME_RULE } from "@/lib/username";
 
-export const PLAYER_POSITION_CODES = ["FIX", "ALA", "PIV", "GOL"] as const;
+export const PLAYER_POSITION_CODES = ["FIX", "ALA", "PIV", "ZAG", "LAT", "VOL", "MEI", "ATA", "GOL"] as const;
 
 const PASSWORD_MIN_LENGTH = 8;
 /** Limite do bcrypt usado pelo Supabase Auth. */

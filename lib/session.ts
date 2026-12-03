@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { toMatchFormat, type MatchFormat } from "@/lib/match-format";
 import { TERMS_VERSION } from "@/lib/terms";
 import type { Database } from "@/types/database";
 
@@ -25,6 +26,8 @@ export type ActiveMembership = {
   ownerUserId: string;
   /** O usuário logado é o dono da pelada. */
   isOwner: boolean;
+  /** Futsal, society ou campo (`groups.format`, desde 2026-12-03): sorteio, posições e mesa tática. */
+  format: MatchFormat;
 };
 
 /**
@@ -66,7 +69,7 @@ export const getActiveMembership = cache(async (userId: string): Promise<ActiveM
   const supabase = await createClient();
   const { data: allRows, error } = await supabase
     .from("group_members")
-    .select("id, group_id, role, nickname, position, deactivated_at, groups(name, invite_code, created_by)")
+    .select("id, group_id, role, nickname, position, deactivated_at, groups(name, invite_code, created_by, format)")
     .eq("user_id", userId)
     .order("joined_at");
 
@@ -91,6 +94,7 @@ export const getActiveMembership = cache(async (userId: string): Promise<ActiveM
     position: row.position,
     ownerUserId: row.groups.created_by,
     isOwner: row.groups.created_by === userId,
+    format: toMatchFormat(row.groups.format),
   };
 });
 

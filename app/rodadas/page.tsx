@@ -39,7 +39,12 @@ async function RoundsContent() {
       </div>
 
       {overview.isOrganizer && (
-        <CreateMatchSheet members={overview.members} today={overview.today} playWeekday={overview.playWeekday} />
+        <CreateMatchSheet
+          members={overview.members}
+          today={overview.today}
+          playWeekday={overview.playWeekday}
+          format={overview.membership.format}
+        />
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">

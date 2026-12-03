@@ -3,7 +3,8 @@
 import { useMemo, type ReactNode } from "react";
 import { ArmchairIcon } from "lucide-react";
 import type { CardThemeKey } from "@/lib/card-themes";
-import { assignFormation, type FormationSlotKey } from "@/lib/formation";
+import { assignFormation, assignFormationRows, type FormationSlotKey } from "@/lib/formation";
+import { MATCH_FORMAT_INFO, type MatchFormat } from "@/lib/match-format";
 import { cn } from "@/lib/utils";
 import type { BoardPlayer, BoardTeam } from "../_data-access/get-match-board";
 import { BoardCard, type RatingState } from "./board-card";
@@ -15,6 +16,8 @@ type TeamPitchProps = {
   onRate: (playerId: string) => void;
   /** Tema do evento na data da rodada: veste o campo com o cenário dele. */
   theme: CardThemeKey;
+  /** Formato da pelada: futsal no 1-2-1 de sempre; society e campo em linhas de vagas. */
+  format: MatchFormat;
 };
 
 /**
@@ -91,13 +94,21 @@ function Swatch({ team }: { team: number }) {
 }
 
 /** Um time na mesa tática: título, campo com os titulares nas posições e a fileira de reservas. */
-export function TeamPitch({ team, mode, ratingOf, onRate, theme }: TeamPitchProps): ReactNode {
+export function TeamPitch({ team, mode, ratingOf, onRate, theme, format }: TeamPitchProps): ReactNode {
   // Performance: a formação só depende dos titulares (vindos da página, estáveis);
   // antes era recalculada, com objetos novos, a cada passo de slider na mesa.
   const slots = useMemo(
     // Posição da rodada: quem jogou no gol vai para o gol.
     () => assignFormation(team.starters.map((entry) => ({ ...entry, position: entry.slotPosition }))),
     [team.starters],
+  );
+  const formatInfo = MATCH_FORMAT_INFO[format];
+  const rows = useMemo(
+    () =>
+      format === "futsal"
+        ? null
+        : assignFormationRows(team.starters.map((entry) => ({ ...entry, position: entry.slotPosition })), formatInfo.rows),
+    [format, formatInfo.rows, team.starters],
   );
   const scene = PITCH_SCENES[theme];
   const cardFor = (entry: BoardPlayer) => (
@@ -132,24 +143,46 @@ export function TeamPitch({ team, mode, ratingOf, onRate, theme }: TeamPitchProp
             className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(to_bottom,transparent_0_56px,rgb(255_255_255/0.025)_56px_112px)]"
           />
         )}
-        <ul className="relative grid grid-cols-3 gap-x-[4%] gap-y-[clamp(1rem,5vw,2rem)]">
-          {(Object.keys(SLOT_CELLS) as FormationSlotKey[]).map((key) => {
-            const entry = slots[key];
-            return (
-              <li key={key} className={cn("flex justify-center", SLOT_CELLS[key])}>
-                {entry ? (
-                  <div className="w-[92%] max-w-44">{cardFor(entry)}</div>
-                ) : (
-                  // Vaga sem jogador (time incompleto): contorno tracejado no formato da carta.
-                  <div
-                    aria-hidden
-                    className="aspect-[5/7] w-[92%] max-w-44 rounded-xl border border-dashed border-foreground/15"
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        {rows ? (
+          // Society e campo (2026-12-03): uma linha por setor, centralizada; com 4 numa linha, a carta fica com ~22% da largura.
+          <div className="relative flex flex-col gap-[clamp(0.75rem,4vw,1.5rem)]">
+            {rows.map((row, rowIndex) => {
+              const width = Math.max(...formatInfo.rows.map((line) => line.length)) >= 4 ? "w-[22%]" : "w-[30%]";
+              return (
+                <ul key={rowIndex} className="flex justify-center gap-[3%]">
+                  {row.map((entry, column) => (
+                    <li key={entry?.player.id ?? `vaga-${rowIndex}-${column}`} className={cn("flex justify-center", width)}>
+                      {entry ? (
+                        <div className="w-full">{cardFor(entry)}</div>
+                      ) : (
+                        <div aria-hidden className="aspect-[5/7] w-full rounded-xl border border-dashed border-foreground/15" />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              );
+            })}
+          </div>
+        ) : (
+          <ul className="relative grid grid-cols-3 gap-x-[4%] gap-y-[clamp(1rem,5vw,2rem)]">
+            {(Object.keys(SLOT_CELLS) as FormationSlotKey[]).map((key) => {
+              const entry = slots[key];
+              return (
+                <li key={key} className={cn("flex justify-center", SLOT_CELLS[key])}>
+                  {entry ? (
+                    <div className="w-[92%] max-w-44">{cardFor(entry)}</div>
+                  ) : (
+                    // Vaga sem jogador (time incompleto): contorno tracejado no formato da carta.
+                    <div
+                      aria-hidden
+                      className="aspect-[5/7] w-[92%] max-w-44 rounded-xl border border-dashed border-foreground/15"
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       {team.reserves.length > 0 && (

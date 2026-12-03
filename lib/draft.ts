@@ -8,12 +8,11 @@
  * (um a mais se for ímpar), também equilibrando o OVR.
  */
 
-/** Futsal: 4 na linha + 1 goleiro. */
+/** Titulares por time no futsal (4 na linha + 1 goleiro). Society e campo passam o próprio número (`lib/match-format.ts`). */
 export const PLAYERS_PER_TEAM = 5;
 /** A rodada sempre tem 2 times: Branco (1) e Preto (2). */
 export const MATCH_TEAMS = 2;
 const GOALKEEPERS_ON_COURT = MATCH_TEAMS;
-const PLAYERS_ON_COURT = MATCH_TEAMS * PLAYERS_PER_TEAM;
 /** Limites de `draftTeams` (o banco aceita até 12 times por rodada). */
 const MIN_TEAMS = 2;
 const MAX_TEAMS = 12;
@@ -115,12 +114,16 @@ export type MatchDraft = {
 
 /**
  * 2 times (Branco e Preto) com titulares e reservas. Sorteia 2 goleiros (os
- * outros disputam a linha) e completa as 10 vagas sorteando a linha; o
+ * outros disputam a linha) e completa as vagas (10 no futsal, 16 no society, 22 no campo) sorteando a linha; o
  * excedente vira reservas, repartidos entre os times pelo OVR (sempre no time
  * com menos reservas e, no empate, menor soma). Faltou goleiro: um jogador de
  * linha completa o time ("rodízio no gol").
  */
-export function draftMatch(players: readonly DraftPlayer[], random: () => number = Math.random): MatchDraft {
+export function draftMatch(
+  players: readonly DraftPlayer[],
+  random: () => number = Math.random,
+  playersPerTeam: number = PLAYERS_PER_TEAM,
+): MatchDraft {
   const goalkeepers = shuffle(
     players.filter((player) => player.role === "goalkeeper"),
     random,
@@ -130,7 +133,7 @@ export function draftMatch(players: readonly DraftPlayer[], random: () => number
     [...players.filter((player) => player.role === "outfield"), ...goalkeepers.slice(GOALKEEPERS_ON_COURT)],
     random,
   );
-  const lineOnCourt = linePool.slice(0, PLAYERS_ON_COURT - goalkeepersOnCourt.length);
+  const lineOnCourt = linePool.slice(0, MATCH_TEAMS * playersPerTeam - goalkeepersOnCourt.length);
   const surplus = linePool.slice(lineOnCourt.length);
 
   const starters = draftTeams([...goalkeepersOnCourt, ...lineOnCourt], MATCH_TEAMS, random);

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/app-header";
 import { RenameGroupForm } from "./_components/rename-group-form";
+import { MATCH_FORMAT_INFO } from "@/lib/match-format";
 import { CreatePlayerForm } from "./_components/create-player-form";
 import { MembersList } from "./_components/members-list";
 import { getRoster } from "./_data-access/get-roster";
@@ -48,13 +49,18 @@ async function RosterContent() {
         key={roster.membership.memberId}
         className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start"
       >
-        <CreatePlayerForm loginUrl={roster.loginUrl} groupSlug={roster.groupSlug} />
+        <CreatePlayerForm
+          loginUrl={roster.loginUrl}
+          groupSlug={roster.groupSlug}
+          positions={MATCH_FORMAT_INFO[roster.membership.format].positions}
+        />
         <MembersList
           members={roster.members}
           inactiveMembers={roster.inactiveMembers}
           currentMemberId={roster.membership.memberId}
           canManage
           loginUrl={roster.loginUrl}
+          positions={MATCH_FORMAT_INFO[roster.membership.format].positions}
         />
       </div>
     </>

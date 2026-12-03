@@ -1,6 +1,6 @@
 # Formatos de pelada (futsal, society e campo): design
 
-Data: 2026-12-03. Pedido do dono do app: "se eu tiver algum cliente que queira society (8 para cada lado) ou campo (11 para cada lado), quero ter na mão já, pronto". Setores: Rodada (sorteio, mesa tática, revelação) e Engenharia (banco); toca Interface (Elenco, telas) e Atendimento (criar a pelada no `/admin`).
+Data: 2026-12-03. **Aprovado pelo dono e implementado no mesmo dia** (notas sem mudança, 3-3-1 e 4-4-2, Time do Mês com 5). Pedido do dono do app: "se eu tiver algum cliente que queira society (8 para cada lado) ou campo (11 para cada lado), quero ter na mão já, pronto". Setores: Rodada (sorteio, mesa tática, revelação) e Engenharia (banco); toca Interface (Elenco, telas) e Atendimento (criar a pelada no `/admin`).
 
 ## Onde estamos
 

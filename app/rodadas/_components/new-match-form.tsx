@@ -18,7 +18,8 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { draftMatch, MATCH_TEAMS, PLAYERS_PER_TEAM } from "@/lib/draft";
+import { draftMatch, MATCH_TEAMS } from "@/lib/draft";
+import { MATCH_FORMAT_INFO, type MatchFormat } from "@/lib/match-format";
 import { teamName } from "@/lib/teams";
 import { WEEKDAY_LABELS } from "@/lib/platform";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,8 @@ type NewMatchFormProps = {
   today: string;
   /** Dia do jogo da pelada (0 = domingo ... 6 = sábado), se cadastrado: só gera um aviso. */
   playWeekday: number | null;
+  /** Futsal, society ou campo: quantos titulares por time o sorteio põe em campo. */
+  format: MatchFormat;
   /** Dentro do painel "Criar rodada" (2026-12-01): sem caixa nem título próprios, o painel já tem os dois. */
   bare?: boolean;
 };
@@ -72,7 +75,8 @@ function getOffDayWarning(date: string | undefined, playWeekday: number | null):
 }
 
 /** Data + confirmados do WhatsApp + sorteio: Branco e Preto, titulares e reservas equilibrados pelo OVR. */
-export function NewMatchForm({ members, today, playWeekday, bare = false }: NewMatchFormProps) {
+export function NewMatchForm({ members, today, playWeekday, format, bare = false }: NewMatchFormProps) {
+  const { playersPerTeam } = MATCH_FORMAT_INFO[format];
   const [confirmedIds, setConfirmedIds] = useState<string[]>([]);
   const [createdRound, setCreatedRound] = useState<number | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -102,7 +106,7 @@ export function NewMatchForm({ members, today, playWeekday, bare = false }: NewM
         ? [{ id, role: member.position === "GOL" ? ("goalkeeper" as const) : ("outfield" as const), ovr: member.ovr }]
         : [];
     });
-    const { teams } = draftMatch(confirmed);
+    const { teams } = draftMatch(confirmed, Math.random, playersPerTeam);
     form.setValue(
       "players",
       teams.flatMap((team) => [
@@ -239,8 +243,8 @@ export function NewMatchForm({ members, today, playWeekday, bare = false }: NewM
             <FieldSet>
               <FieldLegend variant="label">Times</FieldLegend>
               <FieldDescription>
-                Time Branco e time Preto com {PLAYERS_PER_TEAM} titulares (1 goleiro + {PLAYERS_PER_TEAM - 1} na
-                linha), equilibrados pelo OVR. Com mais de {MATCH_TEAMS * PLAYERS_PER_TEAM} confirmados, o sorteio
+                Time Branco e time Preto com {playersPerTeam} titulares (1 goleiro + {playersPerTeam - 1} na
+                linha), equilibrados pelo OVR. Com mais de {MATCH_TEAMS * playersPerTeam} confirmados, o sorteio
                 decide quem começa e divide o resto igualmente em reservas dos dois times.
               </FieldDescription>
               <Button type="button" variant="secondary" size="lg" className="h-11 w-full text-base" onClick={handleDraft}>

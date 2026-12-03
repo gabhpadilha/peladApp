@@ -3,6 +3,7 @@ import { SectionTitle } from "@/components/section-title";
 import { POSITION_LABELS } from "@/types/player";
 import type { GroupMemberSummary, InactiveMemberSummary } from "../_data-access/get-roster";
 import { MemberActiveButton } from "./member-active-button";
+import type { PlayerPosition } from "@/types/player";
 import { MemberManagePanel } from "./member-manage-panel";
 
 type MembersListProps = {
@@ -10,12 +11,14 @@ type MembersListProps = {
   /** Desativados (só chegam preenchidos para o organizador). */
   inactiveMembers: InactiveMemberSummary[];
   currentMemberId: string;
+  /** Posições do formato da pelada, para o "Editar dados". */
+  positions: readonly PlayerPosition[];
   /** Quem está vendo é o dono da pelada: mostra usuário e o painel "Gerenciar". */
   canManage: boolean;
   loginUrl: string;
 };
 
-export function MembersList({ members, inactiveMembers, currentMemberId, canManage, loginUrl }: MembersListProps) {
+export function MembersList({ members, inactiveMembers, currentMemberId, canManage, loginUrl, positions }: MembersListProps) {
   return (
     <section aria-labelledby="members-title" className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <SectionTitle id="members-title" aside={`${members.length} jogadores`}>
@@ -43,7 +46,7 @@ export function MembersList({ members, inactiveMembers, currentMemberId, canMana
                 </span>
               </span>
               {canManage && (
-                <MemberManagePanel member={member} isSelf={isSelf} canChangeRole={!isSelf} loginUrl={loginUrl} />
+                <MemberManagePanel member={member} isSelf={isSelf} canChangeRole={!isSelf} loginUrl={loginUrl} positions={positions} />
               )}
             </li>
           );

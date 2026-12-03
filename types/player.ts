@@ -1,6 +1,10 @@
 import type { CardSkinKey } from "@/types/card-skin";
 
-export const OUTFIELD_POSITIONS = ["FIX", "ALA", "PIV"] as const;
+/** Linha do futsal. */
+export const FUTSAL_OUTFIELD_POSITIONS = ["FIX", "ALA", "PIV"] as const;
+/** Linha do society e do campo (2026-12-03, `lib/match-format.ts`). */
+export const FIELD_OUTFIELD_POSITIONS = ["ZAG", "LAT", "VOL", "MEI", "ATA"] as const;
+export const OUTFIELD_POSITIONS = [...FUTSAL_OUTFIELD_POSITIONS, ...FIELD_OUTFIELD_POSITIONS] as const;
 export type OutfieldPosition = (typeof OUTFIELD_POSITIONS)[number];
 export type PlayerPosition = OutfieldPosition | "GOL";
 
@@ -9,6 +13,11 @@ export const POSITION_LABELS: Record<PlayerPosition, string> = {
   ALA: "Ala",
   PIV: "Pivô",
   GOL: "Goleiro",
+  ZAG: "Zagueiro",
+  LAT: "Lateral",
+  VOL: "Volante",
+  MEI: "Meia",
+  ATA: "Atacante",
 };
 
 /** Ordem de exibição na carta, da esquerda para a direita. */

@@ -1,5 +1,6 @@
 "use server";
 
+import { MATCH_FORMAT_INFO } from "@/lib/match-format";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActiveMembership } from "@/lib/session";
@@ -54,6 +55,10 @@ export async function editPlayer(memberId: string, input: EditPlayerInput): Prom
   }
 
   const { fullName, nickname, position, username } = validation.data;
+  // Só as posições do formato da pelada, ou a que o jogador já tem (pelada que mudou de formato).
+  if (position !== member.position && !MATCH_FORMAT_INFO[membership.format].positions.includes(position)) {
+    return { success: false, message: "Escolha uma posição da lista.", errors: { position: ["Escolha uma posição da lista."] } };
+  }
   const admin = createAdminClient();
 
   // Linha ↔ goleiro só antes da primeira nota (os atributos não se convertem).
