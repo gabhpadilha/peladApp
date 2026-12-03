@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
+import { DailyLoginClaimer } from "@/components/daily-login-claimer";
 import { ChristmasLights, ChristmasLogoSnow, ChristmasSnowfall } from "@/components/christmas-decor";
 import { MainNav, MainNavPlaceholder, type MainNavProps } from "@/components/main-nav";
 import { LevelBadge } from "@/components/player-card";
@@ -18,7 +19,13 @@ async function NavWithAccess(props: Omit<MainNavProps, "isOwner">) {
   const userId = await getUserId();
   const membership = userId ? await getActiveMembership(userId) : null;
   const unopenedPacks = membership ? await getUnopenedPackCount() : 0;
-  return <MainNav {...props} isOwner={membership?.isOwner ?? false} unopenedPacks={unopenedPacks} />;
+  return (
+    <>
+      <MainNav {...props} isOwner={membership?.isOwner ?? false} unopenedPacks={unopenedPacks} />
+      {/* Bônus diário: recolhe no primeiro acesso do dia (só uma das duas barras, para não chamar duas vezes). */}
+      {membership && props.variant === "bottom" && <DailyLoginClaimer />}
+    </>
+  );
 }
 
 /**

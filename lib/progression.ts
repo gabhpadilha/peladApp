@@ -1,3 +1,4 @@
+import { LOGIN_DAY_COINS, LOGIN_LAUNCH_DATE } from "@/lib/daily-login";
 import { getRoundPenalty } from "@/lib/round-rules";
 import { computeCareerCard, computeRoundCard, computeRoundOvr, getRoundScore, type CareerCard, type RoundCard } from "@/lib/ovr";
 import { getClosedMatches } from "@/lib/players";
@@ -25,8 +26,9 @@ const AWARD_XP_CUTOFF = "2026-11-01";
 const LEGACY_XP_BEST_PLAYER = 100;
 const LEGACY_XP_OTHER_POSITIVE_AWARD = 60;
 
-/** CanchaCoins de uma rodada. */
-const COINS_PLAYED = 20;
+/** CanchaCoins de uma rodada. Jogar subiu de 20 para 40 no lançamento do bônus diário (pedido do dono do app em 2026-12-03, só daqui para frente). */
+const COINS_PLAYED = 40;
+const LEGACY_COINS_PLAYED = 20;
 const COINS_SUBMITTED = 10;
 const COINS_SCORE_BONUS = { 90: 30, 80: 20, 70: 10 } as const;
 const COINS_OVR_UP = 10;
@@ -41,6 +43,7 @@ export const WELCOME_BONUS_COINS = 150;
 export const COIN_RULES = [
   { label: "Bônus de boas-vindas", value: `+${WELCOME_BONUS_COINS}` },
   { label: "Jogar uma rodada", value: `+${COINS_PLAYED}` },
+  { label: "Bônus diário (entrar no app)", value: `+${LOGIN_DAY_COINS} por dia` },
   { label: "Enviar as suas notas", value: `+${COINS_SUBMITTED}` },
   { label: "Nota 7+ / 8+ / 9+", value: `+${COINS_SCORE_BONUS[70]} / +${COINS_SCORE_BONUS[80]} / +${COINS_SCORE_BONUS[90]}` },
   { label: "OVR subiu na rodada", value: `+${COINS_OVR_UP}` },
@@ -242,7 +245,7 @@ function* walkRounds({ playerId, matches, evaluations, awards, submissions, conf
       if (submissions.has(submissionKey(match.id, playerId))) {
         gains.push({ key: "submitted", label: "Enviou as suas notas", xp: XP_SUBMITTED, coins: COINS_SUBMITTED });
       }
-      gains.push({ key: "played", label: "Jogou a rodada", xp: 0, coins: COINS_PLAYED });
+      gains.push({ key: "played", label: "Jogou a rodada", xp: 0, coins: match.date < LOGIN_LAUNCH_DATE ? LEGACY_COINS_PLAYED : COINS_PLAYED });
       if (previousOvr !== null && ovr !== null && ovr > previousOvr) {
         gains.push({
           key: "ovr",

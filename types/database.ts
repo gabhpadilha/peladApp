@@ -872,6 +872,7 @@ export type Database = {
           month: string
           odds: Json
           opened_at: string | null
+          period: string | null
           price: number | null
           rarity: string
           skin: string
@@ -891,6 +892,7 @@ export type Database = {
           month: string
           odds: Json
           opened_at?: string | null
+          period?: string | null
           price?: number | null
           rarity: string
           skin: string
@@ -910,6 +912,7 @@ export type Database = {
           month?: string
           odds?: Json
           opened_at?: string | null
+          period?: string | null
           price?: number | null
           rarity?: string
           skin?: string
@@ -1053,6 +1056,16 @@ export type Database = {
       }
       cancel_account_deletion: { Args: never; Returns: undefined }
       card_ovr: { Args: { vals: number[] }; Returns: number }
+      claim_daily_login: {
+        Args: never
+        Returns: {
+          day: string
+          group_id: string
+          is_new: boolean
+          member_id: string
+          new_packs: string[]
+        }[]
+      }
       close_match: {
         Args: { target_match: string; theme_key?: string }
         Returns: number
@@ -1279,6 +1292,13 @@ export type Database = {
           status: string
           buyer_nickname: string
           buyer_group: string
+        }[]
+      }
+      get_my_login_days: {
+        Args: { target_group: string }
+        Returns: {
+          days: string[]
+          start_day: string
         }[]
       }
       get_my_market_income: { Args: { target_group: string }; Returns: number }

@@ -5,8 +5,13 @@ import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { GroupGate } from "@/components/group-gate";
 import { CoinPill } from "@/components/coin-pill";
+import { getMyLoginCalendar } from "@/lib/daily-login-data";
+import { garraProgress, garraTotal } from "@/lib/garra";
 import { COIN_RULES } from "@/lib/progression";
+import { requireActiveMembership } from "@/lib/session";
 import { CoinRules } from "./_components/coin-rules";
+import { DailyLoginShortcut } from "./_components/daily-login-shortcut";
+import { GarraCard } from "./_components/garra-card";
 import { MyPacks } from "./_components/my-packs";
 import { ShopContent } from "./_components/shop-content";
 import { ShopPacksSection } from "./_components/shop-packs";
@@ -31,8 +36,11 @@ export default function ShopPage() {
 }
 
 async function ShopPageContent() {
-  const [shop, packs] = await Promise.all([getShop(), getMyPacks()]);
+  const membership = await requireActiveMembership("/loja");
+  const [shop, packs, loginCalendar] = await Promise.all([getShop(), getMyPacks(), getMyLoginCalendar(membership.groupId)]);
   if (!shop) notFound();
+  // Garra e bônus diário só existem a partir do lançamento (antes, o calendário vem `null`).
+  const garra = loginCalendar ? garraProgress(garraTotal(packs)) : null;
 
   return (
     <>
@@ -54,6 +62,9 @@ async function ShopPageContent() {
         </div>
 
         <ShopTabs current="loja" />
+
+        {garra && loginCalendar && <GarraCard progress={garra} month={loginCalendar.month} />}
+        {loginCalendar && <DailyLoginShortcut calendar={loginCalendar} />}
 
         <MyPacks packs={packs} />
 

@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { GiftIcon } from "lucide-react";
-import { PackCover } from "@/components/pack-cover";
 import { PackOpener } from "@/components/pack-opener";
+import { AnyPackCover } from "@/components/special-pack-cover";
 import { Button } from "@/components/ui/button";
-import { monthlyPrizeLabel, PACK_TIER_NAMES, type MyPack } from "@/lib/packs";
+import { getPackName, monthlyPrizeLabel, type MyPack } from "@/lib/packs";
 
 const MONTH_NAMES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 /** Quantos pacotes aparecem antes do "Mostrar todos": a lista não toma a tela com muitos guardados. */
@@ -14,6 +14,30 @@ const VISIBLE_PACKS = 3;
 /** `2026-12` → "dez". */
 function monthName(month: string): string {
   return MONTH_NAMES[Number(month.slice(5, 7)) - 1] ?? month;
+}
+
+/** Linha de baixo de cada pacote: de onde ele veio. */
+function packOrigin(pack: MyPack): string {
+  switch (pack.source) {
+    case "monthly":
+      return `Prêmio do mês · ${monthlyPrizeLabel(pack.place, pack.month)}`;
+    case "goal":
+      return `Objetivo cumprido · ${monthName(pack.month)}`;
+    case "shop":
+      return `Comprado na Loja · ${monthName(pack.month)}`;
+    case "gift":
+      return "Presente de boas-vindas";
+    case "login_day":
+      return `Bônus diário · ${monthName(pack.month)}`;
+    case "login_week":
+      return `Bônus da semana · ${monthName(pack.month)}`;
+    case "login_month":
+      return `Bônus do mês · ${pack.size} skins`;
+    case "garra":
+      return `Garra cheia · ${pack.size} skins, 1 lendária`;
+    default:
+      return `Rodada ${pack.round} · ${monthName(pack.month)}`;
+  }
 }
 
 /** Pacotes guardados (ainda lacrados), em linhas compactas: abrir um ou todos em sequência. Some quando não há nenhum. */
@@ -41,10 +65,10 @@ export function MyPacks({ packs }: { packs: readonly MyPack[] }) {
         {shown.map((pack) => (
           <li key={pack.id} className="py-2">
             <div className="flex items-center gap-3">
-              <PackCover tier={pack.tier} month={pack.month} className="h-11 shrink-0" />
+              <AnyPackCover pack={pack} className="h-11 shrink-0" />
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate font-display text-base leading-tight font-bold tracking-wide uppercase">{pack.size > 1 ? `Prêmio do mês · ${pack.size} skins` : PACK_TIER_NAMES[pack.tier]}</span>
-                <span className="text-xs text-muted-foreground">{pack.source === "monthly" ? `Prêmio do mês · ${monthlyPrizeLabel(pack.place, pack.month)}` : pack.source === "goal" ? `Objetivo cumprido · ${monthName(pack.month)}` : pack.source === "shop" ? `Comprado na Loja · ${monthName(pack.month)}` : pack.source === "gift" ? "Presente de boas-vindas" : `Rodada ${pack.round} · ${monthName(pack.month)}`}</span>
+                <span className="truncate font-display text-base leading-tight font-bold tracking-wide uppercase">{pack.source === "monthly" ? `Prêmio do mês · ${pack.size} skins` : getPackName(pack)}</span>
+                <span className="text-xs text-muted-foreground">{packOrigin(pack)}</span>
               </div>
               <Button size="sm" onClick={() => setOpening([pack])}>
                 Abrir
