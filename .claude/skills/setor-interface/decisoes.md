@@ -2,6 +2,12 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-03 · Cabeçalho e barra de baixo sem desfoque de fundo (Loja ainda rasgada no Android)
+A neve em canvas não resolveu sozinha: a Loja seguiu rasgada logo ao abrir. Segunda suspeita: o `backdrop-blur` do cabeçalho e da barra de baixo, com as luzes de Natal piscando dentro deles e a neve mudando atrás a cada quadro. Os dois agora têm fundo sólido (`bg-background`), sem desfoque. A capa do pacote trocou o serrilhado do `clip-path` de `cqw` para % (mesmo desenho). Regra: nada de `backdrop-blur` em barra que tenha animação dentro ou atrás.
+
+### 2026-12-03 · Neve de Natal desenhada num canvas (Loja rasgada no Android)
+O dono mandou um print da Loja no Android: faixas horizontais, capas dos pacotes sem fundo e peças fora do lugar. Causa provável: os 32 flocos de neve eram `<span>` animados com `transform` (`will-change`) atrás do conteúdo (`-z-10`); cada um virava uma camada da GPU e o Chrome promovia quase todo cartão por cima deles. Na Loja (longa, muitas capas) a memória de vídeo acabava. A neve agora é um `<canvas>` só (`SnowCanvas` em `components/christmas-decor.tsx`), com o mesmo visual, pausada com a aba escondida e desligada com "reduzir movimento"; saiu o `@keyframes xmas-fall`. Regra: efeito com muitas peças animadas atrás do conteúdo vai num canvas, não em vários elementos com `transform`.
+
 ### 2026-12-01 · Minhas cartas mais enxuta: sem o topo "Em uso", uma linha de filtros e a carta em uso discreta
 Pedido do dono: "excesso de informação" no topo de Minhas cartas e "tem muito filtro". Aprovado com a prévia ("ficou bom assim"):
 - Topo: só "Minhas cartas N". Saíram a frase de apoio, o "Ver a Loja" (está na barra de baixo) e o destaque "Em uso" (a carta em uso já aparece grande no topo de Eu).

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { isChristmasSeason } from "@/lib/christmas";
 import { cn } from "@/lib/utils";
 
@@ -126,6 +126,77 @@ export function ChristmasLights({ placement, className }: ChristmasLightsProps) 
 
 const FLAKE_COUNT = 32;
 
+/** Cada floco: posição, tamanho, opacidade, ritmo e deriva fixos (os mesmos da versão em CSS). */
+const FLAKES = Array.from({ length: FLAKE_COUNT }, (_, index) => ({
+  left: ((index * 37) % 100) / 100,
+  radius: (2 + (index % 3) * 1.2) / 2,
+  opacity: 0.35 + (index % 4) * 0.15,
+  duration: 9 + (index % 5) * 2,
+  delay: (index * 1.3) % 14,
+  drift: (index % 2 ? 1 : -1) * 18,
+}));
+
+/**
+ * Desenha a neve num `<canvas>` só. Antes eram 32 `<span>` animados com `transform`: cada floco virava uma camada da GPU atrás
+ * do conteúdo, o Chrome do Android promovia quase todo cartão por cima deles e, na Loja (página longa, muitas capas), a memória
+ * de vídeo acabava e a tela aparecia rasgada (2026-12-03). Pausa com a aba escondida.
+ */
+function SnowCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let width = 0;
+    let height = 0;
+    function handleResize() {
+      if (!canvas || !context) return;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+    handleResize();
+    window.addEventListener("resize", handleResize);
+
+    let frame = 0;
+    function draw(now: number) {
+      if (!context) return;
+      context.clearRect(0, 0, width, height);
+      context.fillStyle = "#fff";
+      const seconds = now / 1000;
+      for (const flake of FLAKES) {
+        const progress = ((seconds + flake.delay) % flake.duration) / flake.duration;
+        const x = flake.left * width + flake.drift * progress;
+        const y = -16 + height * (-0.1 + 1.2 * progress);
+        context.globalAlpha = flake.opacity;
+        context.beginPath();
+        context.arc(x + flake.radius, y + flake.radius, flake.radius, 0, Math.PI * 2);
+        context.fill();
+      }
+      frame = requestAnimationFrame(draw);
+    }
+    function handleVisibility() {
+      cancelAnimationFrame(frame);
+      if (document.visibilityState === "visible") frame = requestAnimationFrame(draw);
+    }
+    frame = requestAnimationFrame(draw);
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", handleResize);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 -z-10 size-full motion-reduce:hidden" />;
+}
+
 /**
  * Neve caindo devagar por trás de todo o conteúdo (`-z-10`): os cartões a escondem, então ela só aparece nas laterais e nos vãos.
  * Com "reduzir movimento" ligado no celular, não aparece.
@@ -133,30 +204,7 @@ const FLAKE_COUNT = 32;
 export function ChristmasSnowfall() {
   const isSeason = useIsChristmasSeason();
   if (!isSeason) return null;
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden motion-reduce:hidden">
-      {Array.from({ length: FLAKE_COUNT }, (_, index) => {
-        const size = 2 + (index % 3) * 1.2;
-        return (
-          <span
-            key={index}
-            className="absolute -top-4 animate-[xmas-fall_12s_linear_infinite] rounded-full bg-white will-change-transform"
-            style={
-              {
-                left: `${(index * 37) % 100}%`,
-                width: size,
-                height: size,
-                opacity: 0.35 + (index % 4) * 0.15,
-                animationDuration: `${9 + (index % 5) * 2}s`,
-                animationDelay: `-${(index * 1.3) % 14}s`,
-                "--xmas-drift": `${(index % 2 ? 1 : -1) * 18}px`,
-              } as CSSProperties
-            }
-          />
-        );
-      })}
-    </div>
-  );
+  return <SnowCanvas />;
 }
 
 /** Um pouco de neve no canto de cima, à direita, da marca do cabeçalho. */
