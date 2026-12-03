@@ -2,6 +2,12 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-03 · Capa do pacote de dezembro com toque de Natal, exportada em imagem
+Pedido do dono: "referenciar o Natal na capa dos pacotes"; escolheu "Destino com toque natalino" e a arte montada em código. Aprovado com a prévia:
+- `ChristmasPackCover` (`components/pack-cover-christmas.tsx`): a capa do evento do mês com pisca-pisca na tampa, neve acumulada na emenda e uma fita vermelha com laço no canto direito.
+- Não vai direto para a tela: `node scripts/cartas/capas-pacote.mjs 2026-12` (com o `npm run dev` ligado) abre `/auth/capas-pacote?mes=2026-12` e grava `public/pacotes/2026-12-{A,B,C,D}.webp` (560 × 854, fundo transparente). Mês novo com imagem: exporte e acrescente o mês em `COVER_IMAGE_MONTHS` (`app/loja/_components/shop-pack-cover.tsx`).
+- Por quê: a capa em CSS aparecia rasgada na Loja em alguns Androids. Abertura de pacote, Meus pacotes e Home seguem com a capa em código.
+
 ### 2026-12-01 · Medalhão nas vitrines de prêmios
 Na Home, o slide do ranking mostrava o Time do Mês e o Campeão do Mês como duas cartas vermelhas iguais: na vitrine (`ShowcaseCard`, modo `pure`) o medalhão não aparecia, e ele é o que diferencia os prêmios da carta-base. O dono escolheu mostrar o medalhão ("fica mais coerente") em vez de voltar às cartas próprias dos prêmios do mês. `showMedal` na `ShowcaseCard`/`CanchaCard`: medalhão redondo no centro, em qualquer tamanho. Usado no slide do ranking e no leque do slide de prêmios da rodada.
 
