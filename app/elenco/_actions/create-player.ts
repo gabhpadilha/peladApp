@@ -1,5 +1,6 @@
 "use server";
 
+import { MATCH_FORMAT_INFO } from "@/lib/match-format";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActiveMembership } from "@/lib/session";
@@ -44,6 +45,10 @@ export async function createPlayer(input: CreatePlayerInput): Promise<CreatePlay
   }
 
   const { username: typedUsername, fullName, nickname, position } = validation.data;
+  // Só as posições do formato da pelada (futsal, society ou campo; `lib/match-format.ts`).
+  if (!MATCH_FORMAT_INFO[membership.format].positions.includes(position)) {
+    return { success: false, message: "Escolha uma posição da lista.", errors: { position: ["Escolha uma posição da lista."] } };
+  }
   const admin = createAdminClient();
 
   // Pelada com código curto: o usuário vira `joao.codigo` (único no app inteiro).

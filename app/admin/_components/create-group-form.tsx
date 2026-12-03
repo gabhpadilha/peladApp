@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { FREE_WEEKLY_ROUND_LIMIT } from "@/lib/platform";
+import { MATCH_FORMAT_INFO, toMatchFormat } from "@/lib/match-format";
 import { suggestUsername } from "@/lib/username";
 import { createAdminGroupSchema, type CreateAdminGroupInput } from "@/types/group-schema";
 import { createAdminGroup } from "../_actions/create-admin-group";
@@ -18,7 +19,7 @@ import { GroupDetailsFields } from "./group-details-fields";
 type CreatedGroup = { groupName: string; nickname: string; username: string; tempPassword: string };
 
 const EMPTY: Omit<CreateAdminGroupInput, "position" | "state"> = {
-  groupName: "", slug: "", city: "", playWeekday: "", playTime: "20:00", venue: "", usualPlayers: "",
+  groupName: "", format: "futsal", slug: "", city: "", playWeekday: "", playTime: "20:00", venue: "", usualPlayers: "",
   weeklyRoundLimit: String(FREE_WEEKLY_ROUND_LIMIT), packMinPlayers: "10", ownerContact: "", adminNotes: "",
   fullName: "", nickname: "", ownerUsername: "",
 };
@@ -38,6 +39,15 @@ export function CreateGroupForm({ loginUrl, canCreate }: { loginUrl: string; can
   const ownerUsername = useWatch({ control: form.control, name: "ownerUsername" });
 
   // Enquanto o usuário do dono não for editado, ele acompanha o apelido.
+  // Formato: o mínimo para pacote acompanha (2 times completos) e a posição do dono sai se não for do formato.
+  const format = useWatch({ control: form.control, name: "format" });
+  useEffect(() => {
+    const info = MATCH_FORMAT_INFO[toMatchFormat(format)];
+    form.setValue("packMinPlayers", String(info.suggestedPackMinPlayers));
+    const position = form.getValues("position");
+    if (position && !info.positions.includes(position)) form.resetField("position");
+  }, [format, form]);
+
   useEffect(() => {
     if (!isUsernameEdited) form.setValue("ownerUsername", suggestUsername(nickname ?? "").slice(0, 14));
   }, [nickname, isUsernameEdited, form]);
@@ -84,7 +94,12 @@ export function CreateGroupForm({ loginUrl, canCreate }: { loginUrl: string; can
           <FieldGroup>
             <GroupDetailsFields control={form.control} idPrefix="new-group" />
             <p className="font-display text-sm font-bold tracking-wide text-primary uppercase">Dono da pelada</p>
-            <MemberProfileFields control={form.control} idPrefix="new-group-owner" nameLabel="Nome do dono" />
+            <MemberProfileFields
+              control={form.control}
+              idPrefix="new-group-owner"
+              nameLabel="Nome do dono"
+              positions={MATCH_FORMAT_INFO[toMatchFormat(format)].positions}
+            />
             <Controller
               name="ownerUsername"
               control={form.control}

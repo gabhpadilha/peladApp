@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { UserPlusIcon } from "lucide-react";
 import { MemberProfileFields } from "@/components/member-profile-fields";
+import type { PlayerPosition } from "@/types/player";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,8 @@ type CreatePlayerFormProps = {
   loginUrl: string;
   /** Código curto da pelada: os usuários novos terminam com `.codigo`. `null` na pelada antiga. */
   groupSlug: string | null;
+  /** Posições do formato da pelada (`MATCH_FORMAT_INFO`). */
+  positions: readonly PlayerPosition[];
 };
 
 const EMPTY_FORM: CreatePlayerInput = { fullName: "", nickname: "", username: "", position: "ALA" };
@@ -28,7 +31,7 @@ const EMPTY_FORM: CreatePlayerInput = { fullName: "", nickname: "", username: ""
  * Organizador cadastra o jogador por usuário (sem e-mail) e repassa o acesso
  * com a senha gerada. O usuário é sugerido a partir do apelido.
  */
-export function CreatePlayerForm({ loginUrl, groupSlug }: CreatePlayerFormProps) {
+export function CreatePlayerForm({ loginUrl, groupSlug, positions }: CreatePlayerFormProps) {
   const [created, setCreated] = useState<CreatedPlayer | null>(null);
   const [isUsernameEdited, setIsUsernameEdited] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -91,7 +94,7 @@ export function CreatePlayerForm({ loginUrl, groupSlug }: CreatePlayerFormProps)
       ) : (
         <form onSubmit={form.handleSubmit(handleSubmit)} noValidate>
           <FieldGroup>
-            <MemberProfileFields control={form.control} idPrefix="create-player" />
+            <MemberProfileFields control={form.control} idPrefix="create-player" positions={positions} />
             <Controller
               name="username"
               control={form.control}

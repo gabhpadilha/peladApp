@@ -13,12 +13,19 @@ import {
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { POSITION_LABELS } from "@/types/player";
-import { PLAYER_POSITION_CODES, type MemberProfileInput } from "@/types/member-schema";
+import type { MemberProfileInput } from "@/types/member-schema";
+import { MATCH_FORMAT_INFO } from "@/lib/match-format";
+import type { PlayerPosition as PlayerPositionCode } from "@/types/player";
 
-const POSITION_HINTS: Record<(typeof PLAYER_POSITION_CODES)[number], string> = {
+const POSITION_HINTS: Record<PlayerPositionCode, string> = {
   FIX: "Defesa, último homem",
   ALA: "Pelos lados, ataque e volta",
   PIV: "Referência no ataque",
+  ZAG: "Miolo da defesa",
+  LAT: "Pelos lados, defesa e apoio",
+  VOL: "Marca e sai jogando",
+  MEI: "Arma as jogadas",
+  ATA: "Faz os gols",
   GOL: "Carta e notas de goleiro",
 };
 
@@ -28,6 +35,8 @@ type MemberProfileFieldsProps<Values extends FieldValues & MemberProfileInput> =
   idPrefix: string;
   /** Rótulo do nome; "Nome" quando o organizador edita outra pessoa. */
   nameLabel?: string;
+  /** Posições do formato da pelada (`MATCH_FORMAT_INFO[formato].positions`); sem isso, as do futsal. */
+  positions?: readonly PlayerPositionCode[];
 };
 
 /** Nome, apelido e posição: o que todo jogador informa ao entrar numa pelada. */
@@ -35,6 +44,7 @@ export function MemberProfileFields<Values extends FieldValues & MemberProfileIn
   control,
   idPrefix,
   nameLabel = "Seu nome",
+  positions = MATCH_FORMAT_INFO.futsal.positions,
 }: MemberProfileFieldsProps<Values>) {
   return (
     <>
@@ -91,7 +101,7 @@ export function MemberProfileFields<Values extends FieldValues & MemberProfileIn
               aria-invalid={fieldState.invalid}
               className="grid-cols-2"
             >
-              {PLAYER_POSITION_CODES.map((code) => (
+              {positions.map((code) => (
                 <FieldLabel key={code} htmlFor={`${idPrefix}-position-${code}`}>
                   <Field orientation="horizontal" data-invalid={fieldState.invalid}>
                     <div className="flex flex-1 flex-col gap-0.5">

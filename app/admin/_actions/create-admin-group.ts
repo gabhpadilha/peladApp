@@ -8,6 +8,7 @@ import { createAdminClient, hasAdminEnv } from "@/lib/supabase/admin";
 import { generateTempPassword } from "@/lib/temp-password";
 import { USERNAME_PATTERN, usernameToEmail } from "@/lib/username";
 import { createAdminGroupSchema, type CreateAdminGroupInput } from "@/types/group-schema";
+import { MATCH_FORMAT_INFO } from "@/lib/match-format";
 import { groupConflictMessage, toGroupColumns, toPrivateColumns } from "./group-rows";
 
 type FieldErrors = Partial<Record<keyof CreateAdminGroupInput, string[]>>;
@@ -39,6 +40,10 @@ export async function createAdminGroup(input: CreateAdminGroupInput): Promise<Cr
   }
 
   const data = validation.data;
+  // O dono entra com uma posição do formato escolhido (futsal, society ou campo).
+  if (!MATCH_FORMAT_INFO[data.format].positions.includes(data.position)) {
+    return { success: false, message: "Escolha uma posição do formato da pelada.", errors: { position: ["Escolha uma posição do formato da pelada."] } };
+  }
   const username = `${data.ownerUsername}.${data.slug}`;
   if (!USERNAME_PATTERN.test(username)) {
     const message = "Usuário + código passam de 20 caracteres. Encurte um dos dois.";

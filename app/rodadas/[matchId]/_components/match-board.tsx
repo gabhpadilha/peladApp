@@ -184,6 +184,7 @@ export function MatchBoardView({ board }: MatchBoardViewProps) {
             ratingOf={ratingOf}
             onRate={setRatingId}
             theme={getThemeForDate(board.match.date)}
+            format={board.format}
           />
         ))}
       </div>

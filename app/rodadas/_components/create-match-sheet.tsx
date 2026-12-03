@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import type { MatchFormat } from "@/lib/match-format";
 import type { DraftMember } from "../_data-access/get-rounds-overview";
 import { NewMatchForm } from "./new-match-form";
 
@@ -11,6 +12,7 @@ type CreateMatchSheetProps = {
   members: DraftMember[];
   today: string;
   playWeekday: number | null;
+  format: MatchFormat;
 };
 
 /**
@@ -18,7 +20,7 @@ type CreateMatchSheetProps = {
  * ficava aberto no topo de Rodadas o tempo todo (pedido do dono do app: "em vez de ter esse card aberto com todos os atletas,
  * um botão criar rodada que abre um modal"). Ao criar, o formulário segue para a página da rodada, como antes.
  */
-export function CreateMatchSheet({ members, today, playWeekday }: CreateMatchSheetProps) {
+export function CreateMatchSheet({ members, today, playWeekday, format }: CreateMatchSheetProps) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <>
@@ -35,7 +37,7 @@ export function CreateMatchSheet({ members, today, playWeekday }: CreateMatchShe
             <SheetDescription>Marque quem confirmou no WhatsApp e sorteie o time Branco e o time Preto pelo OVR.</SheetDescription>
           </SheetHeader>
           <div className="px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-            <NewMatchForm members={members} today={today} playWeekday={playWeekday} bare />
+            <NewMatchForm members={members} today={today} playWeekday={playWeekday} format={format} bare />
           </div>
         </SheetContent>
       </Sheet>

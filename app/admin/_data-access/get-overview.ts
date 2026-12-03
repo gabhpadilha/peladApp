@@ -1,4 +1,5 @@
 import "server-only";
+import { toMatchFormat, type MatchFormat } from "@/lib/match-format";
 import { requirePlatformAdmin } from "@/lib/platform-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -16,6 +17,7 @@ export type AdminGroup = {
   weeklyRoundLimit: number | null;
   packsEnabled: boolean;
   packMinPlayers: number;
+  format: MatchFormat;
   isSuspended: boolean;
   createdAt: string;
   activePlayers: number;
@@ -76,6 +78,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     weeklyRoundLimit: group.weekly_round_limit,
     packsEnabled: group.packs_enabled,
     packMinPlayers: group.pack_min_players,
+    format: toMatchFormat(group.format),
     isSuspended: group.suspended_at !== null,
     createdAt: group.created_at,
     activePlayers: players.get(group.id) ?? 0,

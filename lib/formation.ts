@@ -47,3 +47,35 @@ export function assignFormation<T extends Positioned>(starters: readonly T[]): R
 
   return slots;
 }
+
+/**
+ * Esquema em linhas (society e campo, 2026-12-03; `MATCH_FORMAT_INFO[formato].rows`): cada vaga recebe quem tem a posição dela,
+ * e quem sobra (posição repetida, time sem goleiro) ocupa as vagas vazias, deixando o gol por último, como no 1-2-1.
+ * Devolve as linhas na mesma ordem (ataque em cima, gol embaixo); vaga sem jogador fica `null`.
+ */
+export function assignFormationRows<T extends Positioned>(
+  starters: readonly T[],
+  rows: readonly (readonly PlayerPosition[])[],
+): (T | null)[][] {
+  const result: (T | null)[][] = rows.map((row) => row.map(() => null));
+  const leftovers: T[] = [];
+  for (const starter of starters) {
+    let placed = false;
+    for (let rowIndex = 0; rowIndex < rows.length && !placed; rowIndex++) {
+      const column = rows[rowIndex].findIndex((position, index) => position === starter.position && result[rowIndex][index] === null);
+      if (column !== -1) {
+        result[rowIndex][column] = starter;
+        placed = true;
+      }
+    }
+    if (!placed) leftovers.push(starter);
+  }
+  const empty = rows.flatMap((row, rowIndex) => row.map((position, column) => ({ rowIndex, column, isGoal: position === "GOL" })));
+  const open = empty.filter(({ rowIndex, column }) => result[rowIndex][column] === null);
+  const preferred = [...open.filter((slot) => !slot.isGoal), ...open.filter((slot) => slot.isGoal)];
+  leftovers.forEach((player, index) => {
+    const slot = preferred[index];
+    if (slot) result[slot.rowIndex][slot.column] = player;
+  });
+  return result;
+}

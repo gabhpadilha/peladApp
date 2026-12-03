@@ -1,3 +1,4 @@
+import type { MatchFormat } from "@/lib/match-format";
 import { z } from "zod";
 import { getLeague } from "@/lib/league";
 import { getRoundGoalsState, type MatchGoal, type RoundGoalsState } from "@/lib/match-goals";
@@ -42,6 +43,8 @@ export type BoardTeam = {
 export type MatchBoard = {
   match: Pick<Match, "id" | "round" | "date" | "status">;
   groupName: string;
+  /** Formato da pelada: o esquema que a mesa desenha (1-2-1, 3-3-1, 4-4-2). */
+  format: MatchFormat;
   currentPlayer: Player | undefined;
   teams: BoardTeam[];
   isOrganizer: boolean;
@@ -157,6 +160,7 @@ export async function getMatchBoard(matchId: string): Promise<MatchBoard | null>
   return {
     match: { id: match.id, round: match.round, date: match.date, status: match.status },
     groupName: league.membership.groupName,
+    format: league.membership.format,
     currentPlayer: playerById.get(league.currentMemberId),
     teams,
     isOrganizer: league.membership.role === "organizer",

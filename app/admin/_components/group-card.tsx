@@ -1,5 +1,6 @@
 "use client";
 
+import { MATCH_FORMAT_INFO } from "@/lib/match-format";
 import { useState, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -24,6 +25,7 @@ function formatDate(isoDate: string | null): string {
 function toFormValues(group: AdminGroup): GroupDetailsInput {
   return {
     groupName: group.name,
+    format: group.format,
     slug: group.slug ?? "",
     city: group.city ?? "",
     state: (group.state ?? "") as GroupDetailsInput["state"],
@@ -110,7 +112,7 @@ export function GroupCard({ group }: { group: AdminGroup }) {
       </dl>
       <p className="text-sm text-muted-foreground">
         Última rodada: {formatDate(group.lastRoundOn)} · código:{" "}
-        <span className="font-mono">{group.slug ?? "sem código"}</span> · pacotes:{" "}
+        <span className="font-mono">{group.slug ?? "sem código"}</span> · {MATCH_FORMAT_INFO[group.format].label} · pacotes:{" "}
         <span>mín. {group.packMinPlayers} na rodada</span>
       </p>
       {(group.ownerContact || group.adminNotes) && (
