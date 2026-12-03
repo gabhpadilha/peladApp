@@ -45,6 +45,7 @@ Ele também quer um motivo para o jogador abrir o app nos dias sem pelada, inspi
 - **Faltou um dia, o calendário continua** e só aquele prêmio se perde ("continua de onde parou, só perde o prêmio do dia"). O calendário é preso às datas: o dia 13 perdido fica marcado como perdido, e ninguém volta ao dia 1.
 - **O calendário fecha dentro de cada mês** e recomeça no dia 1º, junto com o evento e o conjunto de pacotes do mês.
 - **Mês do lançamento (dezembro de 2026):** a meta se ajusta para "todo mundo conseguir completar o login do mês". Regra: o prêmio do mês exige `(dias do lançamento até o fim do mês) − 5` dias; uma semana que começa antes do lançamento exige `(dias dela depois do lançamento) − 1`. A partir de janeiro, regra cheia (25 e 6).
+- **Jogador novo no meio do mês** (de janeiro em diante) ganha a mesma meta proporcional: `(dias da entrada até o fim do mês) − 5` para o Pacote do Mês e `(dias da semana depois da entrada) − 1` para a semana, nunca abaixo de 1. A data de entrada é a da participação na pelada (`group_members`).
 - Versão recusada pelo dono depois da conta: Craque toda semana e um pacote mediano em outro dia (dava ~1,7 lendária por jogador por mês e tirava o sentido da Loja). O dono escolheu a versão ajustada acima.
 
 ### Garra
@@ -60,6 +61,7 @@ Ele também quer um motivo para o jogador abrir o app nos dias sem pelada, inspi
 
 - **Pacote do Mês** (prêmio dos 25 dias): 5 skins do conjunto do mês, pelas chances da faixa A, sem repetir dentro do pacote (mesma mecânica do prêmio do mês, `draw_pack_multi`).
 - **Pacote Lendário** (Garra cheia): 3 skins, **uma lendária garantida** do conjunto do mês e as outras duas pelas chances da faixa A, sem repetir dentro do pacote.
+- As skins dos dois, **a lendária garantida inclusive, podem ser vendidas** no Mercado e na venda rápida, como qualquer skin (decisão do dono). Repetida vira cópia extra, como nos outros pacotes.
 - Não são vendidos na Loja. Capa própria de cada um feita pelo Estúdio de cartas (na prévia: dourada para o Lendário, roxa para o do Mês, provisórias).
 
 ### CC da rodada
@@ -111,10 +113,6 @@ Os textos pequenos do calendário (dia, "20", "Pelada") ficaram abaixo do mínim
 - **Meta parcial nunca abaixo de 1 dia** (semana ou mês com poucos dias depois do lançamento).
 - **Mês sem conjunto de pacotes:** o prêmio de pacote fica guardado e é entregue quando houver conjunto (as CC saem normalmente).
 
-## Pendente com o dono
-
-- Jogador novo no meio do mês: meta proporcional ou só a partir do mês seguinte?
-- A lendária do Pacote Lendário pode ser vendida (Mercado e venda rápida)?
 
 ## Fica com quem construir
 
