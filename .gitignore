@@ -48,3 +48,6 @@ next-env.d.ts
 .superpowers/
 .blender-venv/
 scripts/blender/__pycache__/
+
+# Vídeos exportados pelo kit (pesados; ficam fora do Git, ver setor-marketing)
+docs/marca/videos/**/*.mp4
