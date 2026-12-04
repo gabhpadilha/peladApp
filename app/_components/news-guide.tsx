@@ -135,9 +135,11 @@ export function GoalsGuideVisual({ month }: { month: string }) {
 
 /** Slide do bônus diário: os três prêmios do calendário e a Garra levando ao Pacote Lendário. */
 export function DailyLoginGuideVisual({ month }: { month: string }) {
+  // Todos os pacotes no mesmo tamanho e a fileira da Garra na mesma largura da de cima (pedido do dono do app em 2026-12-04:
+  // pacote maior que os outros parecia quebrado, não destaque).
   return (
-    <div className="flex w-full flex-col items-center gap-4 sm:max-w-md">
-      <ul className="flex items-end justify-center gap-4">
+    <div className="flex w-full max-w-72 flex-col gap-4">
+      <ul className="grid grid-cols-3 justify-items-center gap-3">
         <li className="flex flex-col items-center gap-1 text-center">
           <PackCover tier="C" month={month} className="w-12" />
           <span className="text-xs">Toda semana</span>
@@ -147,16 +149,21 @@ export function DailyLoginGuideVisual({ month }: { month: string }) {
           <span className="text-xs">{LOGIN_WEEK_GOAL} dias</span>
         </li>
         <li className="flex flex-col items-center gap-1 text-center">
-          <SpecialPackCover kind="mes" className="w-14" />
+          <SpecialPackCover kind="mes" className="w-12" />
           <span className="text-xs">{LOGIN_MONTH_GOAL} dias</span>
         </li>
       </ul>
-      <div className="flex w-full items-center gap-3">
-        <FlameIcon aria-hidden className="size-6 shrink-0 text-orange-400" />
-        <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
-          <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-orange-500 to-amber-300" />
+      <div className="grid grid-cols-3 items-start gap-3 border-t border-border pt-4">
+        <div className="col-span-2 flex h-[4.57rem] items-center gap-2 self-start">
+          <FlameIcon aria-hidden className="size-5 shrink-0 text-orange-400" />
+          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
+            <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-orange-500 to-amber-300" />
+          </div>
         </div>
-        <SpecialPackCover kind="lendario" className="w-12" />
+        <div className="flex flex-col items-center gap-1 text-center">
+          <SpecialPackCover kind="lendario" className="w-12" />
+          <span className="text-xs">Garra cheia</span>
+        </div>
       </div>
     </div>
   );

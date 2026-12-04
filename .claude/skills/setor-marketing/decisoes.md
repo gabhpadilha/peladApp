@@ -1,6 +1,9 @@
 # Decisões · Marca e marketing
 
-A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+A mais nova em cima. Formato: `### 2026-12-04 · O patch notes do mês na página de apresentação
+Pedido do dono: "coloca o vídeo de dezembro na página de apresentação também". Seção nova **7 · Sempre tem novidade** ("Todo mês, coisa nova"), antes do plano, com o cartão do vídeo do último patch notes (capa, título, evento, duração e os destaques; abre no modal). Lê `LATEST_PATCH_NOTES`, então troca sozinha quando entrar o mês seguinte. O vídeo manifesto continua no topo.
+
+### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
 ### 2026-12-04 · Patch notes de dezembro e o kit de vídeo
 Roteiro aprovado pelo dono ("pode seguir com essa lista, tá ótima"): bônus diário, Garra, evento Destino, votação rápida, 40 CC por rodada, notificações e "também chegou" (Loja nova, Minhas cartas, OVR no Placar, nova rodada, clima de Natal). Ficaram de fora o society e o campo (assunto de organizador) e a página de apresentação (de quem é de fora). Pedido seguinte: "coloca o patch notes no slider da home"; o slide do patch notes voltou a ser o **primeiro** do slider, à frente do lançamento de pacotes e do bônus diário.
