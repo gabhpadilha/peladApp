@@ -1,6 +1,9 @@
 # Decisões · Interface
 
-A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+A mais nova em cima. Formato: `### 2026-12-04 · Slider da Home: capa do evento em primeiro, patch notes em segundo
+Pedido do dono: "muda o patch notes para o segundo slide e mantenha o primeiro com a capa do evento". Enquanto houver lançamento de pacotes (`packDrop`), ele abre o slider; os patch notes do mês vêm logo depois. Sem lançamento, os patch notes voltam a ser o primeiro.
+
+### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
 ### 2026-12-03 · Loja nova: vitrine com destaque e capas em imagem
 A Loja seguiu rasgada no Android depois de três correções, e o dono pediu para "redefinir a tela da loja". Aprovado com a prévia ("gostei desse layout"):
