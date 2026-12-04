@@ -1,0 +1,22 @@
+# Prompt do Gemini: insígnia da Bola Murcha de dezembro
+
+Pedido do dono do app em 2026-12-04: a Bola Murcha "pode ser outro formato, que remeta a bola murcha mesmo". Formato de **bola de futebol murcha** (amassada, meio vazia), no mesmo acabamento de dezembro (pedra rúnica com aro de metal, gorro de Papai Noel e neve), para continuar da mesma família das outras insígnias. Como nas outras, o Gemini faz só a peça com o miolo e a placa **vazios**; o Claude aplica a marca, o ícone e a rodada. Salve em `docs/cartas/insignias/destino-natal/pecas/ferro.png`.
+
+```
+Create a single photorealistic game award badge, front view, perfectly centered, on a pure black background (#000000). Nothing else in the image.
+
+SHAPE: a deflated, saggy soccer ball, about 100 wide by 105 tall: round but clearly squashed and wrinkled on one side, slightly flattened at the bottom as if it lost its air. It must read instantly as a "flat ball", funny but premium, like a trophy for the worst player of the night.
+
+MATERIAL: the ball is carved from dark grey-green ancient stone (same style as a Norse rune stone), with the classic ball panel seams carved into the stone. A thick dark gunmetal grey, slightly rusty metal rim follows the outline of the ball. Small Norse runes carved along the rim glow faintly emerald green (#4ee0a6). Premium 3D render look, soft studio light from above, realistic reflections, high detail.
+
+CHRISTMAS DETAIL (only one, small): a small red Santa hat with white fur trim, slumped and drooping on the top-left of the ball, matching the deflated mood. A little snow on top. Nothing else Christmas.
+
+LEAVE THESE THREE AREAS COMPLETELY EMPTY AND PLAIN (we add the content later in software):
+1. TOP: a small flat round metal seal at the top center, not covered by the hat. EMPTY.
+2. CENTER: a smooth recessed circular medallion in dark polished stone, about 45% of the badge width. EMPTY: no icon, no letter, no number, no drawing.
+3. BOTTOM: a small flat horizontal metal plate near the bottom. EMPTY: no text, no number.
+
+Do NOT write any text, letters, numbers or logos anywhere. No background, no floor, no ground shadow, no glow far outside the badge, no watermark. Square image, 1024 x 1024, the badge filling about 80% of the height.
+```
+
+**Se vier errado:** "Remove everything inside the central medallion, the top seal and the bottom plate" (miolo com desenho); "The ball must look clearly deflated and squashed, like it lost its air" (bola redonda demais); "Make it photorealistic, like a 3D render of carved stone and metal" (cara de desenho).
