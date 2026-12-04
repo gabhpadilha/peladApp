@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { BrandMark } from "@/components/brand-logo";
 import type { PackTier } from "@/lib/packs";
 import { cn } from "@/lib/utils";
@@ -149,12 +149,47 @@ type PackCoverProps = {
 export function PackCover({ tier, month, round, className, flat = false }: PackCoverProps) {
   const look = TIER_LOOKS[tier];
   const pattern = getPackPattern(month);
-  const rgb = look.rgb;
+  return (
+    <PackCoverBase
+      rgb={look.rgb}
+      from={look.from}
+      to={look.to}
+      name={look.name}
+      caption={round ? `Pacote · Rodada ${round}` : "Pacote de skin"}
+      label={pattern.label}
+      pattern={<PatternLayer kind={pattern.kind} rgb={look.rgb} />}
+      className={className}
+      flat={flat}
+    />
+  );
+}
+
+type PackCoverBaseProps = {
+  /** Cor da faixa em "r,g,b". */
+  rgb: string;
+  from: string;
+  to: string;
+  name: string;
+  caption: string;
+  label?: string | null;
+  /** Desenho do fundo (por trás do texto). */
+  pattern?: ReactNode;
+  /** Por cima de tudo (brilho, selo). */
+  overlay?: ReactNode;
+  className?: string;
+  flat?: boolean;
+};
+
+/**
+ * O molde de toda capa de pacote (serrilhado, tampa, moldura, marca, CANCHA CLUB, nome, legenda e selo do evento). As capas das
+ * faixas (`PackCover`) e as especiais (`SpecialPackCover`: Pacote do Mês e Pacote Lendário) saem daqui, para manter o padrão.
+ */
+export function PackCoverBase({ rgb, from, to, name, caption, label, pattern, overlay, className, flat = false }: PackCoverBaseProps) {
   const inset = `${PACK_CAP_PERCENT + 3.5}% 5.5% 4.5% 5.5%`;
   return (
     <div aria-hidden className={cn("@container relative aspect-[21/32] shrink-0", className)}>
-      <div className="absolute inset-0" style={{ clipPath: flat ? undefined : CRIMP, background: `linear-gradient(165deg, ${look.from} 0%, ${look.to} 62%, ${look.from} 100%)` }}>
-        <PatternLayer kind={pattern.kind} rgb={rgb} />
+      <div className="absolute inset-0" style={{ clipPath: flat ? undefined : CRIMP, background: `linear-gradient(165deg, ${from} 0%, ${to} 62%, ${from} 100%)` }}>
+        {pattern}
         {/* Tampa: faixa mais escura com a emenda embaixo. */}
         <div className="absolute inset-x-0 top-0" style={{ height: `${PACK_CAP_PERCENT}%`, background: "linear-gradient(180deg, rgba(255,255,255,.1), rgba(0,0,0,.28))" }} />
         <div className="absolute inset-x-0" style={{ top: `${PACK_CAP_PERCENT}%`, height: "0.7cqw", background: `rgba(${rgb},.55)` }} />
@@ -164,17 +199,16 @@ export function PackCover({ tier, month, round, className, flat = false }: PackC
           <div style={{ width: "28cqw", color: `rgb(${rgb})` }}><BrandMark className="h-auto w-full text-inherit" /></div>
           <div className="flex flex-col items-center @max-[90px]:hidden" style={{ gap: "3cqw" }}>
             <span className="leading-none font-extrabold text-white" style={{ fontSize: "7.6cqw", letterSpacing: "0.3em" }}>CANCHA CLUB</span>
-            <span className="leading-none font-extrabold uppercase" style={{ fontSize: "17cqw", color: `rgb(${rgb})` }}>{look.name}</span>
-            <span className="font-sans leading-none font-medium tracking-wide text-white/75 uppercase" style={{ fontSize: "5.2cqw" }}>
-              {round ? `Pacote · Rodada ${round}` : "Pacote de skin"}
-            </span>
-            {pattern.label && (
+            <span className="leading-none font-extrabold whitespace-nowrap uppercase" style={{ fontSize: name.length > 8 ? "14cqw" : "17cqw", color: `rgb(${rgb})` }}>{name}</span>
+            <span className="font-sans leading-none font-medium tracking-wide text-white/75 uppercase" style={{ fontSize: "5.2cqw" }}>{caption}</span>
+            {label && (
               <span className="rounded-full font-sans leading-none font-semibold tracking-wider uppercase" style={{ fontSize: "4.6cqw", padding: "1.6cqw 3.6cqw", color: `rgb(${rgb})`, background: `rgba(${rgb},.12)`, border: `0.5cqw solid rgba(${rgb},.45)` }}>
-                {pattern.label}
+                {label}
               </span>
             )}
           </div>
         </div>
+        {overlay}
       </div>
     </div>
   );
