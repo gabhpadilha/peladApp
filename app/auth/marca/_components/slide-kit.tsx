@@ -36,7 +36,7 @@ const FORMAT_LOGO_TOP: Record<SlideFormat, string> = {
  */
 export type SlideTone = "marca" | "destino" | "natal";
 
-const TONE_VARS: Record<SlideTone, string> = {
+export const TONE_VARS: Record<SlideTone, string> = {
   marca: "[--slide-accent:#b4f24e] [--slide-glow:rgba(132,196,30,0.20)]",
   // Verde-esmeralda das runas da Destino (mais frio que o lima, para não se confundir com a marca).
   destino: "[--slide-accent:#4ee0a6] [--slide-glow:rgba(30,170,120,0.24)]",
