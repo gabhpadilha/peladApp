@@ -147,7 +147,7 @@ export function DailyLoginGuideVisual({ month }: { month: string }) {
           <span className="text-xs">{LOGIN_WEEK_GOAL} dias</span>
         </li>
         <li className="flex flex-col items-center gap-1 text-center">
-          <SpecialPackCover kind="mes" className="w-14" />
+          <SpecialPackCover kind="mes" className="w-12" />
           <span className="text-xs">{LOGIN_MONTH_GOAL} dias</span>
         </li>
       </ul>
