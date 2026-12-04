@@ -35,7 +35,7 @@ Referência: `docs/cartas/insignias/destino-natal/referencia-aprovada.png`. **Nu
 | Topo | Ouro | Melhor Jogador, Campeão do Mês |
 | Destaque | **A cor do evento do mês** (esmeralda no Destino, azul no Toró…) | Gol da Rodada, Goleador da Rodada, Melhor Atacante, Mais Criativo, Melhor Defensor, Melhor Goleiro |
 | Mês | Roxo | Time do Mês |
-| Zoeira | Ferro escuro | Bola Murcha |
+| Zoeira | Ferro enferrujado, no formato padrão e com acabamento "de segunda mão" (pedra suja e rachada, runas apagadas, sem enfeite) | Bola Murcha |
 
 **O Campeão do Mês tem sempre uma insígnia especial** (pedido do dono em 2026-12-04: "é rara, não pode ficar parecida com a do craque da rodada"): no mesmo material do mês, com uma coroa pequena de metal batido e aro duplo, sem o enfeite comum (no Natal, sem gorro). **Sem asas e, por enquanto, sem coroa** (o dono recusou as três coroas: "cara de IA"); a raridade vem do **material** (em dezembro, obsidiana com veios de ouro), editando a peça de ouro aprovada para manter o formato; peça sempre objeto real fotografado, com marcas de uso e sem brilho exagerado. Usa a mesma caixa das outras e o mesmo layout travado por dentro; a coroa ocupa a folga. Prompt de dezembro: `docs/cartas/insignias/prompt-campeao-do-mes-natal.md`.
 

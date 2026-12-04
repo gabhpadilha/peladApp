@@ -2,6 +2,24 @@
 
 Pedido do dono do app em 2026-12-04: a Bola Murcha "pode ser outro formato, que remeta a bola murcha mesmo". Formato de **bola de futebol murcha** (amassada, meio vazia), no mesmo acabamento de dezembro (pedra rúnica com aro de metal, gorro de Papai Noel e neve), para continuar da mesma família das outras insígnias. Como nas outras, o Gemini faz só a peça com o miolo e a placa **vazios**; o Claude aplica a marca, o ícone e a rodada. Salve em `docs/cartas/insignias/destino-natal/pecas/ferro.png`.
 
+## Versão atual: o mesmo formato, só que "feia" (2026-12-04)
+
+O formato de bola não ficou bom. Pedido do dono: "algo mais simples e feio". A Bola Murcha fica **no formato padrão** (o mesmo escudo de runa) e a zoeira vem do **acabamento de segunda mão**: aro de ferro enferrujado e amassado, pedra rachada e suja, runas apagadas. O ícone da bola murcha entra no medalhão, em código. Anexe a peça de ouro aprovada e cole:
+
+```
+Edit this exact badge. Keep the exact same shape, size, layout, camera angle and pure black background. Keep the three empty areas exactly where they are: the empty top seal, the empty central medallion and the empty bottom plate.
+
+Make it look cheap, old and neglected, like the loser's trophy:
+1. Replace the gold with dull, rusty, dented iron: rust stains, scratches, a bent spot on the rim. The seal and the plate in the same rusty iron.
+2. Make the stone dull grey, dirty and dusty, with one big crack across it and a chipped corner.
+3. The runes are faded and NOT glowing, almost worn away.
+4. Remove the Santa hat. Leave only a little dirty, melting snow on top.
+
+Keep it simple. Photographed like a real old object, flat light, no glow, no sparkles, nothing shiny. Do not add text, letters, numbers or logos.
+```
+
+**Se ainda vier bonita demais:** "Make it uglier and cheaper: more rust, more dirt, no shine at all".
+
 ## Jeito certo: editar a insígnia de ouro aprovada (2026-12-04)
 
 Como no Campeão do Mês, gerar do zero muda o estilo. Anexe a peça de ouro aprovada (`pecas/ouro.jpg`) e peça a edição, mantendo o selo, o medalhão e a placa no mesmo lugar:
