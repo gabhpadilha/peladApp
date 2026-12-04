@@ -17,6 +17,17 @@ Formato e material mudam todo mês; estes quatro elementos ficam em toda insígn
 
 E duas regras de forma: a insígnia cabe numa caixa de **100 × 116** (um pouco mais alta que larga), e a silhueta precisa ser reconhecível em **24 px** de largura (o tamanho dela numa carta da mesa tática).
 
+## 2.1 Layout travado (aprovado pelo dono em 2026-12-04: "quero sempre exatamente nesse posicionamento e nessas proporções")
+
+Referência: `docs/cartas/insignias/destino-natal/referencia-aprovada.png`. **Nunca mude estas regras**, nem para encaixar na carta:
+
+- A insígnia é **uma peça só**: moldura + marca + ícone + rodada, tudo posicionado em **% da própria insígnia** (nada em px). Ela cresce e diminui inteira, sem nada mudar de lugar dentro dela.
+- **Marca:** centro do selo medido, largura de **60% do diâmetro do selo**, cor que contrasta com o metal.
+- **Ícone:** centro do medalhão medido, caixa quadrada de **56% do diâmetro do medalhão**, traço 1,8, na cor clara do aro.
+- **Rodada:** centralizada na placa medida (largura e altura da placa), Barlow Condensed ExtraBold, **8% da largura da insígnia** (`8cqw`).
+- Todas as peças do mês na **mesma caixa, centrada no medalhão** (mesma proporção).
+- **No arco, a insígnia só gira e muda de tamanho como um todo** (`transform` no contêiner dela). É proibido mexer no que está dentro dela para acompanhar a curva. Conferido em 2026-12-04 com o arco ampliado: o conteúdo fica idêntico à referência, só inclinado.
+
 ## 3. As cores do aro (pesos)
 
 | Peso | Cor do aro | Prêmios |
