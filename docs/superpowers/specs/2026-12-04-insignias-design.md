@@ -1,6 +1,6 @@
 # Insígnias no lugar das cartas de prêmio (rascunho para janeiro de 2027)
 
-Data: 2026-12-04. Ideia do dono do app, em conversa com a Direção. **Rascunho: nada é feito antes de ele fechar as decisões abaixo.** Entra no patch notes de janeiro (ele prefere mudanças grandes na virada do mês); em dezembro tudo fica como está.
+Data: 2026-12-04. Ideia do dono do app, em conversa com a Direção. **Rascunho com as decisões do dono fechadas; falta a prévia.** Entra no patch notes de janeiro (ele prefere mudanças grandes na virada do mês); em dezembro tudo fica como está.
 
 Setores: Estúdio de cartas (desenho), Rodada (prêmios e revelação), Interface (Coleção, carta, Eu), Engenharia (banco), Marketing (patch notes de janeiro).
 
@@ -41,17 +41,17 @@ Hoje: um desenho de carta inteira por tipo de prêmio e por evento. Proposta: **
 7. **Banco.** Os prêmios já guardam tipo, tema do mês e rodada (`awards`), que é o que a insígnia precisa. Entra uma tabela pequena com as insígnias ativas de cada jogador (até 5, com a ordem). O OVR e as estatísticas congelados do dia continuam guardados (servem ao detalhe).
 8. **Patch notes de janeiro.** A mudança é o assunto principal do mês.
 
-## Decisões do dono
+## Decisões do dono (2026-12-04)
 
-1. **Bola Murcha:** a insígnia de zoeira pode ser ativada? Opções: (a) só se o jogador quiser; (b) fica obrigatória na carta até a rodada seguinte (zoeira garantida); (c) não vira insígnia ativável, só fica na estante.
-2. **Quantas aparecem na carta pequena** (mesa, rankings): 5 sempre, ou até 3 na pequena e 5 na grande?
-3. **Insígnias repetidas:** quem ganha o Melhor Jogador 3 vezes tem 3 insígnias (uma por rodada, cada uma com o número) ou uma só com um contador (×3)?
-4. **As cartas de prêmio que já existem** (outubro a dezembro): viram insígnias (com o acabamento do evento da época), ou ficam como cartas de colecionador numa seção à parte da estante?
-5. **Lugar da faixa de insígnias na carta:** lateral, abaixo do nome, ou sobre as estatísticas (ver a prévia).
-6. **Formato:** medalha redonda, escudo ou distintivo (ver a prévia).
+1. **Bola Murcha: opcional.** A insígnia fica salva na estante e o jogador só a coloca na carta se quiser ("tem que ver a reação das pessoas; o cara pode não querer mais participar"). Na premiação ele continua aparecendo como Bola Murcha, com a bolinha murcha ao lado.
+2. **Carta pequena:** as insígnias diminuem junto com a carta (proporção), sem limite menor.
+3. **Prêmio repetido:** uma insígnia por prêmio ganho. Cada mês tem o seu desenho, e o que diferencia as da mesma rodada do mês é o número da rodada, pequeno, dentro dela ("R1", "R14").
+4. **Cartas de prêmio que já existem:** decidir depois da prévia; se o desenho novo ficar bom, a galeria antiga é reimaginada como insígnias.
+5. **Lugar: em cima da carta, como as estrelas sobre o escudo de um time** ("esse time foi campeão 5 vezes, então tem 5 estrelas").
+6. **Formato livre:** não precisa ser um padrão. Pode mudar a cada evento e também por tipo de prêmio.
 
 ## Próximos passos
 
-1. O dono fecha as decisões acima.
-2. Prévia (dezembro): 3 formatos de insígnia com 2 acabamentos (Destino e um neutro) e a carta com 3 e 5 insígnias em 2 skins diferentes, no tamanho do celular.
+1. Prévia (dezembro): as insígnias de cada prêmio no acabamento do Destino, e a carta com 1, 3 e 5 insígnias em cima, em skins diferentes e no tamanho pequeno da mesa.
+2. Decidir o que fazer com as cartas de prêmio que já existem.
 3. Com o ok: banco, telas, revelação e patch notes, prontos para virar em 1º de janeiro.
