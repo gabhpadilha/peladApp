@@ -1,4 +1,4 @@
-// Bola Murcha com o goleiro (migration 20261204120000): depois de 26/11/2026 o goleiro também concorre; antes, só a linha.
+// Bola Murcha com o goleiro (migration 20261204130000): depois de 26/11/2026 o goleiro também concorre; antes, só a linha.
 import { world, check, results } from "./lib.mjs";
 const W = await world();
 

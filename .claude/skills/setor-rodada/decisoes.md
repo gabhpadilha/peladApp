@@ -1,7 +1,7 @@
 # Decisões · Rodada
 
 A mais nova em cima. Formato: `### 2026-12-04 · O goleiro também concorre à Bola Murcha
-Na rodada 5 da Fut de Quinta (26/11) o goleiro teve a menor nota (4,5), mas a Bola Murcha foi para o menor da linha (5,6), porque a regra de outubro só olhava a linha. O dono: "obviamente o goleiro também tem que participar". Migration `20261204120000_bola_murcha_with_goalkeeper.sql`: a Bola Murcha é a menor nota da rodada **entre todos, linha ou gol**, como o Melhor Jogador, nas rodadas jogadas depois de 26/11/2026 (as fechadas não mudam). Teste `supabase/tests/goals-flow/bola-murcha-goalkeeper.mjs` (4 verificações) e o de punição segue com 18/18.
+Na rodada 5 da Fut de Quinta (26/11) o goleiro teve a menor nota (4,5), mas a Bola Murcha foi para o menor da linha (5,6), porque a regra de outubro só olhava a linha. O dono: "obviamente o goleiro também tem que participar". Migration `20261204130000_bola_murcha_with_goalkeeper.sql`: a Bola Murcha é a menor nota da rodada **entre todos, linha ou gol**, como o Melhor Jogador, nas rodadas jogadas depois de 26/11/2026 (as fechadas não mudam). Teste `supabase/tests/goals-flow/bola-murcha-goalkeeper.mjs` (4 verificações) e o de punição segue com 18/18.
 
 ### 2026-12-03 · Formatos de pelada: futsal, society e campo
 Pedido do dono: "se eu tiver algum cliente que queira society (8 para cada lado) ou campo (11), quero ter na mão já, pronto". Aprovado ("pode mandar ver"); design em `docs/superpowers/specs/2026-12-03-formatos-de-pelada-design.md`.
