@@ -47,8 +47,8 @@ Hoje: um desenho de carta inteira por tipo de prêmio e por evento. Proposta: **
 2. **Carta pequena:** as insígnias diminuem junto com a carta (proporção), sem limite menor.
 3. **Prêmio repetido:** uma insígnia por prêmio ganho. Cada mês tem o seu desenho, e o que diferencia as da mesma rodada do mês é o número da rodada, pequeno, dentro dela ("R1", "R14").
 4. **Cartas de prêmio que já existem:** decidir depois da prévia; se o desenho novo ficar bom, a galeria antiga é reimaginada como insígnias.
-5. **Lugar: em cima da carta, como as estrelas sobre o escudo de um time** ("esse time foi campeão 5 vezes, então tem 5 estrelas").
-6. **Formato livre:** não precisa ser um padrão. Pode mudar a cada evento e também por tipo de prêmio.
+5. **Lugar: em cima da carta, como as estrelas sobre o escudo de um time** ("esse time foi campeão 5 vezes, então tem 5 estrelas"), com um **espaço de segurança fixo** entre as insígnias e a carta (proporcional à largura dela), para os enfeites que vazam das skins nunca mudarem a distância. Em fileira ou em arco: decidir na prévia.
+6. **Formato livre:** não precisa ser um padrão. Pode mudar a cada evento e também por tipo de prêmio. O desenho final é premium e fotorrealista, do Gemini (prompt do Destino em `docs/cartas/insignias/prompt-destino.md`): o Gemini faz a moldura e o código põe o ícone e o número da rodada.
 
 ## Próximos passos
 
