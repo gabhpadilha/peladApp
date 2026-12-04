@@ -2,6 +2,25 @@
 
 Pedido do dono do app em 2026-12-04: a Bola Murcha "pode ser outro formato, que remeta a bola murcha mesmo". Formato de **bola de futebol murcha** (amassada, meio vazia), no mesmo acabamento de dezembro (pedra rúnica com aro de metal, gorro de Papai Noel e neve), para continuar da mesma família das outras insígnias. Como nas outras, o Gemini faz só a peça com o miolo e a placa **vazios**; o Claude aplica a marca, o ícone e a rodada. Salve em `docs/cartas/insignias/destino-natal/pecas/ferro.png`.
 
+## Jeito certo: editar a insígnia de ouro aprovada (2026-12-04)
+
+Como no Campeão do Mês, gerar do zero muda o estilo. Anexe a peça de ouro aprovada (`pecas/ouro.jpg`) e peça a edição, mantendo o selo, o medalhão e a placa no mesmo lugar:
+
+```
+Edit this exact badge. Keep the same art style, the same stone texture, the same glowing emerald runes, the same camera angle and the same pure black background. Keep the three empty areas in the same positions and sizes: the empty top seal, the empty central medallion and the empty bottom plate.
+
+Change only these things:
+1. Turn the outline of the badge into a deflated, saggy soccer ball: still about the same size, but rounded, clearly squashed and wrinkled on one side and flattened at the bottom, as if it lost its air. Carve the classic ball panel seams into the stone around the medallion.
+2. Make the rim dark gunmetal grey, slightly rusty, instead of gold. Make the seal and the plate the same dark gunmetal.
+3. Make the Santa hat droop sadly, slumped to one side. Keep a little snow on top.
+
+It must read instantly as a "flat ball", funny but premium, photographed like a real object: no glow, no sparkles. Do not add text, letters, numbers or logos.
+```
+
+**Se ficar redonda e cheia:** "The ball must look clearly deflated and squashed, like it lost its air". **Se sumir o selo, o medalhão ou a placa:** "Keep the empty top seal, central medallion and bottom plate exactly where they were".
+
+## Versão antiga (gerar do zero), guardada só como registro
+
 ```
 Create a single photorealistic game award badge, front view, perfectly centered, on a pure black background (#000000). Nothing else in the image.
 
