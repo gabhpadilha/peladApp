@@ -16,6 +16,7 @@ import type { CardSkinKey } from "@/types/card-skin";
 import type { PackTier } from "@/lib/packs";
 import { ArrowRight, Check, Coins, Images, MessageCircle, Play, Share2, Star, Store, Trophy, Users } from "lucide-react";
 import { PatchVideoButton } from "@/components/patch-video-modal";
+import { LATEST_PATCH_NOTES } from "@/lib/patch-notes";
 import type { ReactNode } from "react";
 
 const EXAMPLE = { ...SAMPLE_PLAYER, nickname: "Seu apelido", fullName: "Cancha Club" };
@@ -344,6 +345,35 @@ export function Landing({ contactEmail }: { contactEmail: string }) {
             <Bullet icon={Star}>Artilharia da pelada, com doblete, hat-trick e poker no perfil de cada um.</Bullet>
             <Bullet icon={Users}>Comunidade: veja o ranking e as conquistas das outras peladas do Cancha Club.</Bullet>
           </ul>
+        </Section>
+
+        {/* 7. Novidades: o vídeo do último patch notes (pedido do dono do app em 2026-12-04); troca sozinho a cada mês. */}
+        <Section
+          eyebrow="7 · Sempre tem novidade"
+          title="Todo mês, coisa nova"
+          intro="Evento novo, skins novas e funções novas. Veja o que chegou neste mês."
+        >
+          <PatchVideoButton
+            src={LATEST_PATCH_NOTES.video.src}
+            poster={LATEST_PATCH_NOTES.video.poster}
+            title={LATEST_PATCH_NOTES.title}
+            className="group flex w-full items-center gap-4 overflow-hidden rounded-xl border bg-card p-3 text-left transition-colors hover:bg-card/70"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- capa estática do vídeo, já no tamanho certo */}
+            <img src={LATEST_PATCH_NOTES.video.poster} alt="" width={540} height={960} className="h-32 w-[4.5rem] shrink-0 rounded-md object-cover" />
+            <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <span className="font-display text-xl leading-tight font-bold uppercase">{LATEST_PATCH_NOTES.title}</span>
+              <span className="text-sm text-muted-foreground">{LATEST_PATCH_NOTES.event} · {LATEST_PATCH_NOTES.video.duration}</span>
+              <span className="flex flex-wrap gap-1.5">
+                {LATEST_PATCH_NOTES.highlights.map((item) => (
+                  <span key={item} className="rounded-full border px-2.5 py-1 text-xs">{item}</span>
+                ))}
+              </span>
+            </span>
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <Play className="ml-0.5 size-5 fill-current" />
+            </span>
+          </PatchVideoButton>
         </Section>
 
         {/* Preço */}
