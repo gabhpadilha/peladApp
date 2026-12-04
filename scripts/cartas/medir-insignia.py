@@ -10,7 +10,8 @@ import numpy as np
 # Pontos de partida aproximados (px na peça original de 2048) dentro de cada área vazia.
 SEEDS={"ouro":dict(seal=(1030,440),med=(1016,1016),plate=(1040,1529)),
        "esmeralda":dict(seal=(1030,410),med=(1036,1036),plate=(990,1564)),
-       "roxo":dict(seal=(1040,410),med=(1024,1048),plate=(1010,1548))}
+       "roxo":dict(seal=(1040,410),med=(1024,1048),plate=(1010,1548)),
+       "campeao":dict(seal=(1030,425),med=(1000,1060),plate=(1030,1540))}
 def region(im, seed, thresh):
     m=im.copy(); mark=(255,0,255)
     ImageDraw.floodfill(m, seed, mark, thresh=thresh)
