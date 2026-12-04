@@ -1,6 +1,9 @@
 # Decisões · Estúdio de cartas
 
-A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+A mais nova em cima. Formato: `### 2026-12-04 · Peças flutuantes em todo tamanho de carta
+O dono reparou que em alguns lugares as lendárias apareciam sem o anel que gira atrás: "queria que aparecesse em todas as visualizações o design completo". As peças flutuantes (`floaters`: o anel, o círculo ou a fumaça girando atrás e as runas, pedras e gotas em volta) sumiam nas cartas com menos de 150 px (`@max-[150px]:hidden` no `FloaterPieces` de `cancha-card.tsx`), ou seja, nas grades da Loja, de Minhas cartas, da Coleção e dos patch notes. A regra saiu: aparecem em qualquer tamanho, inclusive nas miniaturas de 48 px (conferido em grades de 4 e 3 por linha; as peças cabem no vão entre as cartas). Com "reduzir movimento", continuam paradas. O medalhão do prêmio nas cartas pequenas continua escondido (é outra regra).
+
+### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
 ### 2026-12-03 · Capa do pacote de dezembro com toque de Natal, exportada em imagem
 Pedido do dono: "referenciar o Natal na capa dos pacotes"; escolheu "Destino com toque natalino" e a arte montada em código. Aprovado com a prévia:
