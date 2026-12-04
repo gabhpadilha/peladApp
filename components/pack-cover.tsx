@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { BrandMark } from "@/components/brand-logo";
 import type { PackTier } from "@/lib/packs";
 import { cn } from "@/lib/utils";
@@ -76,12 +76,45 @@ const RUNE_SPOTS: readonly { left: string; top: string; width: string; opacity: 
   { left: "78%", top: "86%", width: "7%", opacity: 0.34, rotate: -10 },
 ];
 
+/**
+ * Listras finas do fundo, desenhadas como linhas num SVG (caixa 21 x 32, a proporção da capa). Até 2026-12-03 eram
+ * `repeating-linear-gradient` com faixas de menos de 1 px: em algumas GPUs de Android o Chrome não conseguia desenhar e a Loja
+ * aparecia rasgada. `angle` segue o ângulo do degradê do CSS; `period` e `width` em % da largura da capa.
+ */
+function Stripes({ rgb, alpha, angles, period, width }: { rgb: string; alpha: number; angles: readonly number[]; period: number; width: number }) {
+  const boxWidth = 21;
+  const boxHeight = 32;
+  const step = (period / 100) * boxWidth;
+  const strokeWidth = (width / 100) * boxWidth;
+  const path = angles
+    .map((angle) => {
+      const radians = (angle * Math.PI) / 180;
+      const gx = Math.sin(radians);
+      const gy = -Math.cos(radians);
+      const length = Math.abs(boxWidth * gx) + Math.abs(boxHeight * gy);
+      const segments: string[] = [];
+      for (let offset = -length / 2 + step - strokeWidth / 2; offset < length / 2; offset += step) {
+        const cx = boxWidth / 2 + gx * offset;
+        const cy = boxHeight / 2 + gy * offset;
+        const reach = length;
+        segments.push(`M${(cx + gy * reach).toFixed(2)} ${(cy - gx * reach).toFixed(2)}L${(cx - gy * reach).toFixed(2)} ${(cy + gx * reach).toFixed(2)}`);
+      }
+      return segments.join("");
+    })
+    .join("");
+  return (
+    <svg aria-hidden viewBox={`0 0 ${boxWidth} ${boxHeight}`} preserveAspectRatio="none" className="absolute inset-0 size-full">
+      <path d={path} fill="none" stroke={`rgba(${rgb},${alpha})`} strokeWidth={strokeWidth} />
+    </svg>
+  );
+}
+
 function PatternLayer({ kind, rgb }: { kind: PackPatternKind; rgb: string }) {
   if (kind === "runes") {
     return (
       <>
         {/* Destino: pedra com veios finos, brilho de esmeralda no alto e runas soltas nas laterais. */}
-        <div aria-hidden className="absolute inset-0" style={{ background: `repeating-linear-gradient(60deg, transparent 0 6cqw, rgba(${rgb},.07) 6cqw 6.4cqw), repeating-linear-gradient(-60deg, transparent 0 6cqw, rgba(${rgb},.07) 6cqw 6.4cqw)` }} />
+        <Stripes rgb={rgb} alpha={0.07} angles={[60, -60]} period={6.4} width={0.4} />
         <div aria-hidden className="absolute inset-x-0 top-[14%] h-[38%]" style={{ background: `radial-gradient(70% 90% at 50% 0%, rgba(${rgb},.24), transparent 72%)` }} />
         {RUNE_SPOTS.map((spot, index) => (
           <Rune key={index} rgb={rgb} index={index} style={{ left: spot.left, top: spot.top, width: spot.width, opacity: spot.opacity, transform: `rotate(${spot.rotate}deg)` }} />
@@ -93,7 +126,7 @@ function PatternLayer({ kind, rgb }: { kind: PackPatternKind; rgb: string }) {
   return (
     <>
       {/* Chuva: riscos inclinados em todo o fundo, nuvem pesada no alto e raios dos dois lados. */}
-      <div aria-hidden className="absolute inset-0" style={{ background: `repeating-linear-gradient(105deg, transparent 0 3.2cqw, rgba(${rgb},.17) 3.2cqw 3.6cqw)` }} />
+      <Stripes rgb={rgb} alpha={0.17} angles={[105]} period={3.6} width={0.4} />
       <div aria-hidden className="absolute inset-x-0 top-[14%] h-[34%]" style={{ background: `radial-gradient(70% 90% at 50% 0%, rgba(${rgb},.22), transparent 72%)` }} />
       <Bolt rgb={rgb} style={{ left: "6%", top: "30%", width: "13%", opacity: 0.5 }} />
       <Bolt rgb={rgb} style={{ right: "7%", top: "52%", width: "10%", opacity: 0.4, transform: "scaleX(-1)" }} />
@@ -116,12 +149,47 @@ type PackCoverProps = {
 export function PackCover({ tier, month, round, className, flat = false }: PackCoverProps) {
   const look = TIER_LOOKS[tier];
   const pattern = getPackPattern(month);
-  const rgb = look.rgb;
+  return (
+    <PackCoverBase
+      rgb={look.rgb}
+      from={look.from}
+      to={look.to}
+      name={look.name}
+      caption={round ? `Pacote · Rodada ${round}` : "Pacote de skin"}
+      label={pattern.label}
+      pattern={<PatternLayer kind={pattern.kind} rgb={look.rgb} />}
+      className={className}
+      flat={flat}
+    />
+  );
+}
+
+type PackCoverBaseProps = {
+  /** Cor da faixa em "r,g,b". */
+  rgb: string;
+  from: string;
+  to: string;
+  name: string;
+  caption: string;
+  label?: string | null;
+  /** Desenho do fundo (por trás do texto). */
+  pattern?: ReactNode;
+  /** Por cima de tudo (brilho, selo). */
+  overlay?: ReactNode;
+  className?: string;
+  flat?: boolean;
+};
+
+/**
+ * O molde de toda capa de pacote (serrilhado, tampa, moldura, marca, CANCHA CLUB, nome, legenda e selo do evento). As capas das
+ * faixas (`PackCover`) e as especiais (`SpecialPackCover`: Pacote do Mês e Pacote Lendário) saem daqui, para manter o padrão.
+ */
+export function PackCoverBase({ rgb, from, to, name, caption, label, pattern, overlay, className, flat = false }: PackCoverBaseProps) {
   const inset = `${PACK_CAP_PERCENT + 3.5}% 5.5% 4.5% 5.5%`;
   return (
     <div aria-hidden className={cn("@container relative aspect-[21/32] shrink-0", className)}>
-      <div className="absolute inset-0" style={{ clipPath: flat ? undefined : CRIMP, background: `linear-gradient(165deg, ${look.from} 0%, ${look.to} 62%, ${look.from} 100%)` }}>
-        <PatternLayer kind={pattern.kind} rgb={rgb} />
+      <div className="absolute inset-0" style={{ clipPath: flat ? undefined : CRIMP, background: `linear-gradient(165deg, ${from} 0%, ${to} 62%, ${from} 100%)` }}>
+        {pattern}
         {/* Tampa: faixa mais escura com a emenda embaixo. */}
         <div className="absolute inset-x-0 top-0" style={{ height: `${PACK_CAP_PERCENT}%`, background: "linear-gradient(180deg, rgba(255,255,255,.1), rgba(0,0,0,.28))" }} />
         <div className="absolute inset-x-0" style={{ top: `${PACK_CAP_PERCENT}%`, height: "0.7cqw", background: `rgba(${rgb},.55)` }} />
@@ -131,17 +199,16 @@ export function PackCover({ tier, month, round, className, flat = false }: PackC
           <div style={{ width: "28cqw", color: `rgb(${rgb})` }}><BrandMark className="h-auto w-full text-inherit" /></div>
           <div className="flex flex-col items-center @max-[90px]:hidden" style={{ gap: "3cqw" }}>
             <span className="leading-none font-extrabold text-white" style={{ fontSize: "7.6cqw", letterSpacing: "0.3em" }}>CANCHA CLUB</span>
-            <span className="leading-none font-extrabold uppercase" style={{ fontSize: "17cqw", color: `rgb(${rgb})` }}>{look.name}</span>
-            <span className="font-sans leading-none font-medium tracking-wide text-white/75 uppercase" style={{ fontSize: "5.2cqw" }}>
-              {round ? `Pacote · Rodada ${round}` : "Pacote de skin"}
-            </span>
-            {pattern.label && (
+            <span className="leading-none font-extrabold whitespace-nowrap uppercase" style={{ fontSize: name.length > 8 ? "14cqw" : "17cqw", color: `rgb(${rgb})` }}>{name}</span>
+            <span className="font-sans leading-none font-medium tracking-wide text-white/75 uppercase" style={{ fontSize: "5.2cqw" }}>{caption}</span>
+            {label && (
               <span className="rounded-full font-sans leading-none font-semibold tracking-wider uppercase" style={{ fontSize: "4.6cqw", padding: "1.6cqw 3.6cqw", color: `rgb(${rgb})`, background: `rgba(${rgb},.12)`, border: `0.5cqw solid rgba(${rgb},.45)` }}>
-                {pattern.label}
+                {label}
               </span>
             )}
           </div>
         </div>
+        {overlay}
       </div>
     </div>
   );

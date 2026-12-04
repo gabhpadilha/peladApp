@@ -1,5 +1,6 @@
 import "server-only";
 import { parseCardTheme } from "@/lib/card-themes";
+import { loginCoins } from "@/lib/daily-login";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { getGroupEvaluations } from "@/lib/group-scores";
 import { getGroupGoals } from "@/lib/match-goals";
@@ -167,9 +168,11 @@ export async function getLeague(nextPath = "/") {
 
   // CanchaCoins das cartas repetidas dos pacotes abertos (só as do logado, nesta pelada): somam ao saldo.
   // Junto, as CanchaCoins das vendas no Mercado (só as do logado, nesta pelada): somam ao saldo como moedas ganhas.
-  const [packsResult, marketResult] = await Promise.all([
+  // E as do bônus diário (20 por dia logado que não é dia de pacote, `lib/daily-login.ts`).
+  const [packsResult, marketResult, loginResult] = await Promise.all([
     supabase.rpc("get_my_packs"),
     supabase.rpc("get_my_market_income", { target_group: membership.groupId }),
+    supabase.rpc("get_my_login_days", { target_group: membership.groupId }),
   ]);
   if (packsResult.error) throw packsResult.error;
   const packCoins = packsResult.data
@@ -181,7 +184,10 @@ export async function getLeague(nextPath = "/") {
     .filter((pack) => pack.group_id === membership.groupId && pack.source === "shop")
     .reduce((total, pack) => total + (pack.price ?? 0), 0);
   if (marketResult.error) throw marketResult.error;
-  const extraCoins = packCoins + (marketResult.data ?? 0) - shopPackSpend;
+  // Sem a migration do bônus diário no banco, a função não existe: segue sem as moedas do login (não derruba as telas).
+  if (loginResult.error) console.error("getLeague: dias de login indisponíveis", loginResult.error);
+  const dailyLoginCoins = loginResult.error ? 0 : loginCoins(loginResult.data[0]?.days ?? []);
+  const extraCoins = packCoins + (marketResult.data ?? 0) + dailyLoginCoins - shopPackSpend;
   const ownProgression = progressionById.get(membership.memberId);
   if (ownProgression && extraCoins !== 0) {
     progressionById.set(membership.memberId, { ...ownProgression, coinsEarned: ownProgression.coinsEarned + extraCoins });

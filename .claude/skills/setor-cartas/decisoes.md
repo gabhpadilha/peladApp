@@ -1,6 +1,22 @@
 # Decisões · Estúdio de cartas
 
-A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+A mais nova em cima. Formato: `### 2026-12-04 · Capas do Pacote do Mês e do Pacote Lendário
+O dono não gostou das capas provisórias (roxa e dourada, em moldura simples): "foge do padrão dos nossos pacotinhos". Prévia aprovada ("gostei"): as duas usam o **mesmo molde** dos pacotes das faixas (`PackCoverBase` em `pack-cover.tsx`: serrilhado, tampa, moldura, marca, CANCHA CLUB, nome, legenda e selo) e se diferenciam pela cor, por um desenho próprio e por um **brilho metalizado na diagonal** que só elas têm (`FoilSheen`).
+- **Pacote do Mês:** platina (`226,232,240`), folhinha de calendário ao fundo com 25 dias marcados e sombra no miolo para não brigar com o texto; "5 skins · 25 dias", selo "Bônus diário".
+- **Pacote Lendário:** o laranja da Garra (`251,146,60`), chamas em traço nas laterais e brasa no pé; "3 skins · 1 lendária", selo "Garra cheia".
+- Recusadas na mesma prévia: Do Mês em turquesa ou rubi e Lendário em ouro (parecido demais com o Craque).
+- Código em `components/special-pack-cover.tsx`; o vídeo de patch notes de dezembro foi reexportado com a capa nova.
+
+### 2026-12-04 · Peças flutuantes em todo tamanho de carta
+O dono reparou que em alguns lugares as lendárias apareciam sem o anel que gira atrás: "queria que aparecesse em todas as visualizações o design completo". As peças flutuantes (`floaters`: o anel, o círculo ou a fumaça girando atrás e as runas, pedras e gotas em volta) sumiam nas cartas com menos de 150 px (`@max-[150px]:hidden` no `FloaterPieces` de `cancha-card.tsx`), ou seja, nas grades da Loja, de Minhas cartas, da Coleção e dos patch notes. A regra saiu: aparecem em qualquer tamanho, inclusive nas miniaturas de 48 px (conferido em grades de 4 e 3 por linha; as peças cabem no vão entre as cartas). Com "reduzir movimento", continuam paradas. O medalhão do prêmio nas cartas pequenas continua escondido (é outra regra).
+
+### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+
+### 2026-12-03 · Capa do pacote de dezembro com toque de Natal, exportada em imagem
+Pedido do dono: "referenciar o Natal na capa dos pacotes"; escolheu "Destino com toque natalino" e a arte montada em código. Aprovado com a prévia:
+- `ChristmasPackCover` (`components/pack-cover-christmas.tsx`): a capa do evento do mês com pisca-pisca na tampa, neve acumulada na emenda e uma fita vermelha com laço no canto direito.
+- Não vai direto para a tela: `node scripts/cartas/capas-pacote.mjs 2026-12` (com o `npm run dev` ligado) abre `/auth/capas-pacote?mes=2026-12` e grava `public/pacotes/2026-12-{A,B,C,D}.webp` (560 × 854, fundo transparente). Mês novo com imagem: exporte e acrescente o mês em `COVER_IMAGE_MONTHS` (`app/loja/_components/shop-pack-cover.tsx`).
+- Por quê: a capa em CSS aparecia rasgada na Loja em alguns Androids. Abertura de pacote, Meus pacotes e Home seguem com a capa em código.
 
 ### 2026-12-01 · Medalhão nas vitrines de prêmios
 Na Home, o slide do ranking mostrava o Time do Mês e o Campeão do Mês como duas cartas vermelhas iguais: na vitrine (`ShowcaseCard`, modo `pure`) o medalhão não aparecia, e ele é o que diferencia os prêmios da carta-base. O dono escolheu mostrar o medalhão ("fica mais coerente") em vez de voltar às cartas próprias dos prêmios do mês. `showMedal` na `ShowcaseCard`/`CanchaCard`: medalhão redondo no centro, em qualquer tamanho. Usado no slide do ranking e no leque do slide de prêmios da rodada.

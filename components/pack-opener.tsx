@@ -6,7 +6,9 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { PackContents } from "@/components/pack-contents";
 import { PackStage } from "@/components/pack-stage";
 import { Button } from "@/components/ui/button";
-import { openPack, refreshAfterPack } from "@/app/loja/_actions/open-pack";
+import { FlameIcon } from "lucide-react";
+import { openPack, refreshAfterPack, type GarraGain } from "@/app/loja/_actions/open-pack";
+import { GARRA_GOAL } from "@/lib/garra";
 import { monthlyPrizeLabel, type MyPack, type OpenedPack } from "@/lib/packs";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -20,11 +22,39 @@ function subscribeReducedMotion(callback: () => void) {
 type Step =
   | { status: "opening" }
   | { status: "error"; message: string }
-  | { status: "revealed"; pack: OpenedPack }
-  /** Pacote de várias skins (prêmio do mês): depois da animação da mais rara, a tela "O que veio no pacote". */
-  | { status: "contents"; pack: OpenedPack };
+  | { status: "revealed"; pack: OpenedPack; garra: GarraGain | null }
+  /** Pacote de várias skins (prêmio do mês, Pacote do Mês, Pacote Lendário): depois da animação da mais rara, "O que veio no pacote". */
+  | { status: "contents"; pack: OpenedPack; garra: GarraGain | null };
 
 type OpenerPack = Pick<MyPack, "id" | "round" | "odds" | "tier" | "month"> & Partial<Pick<MyPack, "source" | "place">>;
+
+/** Linha de cima da tela "O que veio no pacote". */
+function contentsSubtitle(pack: OpenerPack): string {
+  if (pack.source === "login_month") return "Bônus diário · Pacote do Mês";
+  if (pack.source === "garra") return "Garra cheia · Pacote Lendário";
+  return `Prêmio do mês · ${monthlyPrizeLabel(pack.place ?? null, pack.month)}`;
+}
+
+/** "+5 de Garra" com a barra, depois da skin (bônus diário e Garra, 2026-12-03). */
+function GarraGainLine({ garra }: { garra: GarraGain }) {
+  if (garra.points === 0) return null;
+  const isFull = garra.legendaryPack !== null;
+  const current = isFull ? GARRA_GOAL : garra.after % GARRA_GOAL;
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-1.5 rounded-xl border border-orange-400/30 bg-black/60 px-3 py-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="flex items-center gap-1 font-display text-xl leading-none font-extrabold text-orange-300">
+          <FlameIcon aria-hidden className="size-5" /> +{garra.points} de Garra
+        </span>
+        <span className="font-display text-base leading-none font-bold text-white tabular-nums">{current}/{GARRA_GOAL}</span>
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-white/15">
+        <div className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-300" style={{ width: `${(current / GARRA_GOAL) * 100}%` }} />
+      </div>
+      {isFull && <p className="text-sm font-semibold text-amber-300">Garra cheia! Você ganhou o Pacote Lendário.</p>}
+    </div>
+  );
+}
 
 /**
  * Abre os pacotes em sequência em tela cheia: cada abertura chama o banco (que revela a skin sorteada no fechamento) e toca a animação.
@@ -38,10 +68,13 @@ export function PackOpener({ packs, onClose }: { packs: readonly OpenerPack[]; o
     () => false,
   );
   const [index, setIndex] = useState(0);
+  // Pacote Lendário que saiu no meio da sequência (Garra cheia): entra no fim da fila.
+  const [extraPacks, setExtraPacks] = useState<readonly OpenerPack[]>([]);
+  const queue = extraPacks.length > 0 ? [...packs, ...extraPacks] : packs;
   const [step, setStep] = useState<Step>({ status: "opening" });
   const [isFooterReady, setIsFooterReady] = useState(false);
   const requested = useRef<string | null>(null);
-  const current = packs[index];
+  const current = queue[index];
 
   // Abre o pacote atual assim que ele vira o da vez (uma vez por pacote).
   useEffect(() => {
@@ -50,7 +83,9 @@ export function PackOpener({ packs, onClose }: { packs: readonly OpenerPack[]; o
     let isStale = false;
     void openPack(current.id).then((result) => {
       if (isStale) return;
-      setStep(result.success ? { status: "revealed", pack: result.pack } : { status: "error", message: result.message });
+      setStep(result.success ? { status: "revealed", pack: result.pack, garra: result.garra } : { status: "error", message: result.message });
+      const legendary = result.success ? result.garra?.legendaryPack : null;
+      if (legendary) setExtraPacks((value) => (value.some((pack) => pack.id === legendary.id) ? value : [...value, legendary]));
       if (result.success && "vibrate" in navigator) navigator.vibrate?.(result.pack.rarity === "lendaria" ? [30, 40, 90] : 25);
     });
     return () => {
@@ -75,9 +110,11 @@ export function PackOpener({ packs, onClose }: { packs: readonly OpenerPack[]; o
     onClose();
   }
 
-  const remaining = packs.length - index - 1;
+  const remaining = queue.length - index - 1;
   const items = step.status === "revealed" || step.status === "contents" ? step.pack.items : null;
-  const continueLabel = remaining > 0 ? `Abrir o próximo (${remaining})` : "Fechar";
+  const next = queue[index + 1];
+  const continueLabel = next?.source === "garra" ? "Abrir o Pacote Lendário" : remaining > 0 ? `Abrir o próximo (${remaining})` : "Fechar";
+  const garra = step.status === "revealed" ? step.garra : null;
   const handleContinue = remaining > 0 ? handleNext : handleClose;
   const oddsPercent = step.status === "revealed" && current ? (current.odds[step.pack.rarity] ?? null) : null;
 
@@ -110,7 +147,7 @@ export function PackOpener({ packs, onClose }: { packs: readonly OpenerPack[]; o
         <div className="absolute inset-0 overflow-y-auto">
           <PackContents
             items={items}
-            subtitle={monthlyPrizeLabel(current.place ?? null, current.month)}
+            subtitle={contentsSubtitle(current)}
             continueLabel={continueLabel}
             onContinue={handleContinue}
             onLeave={handleClose}
@@ -119,8 +156,9 @@ export function PackOpener({ packs, onClose }: { packs: readonly OpenerPack[]; o
       )}
       {step.status === "revealed" && isFooterReady && (
         <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2 bg-gradient-to-t from-black/80 to-transparent px-4 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] animate-in fade-in">
+          {garra && <GarraGainLine garra={garra} />}
           {items ? (
-            <Button size="lg" className="h-12 w-full max-w-xs text-base" onClick={() => setStep({ status: "contents", pack: step.pack })}>
+            <Button size="lg" className="h-12 w-full max-w-xs text-base" onClick={() => setStep({ status: "contents", pack: step.pack, garra: step.garra })}>
               Ver o que veio no pacote ({items.length})
             </Button>
           ) : (

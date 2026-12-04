@@ -106,18 +106,21 @@ export type MyPack = {
   /** Chance real de cada raridade neste pacote, em % (já com a proteção contra azar). */
   odds: Partial<Record<PackRarity, number>>;
   openedAt: string | null;
+  /** Quando o pacote foi entregue (o aviso do bônus diário mostra os de hoje). */
+  createdAt: string;
   skin: string | null;
   rarity: PackRarity | null;
   wasDuplicate: boolean;
   coinsAwarded: number;
   /**
    * `round` = ganhou ao fechar uma rodada · `goal` = ganhou cumprindo um objetivo do mês · `shop` = comprou na Loja · `gift` = presente
-   * (boas-vindas) · `monthly` = prêmio do ranking de pontos do mês.
+   * (boas-vindas) · `monthly` = prêmio do ranking de pontos do mês · `login_day`/`login_week`/`login_month` = bônus diário (dia de pacote,
+   * semana e Pacote do Mês) · `garra` = Pacote Lendário (Garra cheia).
    */
   source: PackSource;
   /** CanchaCoins pagas (só no pacote da Loja). */
   price: number | null;
-  /** Quantas skins o pacote traz (prêmio do mês: 4 para o 1º, 3 para o 2º e o 3º; o resto: 1). */
+  /** Quantas skins o pacote traz (prêmio do mês: 4 para o 1º, 3 para o 2º e o 3º; Pacote do Mês: 5; Pacote Lendário: 3; o resto: 1). */
   size: number;
   /** Posição no ranking de pontos do mês (só nos pacotes de prêmio do mês). */
   place: number | null;
@@ -125,10 +128,21 @@ export type MyPack = {
   items: PackItem[] | null;
 };
 
-export type PackSource = "round" | "goal" | "shop" | "gift" | "monthly";
+export type PackSource = "round" | "goal" | "shop" | "gift" | "monthly" | "login_day" | "login_week" | "login_month" | "garra";
+
+const PACK_SOURCES: ReadonlySet<string> = new Set<PackSource>([
+  "round", "goal", "shop", "gift", "monthly", "login_day", "login_week", "login_month", "garra",
+]);
 
 export function isPackSource(value: string): value is PackSource {
-  return value === "round" || value === "goal" || value === "shop" || value === "gift" || value === "monthly";
+  return PACK_SOURCES.has(value);
+}
+
+/** Pacotes com nome próprio (os outros se chamam pela faixa, `PACK_TIER_NAMES`). */
+export function getPackName(pack: Pick<MyPack, "tier" | "source">): string {
+  if (pack.source === "garra") return "Pacote Lendário";
+  if (pack.source === "login_month") return "Pacote do Mês";
+  return PACK_TIER_NAMES[pack.tier];
 }
 
 /** Uma skin de dentro de um pacote aberto. */

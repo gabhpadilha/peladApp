@@ -1,11 +1,13 @@
 import { PackCover } from "@/components/pack-cover";
+import { LOGIN_DAY_COINS, LOGIN_LAUNCH_DATE, LOGIN_MONTH_GOAL, LOGIN_WEEK_GOAL } from "@/lib/daily-login";
+import { GARRA_GOAL } from "@/lib/garra";
 import { PatchVideoButton } from "@/components/patch-video-modal";
 import { LATEST_PATCH_NOTES } from "@/lib/patch-notes";
 import { ShowcaseCard } from "@/components/showcase-card";
 import { PACK_SHOP_PRICES, PACK_SHOP_TIERS, PACK_TIER_NAMES } from "@/lib/packs";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { GiftIcon, ArrowRightIcon, CloudLightningIcon, GhostIcon, PlayIcon, ScrollTextIcon, SparklesIcon, StoreIcon, TagIcon, TrophyIcon, type LucideIcon } from "lucide-react";
+import { GiftIcon, ArrowRightIcon, CalendarCheckIcon, CloudLightningIcon, GhostIcon, PlayIcon, ScrollTextIcon, SparklesIcon, StoreIcon, TagIcon, TrophyIcon, type LucideIcon } from "lucide-react";
 import { formatCoins } from "@/components/coin-pill";
 import { type CardThemeKey, type CurrentCardEvent } from "@/lib/card-themes";
 import { getCurrentShopEvent } from "@/lib/shop-events";
@@ -16,6 +18,7 @@ import { CARD_SKINS, isCardSkinOnSale, type CardSkinKey } from "@/types/card-ski
 import { getSalePrice, type ShopSale } from "@/lib/shop-sale";
 import type { Player } from "@/types/player";
 import { cn } from "@/lib/utils";
+import { DailyLoginGuideVisual } from "./news-guide";
 import { NewsCarousel } from "./news-carousel";
 import { getPackDrop, PackDropSlide } from "./pack-drop-slide";
 
@@ -202,7 +205,7 @@ export function NewsSlider({ event, today, shopSale, player }: NewsSliderProps) 
 
   const patch = LATEST_PATCH_NOTES;
   const slides = [
-    ...(packDrop ? [{ key: "lancamento", title: `${packDrop.title[0]} ${packDrop.title[1]}`, content: <PackDropSlide drop={packDrop} /> }] : []),
+    // Os patch notes do mês abrem o slider (pedido do dono do app em 2026-12-04).
     {
       key: "patch",
       title: patch.title,
@@ -244,6 +247,27 @@ export function NewsSlider({ event, today, shopSale, player }: NewsSliderProps) 
         />
       ),
     },
+    ...(packDrop ? [{ key: "lancamento", title: `${packDrop.title[0]} ${packDrop.title[1]}`, content: <PackDropSlide drop={packDrop} /> }] : []),
+    ...(today >= LOGIN_LAUNCH_DATE
+      ? [
+          {
+            key: "bonus-diario",
+            title: "Bônus diário e Garra",
+            content: (
+              <Slide
+                icon={CalendarCheckIcon}
+                eyebrow="Novidade · bônus diário"
+                title="Bônus diário e Garra"
+                meta={`${LOGIN_DAY_COINS} CC por dia, pacote toda semana e o Pacote do Mês`}
+                text={`Entre no app todo dia: ${LOGIN_DAY_COINS} CC, um Pacote Pelada por semana, o Destaque com ${LOGIN_WEEK_GOAL} dias na semana e o Pacote do Mês (5 skins) com ${LOGIN_MONTH_GOAL} dias. Cada pacote aberto enche a Garra: com ${GARRA_GOAL}, vem o Pacote Lendário, com uma lendária garantida.`}
+                visual={<DailyLoginGuideVisual month={today.slice(0, 7)} />}
+                href="/loja"
+                cta="Ver a Garra na Loja"
+              />
+            ),
+          },
+        ]
+      : []),
     ...(shopSale
       ? [
           {

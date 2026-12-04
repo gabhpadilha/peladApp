@@ -4,11 +4,12 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CoinsIcon, GiftIcon } from "lucide-react";
 import { formatCoins } from "@/components/coin-pill";
-import { PackCover } from "@/components/pack-cover";
 import { PackOpener } from "@/components/pack-opener";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { PACK_RARITY_NAMES, PACK_RARITY_ORDER, PACK_TIER_NAMES, type PackTier } from "@/lib/packs";
+import { PACK_RARITY_NAMES, PACK_RARITY_ORDER, PACK_TIER_NAMES, type PackRarity, type PackTier } from "@/lib/packs";
+import { cn } from "@/lib/utils";
+import { ShopPackCover } from "./shop-pack-cover";
 import { buyShopPack, type BoughtPack } from "../_actions/buy-shop-pack";
 import type { ShopPack, ShopPacks } from "../_data-access/get-shop";
 
@@ -26,6 +27,55 @@ function Price({ item }: { item: ShopPack }) {
       {item.originalPrice !== null && <span className="text-sm line-through opacity-60">{formatCoins(item.originalPrice)}</span>}
       <span className="font-semibold">{formatCoins(item.price)}</span>
     </>
+  );
+}
+
+/** Cor de cada raridade na barra de chances (as mesmas do rótulo compacto). */
+const RARITY_BAR: Record<PackRarity, string> = {
+  comum: "bg-slate-300",
+  rara: "bg-sky-400",
+  epica: "bg-violet-400",
+  lendaria: "bg-amber-400",
+};
+
+/** Chances do pacote numa barra só, com as duas raridades mais altas escritas embaixo. */
+function OddsBar({ odds }: { odds: ShopPack["odds"] }) {
+  const present = PACK_RARITY_ORDER.filter((rarity) => (odds[rarity] ?? 0) > 0);
+  const top = [...present].reverse().slice(0, 2);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex h-2 overflow-hidden rounded-full bg-muted">
+        {present.map((rarity) => (
+          <span key={rarity} className={RARITY_BAR[rarity]} style={{ width: `${odds[rarity]}%` }} />
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {top.map((rarity) => `${PACK_RARITY_NAMES[rarity]} ${String(odds[rarity]).replace(".", ",")}%`).join(" · ")}
+      </p>
+    </div>
+  );
+}
+
+type BuyButtonProps = { item: ShopPack; balance: number; isPending: boolean; onSelect: (item: ShopPack) => void; isLarge?: boolean };
+
+/** Preço do pacote: abre o painel de compra, ou mostra quanto falta quando o saldo não dá. */
+function BuyButton({ item, balance, isPending, onSelect, isLarge = false }: BuyButtonProps) {
+  const isShort = balance < item.price;
+  return (
+    <div className={cn("flex shrink-0 flex-col items-center gap-1", isLarge && "w-full")}>
+      <Button
+        type="button"
+        variant={isShort ? "secondary" : "default"}
+        size={isLarge ? "lg" : "sm"}
+        className={cn("gap-1.5", isLarge && "h-12 w-full text-base")}
+        disabled={isShort || isPending}
+        onClick={() => onSelect(item)}
+      >
+        <CoinsIcon aria-hidden className={isLarge ? "size-5" : "size-4"} />
+        <Price item={item} />
+      </Button>
+      {isShort && <p className="text-center text-xs text-muted-foreground">Faltam {formatCoins(item.price - balance)} CC</p>}
+    </div>
   );
 }
 
@@ -55,6 +105,14 @@ export function ShopPacksSection({ packs, balance }: { packs: ShopPacks; balance
     });
   }
 
+  function handleSelect(item: ShopPack) {
+    setError(null);
+    setSelected(item);
+  }
+
+  // Vitrine: o pacote mais caro em destaque; os outros numa lista compacta (aprovado pelo dono do app em 2026-12-03).
+  const [featured, ...others] = packs.items;
+
   return (
     <section aria-label="Pacotes" className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
@@ -66,37 +124,46 @@ export function ShopPacksSection({ packs, balance }: { packs: ShopPacks; balance
           Cada pacote traz 1 skin do conjunto do mês, sorteada. Quanto mais caro, melhores as chances. As skins do evento só saem em pacote.
         </p>
       </div>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {packs.items.map((item) => {
-          const isShort = balance < item.price;
-          return (
-            <li key={item.tier} className="flex flex-col items-center gap-2 rounded-xl border bg-card p-3">
-              <PackCover tier={item.tier} month={packs.month} className="w-3/4" />
-              {isShort ? (
-                <div className="flex w-full flex-col items-center gap-1">
-                  <Button type="button" variant="secondary" className="h-10 w-full gap-1.5" disabled>
-                    <CoinsIcon aria-hidden className="size-4" />
-                    <Price item={item} />
-                  </Button>
-                  <p className="text-center text-xs text-muted-foreground">Faltam {formatCoins(item.price - balance)} CC</p>
-                </div>
-              ) : (
-                <Button type="button" className="h-10 w-full gap-1.5" disabled={isPending} onClick={() => { setError(null); setSelected(item); }}>
-                  <CoinsIcon aria-hidden className="size-4" />
-                  <Price item={item} />
-                </Button>
-              )}
+      {featured && (
+        <div className="flex flex-col gap-4 overflow-hidden rounded-2xl border border-amber-300/40 bg-gradient-to-b from-amber-300/15 via-card to-card p-4">
+          <div className="flex items-center gap-3">
+            <span className="rounded-full bg-amber-300 px-2.5 py-1 text-xs font-bold tracking-wide text-black uppercase">
+              {packs.month.endsWith("-12") ? "Destaque de Natal" : "Destaque"}
+            </span>
+          </div>
+          <div className="flex items-center gap-4">
+            <ShopPackCover tier={featured.tier} month={packs.month} priority className="w-[42%] max-w-48" />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <h3 className="font-display text-3xl leading-none font-extrabold text-amber-300 uppercase">{PACK_TIER_NAMES[featured.tier]}</h3>
+              <p className="text-sm text-muted-foreground">{TIER_TEXT[featured.tier]}</p>
+              <OddsBar odds={featured.odds} />
+            </div>
+          </div>
+          <BuyButton item={featured} balance={balance} isPending={isPending} onSelect={handleSelect} isLarge />
+        </div>
+      )}
+
+      {others.length > 0 && (
+        <ul aria-label="Outros pacotes" className="flex flex-col divide-y rounded-xl border bg-card">
+          {others.map((item) => (
+            <li key={item.tier} className="flex items-center gap-3 p-3">
+              <ShopPackCover tier={item.tier} month={packs.month} className="w-12" />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="font-display text-lg leading-tight font-bold uppercase">{PACK_TIER_NAMES[item.tier]}</span>
+                <span className="line-clamp-2 text-xs text-muted-foreground">{TIER_TEXT[item.tier]}</span>
+              </div>
+              <BuyButton item={item} balance={balance} isPending={isPending} onSelect={handleSelect} />
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      )}
 
       <Sheet open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
         <SheetContent side="bottom" className="mx-auto max-h-[92dvh] w-full max-w-md gap-0 overflow-y-auto rounded-t-2xl">
           {selected && (
             <>
               <SheetHeader className="items-center gap-1 pt-8 text-center">
-                <PackCover tier={selected.tier} month={packs.month} className="mb-3 w-40" />
+                <ShopPackCover tier={selected.tier} month={packs.month} className="mb-3 w-40" />
                 <SheetTitle className="font-display text-3xl font-extrabold uppercase">{PACK_TIER_NAMES[selected.tier]}</SheetTitle>
                 <SheetDescription>{TIER_TEXT[selected.tier]}</SheetDescription>
               </SheetHeader>

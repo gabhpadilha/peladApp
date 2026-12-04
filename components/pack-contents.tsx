@@ -10,7 +10,7 @@ import { getCardSkin, isCardSkinKey } from "@/types/card-skin";
 
 type PackContentsProps = {
   items: readonly PackItem[];
-  /** Ex.: "Campeão de novembro" ou "2º lugar de novembro". */
+  /** Linha de cima, ex.: "Prêmio do mês · Campeão de novembro" ou "Pacote do Mês". */
   subtitle: string;
   /** Texto do botão principal ("Fechar" ou "Abrir o próximo (N)"). */
   continueLabel: string;
@@ -27,16 +27,17 @@ function byRarity(a: PackItem, b: PackItem) {
 /**
  * Tela "O que veio no pacote" dos pacotes de prêmio do mês (pedido do dono do app em 2026-11-12): depois da animação, que mostra
  * a skin mais rara, aparecem todas as skins do pacote lado a lado, da mais rara para a mais comum. Skin que o jogador já tinha
- * vira cópia extra (vender no Mercado ou na venda rápida). Pacote de 4: grade 2 × 2; de 3: uma linha.
+ * vira cópia extra (vender no Mercado ou na venda rápida). Pacote de 4: grade 2 × 2; de 3 e 5: linhas de 3.
  */
 export function PackContents({ items, subtitle, continueLabel, onContinue, onLeave }: PackContentsProps) {
   const sorted = items.toSorted(byRarity);
   const isGrid = sorted.length === 4;
+  // Pacote do Mês (5): 3 em cima e 2 embaixo, na mesma grade de 3.
 
   return (
     <div className="flex min-h-full flex-col items-center gap-6 px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] text-white">
       <header className="flex flex-col items-center gap-1 text-center animate-in fade-in">
-        <span className="text-xs font-medium tracking-[0.2em] text-primary uppercase">Prêmio do mês · {subtitle}</span>
+        <span className="text-xs font-medium tracking-[0.2em] text-primary uppercase">{subtitle}</span>
         <h2 className="font-display text-3xl font-extrabold uppercase">O que veio no pacote</h2>
         <p className="text-sm text-white/70">{sorted.length} skins diferentes</p>
       </header>

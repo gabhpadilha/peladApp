@@ -1,15 +1,18 @@
 import Link from "next/link";
-import { ArrowRightIcon, PlayIcon } from "lucide-react";
-import { MarketGuideVisual, PacksGuideVisual, RarityGuideVisual, GoalsGuideVisual } from "@/app/_components/news-guide";
+import { ArrowRightIcon, CoinsIcon, FlameIcon, PlayIcon } from "lucide-react";
+import { DailyLoginGuideVisual, MarketGuideVisual, PacksGuideVisual, RarityGuideVisual, GoalsGuideVisual } from "@/app/_components/news-guide";
+import { PackCover } from "@/components/pack-cover";
+import { SpecialPackCover } from "@/components/special-pack-cover";
+import { GARRA_POINTS } from "@/lib/garra";
 import { PatchVideoButton } from "@/components/patch-video-modal";
 import { ShowcaseCard } from "@/components/showcase-card";
-import { PACK_RARITY_NAMES, type PackRarity } from "@/lib/packs";
+import { PACK_RARITY_NAMES, PACK_SHOP_TIERS, type PackRarity } from "@/lib/packs";
 import type { PatchMonth, PatchSection } from "@/lib/patch-notes";
 import { cn } from "@/lib/utils";
 import type { AwardKind } from "@/types/award";
-import type { CardSkinKey } from "@/types/card-skin";
+import { getCardSkin, type CardSkinKey } from "@/types/card-skin";
 
-/** Os cinco prêmios com o visual do Toró (tema `temporal`). */
+/** Os cinco prêmios com o visual do Toró (tema `temporal`); só aparecem no mês de novembro. */
 const AWARDS: readonly [AwardKind, string][] = [
   ["craque", "Melhor Jogador"],
   ["gol", "Destaques"],
@@ -18,13 +21,25 @@ const AWARDS: readonly [AwardKind, string][] = [
   ["bola_murcha", "Bola Murcha"],
 ];
 
+type SkinSet = readonly { rarity: PackRarity; skins: readonly [CardSkinKey, string][] }[];
+
 /** As 12 skins do conjunto de novembro, por raridade (o mesmo que está em `pack_sets`). */
-const SET: readonly { rarity: PackRarity; skins: readonly [CardSkinKey, string][] }[] = [
+const SET_2026_11: SkinSet = [
   { rarity: "lendaria", skins: [["diluvio", "Dilúvio"]] },
   { rarity: "epica", skins: [["relampago", "Relâmpago"], ["nuvem", "Nuvem"], ["lenda", "Lenda do Trovão"]] },
   { rarity: "rara", skins: [["aguaceiro", "Aguaceiro"], ["chuvavioleta", "Violeta"], ["chuvaesmeralda", "Esmeralda"], ["chuvarubi", "Rubi"]] },
   { rarity: "comum", skins: [["nublado", "Nublado"], ["neblina", "Neblina"], ["cerracao", "Cerração"], ["crepusculo", "Crepúsculo"]] },
 ];
+
+/** O conjunto de dezembro (Destino), o mesmo do banco: 3 lendárias, 8 épicas, 6 raras e 6 comuns. */
+const SET_2026_12: SkinSet = [
+  { rarity: "lendaria", skins: (["tormenta", "destino", "embuste"] as const).map((key) => [key, getCardSkin(key).name]) },
+  { rarity: "epica", skins: (["rajada", "pedreira", "cartada", "ima", "miragem", "elastico", "labareda", "garra"] as const).map((key) => [key, getCardSkin(key).name]) },
+  { rarity: "rara", skins: (["runas", "runasgelo", "runasfogo", "runasouro", "runasarcanas", "runasprata"] as const).map((key) => [key, getCardSkin(key).name]) },
+  { rarity: "comum", skins: (["forja", "geada", "brasa", "ferro", "bronze", "sombra"] as const).map((key) => [key, getCardSkin(key).name]) },
+];
+
+const SETS: Record<string, SkinSet> = { "2026-11": SET_2026_11, "2026-12": SET_2026_12 };
 
 const RARITY_TEXT: Record<PackRarity, string> = { comum: "text-zinc-300", rara: "text-sky-300", epica: "text-violet-300", lendaria: "text-amber-300" };
 
@@ -44,7 +59,7 @@ function Visual({ section, month }: { section: PatchSection; month: PatchMonth }
     case "skins":
       return (
         <div className="flex w-full flex-col gap-3">
-          {SET.map((group) => (
+          {(SETS[month.key] ?? []).map((group) => (
             <div key={group.rarity} className="flex flex-col gap-1.5">
               <p className={cn("font-display text-sm font-bold tracking-[0.2em] uppercase", RARITY_TEXT[group.rarity])}>{PACK_RARITY_NAMES[group.rarity]}</p>
               <ul className="grid grid-cols-4 gap-2.5">
@@ -67,6 +82,38 @@ function Visual({ section, month }: { section: PatchSection; month: PatchMonth }
       return <MarketGuideVisual />;
     case "objetivos":
       return <GoalsGuideVisual month={month.key} />;
+    case "bonus":
+      return <DailyLoginGuideVisual month={month.key} />;
+    case "garra":
+      return (
+        <div className="flex w-full flex-col items-center gap-3 sm:max-w-md">
+          <ul className="flex items-end justify-center gap-4">
+            {PACK_SHOP_TIERS.map((tier) => (
+              <li key={tier} className="flex flex-col items-center gap-1">
+                <PackCover tier={tier} month={month.key} className="w-10" />
+                <span className="font-display text-base leading-none font-bold text-orange-300">+{GARRA_POINTS[tier]}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex w-full items-center gap-3">
+            <FlameIcon aria-hidden className="size-6 shrink-0 text-orange-400" />
+            <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
+              <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-orange-500 to-amber-300" />
+            </div>
+            <SpecialPackCover kind="lendario" className="w-12" />
+          </div>
+        </div>
+      );
+    case "moedas":
+      return (
+        <p className="flex items-center gap-4 font-display leading-none font-extrabold tabular-nums">
+          <span className="text-5xl text-muted-foreground line-through decoration-destructive decoration-4">20</span>
+          <span className="flex items-baseline gap-1.5 text-6xl text-amber-200">
+            <CoinsIcon aria-hidden className="size-10 self-center text-amber-300" />
+            40<span className="text-2xl text-amber-200/70">CC</span>
+          </span>
+        </p>
+      );
     case "lista":
       return (
         <ul className="flex w-full flex-col gap-2">

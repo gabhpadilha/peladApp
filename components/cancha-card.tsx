@@ -1050,7 +1050,7 @@ function FloaterPieces({ items, layer }: { items: readonly Floater[]; layer: "ba
       <span
         key={`${item.src}-${item.x}-${item.y}`}
         aria-hidden
-        className={cn("pointer-events-none absolute aspect-square -translate-1/2 @max-[150px]:hidden", layer === "back" ? "z-0" : "z-[13]")}
+        className={cn("pointer-events-none absolute aspect-square -translate-1/2", layer === "back" ? "z-0" : "z-[13]")}
         style={{ left: `${item.x}%`, top: `${item.y}%`, width: `${item.w}%`, rotate: item.rot ? `${item.rot}deg` : undefined }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- arte decorativa pequena, sem otimizar */}
