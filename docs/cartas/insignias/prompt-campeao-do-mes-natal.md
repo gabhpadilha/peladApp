@@ -2,6 +2,23 @@
 
 Pedido do dono do app em 2026-12-04: o prêmio do mês é raro e precisa de uma insígnia diferenciada, para não parecer o Melhor Jogador da rodada. **Terceira versão.** A primeira tinha asas e "cara de IA" (brilho, filigrana, simetria perfeita); a segunda tirou o exagero mas a coroa de ouro batido ficou "de pobre". Esta pede uma **coroa de joalheria real, peça de museu**: ouro polido, gravação fina, pedras lapidadas cravadas rente ao metal (sem brilho em volta), proporção de coroa real escandinava. O premium vem do acabamento, não de efeitos. Salve em `docs/cartas/insignias/destino-natal/pecas/campeao.png`.
 
+## Quarta tentativa: sem coroa, a raridade vem do material (2026-12-04)
+
+A coroa saiu com "cara de IA" em todas as versões (objeto novo e detalhado = o Gemini inventa demais). Agora a insígnia do Campeão do Mês é **a mesma insígnia de ouro, só que feita de um material nobre**: a pedra vira **obsidiana preta polida com veios de ouro** (como cerâmica restaurada com ouro). Mesmo formato, mesmo layout, nada inventado, e dá para reconhecer na hora que é diferente. Anexe a peça de ouro aprovada e cole:
+
+```
+Edit this exact badge. Keep the exact same shape, size, gold rim, runes, empty top seal, empty central medallion, empty bottom plate, camera angle and pure black background.
+
+Change only the materials:
+1. Remove the Santa hat. Keep a little fresh snow on the top edge.
+2. Replace the grey-green stone with polished black obsidian that has thin natural veins of real gold running through it, like a precious stone repaired with gold. Subtle, elegant, realistic.
+3. Make the gold rim a richer, deeper polished gold with a second very thin inner gold line.
+
+Photograph it like a luxury jewelry product: soft studio light, real reflections, no glow, no sparkles, no added ornaments, no crown, no wings. Do not add text, letters, numbers or logos.
+```
+
+Se ainda quiser a coroa, a opção mais segura é ela **entalhada na própria pedra** (mesma pedra e mesmas runas, sem joias), não uma peça de ouro por cima.
+
 ## Jeito certo: editar a insígnia de ouro aprovada (2026-12-04)
 
 Gerar do zero fez o Gemini perder o formato (a terceira versão veio redonda). Para ficar no padrão, **anexe a peça de ouro aprovada** (`docs/cartas/insignias/destino-natal/pecas/ouro.jpg`, a mesma que você gerou) e peça só a edição:
