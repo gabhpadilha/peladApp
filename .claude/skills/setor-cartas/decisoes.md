@@ -1,6 +1,13 @@
 # Decisões · Estúdio de cartas
 
-A mais nova em cima. Formato: `### 2026-12-04 · Peças flutuantes em todo tamanho de carta
+A mais nova em cima. Formato: `### 2026-12-04 · Capas do Pacote do Mês e do Pacote Lendário
+O dono não gostou das capas provisórias (roxa e dourada, em moldura simples): "foge do padrão dos nossos pacotinhos". Prévia aprovada ("gostei"): as duas usam o **mesmo molde** dos pacotes das faixas (`PackCoverBase` em `pack-cover.tsx`: serrilhado, tampa, moldura, marca, CANCHA CLUB, nome, legenda e selo) e se diferenciam pela cor, por um desenho próprio e por um **brilho metalizado na diagonal** que só elas têm (`FoilSheen`).
+- **Pacote do Mês:** platina (`226,232,240`), folhinha de calendário ao fundo com 25 dias marcados e sombra no miolo para não brigar com o texto; "5 skins · 25 dias", selo "Bônus diário".
+- **Pacote Lendário:** o laranja da Garra (`251,146,60`), chamas em traço nas laterais e brasa no pé; "3 skins · 1 lendária", selo "Garra cheia".
+- Recusadas na mesma prévia: Do Mês em turquesa ou rubi e Lendário em ouro (parecido demais com o Craque).
+- Código em `components/special-pack-cover.tsx`; o vídeo de patch notes de dezembro foi reexportado com a capa nova.
+
+### 2026-12-04 · Peças flutuantes em todo tamanho de carta
 O dono reparou que em alguns lugares as lendárias apareciam sem o anel que gira atrás: "queria que aparecesse em todas as visualizações o design completo". As peças flutuantes (`floaters`: o anel, o círculo ou a fumaça girando atrás e as runas, pedras e gotas em volta) sumiam nas cartas com menos de 150 px (`@max-[150px]:hidden` no `FloaterPieces` de `cancha-card.tsx`), ou seja, nas grades da Loja, de Minhas cartas, da Coleção e dos patch notes. A regra saiu: aparecem em qualquer tamanho, inclusive nas miniaturas de 48 px (conferido em grades de 4 e 3 por linha; as peças cabem no vão entre as cartas). Com "reduzir movimento", continuam paradas. O medalhão do prêmio nas cartas pequenas continua escondido (é outra regra).
 
 ### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
