@@ -10,6 +10,7 @@ O visual das cartas e dos pacotes e o calendário de lançamentos de skins. As r
 ## O que ler
 
 - **Sempre:** `receitas.md` (fluxo de uma carta nova, camadas, regras do iPhone, armadilhas, o que o dono aprovou e recusou).
+- **Insígnias de prêmio:** `fabrica-de-insignias.md` (identidade, cores, receita de cada mês; projeto em `docs/superpowers/specs/2026-12-04-insignias-design.md`).
 - **Carta ou skin específica:** procure o nome no `conhecimento.md` (ex.: `grep -n "Maré-Rei" conhecimento.md`).
 - **Raridade:** `conhecimento.md`, seção "Raridade das skins de pacote".
 - **Evento futuro ou carta nova:** `docs/calendario-eventos.md` (fica onde está; leia e atualize).
@@ -28,6 +29,7 @@ Carregue quando o pedido pedir: `blender-pro-workflow`, `blender-animation`, `bl
 - `SKILL.md`: este arquivo.
 - `conhecimento.md`: regras e decisões até 2026-11-30, movidas palavra por palavra do `CLAUDE.md` e do `design-system.md`.
 - `receitas.md`: como fazer uma carta (antes era a skill `cartas-cancha`).
+- `fabrica-de-insignias.md`: o design system das insígnias de prêmio (rascunho até janeiro de 2027).
 - `decisoes.md`: decisões a partir de 2026-11-30, a mais nova em cima.
 - `recusados.md`: o que o dono testou e recusou.
 - `referencias.md`: referências do dono e o que aproveitar delas.

@@ -50,8 +50,72 @@ Hoje: um desenho de carta inteira por tipo de prêmio e por evento. Proposta: **
 5. **Lugar: em cima da carta, como as estrelas sobre o escudo de um time** ("esse time foi campeão 5 vezes, então tem 5 estrelas"), com um **espaço de segurança fixo** entre as insígnias e a carta (proporcional à largura dela), para os enfeites que vazam das skins nunca mudarem a distância. **Em arco** (escolha do dono: "remeteu bem a escudo de futebol"), construído sobre um mesmo círculo: raio de 75% da largura da carta, 15° entre vizinhas, insígnias com 17% da largura e girando com o arco. A distância entre vizinhas é sempre a mesma e a curva é igual com 1, 3 ou 5; a insígnia do meio fica sempre no mesmo lugar. A faixa do arco tem altura fixa (32% da largura) e o espaço de segurança até a carta, 12%.
 6. **Formato livre:** não precisa ser um padrão. Pode mudar a cada evento e também por tipo de prêmio. O desenho final é premium e fotorrealista, do Gemini (prompt do Destino em `docs/cartas/insignias/prompt-destino.md`): o Gemini faz a moldura e o código põe o ícone e o número da rodada.
 
+## A Coleção com insígnias (decisão do dono: ativar na Coleção, não em Eu, "para não misturar as coisas")
+
+- **No topo: "Na sua carta".** A carta do jogador com o arco de insígnias ativas e as vagas livres tracejadas (até 5). Cada insígnia ativa tem um botão para tirar da carta.
+- **Embaixo: a estante.** As insígnias agrupadas por mês, como a galeria de hoje (os 2 meses mais recentes abertos), com os filtros por tipo de prêmio. A que está na carta aparece marcada.
+- **Tocar numa insígnia** abre o painel: a insígnia grande, o prêmio, a rodada e a data, a nota ou os votos que deram o prêmio, **"Colocar na carta"** (ou "Tirar da carta") e "Compartilhar". Com as 5 vagas cheias, o painel pede qual sai.
+- **Na Coleção de outro jogador**, só a estante e a carta dele, sem os botões.
+- O resumo do topo (total e contagem por prêmio) continua, contando insígnias.
+
+## Mapa de mudanças no app
+
+Levantado no código em 2026-12-04 (18 telas mostram carta de prêmio hoje). **Não muda:** quem ganha cada prêmio (`compute_match_awards`), o XP e as CanchaCoins por prêmio (`lib/progression.ts`), os pontos do ranking do mês (`lib/ranking-points.ts`, `month_ranking_points`), o Time do Mês, o Campeão do Mês, os pacotes do mês e a punição de quem não vota. A insígnia muda **como o prêmio aparece**, não a regra.
+
+### Banco (Engenharia, migration com o ok do dono)
+
+1. Tabela `member_badges` (membro, prêmio, ordem de 1 a 5): as insígnias ativas na carta. Políticas: o jogador lê as de todos da pelada e só mexe nas próprias; no máximo 5; só prêmio que é dele. Função `set_active_badges(prêmios em ordem)`.
+2. `awards` continua como está: tipo, tema (que vira o acabamento da insígnia), rodada, data, nota e o OVR congelado (vai para o painel da insígnia).
+3. Leituras da carta passam a trazer as insígnias ativas de cada jogador (`getLeague` e a leitura pública da Comunidade, `get_public_awards`).
+4. A partir de 1º/01/2027, o tema gravado no prêmio é o do evento (`destino`, o de janeiro…), para cada insígnia sair com o acabamento do mês em que foi ganha.
+
+### Componentes novos
+
+5. `Badge` (a insígnia: moldura do evento + ícone + rodada) e `BadgeArc` (o arco com a geometria aprovada), em `components/`.
+6. `lib/badge-themes.ts`: o acabamento de cada evento (molduras em `public/insignias/<evento>/`).
+7. A carta (`CanchaCard`/`PlayerCard`) ganha a opção de mostrar o arco de insígnias em cima, com o espaço de segurança.
+
+### Telas
+
+| Tela | Hoje | Com insígnias |
+|---|---|---|
+| Coleção (`/jogadores/[id]/colecao`) | Galeria de cartas de prêmio | "Na sua carta" + estante de insígnias + painel de ativar (acima) |
+| Atleta (`/jogadores/[id]`) e Comunidade (perfil do atleta) | Destaque com a última carta de prêmio | A carta do jogador com o arco; a última insígnia em destaque |
+| Premiação (`/rodadas/[id]/vencedores`: zoeira, destaques, Time do Mês, Melhor Jogador, resumo) | Cartas de prêmio entrando | A carta de cada vencedor (com a skin dele) recebendo a insígnia; Bola Murcha com a bolinha murcha ao lado; Melhor Jogador mantém a entrada especial |
+| Aviso "Confira os vencedores" (Home) | Leque de cartas de prêmio | Insígnias em leque |
+| Resumo da última rodada (Rodadas) | Carta do Melhor Jogador + leque | A carta do Melhor Jogador com a insígnia + as insígnias dos destaques |
+| Story (`lib/story-canvas.ts`, compartilhar) | A carta de prêmio | A carta do jogador com a insígnia nova em destaque |
+| Feed da Comunidade (`publish_award`, `group_showcase`) | Carta de prêmio publicada | A carta com a insígnia |
+| Onde a carta do jogador aparece (mesa tática, Home, Eu, rankings, visualizador) | Só a carta | A carta com o arco, onde couber (ver as decisões abaixo) |
+| Slider da Home, `/novidades`, `/apresentacao`, posts | Cartas de prêmio de exemplo | Insígnias de exemplo |
+| Textos ("carta de prêmio") | "carta de prêmio" | "insígnia" (em toda a interface, no guia de marca e no `design-system.md`) |
+
+### Ordem de trabalho
+
+1. **Fábrica** (dezembro): as molduras do Destino no Gemini, o recorte e o `Badge` de verdade; prévia aprovada.
+2. **Banco e leitura** (sem mudar tela): `member_badges`, as insígnias ativas nas leituras, testes no banco de mentira.
+3. **Coleção** (estante, "Na sua carta" e ativar).
+4. **A carta com o arco** nas telas escolhidas.
+5. **Premiação, story, Comunidade e resumo da rodada.**
+6. **Textos, slider, `/novidades`, patch notes de janeiro.**
+7. Virada em 1º de janeiro: tudo junto na `main`, com a migration aplicada antes.
+
+### Riscos (para não estragar nada)
+
+- **Altura da carta com o arco:** o arco e o espaço de segurança somam ~44% da largura da carta em cima dela. Na mesa tática e nos rankings isso empurra o layout: precisa de prévia de cada tela.
+- **Cartas de prêmio já ganhas** (out. a dez.): enquanto não for decidido, continuam aparecendo como hoje na estante, numa seção "Cartas de colecionador", para ninguém perder nada.
+- **Prêmios de outros jogadores no feed e no story** publicados antes da mudança continuam com a carta antiga.
+- **iPhone:** a insígnia em cima da carta segue as regras da carta (sem `filter`); conferir no WebKit.
+- **Desempenho:** a estante com muitos meses usa o mesmo padrão da galeria (só monta o mês aberto).
+
+## Decisões que faltam
+
+1. **Onde o arco aparece:** em todo lugar onde a carta do jogador aparece, ou só nas telas grandes (Home, Eu, atleta, visualizador) e não na mesa tática nem nos rankings?
+2. **Quem ainda não escolheu:** a carta mostra as insígnias mais recentes automaticamente até o jogador escolher, ou fica sem nenhuma?
+3. **Cartas de prêmio antigas:** depois da primeira coleção pronta, viram insígnias com acabamento da época ou ficam como "Cartas de colecionador"?
+
 ## Próximos passos
 
-1. Prévia (dezembro): as insígnias de cada prêmio no acabamento do Destino, e a carta com 1, 3 e 5 insígnias em cima, em skins diferentes e no tamanho pequeno da mesa.
-2. Decidir o que fazer com as cartas de prêmio que já existem.
+1. O dono gera no Gemini as molduras do Destino (`docs/cartas/insignias/prompt-destino.md`) e fecha as decisões acima.
+2. Seguir a "Ordem de trabalho"; a fábrica (receita, identidade, cores) está em `.claude/skills/setor-cartas/fabrica-de-insignias.md`.
 3. Com o ok: banco, telas, revelação e patch notes, prontos para virar em 1º de janeiro.

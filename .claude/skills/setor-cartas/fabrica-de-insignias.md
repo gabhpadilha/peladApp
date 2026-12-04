@@ -1,0 +1,55 @@
+# Fábrica de insígnias
+
+O design system das insígnias de prêmio, como a fábrica de skins (`receitas.md`) é o das cartas. Pedido do dono do app em 2026-12-04: "design premium, fotorrealista, bonito, com identidade: toda vez que alguém olhe para essa insígnia, veja que é do Cancha Club", com formato e material que mudam conforme o evento do mês. Projeto completo (o que muda no app): `docs/superpowers/specs/2026-12-04-insignias-design.md`. **Rascunho até a primeira coleção (janeiro de 2027) ser aprovada.**
+
+## 1. O que é uma insígnia
+
+O registro de um prêmio ganho jogando: **tipo do prêmio + mês (evento) + rodada**. Não é carta nem skin: fica na estante da Coleção e, se o jogador quiser, em cima da carta dele, num arco, como as estrelas sobre o escudo de um time. Uma insígnia por prêmio ganho (três Melhor Jogador são três insígnias, cada uma com a sua rodada).
+
+## 2. A identidade (o que nunca muda)
+
+Formato e material mudam todo mês; estes quatro elementos ficam em toda insígnia, de qualquer evento, e são o que faz alguém reconhecer o Cancha Club:
+
+1. **A marca no topo.** A "Quadra vazada" (o símbolo do logo) gravada em relevo no alto da insígnia, como o selo de um fabricante, no material do evento. Pequena, mas sempre ali.
+2. **O medalhão do prêmio no centro**, com o ícone do tipo de prêmio (os mesmos ícones do app: estrela, chuteira, bola…). O ícone entra em código, nítido, sempre igual.
+3. **A placa da rodada embaixo**, com o número ("R14") ou o mês ("DEZ"), em Barlow Condensed ExtraBold. Entra em código.
+4. **A cor do aro diz o peso do prêmio**, igual em todos os meses (tabela abaixo).
+
+E duas regras de forma: a insígnia cabe numa caixa de **100 × 116** (um pouco mais alta que larga), e a silhueta precisa ser reconhecível em **24 px** de largura (o tamanho dela numa carta da mesa tática).
+
+## 3. As cores do aro (pesos)
+
+| Peso | Cor do aro | Prêmios |
+|---|---|---|
+| Topo | Ouro | Melhor Jogador, Campeão do Mês |
+| Destaque | **A cor do evento do mês** (esmeralda no Destino, azul no Toró…) | Gol da Rodada, Goleador da Rodada, Melhor Atacante, Mais Criativo, Melhor Defensor, Melhor Goleiro |
+| Mês | Roxo | Time do Mês |
+| Zoeira | Ferro escuro | Bola Murcha |
+
+Os prêmios do mês (Time do Mês, Campeão do Mês) podem ter um formato mais nobre que os da rodada, no mesmo evento (ex.: escudo com coroa).
+
+## 4. O que muda a cada evento
+
+- **Formato:** escudo, medalha, runa, floco, emblema; livre, desde que respeite a caixa 100 × 116 e a silhueta em 24 px.
+- **Material e acabamento:** ferro forjado com runas (Destino), metal molhado com gotas e raio (Toró), cristal com neve (Natal)… sempre fotorrealista, como as lendárias de pacote (referência do dono: a Destino).
+- **Enfeite do evento:** um detalhe só, no aro (runas, gotas, flocos). Nada que cubra o medalhão ou a placa.
+- **A cor do aro dos destaques:** a cor do evento.
+
+## 5. Como fazer a coleção de um mês (a receita)
+
+1. **Prompt do Gemini** a partir do modelo (`docs/cartas/insignias/prompt-<evento>.md`; o primeiro é o do Destino): o Gemini faz só a **moldura** (formato, material, aro, marca no topo), com o **medalhão e a placa vazios**. Uma imagem por cor de aro: ouro, cor do evento, roxo e ferro (4 por mês), mais as versões nobres dos prêmios do mês, se houver.
+2. **Peças** salvas pelo dono em `docs/cartas/insignias/<evento>/pecas/` (`ouro.png`, `evento.png`, `roxo.png`, `ferro.png`).
+3. **Recorte e camadas** (script, a fazer junto com a primeira coleção): tira o fundo preto, ajusta à caixa 100 × 116 e gera `public/insignias/<evento>/<cor>.webp` em dois tamanhos (grande para a estante e o visualizador; pequeno para a carta).
+4. **Código:** a insígnia é a moldura do mês + o ícone do prêmio + o número da rodada por cima. Uma linha por evento numa tabela (`lib/badge-themes.ts`, a criar), do jeito que `PITCH_SCENES` e `CARD_THEMES` funcionam.
+5. **Prévia no celular** antes de commitar: as 10 insígnias do mês lado a lado, a carta com 1, 3 e 5 em skins diferentes (inclusive as que têm enfeite vazando), e o tamanho da mesa tática.
+
+## 6. Regras técnicas (as mesmas da carta)
+
+- Sem `filter`, `mix-blend-mode` nem `backdrop-filter` na insígnia que vai em cima da carta (o iPhone desenha errado). O brilho vem pronto na imagem.
+- Animação só com `transform` e `opacity`, e parada com movimento reduzido.
+- **O arco na carta** (aprovado pelo dono): todas as insígnias sobre um mesmo círculo, raio de 75% da largura da carta, 15° entre vizinhas, cada insígnia com 17% da largura e girando com a curva; faixa do arco com 32% da largura e **espaço de segurança de 12%** até a caixa da carta, para os enfeites que vazam das skins nunca mudarem a distância. Até 5 insígnias.
+
+## 7. O que o dono já decidiu e recusou
+
+- Decidido em 2026-12-04: insígnias no lugar das cartas de prêmio, a partir de janeiro; Bola Murcha opcional na carta; uma insígnia por prêmio com o número da rodada; em cima da carta, em arco; formato livre por evento e por tipo; design premium e fotorrealista do Gemini.
+- O esboço em código (escudo com runa desenhado em SVG) serviu só para validar lugar e tamanho: **não é o desenho final**.
