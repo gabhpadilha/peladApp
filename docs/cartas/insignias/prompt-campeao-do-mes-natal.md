@@ -2,6 +2,24 @@
 
 Pedido do dono do app em 2026-12-04: o prêmio do mês é raro e precisa de uma insígnia diferenciada, para não parecer o Melhor Jogador da rodada. **Terceira versão.** A primeira tinha asas e "cara de IA" (brilho, filigrana, simetria perfeita); a segunda tirou o exagero mas a coroa de ouro batido ficou "de pobre". Esta pede uma **coroa de joalheria real, peça de museu**: ouro polido, gravação fina, pedras lapidadas cravadas rente ao metal (sem brilho em volta), proporção de coroa real escandinava. O premium vem do acabamento, não de efeitos. Salve em `docs/cartas/insignias/destino-natal/pecas/campeao.png`.
 
+## Jeito certo: editar a insígnia de ouro aprovada (2026-12-04)
+
+Gerar do zero fez o Gemini perder o formato (a terceira versão veio redonda). Para ficar no padrão, **anexe a peça de ouro aprovada** (`docs/cartas/insignias/destino-natal/pecas/ouro.jpg`, a mesma que você gerou) e peça só a edição:
+
+```
+Edit this exact badge. Keep EVERYTHING the same: the same rune stone shape and size, the same gold rim, the same runes, the same empty top seal, the same empty central medallion and the same empty bottom plate, the same camera angle and the same pure black background.
+
+Change only two things:
+1. Remove the Santa hat. Keep a little snow on the top edge of the stone.
+2. Add a regal royal crown sitting on top of the stone, centered above the top seal and not covering it: a solid polished gold band with five points, finely engraved with knotwork, each point topped with a small gold sphere, and a few deep emerald and ruby stones set flush into the band, opaque and not glowing. It must look like a real museum piece made by a master goldsmith, photographed like luxury jewelry, with a little fresh snow on the band.
+
+Do not add text, letters, numbers or logos. Do not change the shape of the badge.
+```
+
+**Se mudar o formato mesmo assim:** "Keep the exact original badge shape, I only want the crown added on top".
+
+## Versão antiga (gerar do zero), guardada só como registro
+
 ```
 Create a single photorealistic game award badge, front view, perfectly centered, on a pure black background (#000000). Nothing else in the image.
 
