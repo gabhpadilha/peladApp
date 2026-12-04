@@ -205,7 +205,8 @@ export function NewsSlider({ event, today, shopSale, player }: NewsSliderProps) 
 
   const patch = LATEST_PATCH_NOTES;
   const slides = [
-    // Os patch notes do mês abrem o slider (pedido do dono do app em 2026-12-04).
+    // A capa do evento (lançamento dos pacotes) abre o slider e os patch notes vêm em segundo (pedido do dono do app em 2026-12-04).
+    ...(packDrop ? [{ key: "lancamento", title: `${packDrop.title[0]} ${packDrop.title[1]}`, content: <PackDropSlide drop={packDrop} /> }] : []),
     {
       key: "patch",
       title: patch.title,
@@ -247,7 +248,6 @@ export function NewsSlider({ event, today, shopSale, player }: NewsSliderProps) 
         />
       ),
     },
-    ...(packDrop ? [{ key: "lancamento", title: `${packDrop.title[0]} ${packDrop.title[1]}`, content: <PackDropSlide drop={packDrop} /> }] : []),
     ...(today >= LOGIN_LAUNCH_DATE
       ? [
           {

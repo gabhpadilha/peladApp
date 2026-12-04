@@ -1,12 +1,15 @@
 # Decisões · Interface
 
-A mais nova em cima. Formato: `### 2026-12-04 · Aviso de vencedores da Home vira um palco, sem "pacote"
+A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+
+### 2026-12-04 · Aviso de vencedores da Home vira um palco, sem "pacote"
 O cartão "Confira os vencedores" da Home tinha cartas em leque com "?", o texto "8 cartas especiais esperando para serem reveladas" e o botão "Abrir o pacote". O dono: "pacote remete ao que tem na loja, que é o pacote de skin", "8 cartas especiais... remete a como se fosse 8 cartas que eu tenho para abrir e ganhar skin, e daí fica confuso", "abrir o pacote, sem chance". De duas prévias (A, palco; B, pódio), escolheu a A ("achei que a A ficou melhor").
 - **Visual:** à direita, um palquinho com a cortina vermelha aberta (`curtain-panel`, a mesma da revelação), holofote balançando (`curtain-beam`) e o troféu dourado no centro; fundo vermelho-cortina com borda dourada, igual em todo mês (as cores por tema saíram).
 - **Textos:** "Rodada N fechada", "Confira os vencedores", "Melhor Jogador, destaques e a zoeira da rodada. Veja quem levou cada prêmio." e o botão **"Revelar os vencedores"** com troféu. O aviso não conta cartas.
 - Regra: o caminho dos prêmios da rodada (vencedores) não fala em pacote; pacote é só o de skin. Código: `app/_components/winners-banner.tsx`; o texto do fechar rodada também (`close-match-button.tsx`).
 
-### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+### 2026-12-04 · Slider da Home: capa do evento em primeiro, patch notes em segundo
+Pedido do dono: "muda o patch notes para o segundo slide e mantenha o primeiro com a capa do evento". Enquanto houver lançamento de pacotes (`packDrop`), ele abre o slider; os patch notes do mês vêm logo depois. Sem lançamento, os patch notes voltam a ser o primeiro.
 
 ### 2026-12-03 · Loja nova: vitrine com destaque e capas em imagem
 A Loja seguiu rasgada no Android depois de três correções, e o dono pediu para "redefinir a tela da loja". Aprovado com a prévia ("gostei desse layout"):
