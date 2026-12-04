@@ -47,7 +47,7 @@ export type MatchWinners = {
   ranking: RoundRankingEntry[];
 };
 
-/** Cartas especiais de uma rodada fechada, para a animação. `null` se a rodada não existe ou está aberta. */
+/** Cartas de prêmio de uma rodada fechada, para a animação. `null` se a rodada não existe ou está aberta. */
 export async function getMatchWinners(matchId: string): Promise<MatchWinners | null> {
   if (!z.uuid().safeParse(matchId).success) return null;
 

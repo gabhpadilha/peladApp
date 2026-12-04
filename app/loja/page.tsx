@@ -53,7 +53,7 @@ async function ShopPageContent() {
             <p className="text-sm text-muted-foreground">
               Compre pacotes de skins com CanchaCoins. As cartas que você já tem ficam em{" "}
               <Link href="/eu#minhas-cartas" className="text-primary underline-offset-2 hover:underline">
-                Eu → Minhas cartas
+                Eu → Minhas skins
               </Link>
               .
             </p>
@@ -69,7 +69,7 @@ async function ShopPageContent() {
         <MyPacks packs={packs} />
 
         {/* Só pacotes desde 2026-12-01 (pedido do dono do app: "pode eliminar as personalizações premium, não faz mais sentido"):
-            as vitrines de cartas à venda saíram; quem já comprou continua usando em Eu → Minhas cartas. */}
+            as vitrines de cartas à venda saíram; quem já comprou continua usando em Eu → Minhas skins. */}
         <ShopContent sale={shop.sale}>
           {shop.packs && <ShopPacksSection packs={shop.packs} balance={shop.balance} />}
         </ShopContent>

@@ -18,6 +18,7 @@ Resultado da revisão crítica de UI/UX e de textos (relatórios por tela e prio
 - **Globais no `globals.css`:** anel de foco visível, `prefers-reduced-motion` (animações e transições viram instantâneas), `touch-action: manipulation` e sem o realce cinza do toque.
 - **Erros de ação:** nunca técnicos (chave, "inválido", "servidor"); o detalhe vai para `console.error` e o usuário recebe a saída ("Confira a conexão", "Chame o organizador").
 - **Vocabulário:** nota (o que se dá ao colega; "voto" só no Gol da Rodada), carta (nunca "cartinha"), rodada, "Voltar ao Início", Administrador (quem cria conta e redefine senha), organizador (cria e fecha rodadas).
+- **Carta de prêmio x skin (2026-12-04, pedido do dono do app: "separar bem essas duas coisas"):** **sua carta** é a carta do jogador (OVR atual); **skin** é a customização dela (vem de pacote, Loja ou Mercado, fica em **Eu → Minhas skins** e veste a carta em todo o app); **pacote de skins** só traz skin; **carta de prêmio** é o que se ganha jogando (Melhor Jogador, Time do Mês…), marca o momento e fica na **Coleção**, sem mudar a sua carta (nunca "carta especial"); o fim da rodada é a **premiação** ("Ver a premiação", nunca "abrir o pacote").
 - **Ainda não feito (fases seguintes):** Home com um cartão "Agora" e Placar unificado, barra de baixo com 5 itens (Elenco dentro de Eu), segmentos na aba Estatísticas, componentes de Seção, estado vazio e erro padrão, `loading.tsx`/`error.tsx`.
 
 ## 🔤 Tipografia

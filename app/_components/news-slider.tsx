@@ -158,7 +158,7 @@ const EVENT_COPY: Record<CardThemeKey, { eyebrow: string; title: string; icon: L
   temporal: { eyebrow: "Evento de novembro", title: "Toró na pelada", icon: CloudLightningIcon },
   // Natal é o clima do app em dezembro, não um evento (o evento é o Destino; decisão do dono do app em 2026-12-01).
   natal: { eyebrow: "Dezembro no Cancha Club", title: "O Natal chegou", icon: GiftIcon },
-  default: { eyebrow: "Coleção", title: "Cartas especiais", icon: SparklesIcon },
+  default: { eyebrow: "Coleção", title: "Cartas de prêmio", icon: SparklesIcon },
 };
 
 const EVENT_FAN: [AwardKind, AwardKind, AwardKind] = ["gol", "craque", "bola_murcha"];

@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { emailToUsername } from "@/lib/username";
 import type { Player } from "@/types/player";
 
-/** O que "Minhas cartas" precisa saber do Mercado para cada skin em posse. */
+/** O que "Minhas skins" precisa saber do Mercado para cada skin em posse. */
 export type MyCardMarket = {
   /** Anúncio ativo da skin (enquanto existe, a carta não pode ser usada). */
   listing: { id: string; price: number; remainingLabel: string } | null;
@@ -24,7 +24,7 @@ export type Me = {
   progression: Progression;
   /** CanchaCoins ganhas − o que já gastou. */
   balance: number;
-  /** "Minhas cartas": a padrão e as compradas. */
+  /** "Minhas skins": a padrão e as compradas. */
   cards: ShopItem[];
   /** Resumo do bloco "Minha carreira" (a Carreira saiu da barra e mora aqui). */
   /** Mercado de cada skin em posse, pela chave da skin. */

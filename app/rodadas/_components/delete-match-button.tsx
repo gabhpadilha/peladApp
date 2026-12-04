@@ -56,7 +56,7 @@ export function DeleteMatchButton({ matchId, round, isClosed }: DeleteMatchButto
       <p className="text-sm">
         Excluir a rodada {round}?{" "}
         {isClosed
-          ? "Ela some do histórico: as notas, os votos e as cartas especiais dela são apagados e o OVR de todos é recalculado sem ela."
+          ? "Ela some do histórico: as notas, os votos e as cartas de prêmio dela são apagados e o OVR de todos é recalculado sem ela."
           : "Ela some do histórico e as notas e os votos já enviados são apagados."}{" "}
         Não dá para desfazer.
       </p>

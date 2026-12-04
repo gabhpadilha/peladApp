@@ -23,7 +23,7 @@ export function CollectionSummary({ awards, title }: CollectionSummaryProps) {
     <section aria-labelledby="collection-title" className="flex flex-col gap-4 rounded-xl border bg-card p-4">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Cartas especiais</p>
+          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Cartas de prêmio</p>
           <h1 id="collection-title" className="truncate font-display text-3xl font-extrabold uppercase">
             {title}
           </h1>
@@ -33,6 +33,8 @@ export function CollectionSummary({ awards, title }: CollectionSummaryProps) {
           <span className="text-xs text-muted-foreground">{awards.length === 1 ? "carta" : "cartas"}</span>
         </p>
       </div>
+      {/* Carta de prêmio x skin (2026-12-04, pedido do dono do app: separar bem as duas coisas). */}
+      <p className="-mt-2 text-sm text-muted-foreground">Ganha jogando. Cada carta marca um prêmio e fica guardada aqui; ela não muda a sua carta.</p>
 
       {/* 5 colunas, ícone em cima e nome com quebra: cabe no celular sem cortar "Bola Murcha". */}
       <dl className="grid grid-cols-5 gap-x-1 gap-y-3">

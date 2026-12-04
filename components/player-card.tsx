@@ -173,7 +173,7 @@ const AWARD_TEXTURES: Partial<Record<AwardDesignKind, string>> = {
     "[background:radial-gradient(circle,rgb(255_255_255/0.4)_0_0.6cqw,transparent_0.9cqw)_0_0/9cqw_9cqw,radial-gradient(circle,rgb(255_255_255/0.22)_0_0.4cqw,transparent_0.7cqw)_4.5cqw_4.5cqw/9cqw_9cqw]",
 };
 
-/** Rótulo curto no rodapé da carta especial. */
+/** Rótulo curto no rodapé da carta de prêmio. */
 const AWARD_FOOTER: Record<AwardKind, string> = {
   craque: "Melhor jogador",
   gol: "Gol da rodada",
@@ -331,7 +331,7 @@ export function PlayerCard({ player, size = "md", award, className }: PlayerCard
 
 /**
  * Carta do jogador (desenho anterior, estilo FUT). Sem `award`, é a carta base
- * (faixa pelo OVR); com `award`, é a carta especial colecionável. Escala pela
+ * (faixa pelo OVR); com `award`, é a carta de prêmio colecionável. Escala pela
  * largura (`size`): todo o conteúdo interno usa unidades `cqw`.
  */
 export function LegacyPlayerCard({ player, size = "md", award, className }: PlayerCardProps) {

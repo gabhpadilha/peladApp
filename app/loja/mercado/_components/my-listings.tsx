@@ -80,11 +80,11 @@ export function MyListings({ active, sold, unsold }: MyListingsProps) {
         title="Você ainda não anunciou nada"
         action={
           <Button asChild variant="outline">
-            <Link href="/eu#minhas-cartas">Ir para Minhas cartas</Link>
+            <Link href="/eu#minhas-cartas">Ir para Minhas skins</Link>
           </Button>
         }
       >
-        Para vender uma skin, abra Eu → Minhas cartas e toque em Vender.
+        Para vender uma skin, abra Eu → Minhas skins e toque em Vender.
       </EmptyState>
     );
   }
@@ -129,7 +129,7 @@ export function MyListings({ active, sold, unsold }: MyListingsProps) {
         {unsold.map((row) =>
           renderItem(
             row,
-            "Ninguém comprou em 24h · voltou para Minhas cartas",
+            "Ninguém comprou em 24h · voltou para Minhas skins",
             <Button
               type="button"
               variant="secondary"

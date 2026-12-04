@@ -2,7 +2,7 @@ import { PACK_RARITY_NAMES, type PackRarity } from "@/lib/packs";
 import { cn } from "@/lib/utils";
 
 /**
- * Legenda de raridade da skin (Loja e Eu → Minhas cartas): o cristal da raridade (renderizado com three.js, `scripts/rarity-gems/`,
+ * Legenda de raridade da skin (Loja e Eu → Minhas skins): o cristal da raridade (renderizado com three.js, `scripts/rarity-gems/`,
  * uma imagem por raridade em `public/rarity/`), o nome em degradê metálico e um filete que some nas pontas, tudo na cor da raridade.
  * Sem `filter`, `mix-blend-mode` nem animação: fica fora da carta, mas na mesma grade, onde o iPhone já engasgou com esses efeitos.
  */
@@ -40,7 +40,7 @@ const COMPACT_TEXT: Record<PackRarity, string> = {
 export function RarityLabel({ rarity, compact = false, className }: { rarity: PackRarity; compact?: boolean; className?: string }) {
   const look = LOOKS[rarity];
   const name = PACK_RARITY_NAMES[rarity];
-  // Compacta (grade de Minhas cartas e da Loja, desde 2026-12-01): cristal pequeno e o nome numa linha, sem brilho nem filetes.
+  // Compacta (grade de Minhas skins e da Loja, desde 2026-12-01): cristal pequeno e o nome numa linha, sem brilho nem filetes.
   if (compact) {
     return (
       <span className={cn("inline-flex items-center gap-1", className)}>

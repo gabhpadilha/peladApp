@@ -48,7 +48,7 @@ function groupByMonth(awards: readonly Award[]): AwardGroup[] {
 }
 
 /**
- * Galeria filtrável das cartas especiais, agrupada por mês (os 2 mais recentes abertos, os outros fechados). Mesmo padrão de Eu → Minhas cartas e da Loja (2026-12-01): filtros
+ * Galeria filtrável das cartas de prêmio, agrupada por mês (os 2 mais recentes abertos, os outros fechados). Mesmo padrão de Eu → Minhas skins e da Loja (2026-12-01): filtros
  * sem rolar para o lado, 3 cartas por linha, o nome do prêmio pequeno em cima (a rodada já está na faixa da carta), e o resto (data, resultado,
  * compartilhar e publicar) no painel que abre ao tocar na carta.
  */

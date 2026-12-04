@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   title: "Eu · Cancha Club",
 };
 
-/** A própria conta: carta, Minhas cartas, Gerenciar elenco (Administrador), foto, nome e apelido, senha e sair. */
+/** A própria conta: carta, Minhas skins, Gerenciar elenco (Administrador), foto, nome e apelido, senha e sair. */
 export default function MePage() {
   return (
     // Tudo aqui depende da sessão: faz streaming atrás do Suspense.

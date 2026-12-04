@@ -17,7 +17,7 @@ import { CARD_SKINS } from "@/types/card-skin";
 import type { Player } from "@/types/player";
 
 /**
- * Carteira de "Minhas cartas" (Eu), refeita em 2026-12-01 a pedido do dono do app ("uma carteira com muitas skins se torna quase
+ * Carteira de "Minhas skins" (Eu), refeita em 2026-12-01 a pedido do dono do app ("uma carteira com muitas skins se torna quase
  * inviável de procurar algo"): todas as cartas na mesma grade, sem botões embaixo (cada cartão tem o mesmo tamanho), separadas por
  * raridade, com busca pelo nome e filtros. O estado aparece como selo na própria carta (em uso, à venda, repetida) e as ações
  * (Usar, Vender, Cancelar anúncio) ficam no painel que abre ao tocar na carta.

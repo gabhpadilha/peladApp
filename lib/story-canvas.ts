@@ -593,7 +593,7 @@ export async function renderStoryPng({ award, groupName, iconSvg }: StoryInput):
   ctx.fillText(storySubtitle(award), centerX, 1540);
   setFont(ctx, 400, 33, fonts.sans, 33 * 0.25);
   ctx.fillStyle = "rgba(255,255,255,0.4)";
-  ctx.fillText("CARTA ESPECIAL · CANCHA CLUB", centerX + 4, 1790);
+  ctx.fillText("CARTA DE PRÊMIO · CANCHA CLUB", centerX + 4, 1790);
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob vazio"))), "image/png");

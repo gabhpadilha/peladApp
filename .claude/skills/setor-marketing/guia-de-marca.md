@@ -21,7 +21,7 @@ Todo material que pessoas de fora vão ver (post, story, reels, vídeo, página)
 
 **Registro de anúncio (2026-12-01, pedido do dono):** títulos podem ser curtos e com punch ("Chegou o Destino", "Passou, não volta"), mas os **textos de apoio, legendas e botões seguem a norma culta**: frases completas, concordância certa, sem gíria nem fala de conversa ("tem pacote", "de quem tiver") e imperativo formal ("Arraste", "Acesse", não "Arrasta"). Escreva-os com a skill `copywriting` e passe pelo teste dela antes de entregar.
 
-**Vocabulário fixo (o mesmo do app):** nota (nunca "avaliação" em texto de fora), carta (nunca "cartinha"), rodada, organizador, skin, pacote, CanchaCoins (CC). O nome é sempre **Cancha Club**, com espaço; nunca "Cancha Clube", "CanchaClub" em texto corrido nem "PeladApp".
+**Vocabulário fixo (o mesmo do app):** nota (nunca "avaliação" em texto de fora), carta (nunca "cartinha"), rodada, organizador, skin, pacote, CanchaCoins (CC). **Carta de prêmio** (o que se ganha jogando, fica na Coleção; nunca "carta especial") é diferente de **skin** (customização da sua carta, vem nos **pacotes de skins**); nunca mostrar pacote junto da premiação. O nome é sempre **Cancha Club**, com espaço; nunca "Cancha Clube", "CanchaClub" em texto corrido nem "PeladApp".
 
 ## 3. Logo
 

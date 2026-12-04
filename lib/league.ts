@@ -39,7 +39,7 @@ import {
   type PlayerProfile,
 } from "@/types/player";
 
-/** Lê os atributos congelados (jsonb) da carta especial; o que faltar vira `null`. */
+/** Lê os atributos congelados (jsonb) da carta de prêmio; o que faltar vira `null`. */
 export function readFrozenAttributes<Key extends PlayerAttribute>(
   value: Json,
   keys: readonly Key[],
@@ -68,7 +68,7 @@ function usesRoundCard(kind: AwardKind, matchDate: string): boolean {
 
 /**
  * Estado da pelada ativa para o usuário logado: elenco com OVR calculado,
- * rodadas, notas das rodadas fechadas (anônimas), cartas especiais,
+ * rodadas, notas das rodadas fechadas (anônimas), cartas de prêmio,
  * pendências e envios. Fonte única dos `_data-access/` da home e do perfil.
  * Exige login e pelada.
  */

@@ -194,13 +194,13 @@ export function MarketContent({ listings, balance, owned, myActiveCount }: Marke
           action={
             listings.length === 0 ? (
               <Button asChild variant="outline">
-                <Link href="/eu#minhas-cartas">Ir para Minhas cartas</Link>
+                <Link href="/eu#minhas-cartas">Ir para Minhas skins</Link>
               </Button>
             ) : undefined
           }
         >
           {listings.length === 0
-            ? "Quando alguém anunciar, aparece aqui. Você também pode vender as suas em Eu → Minhas cartas."
+            ? "Quando alguém anunciar, aparece aqui. Você também pode vender as suas em Eu → Minhas skins."
             : "Tente outra busca ou limpe os filtros."}
         </EmptyState>
       ) : (
@@ -282,7 +282,7 @@ export function MarketContent({ listings, balance, owned, myActiveCount }: Marke
                   </span>
                 </div>
                 <p className="text-center text-xs text-muted-foreground">
-                  A skin vai para Eu → Minhas cartas na hora. Compra no Mercado não tem devolução.
+                  A skin vai para Eu → Minhas skins na hora. Compra no Mercado não tem devolução.
                 </p>
                 {error && (
                   <p role="alert" className="text-center text-sm text-destructive">

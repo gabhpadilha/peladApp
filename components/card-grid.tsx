@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import type { Player } from "@/types/player";
 
 /**
- * Padrão das galerias de cartas (Eu → Minhas cartas, Loja e Coleção de prêmios), aprovado pelo dono do app em 2026-12-01:
+ * Padrão das galerias de cartas (Eu → Minhas skins, Loja e Coleção de prêmios), aprovado pelo dono do app em 2026-12-01:
  * 3 cartas por linha no celular, todas do mesmo tamanho, o nome pequeno em cima e alinhado à borda da carta, nada por cima
  * do design e nenhum botão embaixo. Tocar na carta abre o painel com os detalhes e as ações.
  */

@@ -15,7 +15,7 @@ type PackContentsProps = {
   /** Texto do botão principal ("Fechar" ou "Abrir o próximo (N)"). */
   continueLabel: string;
   onContinue: () => void;
-  /** Ao tocar em "Ver em Minhas cartas" (fecha a abertura). */
+  /** Ao tocar em "Ver em Minhas skins" (fecha a abertura). */
   onLeave: () => void;
 };
 
@@ -59,7 +59,7 @@ export function PackContents({ items, subtitle, continueLabel, onContinue, onLea
 
       {sorted.some((item) => item.wasDuplicate) && (
         <p className="max-w-xs text-center text-xs text-white/70">
-          As repetidas ficam em Minhas cartas: dá para vender no Mercado ou na venda rápida.
+          As repetidas ficam em Minhas skins: dá para vender no Mercado ou na venda rápida.
         </p>
       )}
 
@@ -68,7 +68,7 @@ export function PackContents({ items, subtitle, continueLabel, onContinue, onLea
           {continueLabel}
         </Button>
         <Link href="/eu#minhas-cartas" onClick={onLeave} className="flex h-11 items-center text-sm text-white/70 underline-offset-4 hover:underline">
-          Ver em Minhas cartas
+          Ver em Minhas skins
         </Link>
       </div>
     </div>

@@ -94,7 +94,7 @@ export const PATCH_NOTES: readonly PatchMonth[] = [
         text: "Outras mudanças do mês.",
         items: [
           ["Loja nova", "Um pacote em destaque e somente pacotes à venda"],
-          ["Minhas cartas", "Busca e filtros para encontrar cada skin"],
+          ["Minhas skins", "Busca e filtros para encontrar cada skin"],
           ["OVR no Placar", "Uma aba com o ranking de OVR, linha e goleiros"],
           ["Nova rodada", "Criada em uma única tela, mais rápido"],
           ["Clima de Natal", "Luzes e neve no app durante dezembro"],
@@ -114,7 +114,7 @@ export const PATCH_NOTES: readonly PatchMonth[] = [
       { visual: "premios", title: "Os prêmios do Toró", text: "Vêm ao fechar a rodada, com o visual do evento, e ficam na coleção para sempre." },
       { visual: "skins", title: "Skins do conjunto Toró", text: "Doze skins nos pacotes do mês, da comum à lendária.", href: "/loja", cta: "Ver a Loja" },
       { visual: "pacotes", title: "Pacotes de skins", text: "Cada pacote traz 1 skin do conjunto do mês. Ganhe ao fechar a rodada, no pacote de boas-vindas ou compre na Loja.", href: "/loja", cta: "Ver os pacotes" },
-      { visual: "raridade", title: "Raridade das skins", text: "Comum, rara, épica e lendária. Toque numa carta em Minhas cartas e ela vira para mostrar a raridade no verso.", href: "/eu#minhas-cartas", cta: "Ver minhas cartas" },
+      { visual: "raridade", title: "Raridade das skins", text: "Comum, rara, épica e lendária. Toque numa carta em Minhas skins e ela vira para mostrar a raridade no verso.", href: "/eu#minhas-cartas", cta: "Ver minhas cartas" },
       { visual: "mercado", title: "Mercado e venda rápida", text: "Venda skins para jogadores de todas as peladas ou faça uma venda rápida. A repetida de pacote fica guardada para vender.", href: "/loja/mercado", cta: "Ir para o Mercado" },
       { visual: "objetivos", title: "Objetivos do mês", text: "Um objetivo fácil, um médio e um difícil. Cumpriu, ganha um pacote: quanto mais difícil, melhor.", href: "/objetivos", cta: "Ver os objetivos" },
       {

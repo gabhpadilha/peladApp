@@ -4,14 +4,14 @@ import { cn } from "@/lib/utils";
 
 type AthleteTabsProps = {
   memberId: string;
-  /** Quantas cartas especiais o atleta tem (contador da aba). */
+  /** Quantas cartas de prêmio o atleta tem (contador da aba). */
   awardCount: number;
   active: "stats" | "collection";
 };
 
 const TAB = "flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors";
 
-/** Alterna entre Estatísticas (carta vigente) e Coleção (cartas especiais) do atleta. */
+/** Alterna entre Estatísticas (carta vigente) e Coleção (cartas de prêmio) do atleta. */
 export function AthleteTabs({ memberId, awardCount, active }: AthleteTabsProps) {
   const tabs = [
     { key: "stats", href: `/jogadores/${memberId}`, label: "Estatísticas", icon: ChartColumnIcon, count: null },

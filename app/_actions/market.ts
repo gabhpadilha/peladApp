@@ -152,5 +152,5 @@ export async function buyListing(input: { listingId: string }): Promise<MarketAc
 
   revalidatePath("/", "layout");
   const name = isCardSkinKey(skin) ? getCardSkin(skin).name : "skin";
-  return { success: true, message: `A ${name} é sua! Ela já está em Eu → Minhas cartas.` };
+  return { success: true, message: `A ${name} é sua! Ela já está em Eu → Minhas skins.` };
 }

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: "Coleção · Cancha Club",
 };
 
-/** Galeria das cartas especiais do atleta, separada das estatísticas (vai crescer com o tempo). */
+/** Galeria das cartas de prêmio do atleta, separada das estatísticas (vai crescer com o tempo). */
 export default function CollectionPage({ params }: PageProps<"/jogadores/[id]/colecao">) {
   return (
     // `params` e a sessão são dados de requisição: a página faz streaming.

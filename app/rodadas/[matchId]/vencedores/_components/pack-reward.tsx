@@ -22,7 +22,7 @@ export function PackReward({ pack }: { pack: MyPack }) {
         <GiftIcon aria-hidden className="size-5 shrink-0 text-amber-200" />
         <p className="text-sm text-amber-100">
           {skinName && pack.rarity ? `Seu pacote deu a ${skinName} (${PACK_RARITY_NAMES[pack.rarity]}).` : "Pacote aberto."}{" "}
-          <Link href="/eu#minhas-cartas" className="underline underline-offset-2">Minhas cartas</Link>
+          <Link href="/eu#minhas-cartas" className="underline underline-offset-2">Minhas skins</Link>
         </p>
       </div>
     );

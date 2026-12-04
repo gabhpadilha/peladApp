@@ -191,7 +191,7 @@ export function Landing({ contactEmail }: { contactEmail: string }) {
         <Section
           eyebrow="2 · Prêmios da rodada"
           title="Prêmio vira carta de colecionador"
-          intro="Quem se destaca na rodada ganha uma carta especial, com o desenho do prêmio e o seu desempenho daquele dia congelado. Ela nunca muda e vai para a sua Coleção."
+          intro="Quem se destaca na rodada ganha uma carta de prêmio, com o desenho do prêmio e o seu desempenho daquele dia congelado. Ela nunca muda e vai para a sua Coleção."
         >
           <div className="grid grid-cols-3 gap-3">
             <ShowcaseCard award={{ kind: "craque", theme: "temporal" }} />

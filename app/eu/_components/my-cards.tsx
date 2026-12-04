@@ -18,7 +18,7 @@ type MyCardsProps = {
   market: Record<string, MyCardMarket>;
 };
 
-/** "Minhas cartas": escolher qual carta usar e anunciar (ou cancelar o anúncio) no Mercado. */
+/** "Minhas skins": escolher qual carta usar e anunciar (ou cancelar o anúncio) no Mercado. */
 export function MyCards({ me, cards, market }: MyCardsProps) {
   const [message, setMessage] = useState<{ kind: "error" | "saved"; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -56,8 +56,10 @@ export function MyCards({ me, cards, market }: MyCardsProps) {
       {/* Só o título e a contagem (2026-12-01, pedido do dono do app: "mais enxuto"): saíram a frase de apoio e o "Ver a Loja",
           que já está na barra de baixo. */}
       <h2 id="my-cards-title" className="font-display text-xl font-bold tracking-wide uppercase">
-        Minhas cartas <span className="text-muted-foreground tabular-nums">{cards.length}</span>
+        Minhas skins <span className="text-muted-foreground tabular-nums">{cards.length}</span>
       </h2>
+      {/* Skin x carta de prêmio (2026-12-04): a skin veste a sua carta; os prêmios ficam na Coleção. */}
+      <p className="-mt-2 text-sm text-muted-foreground">A skin veste a sua carta em todo o app. Os prêmios ficam na Coleção.</p>
 
       {message && (
         <p role="status" className={cn("text-sm", message.kind === "saved" ? "text-success" : "text-destructive")}>

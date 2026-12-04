@@ -68,7 +68,7 @@ export function LatestRoundCard({ match, awards, ranking, myId }: LatestRoundCar
       </SectionTitle>
 
       {featured === undefined ? (
-        <p className="text-sm text-muted-foreground">Ninguém ganhou carta especial nessa rodada.</p>
+        <p className="text-sm text-muted-foreground">Ninguém ganhou carta de prêmio nessa rodada.</p>
       ) : (
         <FeaturedAward award={featured} others={others} />
       )}

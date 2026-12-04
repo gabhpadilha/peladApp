@@ -27,7 +27,7 @@ export type MatchSummary = {
   starterCount: number;
   reserveCount: number;
   submittedCount: number;
-  /** Ganhadores das cartas especiais (só em rodadas fechadas). */
+  /** Ganhadores das cartas de prêmio (só em rodadas fechadas). */
   winners: { kind: AwardKind; nickname: string }[];
 };
 

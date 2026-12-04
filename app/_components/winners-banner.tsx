@@ -57,7 +57,7 @@ const BANNER_THEMES: Record<CardThemeKey, { box: string; eyebrow: string; cards:
 const CARD_SHAPE = "[clip-path:url(#player-card-shape)]";
 
 function describe(alert: WinnersAlert): string {
-  const cards = alert.cardCount === 1 ? "1 carta especial" : `${alert.cardCount} cartas especiais`;
+  const cards = alert.cardCount === 1 ? "1 carta de prêmio" : `${alert.cardCount} cartas de prêmio`;
   if (alert.cardCount === 0) return "O Time da Semana está esperando para ser revelado.";
   return alert.hasTeam
     ? `${cards} e o Time da Semana esperando para serem revelados.`
@@ -135,7 +135,7 @@ export function WinnersBanner({ alert }: WinnersBannerProps) {
       </div>
 
       <Button asChild size="lg" className="relative mt-4 h-11 w-full text-base">
-        <Link href={`/rodadas/${alert.matchId}/vencedores`}>Abrir o pacote</Link>
+        <Link href={`/rodadas/${alert.matchId}/vencedores`}>Ver a premiação</Link>
       </Button>
     </section>
   );

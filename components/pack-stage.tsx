@@ -113,7 +113,7 @@ export function PackStage({ rarity, tier, month, round, skin, oddsPercent, isDup
   const skinName = getCardSkin(skinKey).name;
   const label = PACK_RARITY_NAMES[rarity];
   const odds = oddsPercent === null ? null : `${String(oddsPercent).replace(".", ",")}%`;
-  const note = isDuplicate ? "Repetida · fica guardada em Minhas cartas para vender" : null;
+  const note = isDuplicate ? "Repetida · fica guardada em Minhas skins para vender" : null;
   const color = `rgb(${look.rgb})`;
   const mystery = { ...SAMPLE_PLAYER, photo: null, nickname: "", fullName: "", cardSkin: skinKey };
 

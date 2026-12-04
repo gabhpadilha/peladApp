@@ -39,7 +39,7 @@ function RequestCard({ request }: { request: DeletionRequest }) {
       {isConfirming ? (
         <div role="alertdialog" className="flex flex-col gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3">
           <p className="text-sm">
-            Apagar a conta de <strong>{request.fullName}</strong>? Saem a carta, as cartas especiais, o XP, as moedas e as notas
+            Apagar a conta de <strong>{request.fullName}</strong>? Saem a carta, as cartas de prêmio, o XP, as moedas e as notas
             que ele deu e recebeu. O OVR e o ranking de quem jogou com ele mudam. <strong>Não dá para desfazer.</strong>
           </p>
           <div className="flex justify-end gap-2">

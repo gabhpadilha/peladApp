@@ -74,7 +74,7 @@ export async function getOwnPurchases(memberId: string) {
 }
 
 /**
- * "Minhas cartas" (página Eu): a padrão e as compradas, inclusive de eventos que
+ * "Minhas skins" (página Eu): a padrão e as compradas, inclusive de eventos que
  * já acabaram, com a que está em uso marcada.
  */
 export function getMyCards(me: Player, owned: ReadonlySet<CardSkinKey>, spares: ReadonlyMap<string, number> = new Map()): ShopItem[] {

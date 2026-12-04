@@ -1,5 +1,5 @@
 /**
- * Temas sazonais das cartas especiais. O tema vem da data do jogo e fica
+ * Temas sazonais das cartas de prêmio. O tema vem da data do jogo e fica
  * gravado na carta quando ela é ganha (não muda depois).
  * Para criar um tema: adicione aqui, crie os tokens `--award-<prêmio>-<tema>-*`
  * em app/globals.css e as classes em components/player-card.tsx.
@@ -41,7 +41,7 @@ export type CurrentCardEvent = {
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
-/** Evento das cartas especiais no dia `today` (`AAAA-MM-DD`, horário de Brasília). */
+/** Evento das cartas de prêmio no dia `today` (`AAAA-MM-DD`, horário de Brasília). */
 export function getCurrentCardEvent(today: string): CurrentCardEvent {
   const themeKey = getThemeForDate(today);
   const theme = CARD_THEMES.find((candidate) => candidate.key === themeKey);

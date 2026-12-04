@@ -167,7 +167,7 @@ export function PackOpener({ packs, onClose }: { packs: readonly OpenerPack[]; o
             </Button>
           )}
           <Link href="/eu#minhas-cartas" onClick={handleClose} className="flex h-11 items-center text-sm text-white/70 underline-offset-4 hover:underline">
-            Ver em Minhas cartas
+            Ver em Minhas skins
           </Link>
         </div>
       )}
