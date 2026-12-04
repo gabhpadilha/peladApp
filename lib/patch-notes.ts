@@ -2,7 +2,7 @@
  * Patch notes do app (2026-11-12, pedido do dono do app): um bloco por mês, o mais novo primeiro. A Home mostra o último no primeiro slide
  * e a página `/novidades` mostra todos. Mês novo = um objeto novo no começo de `PATCH_NOTES` (e o vídeo em `public/patch-notes/`).
  */
-export type PatchVisual = "premios" | "skins" | "pacotes" | "raridade" | "mercado" | "objetivos" | "lista";
+export type PatchVisual = "premios" | "skins" | "pacotes" | "raridade" | "mercado" | "objetivos" | "lista" | "bonus" | "garra" | "moedas";
 
 export type PatchSection = {
   visual: PatchVisual;
@@ -31,6 +31,77 @@ export type PatchMonth = {
 };
 
 export const PATCH_NOTES: readonly PatchMonth[] = [
+  {
+    key: "2026-12",
+    title: "Patch notes de dezembro",
+    event: "Evento Destino",
+    versions: "3.29 a 3.55",
+    summary: "Todo dia rende prêmio: entrar no app passou a valer CanchaCoins e pacotes, e cada pacote aberto aproxima uma lendária garantida.",
+    highlights: ["Bônus diário", "Garra", "Evento Destino", "Votação rápida"],
+    video: { src: "/patch-notes/2026-12.mp4", poster: "/patch-notes/2026-12-poster.jpg", duration: "1:20" },
+    sections: [
+      {
+        visual: "bonus",
+        title: "Bônus diário",
+        text: "Entre no app todo dia: 20 CC por dia, um Pacote Pelada por semana, o Pacote Destaque com 6 dias na semana e o Pacote do Mês, com 5 skins, com 25 dias. Perdeu um dia? O calendário continua; fica para trás apenas o prêmio daquele dia.",
+        href: "/loja",
+        cta: "Ver o calendário na Loja",
+      },
+      {
+        visual: "garra",
+        title: "Garra",
+        text: "Cada pacote aberto enche a barra, e quanto melhor o pacote, mais ela enche. Com 50, vem o Pacote Lendário: 3 skins, uma delas lendária garantida. A barra nunca diminui.",
+        href: "/loja",
+        cta: "Ver a Garra na Loja",
+      },
+      {
+        visual: "skins",
+        title: "Skins do Destino",
+        text: "O evento de dezembro: 3 lendárias, 8 épicas, 6 raras e 6 comuns, disponíveis apenas nos pacotes deste mês.",
+        href: "/loja",
+        cta: "Ver os pacotes",
+      },
+      {
+        visual: "lista",
+        title: "Votação rápida",
+        text: "Uma nota de 1 a 10 para cada colega, distribuída pelas estatísticas da carta.",
+        items: [
+          ["Uma nota para cada", "Mais rápido que dar as 3 estatísticas"],
+          ["Gols junto com as notas", "Informe os seus gols na mesma tela"],
+          ["Não votou: −2", "Quem não vota perde 2 pontos na nota da rodada"],
+        ],
+      },
+      {
+        visual: "moedas",
+        title: "Jogar vale o dobro",
+        text: "Cada rodada jogada passa a render 40 CanchaCoins, a partir de 3 de dezembro.",
+      },
+      {
+        visual: "lista",
+        title: "Notificações",
+        text: "O app avisa quando a rodada abre, quando falta a sua nota e quando ela fecha.",
+        items: [
+          ["Rodada aberta", "Informe seus gols e dê as notas"],
+          ["Falta sua nota", "Um lembrete antes de a rodada fechar"],
+          ["Rodada fechada", "Abra o pacote e veja os vencedores"],
+        ],
+        href: "/eu",
+        cta: "Ativar em Eu",
+      },
+      {
+        visual: "lista",
+        title: "Também chegou",
+        text: "Outras mudanças do mês.",
+        items: [
+          ["Loja nova", "Um pacote em destaque e somente pacotes à venda"],
+          ["Minhas cartas", "Busca e filtros para encontrar cada skin"],
+          ["OVR no Placar", "Uma aba com o ranking de OVR, linha e goleiros"],
+          ["Nova rodada", "Criada em uma única tela, mais rápido"],
+          ["Clima de Natal", "Luzes e neve no app durante dezembro"],
+        ],
+      },
+    ],
+  },
   {
     key: "2026-11",
     title: "Patch notes de novembro",

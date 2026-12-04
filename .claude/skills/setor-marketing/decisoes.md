@@ -2,6 +2,13 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-04 · Patch notes de dezembro e o kit de vídeo
+Roteiro aprovado pelo dono ("pode seguir com essa lista, tá ótima"): bônus diário, Garra, evento Destino, votação rápida, 40 CC por rodada, notificações e "também chegou" (Loja nova, Minhas cartas, OVR no Placar, nova rodada, clima de Natal). Ficaram de fora o society e o campo (assunto de organizador) e a página de apresentação (de quem é de fora). Pedido seguinte: "coloca o patch notes no slider da home"; o slide do patch notes voltou a ser o **primeiro** do slider, à frente do lançamento de pacotes e do bônus diário.
+- Vídeo de 1:20, no formato do guia (centralizado, logo em cima, áreas livres do story, serve de reels), no lima da marca e com neve no fundo (clima de Natal; em novembro foi chuva).
+- **Kit de vídeo** (`app/auth/marca/_components/video-kit.tsx`: `VideoStage`, `Scene`, `Reveal`, `Hide`, `Sequence`, `Tween`, `PhoneScale`), vídeos em `app/auth/marca/_videos/` e a rota `/auth/marca/video/<slug>` (só em desenvolvimento). Animações pela Web Animations API com tempo absoluto; o exportador `scripts/marca/render-video.mjs` pausa tudo e fotografa cada quadro no tempo exato (30 fps, 1080 × 1920, uns 4 min para 80 s). **Abra o servidor por `localhost`, não `127.0.0.1`**: o Next bloqueia o JavaScript de desenvolvimento por outro endereço e os quadros saem vazios.
+- Versão do site (720 × 1280) e capa (540 × 960) em `public/patch-notes/2026-12.*`; o vídeo cheio fica em `docs/marca/videos/` (fora do Git, pesado).
+- `lib/patch-notes.ts` ganhou o mês e os visuais `bonus`, `garra` e `moedas`; o conjunto de skins de cada mês fica em `SETS` (`patch-notes-content.tsx`).
+
 ### 2026-12-01 · Sem iniciais nas cartas dos posts
 O dono não gostou da "letra desbotada" (as iniciais) no lugar da foto das cartas de exemplo. Opção nova `noPhoto` na `CanchaCard`: silhueta nos posts que explicam o app e vazio nos de prêmios e skins (escolha dele: "a combinação sugerida"). Post do Natal refeito com vazio; o primeiro carrossel, com silhueta. Junto, o medalhão do prêmio na carta ficou redondo (saía levemente oval).
 

@@ -1,6 +1,8 @@
-import { ArrowLeftRightIcon, ZapIcon } from "lucide-react";
+import { ArrowLeftRightIcon, FlameIcon, ZapIcon } from "lucide-react";
 import { PackCover } from "@/components/pack-cover";
 import { ShowcaseCard } from "@/components/showcase-card";
+import { SpecialPackCover } from "@/components/special-pack-cover";
+import { LOGIN_MONTH_GOAL, LOGIN_WEEK_GOAL } from "@/lib/daily-login";
 import { QUICK_SELL_COINS } from "@/lib/market";
 import { GOAL_LEVEL_NAMES, GOAL_LEVEL_TIER, GOAL_LEVELS } from "@/lib/goals";
 import { PACK_RARITY_NAMES, PACK_RARITY_ORDER, PACK_TIER_NAMES, type PackRarity, type PackTier } from "@/lib/packs";
@@ -127,6 +129,35 @@ export function GoalsGuideVisual({ month }: { month: string }) {
       <p className="text-center text-xs text-muted-foreground">
         Escolha uma opção por nível: depois de aceitar, não troca. Só conta o que você fizer a partir do aceite.
       </p>
+    </div>
+  );
+}
+
+/** Slide do bônus diário: os três prêmios do calendário e a Garra levando ao Pacote Lendário. */
+export function DailyLoginGuideVisual({ month }: { month: string }) {
+  return (
+    <div className="flex w-full flex-col items-center gap-4 sm:max-w-md">
+      <ul className="flex items-end justify-center gap-4">
+        <li className="flex flex-col items-center gap-1 text-center">
+          <PackCover tier="C" month={month} className="w-12" />
+          <span className="text-xs">Toda semana</span>
+        </li>
+        <li className="flex flex-col items-center gap-1 text-center">
+          <PackCover tier="B" month={month} className="w-12" />
+          <span className="text-xs">{LOGIN_WEEK_GOAL} dias</span>
+        </li>
+        <li className="flex flex-col items-center gap-1 text-center">
+          <SpecialPackCover kind="mes" className="w-14" />
+          <span className="text-xs">{LOGIN_MONTH_GOAL} dias</span>
+        </li>
+      </ul>
+      <div className="flex w-full items-center gap-3">
+        <FlameIcon aria-hidden className="size-6 shrink-0 text-orange-400" />
+        <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
+          <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-orange-500 to-amber-300" />
+        </div>
+        <SpecialPackCover kind="lendario" className="w-12" />
+      </div>
     </div>
   );
 }
