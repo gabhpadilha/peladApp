@@ -47,11 +47,13 @@ const FRAME_OF: Partial<Record<AwardKind, FrameKey>> = {
   bola_murcha: "ferro",
 };
 
+const DN = "/insignias/destino-natal";
+const RUNE_FLOATERS = [1, 2, 3, 4].map((n) => `${DN}/ouro-flutuante-${n}.webp?v=1`);
 const DESTINO_NATAL: Record<FrameKey, BadgeFrame> = {
-  ouro: { src: "/insignias/destino-natal/ouro.webp?v=2", seal: [50.28, 14.7, 10.95], med: [50.0, 48.94, 49.5], plate: [50.71, 80.34, 38.98, 5.57], ink: "#ffe3a1", mark: "#3a2706" },
+  ouro: { src: "/insignias/destino-natal/ouro.webp?v=2", seal: [50.28, 14.7, 10.95], med: [50.0, 48.94, 49.5], plate: [50.71, 80.34, 38.98, 5.57], ink: "#ffe3a1", mark: "#3a2706", halo: `${DN}/ouro-halo.webp?v=1`, haloSize: 172, floaters: RUNE_FLOATERS },
   esmeralda: { src: "/insignias/destino-natal/esmeralda.webp?v=2", seal: [50.78, 13.47, 11.24], med: [50.0, 48.94, 49.22], plate: [50.07, 80.31, 37.55, 5.87], ink: "#c8f7e3", mark: "#06261b" },
-  roxo: { src: "/insignias/destino-natal/roxo.webp?v=2", seal: [50.53, 14.34, 11.88], med: [50.0, 48.94, 49.43], plate: [50.21, 82.4, 38.48, 6.52], ink: "#ecdfff", mark: "#f0e6ff" },
-  campeao: { src: "/insignias/destino-natal/campeao.webp?v=1", seal: [50.32, 14.73, 10.88], med: [50.0, 48.94, 49.5], plate: [50.71, 80.34, 38.98, 5.57], ink: "#ffe3a1", mark: "#3a2706" },
+  roxo: { src: "/insignias/destino-natal/roxo.webp?v=2", seal: [50.53, 14.34, 11.88], med: [50.0, 48.94, 49.43], plate: [50.21, 82.4, 38.48, 6.52], ink: "#ecdfff", mark: "#f0e6ff", halo: `${DN}/roxo-halo.webp?v=1`, haloSize: 172 },
+  campeao: { src: "/insignias/destino-natal/campeao.webp?v=1", seal: [50.32, 14.73, 10.88], med: [50.0, 48.94, 49.5], plate: [50.71, 80.34, 38.98, 5.57], ink: "#ffe3a1", mark: "#3a2706", halo: `${DN}/campeao-halo.webp?v=1`, haloSize: 182 },
   ferro: { src: "/insignias/destino-natal/ferro.webp?v=1", seal: [50.28, 14.7, 10.95], med: [50.0, 48.94, 49.5], plate: [50.71, 80.34, 38.98, 5.57], ink: "#2b2420", mark: "#2b2420" },
 };
 
@@ -94,8 +96,17 @@ const COLLECTIONS: Record<CardThemeKey, Record<FrameKey, BadgeFrame>> = {
   default: DESTINO_NATAL,
 };
 
+/**
+ * Só as conquistas grandes têm halo e flutuantes: Melhor Jogador (ouro), Time do Mês (roxo) e Campeão do Mês (decisão do dono
+ * do app em 2026-12-05: "manter esse detalhe mais premium somente nas conquistas maiores"). Os destaques da rodada e a Bola
+ * Murcha ficam só com a insígnia, em qualquer coleção, mesmo que a peça tenha camadas recortadas.
+ */
+const LAYERED_FRAMES: ReadonlySet<FrameKey> = new Set(["ouro", "roxo", "campeao"]);
+
 export function getBadgeFrame(kind: AwardKind, theme: CardThemeKey): BadgeFrame {
-  return COLLECTIONS[theme][FRAME_OF[kind] ?? "esmeralda"];
+  const key = FRAME_OF[kind] ?? "esmeralda";
+  const frame = COLLECTIONS[theme][key];
+  return LAYERED_FRAMES.has(key) ? frame : { ...frame, halo: undefined, floaters: undefined };
 }
 
 const MONTHS = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];

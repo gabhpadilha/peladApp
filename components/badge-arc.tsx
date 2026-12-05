@@ -72,16 +72,16 @@ function geometry(layout: ArcLayout) {
 /**
  * Como encaixar uma insígnia no círculo padrão do arco (pedido do dono do app em 2026-12-05: "o mesmo tamanho, meio padrão"):
  * o halo de cada coleção tem um tamanho (a gota tem 180%, a abóbora 150%), então a insígnia encolhe ou cresce até o halo dar
- * `ARC_HALO`, e o centro do halo fica no ponto do arco. Sem halo, conta como se tivesse o padrão, centrado na caixa.
+ * `ARC_HALO`, e o centro do halo fica no ponto do arco. Sem halo, fica do tamanho do Melhor Jogador da coleção, centrada na caixa.
  */
 export function arcFit(badge: Pick<ArcBadge, "kind" | "theme">) {
   const frame = getBadgeFrame(badge.kind, badge.theme);
   const [x, y] = frame.haloAt ?? [50, 50];
-  return {
-    scale: ARC_HALO / (frame.halo ? (frame.haloSize ?? 150) : ARC_HALO),
-    x,
-    y,
-  };
+  // Sem halo (destaques e Bola Murcha), a insígnia fica do tamanho do corpo do Melhor Jogador da mesma coleção.
+  const halo = frame.halo
+    ? (frame.haloSize ?? 150)
+    : (getBadgeFrame("craque", badge.theme).haloSize ?? 150);
+  return { scale: ARC_HALO / halo, x, y };
 }
 
 /** Altura da faixa do arco cheio (as das pontas descem com a curva), em % da largura da carta. */

@@ -2,6 +2,10 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-05 · Halo e flutuantes só nas conquistas grandes; Destino com Natal ganha camadas
+- **O quê:** só Melhor Jogador (ouro), Time do Mês (roxo) e Campeão do Mês têm halo e peças flutuando, em todas as coleções (`LAYERED_FRAMES` em `lib/badge-themes.ts`); destaques da rodada e Bola Murcha ficam só com a insígnia. No arco, a insígnia sem halo fica do tamanho do corpo do Melhor Jogador da mesma coleção. O Destino com Natal ganhou anel de pedrinhas de runa com neve (ouro e roxo, 172%) e de obsidiana com veios de ouro (Campeão, 182%), e no ouro 4 flutuantes (lasca de runa, floco de neve, pinheiro, pepita de ouro). A folha esmeralda foi recortada mas não é usada.
+- **Por quê:** o dono do app: "manter esse detalhe mais premium somente nas que são conquistas maiores: o melhor da rodada, o melhor do mês e time do mês"; e o Destino "ficou menos premium do que as mais antigas".
+
 ### 2026-12-05 · Arco de até 3 insígnias, com halo e flutuantes, todos do mesmo tamanho
 - **O quê:** a carta mostra até 3 insígnias (antes 4), cada uma com 23% da largura e 37% entre os centros, com o halo girando e as peças flutuando. Em cima da carta, todo halo fica do mesmo tamanho (150% da insígnia padrão: a gota, de 180%, encolhe) e o ponto do arco é o centro do halo; a insígnia sem halo ocupa o mesmo lugar (`arcFit`). A coleção do Destino com Natal vai ganhar anel e flutuantes, mantendo a runa (`docs/cartas/insignias/prompt-destino-natal-camadas.md`; script com `--so-camadas`).
 - **Por quê:** o dono do app: "se não vai aparecer na carta não tem nem sentido fazer esses detalhes a mais"; escolheu 3 depois de ver 2 e 3 lado a lado ("3 ficou bem ok"), pediu "tudo no tamanho igual" (a gota ficava maior e o espaço até a caveira, estranho) e elementos para o Destino, que "ficou menos premium do que as mais antigas".
