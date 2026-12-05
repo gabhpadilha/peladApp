@@ -70,6 +70,20 @@ Edit this exact image. Keep the same cloud shape, size and position, the empty s
 Change only the materials: the stone becomes polished black obsidian, the violet lightning cracks become thin veins of real gold, like a precious stone repaired with gold, and the purple rim becomes rich deep polished gold with a second very thin inner gold line. The ring becomes gold rain lines. No crown, no wings, no added ornaments. Photographed like luxury jewelry, no glow. No text, letters, numbers or logos.
 ```
 
+## Máscara das áreas de informação (uma por peça, editando a peça aprovada)
+
+Pedido do dono do app em 2026-12-05, para o centro do logo, do ícone e da rodada sair exato na primeira vez, sem medir a olho. Depois de aprovar cada peça, na **mesma conversa**, mande:
+
+```
+Edit this exact image. Change nothing else at all: same pieces, same positions, same size, same angle, same lighting, same background.
+Only fill these three empty areas of the badge with a flat solid color, edge to edge, with hard clean edges, no shading, no texture, no gradient, no reflections:
+1. the face of the small round seal at the top: pure green #00FF00
+2. the face of the large round medallion in the center: pure magenta #FF00FF
+3. the face of the small plate at the bottom: pure cyan #00FFFF
+```
+
+Salve como `<peça>-mascara.png` ao lado da peça (ex.: `gota-ouro-mascara.png`). O script `scripts/cartas/recortar-insignia-camadas.py` lê a máscara, alinha com a arte e mede as três áreas sozinho. Se o Gemini pintar fora da área ou mudar o desenho, responda: `Only the three flat color areas may change. Keep everything else exactly as in the previous image.`
+
 ## Se vier errado, responda na mesma conversa
 
 - **Desenho no medalhão, no selo ou na placa:** `Remove everything inside the central medallion, the top seal and the bottom plate. Keep the three areas completely plain and empty.`

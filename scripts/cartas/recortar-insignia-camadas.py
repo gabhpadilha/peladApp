@@ -3,8 +3,11 @@
 #   corpo: a maior peça da metade esquerda, encaixada numa caixa 480x570 (proporção 0,8417, a mesma do Badge), centrada;
 #   halo: a maior peça da metade direita (o anel que gira atrás), num quadrado 720x720 centrado no anel;
 #   flutuantes: as peças pequenas do canto de baixo à direita, cada uma num quadrado 192x192, da esquerda para a direita.
-# Uso: python3 scripts/cartas/recortar-insignia-camadas.py <evento> <peça> <selo x,y> <medalhão x,y> <placa x,y> [tol]
-#   (pontos em px na folha original, dentro de cada área vazia). Escreve em public/insignias/<evento>/ e imprime as medidas
+# Uso: python3 scripts/cartas/recortar-insignia-camadas.py <evento> <peça> [<selo x,y> <medalhão x,y> <placa x,y> [tol]]
+#   Com a MÁSCARA do Gemini (pecas/<peça>-mascara.jpg|png: a mesma folha com o selo em verde #00FF00, o medalhão em magenta
+#   #FF00FF e a placa em ciano #00FFFF, desde 2026-12-05), as áreas saem dela, exatas, e os pontos não são necessários; o
+#   script alinha a máscara com a arte (o Gemini às vezes desloca a edição alguns px). Sem máscara, pontos em px na folha
+#   original, dentro de cada área vazia, e preenchimento a partir deles. Escreve em public/insignias/<evento>/ e imprime as medidas
 #   em % da caixa (formato do BadgeFrame). Confira SEMPRE o desenho de conferência em docs/cartas/insignias/<evento>/conferencia/.
 import json, os, sys
 import numpy as np
@@ -13,9 +16,10 @@ from scipy import ndimage as ndi
 
 BOX_W, BOX_H = 480, 570
 event, name = sys.argv[1], sys.argv[2]
-seeds = {k: tuple(int(v) for v in sys.argv[i].split(",")) for k, i in (("seal", 3), ("med", 4), ("plate", 5))}
+seeds = {k: tuple(int(v) for v in sys.argv[i].split(",")) for k, i in (("seal", 3), ("med", 4), ("plate", 5))} if len(sys.argv) > 5 else None
 tol = int(sys.argv[6]) if len(sys.argv) > 6 else 24
-src = f"docs/cartas/insignias/{event}/pecas/{name}.jpg"
+src = next(f for f in (f"docs/cartas/insignias/{event}/pecas/{name}.{e}" for e in ("jpg", "png")) if os.path.exists(f))
+mask_src = next((f for f in (f"docs/cartas/insignias/{event}/pecas/{name}-mascara.{e}" for e in ("jpg", "png")) if os.path.exists(f)), None)
 out_dir = f"public/insignias/{event}"
 check_dir = f"docs/cartas/insignias/{event}/conferencia"
 os.makedirs(out_dir, exist_ok=True)
@@ -82,9 +86,30 @@ def region(seed, t):
 def pct(x, y):
     return round((x * scale + dx) / BOX_W * 100, 2), round((y * scale + dy) / BOX_H * 100, 2)
 
+MASK_COLORS = {"seal": (0, 255, 0), "med": (255, 0, 255), "plate": (0, 255, 255)}
+
+def mask_regions():
+    """Áreas pela cor chapada da máscara, já deslocadas para a arte (correlação de fase na luminância fora das áreas)."""
+    mk = np.asarray(Image.open(mask_src).convert("RGB").resize((W, H))).astype(np.float32)
+    flat = {k: (np.abs(mk - np.array(c)).max(axis=2) < 70) for k, c in MASK_COLORS.items()}
+    keep = ~np.any(list(flat.values()), axis=0)
+    la, lb = rgb.mean(axis=2) * keep, mk.mean(axis=2) * keep
+    cross = np.fft.ifft2(np.fft.fft2(la) * np.conj(np.fft.fft2(lb))).real
+    sy, sx = np.unravel_index(np.argmax(cross), cross.shape)
+    sy, sx = (sy - H if sy > H / 2 else sy), (sx - W if sx > W / 2 else sx)
+    print(f"máscara deslocada em x {sx}px, y {sy}px", file=sys.stderr)
+    out = {}
+    for k, sel in flat.items():
+        lab, n = ndi.label(sel)
+        biggest = np.argmax(ndi.sum(sel, lab, range(1, n + 1))) + 1
+        ys, xs = np.where(lab == biggest)
+        out[k] = (xs.min() + sx, xs.max() + sx, ys.min() + sy, ys.max() + sy)
+    return out
+
+from_mask = mask_regions() if mask_src else None
 meas = {}
 for key in ("seal", "med", "plate"):
-    ax, bx, ay, by = region(seeds[key], tol)
+    ax, bx, ay, by = from_mask[key] if from_mask else region(seeds[key], tol)
     cx, cy = pct((ax + bx) / 2, (ay + by) / 2)
     w = round((bx - ax) * scale / BOX_W * 100, 2)
     h = round((by - ay) * scale / BOX_H * 100, 2)

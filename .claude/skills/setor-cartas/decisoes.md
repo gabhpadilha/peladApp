@@ -2,6 +2,10 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-05 · Máscara colorida das áreas de informação nas peças do Gemini
+- **O quê:** cada peça de insígnia aprovada ganha uma segunda edição no Gemini com a face do selo em verde #00FF00, a do medalhão em magenta #FF00FF e a da placa em ciano #00FFFF (`<peça>-mascara.png`). `scripts/cartas/recortar-insignia-camadas.py` mede as três áreas pela máscara e alinha a edição com a arte. No Halloween, a marca do selo ficou menor (48% do selo nas abóboras, 36% nas caveiras, campo `markScale`), e o halo da abóbora fica no centro do anel de galhos e no meio do corpo, sem o cabo (`haloAt`).
+- **Por quê:** o dono do app pediu para acabar com o retrabalho de achar o centro do logo, do ícone e da rodada em 3 ou 4 rodadas de ajuste.
+
 ### 2026-12-05 · Insígnias de outubro (Halloween) em camadas: abóbora e caveira
 - **O quê:** os prêmios de outubro deixam de usar a runa do Destino. Rodada = abóbora (ouro no Melhor Jogador, cobre nos destaques, podre na Bola Murcha); mês = caveira (roxa no Time do Mês, obsidiana com ouro no Campeão do Mês). Cada peça do Gemini é uma folha com corpo, halo e flutuantes, separada por `scripts/cartas/recortar-insignia-camadas.py` em `public/insignias/halloween/` (medidas do selo, medalhão e placa conferidas à mão no desenho de `docs/cartas/insignias/halloween/conferencia/`). No `Badge`, `isLayered` liga o halo girando atrás (150% da largura, centrado no medalhão, 40 s por volta) e os 4 flutuantes (morcegos, brasa, folha) só nas vistas grandes: revelação, painel da insígnia e Coleção aberta. No arco e nas listas, só o corpo. A caixa continua 0,8417 e o layout interno, travado.
 - **Por quê:** pedido do dono do app: formato próprio de cada campanha, montado em camadas como as skins, para os prêmios antigos não aparecerem com o desenho de dezembro.
