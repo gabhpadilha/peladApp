@@ -114,12 +114,12 @@ export function RevealHighlights({ awards, delay = 0, nextLabel, onNext }: Revea
               <li
                 key={award.id}
                 style={{ ...revealColorStyle(award.kind, award.theme), left: `${x}%`, top: `${y}%`, "--d": `${delay + igniteAt(slot)}s` } as CSSProperties}
-                className="absolute w-[17%] -translate-x-1/2 -translate-y-full pb-[1%]"
+                className="absolute w-[13%] -translate-x-1/2 -translate-y-full pb-[1%]"
               >
                 <div className="stage-card flex flex-col items-center gap-0.5 motion-reduce:opacity-100">
-                {/* Sem o rótulo em cima (2026-12-05): a insígnia no topo da carta já diz o prêmio. */}
+                {/* Sem o rótulo em cima (2026-12-05): a insígnia acima da carta já diz o prêmio. 13% para a insígnia caber entre as fileiras sem encostar no resultado de cima. */}
                 <div className="w-full">
-                  <AwardedCard award={award} compact />
+                  <AwardedCard award={award} />
                 </div>
                 <span className="max-w-[112%] truncate rounded-full bg-(--reveal-color) px-1.5 text-[0.625rem] font-semibold whitespace-nowrap text-black tabular-nums">
                   {formatAwardResult(award)}

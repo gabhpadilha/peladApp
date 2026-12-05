@@ -1,22 +1,24 @@
 import { Badge } from "@/components/badge";
+import { UniformCard } from "@/components/card-grid";
 import { PlayerCard } from "@/components/player-card";
 import { cn } from "@/lib/utils";
 import type { Award } from "@/types/award";
 
 /**
- * Um prêmio na premiação e nos resumos (2026-12-05): a carta do próprio jogador, com a skin dele, e a insígnia do prêmio presa no
- * topo, por cima da borda. Substitui a insígnia (o prêmio deixou de ser carta e virou insígnia). A insígnia sobe 22% da
- * largura acima da caixa da carta; quem usa reserva esse espaço com `pt-[22%]` (já incluído aqui).
+ * Um prêmio na premiação e nos resumos (2026-12-05): a insígnia do prêmio ACIMA da carta, nunca por cima (pedido do dono:
+ * "acima da carta e não por cima, tampando a informação"), e a carta do jogador, com a skin dele, numa caixa de tamanho igual
+ * para todas as skins (`UniformCard`). A insígnia tem 28% da largura da carta (no arco são 17%: com uma só, ela pode ser maior
+ * sem virar destaque) e a mesma distância em toda carta, então todos os prêmios da tela ficam alinhados.
  */
-export function AwardedCard({ award, compact = false, className }: { award: Award; compact?: boolean; className?: string }) {
-  // `compact`: palcos apertados (destaques da rodada): a insígnia vai no canto de cima à esquerda, sem subir acima da carta,
-  // para não encostar no resultado da fileira de cima.
+export function AwardedCard({ award, className }: { award: Award; className?: string }) {
   return (
-    <div className={cn("relative w-full", !compact && "pt-[22%]", className)}>
-      <PlayerCard player={award.card} size="fill" />
-      <span className={cn("absolute z-20", compact ? "top-0 left-0 w-[30%] -translate-x-[52%] -translate-y-[30%]" : "top-0 left-1/2 w-[36%] -translate-x-1/2")}>
-        <Badge kind={award.kind} theme={award.theme} round={award.round} date={award.date} className="w-full drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]" />
-      </span>
+    <div className={cn("flex w-full flex-col items-center gap-[3%]", className)}>
+      <Badge kind={award.kind} theme={award.theme} round={award.round} date={award.date} className="w-[28%]" />
+      <div className="w-full">
+        <UniformCard player={award.card}>
+          <PlayerCard player={award.card} size="fill" />
+        </UniformCard>
+      </div>
     </div>
   );
 }

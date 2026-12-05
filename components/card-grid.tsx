@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { isTrimmedCard, type CanchaCardAward } from "@/components/cancha-card";
 import { cn } from "@/lib/utils";
+import type { CardSkinKey } from "@/types/card-skin";
 import type { Player } from "@/types/player";
 
 /**
@@ -18,9 +19,16 @@ export function CardGrid({ children, className }: { children: ReactNode; classNa
  * A carta no mesmo tamanho de todas ("nenhuma deve ser maior ou menor que a outra"): as cartas de moldura ocupam os 84% do
  * meio da caixa (`isTrimmedCard`); a carta sem moldura ganha a mesma sobra de 8%.
  */
+/**
+ * Skins de moldura cuja arte passa um pouco dos 84% (medido em 2026-12-05 com todas as skins lado a lado, pedido do dono:
+ * "a do Beto parece maior que as outras"): a sobra, em % de cada lado, que devolve o corpo da carta ao tamanho das outras.
+ */
+const TRIM_FIX: Partial<Record<CardSkinKey, string>> = { lenda: "2%", icone: "1.5%" };
+
 export function UniformCard({ player, award, children }: { player: Player; award?: CanchaCardAward; children: ReactNode }) {
+  const fix = !award && player.cardSkin ? TRIM_FIX[player.cardSkin] : undefined;
   return (
-    <span className="block" style={isTrimmedCard(player, award) ? undefined : { padding: "8%" }}>
+    <span className="block" style={isTrimmedCard(player, award) ? (fix ? { padding: fix } : undefined) : { padding: "8%" }}>
       {children}
     </span>
   );
