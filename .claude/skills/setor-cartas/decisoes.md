@@ -2,6 +2,10 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-05 · Insígnias de novembro (Toró) em camadas: gota e nuvem
+- **O quê:** prêmios de novembro (`temporal`) com gota para a rodada (ouro no Melhor Jogador, azul-elétrico nos destaques, lama na Bola Murcha) e nuvem de tempestade para o mês (roxa no Time do Mês, obsidiana com veios de ouro no Campeão do Mês). Halo de nuvem nas gotas (180% da largura, campo `haloSize`, para o anel grosso envolver a gota alta) e de faíscas e chuva nas nuvens. A placa de lama ganhou `plateInk` claro (a rodada escura sumia na lama); a abóbora podre também. Peças sem máscara (vieram antes do passo novo): medidas com régua ampliada e conferidas por pixel no navegador.
+- **Por quê:** pedido do dono do app: as coleções dos meses passados com formato próprio, para não aparecer o desenho de dezembro.
+
 ### 2026-12-05 · Máscara colorida das áreas de informação nas peças do Gemini
 - **O quê:** cada peça de insígnia aprovada ganha uma segunda edição no Gemini com a face do selo em verde #00FF00, a do medalhão em magenta #FF00FF e a da placa em ciano #00FFFF (`<peça>-mascara.png`). `scripts/cartas/recortar-insignia-camadas.py` mede as três áreas pela máscara e alinha a edição com a arte. No Halloween, a marca do selo ficou menor (48% do selo nas abóboras, 36% nas caveiras, campo `markScale`), e o halo da abóbora fica no centro do anel de galhos e no meio do corpo, sem o cabo (`haloAt`).
 - **Por quê:** o dono do app pediu para acabar com o retrabalho de achar o centro do logo, do ícone e da rodada em 3 ou 4 rodadas de ajuste.

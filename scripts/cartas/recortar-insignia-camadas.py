@@ -38,7 +38,7 @@ def keyed(alpha_mask, fill=False):
     """Alfa pela luminância sobre o preto (fundo preto = cor * alfa), com o miolo cheio quando `fill`."""
     alpha = np.clip((maxc - 8) / 34, 0, 1)
     if fill:
-        core = ndi.binary_erosion(ndi.binary_fill_holes(alpha_mask & mask), iterations=4)
+        core = ndi.binary_erosion(ndi.binary_fill_holes(ndi.binary_closing(alpha_mask & mask, iterations=8)), iterations=4)
         alpha = np.where(core, 1, alpha)
     alpha = np.where(alpha_mask, alpha, 0)
     color = np.clip(rgb / np.maximum(alpha, 1e-3)[..., None], 0, 255)
@@ -66,7 +66,7 @@ left = [i + 1 for i in order if (objs[i][1].start + objs[i][1].stop) / 2 < W * 0
 right = [i + 1 for i in order if (objs[i][1].start + objs[i][1].stop) / 2 >= W * 0.55 and sizes[i] > 400]
 
 # Corpo.
-body_sel = groups == left[0]
+body_sel = ndi.binary_fill_holes(groups == left[0])
 body = keyed(body_sel, fill=True)
 y0, y1, x0, x1 = bbox(body_sel & mask)
 pad = 6
@@ -125,7 +125,8 @@ if right:
     for i in right:
         o = objs[i - 1]
         cy, cx = (o[0].start + o[0].stop) / 2, (o[1].start + o[1].stop) / 2
-        if rb[0] <= cy <= rb[1] and rb[2] <= cx <= rb[3]:
+        my, mx = (rb[1] - rb[0]) * 0.15, (rb[3] - rb[2]) * 0.15  # folga: faíscas soltas do anel entram nele
+        if rb[0] - my <= cy <= rb[1] + my and rb[2] - mx <= cx <= rb[3] + mx:
             ring_sel |= groups == i
     rbox = bbox(ring_sel & mask)
     side = max(rbox[1] - rbox[0], rbox[3] - rbox[2])

@@ -42,8 +42,8 @@ export function Badge({ kind, theme, round, date, isLayered = false, className }
           alt=""
           aria-hidden
           draggable={false}
-          className="absolute w-[150%] max-w-none animate-[cc-spin_40s_linear_infinite]"
-          style={{ left: `${frame.haloAt?.[0] ?? 50}%`, top: `${frame.haloAt?.[1] ?? 50}%`, translate: "-50% -50%" }}
+          className="absolute max-w-none animate-[cc-spin_40s_linear_infinite]"
+          style={{ left: `${frame.haloAt?.[0] ?? 50}%`, top: `${frame.haloAt?.[1] ?? 50}%`, width: `${frame.haloSize ?? 150}%`, translate: "-50% -50%" }}
         />
       )}
       {/* eslint-disable-next-line @next/next/no-img-element -- moldura estática (public/insignias), sem o otimizador do Next */}
@@ -56,7 +56,7 @@ export function Badge({ kind, theme, round, date, isLayered = false, className }
       </span>
       <span
         className="absolute flex items-center justify-center font-display leading-none font-extrabold tracking-wide"
-        style={{ ...at(frame.plate[0], frame.plate[1]), width: `${frame.plate[2]}%`, height: `${frame.plate[3]}%`, fontSize: "8cqw", color: frame.ink }}
+        style={{ ...at(frame.plate[0], frame.plate[1]), width: `${frame.plate[2]}%`, height: `${frame.plate[3]}%`, fontSize: "8cqw", color: frame.plateInk ?? frame.ink }}
       >
         {getBadgeLabel(kind, round, date)}
       </span>
