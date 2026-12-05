@@ -2,6 +2,10 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-05 · Arco de insígnias: até 4, maiores e mais perto da carta
+- **O quê:** no máximo 4 insígnias no arco (`MAX_ARC_BADGES`), cada uma com 21% da largura da carta (antes 17%), arco mais aberto (raio de 110%, antes 75%; 12,5° entre vizinhas, antes 15°), faixa de 35% (antes 32%) e espaço até a carta de 2% (antes 12%; a caixa uniforme da carta já dá folga aos enfeites das skins).
+- **Por quê:** o dono do app achou 5 demais e pediu as insígnias um pouco maiores e mais perto da carta, depois de ver uma carta com insígnias de Halloween, Toró e Natal misturadas.
+
 ### 2026-12-05 · Insígnias de novembro (Toró) em camadas: gota e nuvem
 - **O quê:** prêmios de novembro (`temporal`) com gota para a rodada (ouro no Melhor Jogador, azul-elétrico nos destaques, lama na Bola Murcha) e nuvem de tempestade para o mês (roxa no Time do Mês, obsidiana com veios de ouro no Campeão do Mês). Halo de nuvem nas gotas (180% da largura, campo `haloSize`, para o anel grosso envolver a gota alta) e de faíscas e chuva nas nuvens. A placa de lama ganhou `plateInk` claro (a rodada escura sumia na lama); a abóbora podre também. Peças sem máscara (vieram antes do passo novo): medidas com régua ampliada e conferidas por pixel no navegador.
 - **Por quê:** pedido do dono do app: as coleções dos meses passados com formato próprio, para não aparecer o desenho de dezembro.

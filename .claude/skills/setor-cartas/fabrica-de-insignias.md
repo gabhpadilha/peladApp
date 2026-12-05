@@ -60,7 +60,7 @@ Referência: `docs/cartas/insignias/destino-natal/referencia-aprovada.png`. **Nu
 
 - Sem `filter`, `mix-blend-mode` nem `backdrop-filter` na insígnia que vai em cima da carta (o iPhone desenha errado). O brilho vem pronto na imagem.
 - Animação só com `transform` e `opacity`, e parada com movimento reduzido.
-- **O arco na carta** (aprovado pelo dono): todas as insígnias sobre um mesmo círculo, raio de 75% da largura da carta, 15° entre vizinhas, cada insígnia com 17% da largura e girando com a curva; faixa do arco com 32% da largura e **espaço de segurança de 12%** até a caixa da carta, para os enfeites que vazam das skins nunca mudarem a distância. Até 5 insígnias.
+- **O arco na carta** (aprovado pelo dono): todas as insígnias sobre um mesmo círculo, raio de 110% da largura da carta (arco mais aberto, para as das pontas descerem menos), 12,5° entre vizinhas, cada insígnia com 21% da largura e girando com a curva; faixa do arco com 35% da largura e **espaço de segurança de 2%** (a caixa uniforme da carta já tem folga em cima para os enfeites) até a caixa da carta, para os enfeites que vazam das skins nunca mudarem a distância. **Até 4 insígnias** (2026-12-05, pedido do dono: 5 era muito, e com 4 elas ficam maiores e mais perto da carta; antes: raio de 75%, 15°, 17%, faixa de 32% e 12% de espaço, até 5).
 
 ## 7. O que o dono já decidiu e recusou
 

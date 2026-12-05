@@ -9,18 +9,20 @@ export type ArcBadge = { id: string; kind: AwardKind; theme: CardThemeKey; round
 /*
  * O arco de insígnias em cima da carta, como as estrelas sobre o escudo de um time (aprovado pelo dono do app em 2026-12-04;
  * fábrica: `.claude/skills/setor-cartas/fabrica-de-insignias.md`). Todas sobre um mesmo círculo, com o mesmo ângulo entre
- * vizinhas, então a distância é sempre igual e a curva é a mesma com 1, 3 ou 5. Medidas em % da largura da carta.
+ * vizinhas, então a distância é sempre igual e a curva é a mesma com 1, 2, 3 ou 4 (2026-12-05: até 4, maiores e mais perto da carta). Medidas em % da largura da carta.
  * A insígnia gira e muda de tamanho inteira: nada dentro dela se mexe (layout travado).
  */
-const ARC_RADIUS = 75;
-const ARC_STEP = (15 * Math.PI) / 180;
-const BADGE_WIDTH = 17;
+const ARC_RADIUS = 110;
+const ARC_STEP = (12.5 * Math.PI) / 180;
+const BADGE_WIDTH = 21;
 const BADGE_HEIGHT = BADGE_WIDTH / BADGE_ASPECT;
 const ARC_TOP = BADGE_HEIGHT / 2 + 1;
-/** Altura da faixa do arco. */
-export const ARC_BAND = 32;
+/** Altura da faixa do arco (cabe o arco cheio, de 4: as das pontas descem com a curva). */
+export const ARC_BAND = 35;
 /** Espaço de segurança entre a faixa e a caixa da carta: os enfeites que vazam das skins ficam aqui, sem empurrar nada. */
-export const SAFE_GAP = 12;
+export const SAFE_GAP = 2;
+/** No máximo 4 insígnias no arco (dono do app, 2026-12-05: 5 era muito; com 4, cada uma fica maior). */
+export const MAX_ARC_BADGES = 4;
 
 /** Lugar da insígnia `index` num arco de `total`, em % da faixa (a insígnia gira com a curva). */
 export function arcSlotStyle(index: number, total: number): CSSProperties {
@@ -51,8 +53,8 @@ export function ArcBand({ slots, children }: { slots: ReactNode; children: React
 export function BadgeArc({ badges, children }: { badges: readonly ArcBadge[]; children: ReactNode }) {
   return (
     <ArcBand
-      slots={badges.map((badge, index) => (
-        <span key={badge.id} className="absolute" style={arcSlotStyle(index, badges.length)}>
+      slots={badges.slice(0, MAX_ARC_BADGES).map((badge, index, shown) => (
+        <span key={badge.id} className="absolute" style={arcSlotStyle(index, shown.length)}>
           <Badge kind={badge.kind} theme={badge.theme} round={badge.round} date={badge.date} className="w-full" />
         </span>
       ))}
