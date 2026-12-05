@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Badge } from "@/components/badge";
 import { BADGE_ASPECT } from "@/lib/badge-themes";
 import type { CardThemeKey } from "@/lib/card-themes";
@@ -22,33 +22,42 @@ export const ARC_BAND = 32;
 /** Espaço de segurança entre a faixa e a caixa da carta: os enfeites que vazam das skins ficam aqui, sem empurrar nada. */
 export const SAFE_GAP = 12;
 
-/** A faixa do arco (altura fixa, mesmo sem insígnia, para todas as cartas da tela ficarem alinhadas) e a carta embaixo. */
-export function BadgeArc({ badges, children }: { badges: readonly ArcBadge[]; children: ReactNode }) {
-  const middle = (badges.length - 1) / 2;
+/** Lugar da insígnia `index` num arco de `total`, em % da faixa (a insígnia gira com a curva). */
+export function arcSlotStyle(index: number, total: number): CSSProperties {
+  const angle = (index - (total - 1) / 2) * ARC_STEP;
+  const x = 50 + ARC_RADIUS * Math.sin(angle);
+  const y = ARC_TOP + ARC_RADIUS * (1 - Math.cos(angle));
+  return {
+    width: `${BADGE_WIDTH}%`,
+    left: `${x - BADGE_WIDTH / 2}%`,
+    top: `${((y - BADGE_HEIGHT / 2) / ARC_BAND) * 100}%`,
+    transform: `rotate(${(angle * 180) / Math.PI}deg)`,
+  };
+}
+
+/** A faixa do arco, com altura fixa e o espaço de segurança até a carta: `slots` vai dentro, `children` é a carta. */
+export function ArcBand({ slots, children }: { slots: ReactNode; children: ReactNode }) {
   return (
     <div className="flex w-full flex-col items-center">
       <div className="relative w-full" style={{ aspectRatio: `100 / ${ARC_BAND}`, marginBottom: `${SAFE_GAP}%` }}>
-        {badges.map((badge, index) => {
-          const angle = (index - middle) * ARC_STEP;
-          const x = 50 + ARC_RADIUS * Math.sin(angle);
-          const y = ARC_TOP + ARC_RADIUS * (1 - Math.cos(angle));
-          return (
-            <span
-              key={badge.id}
-              className="absolute"
-              style={{
-                width: `${BADGE_WIDTH}%`,
-                left: `${x - BADGE_WIDTH / 2}%`,
-                top: `${((y - BADGE_HEIGHT / 2) / ARC_BAND) * 100}%`,
-                transform: `rotate(${(angle * 180) / Math.PI}deg)`,
-              }}
-            >
-              <Badge kind={badge.kind} theme={badge.theme} round={badge.round} date={badge.date} className="w-full" />
-            </span>
-          );
-        })}
+        {slots}
       </div>
       <div className="w-full">{children}</div>
     </div>
+  );
+}
+
+/** A faixa do arco (altura fixa, mesmo sem insígnia, para todas as cartas da tela ficarem alinhadas) e a carta embaixo. */
+export function BadgeArc({ badges, children }: { badges: readonly ArcBadge[]; children: ReactNode }) {
+  return (
+    <ArcBand
+      slots={badges.map((badge, index) => (
+        <span key={badge.id} className="absolute" style={arcSlotStyle(index, badges.length)}>
+          <Badge kind={badge.kind} theme={badge.theme} round={badge.round} date={badge.date} className="w-full" />
+        </span>
+      ))}
+    >
+      {children}
+    </ArcBand>
   );
 }

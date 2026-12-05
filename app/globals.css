@@ -524,6 +524,31 @@
   0% { opacity: 0; transform: translateY(16px) scale(0.8); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
+/*
+ * A estrela nova cravada acima do escudo (2026-12-05, norte aprovado pelo dono: a carta é o escudo e a insígnia é a estrela
+ * de um título). O lugar vazio aparece em ouro, a insígnia desce por um traço de luz e assenta, com um brilho curto. Só
+ * `transform` e `opacity`; com movimento reduzido tudo já aparece no lugar (`motion-reduce:**:animate-none!` no pai).
+ */
+@keyframes star-slot {
+  0% { opacity: 0; transform: scale(0.9); }
+  25%, 70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes star-set {
+  0% { opacity: 0; transform: translateY(-90%) scale(1.25); }
+  55% { opacity: 1; transform: translateY(3%) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes star-ray {
+  0% { opacity: 0; transform: scaleY(0); }
+  35% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(1); }
+}
+@keyframes star-glint {
+  0% { opacity: 0; transform: scale(0.5); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.5); }
+}
 
 /*
  * Mesa tática: enquanto a barra "Revisar e enviar" (`data-rate-bar`) aparece, o menu

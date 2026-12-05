@@ -62,7 +62,7 @@ export function RevealZoeira({ awards, nextLabel, onNext }: RevealZoeiraProps) {
         {shown.map((award, index) => (
           <li key={award.id} style={{ "--d": `${CARD_DELAY_S + index * 0.3}s` } as CSSProperties} className="w-[min(56%,15rem)]">
             <div className="stage-flop motion-reduce:opacity-100 motion-reduce:[animation-delay:0s]">
-              <AwardedCard award={award} landingAt={CARD_DELAY_S + 1.1 + index * 0.3} />
+              <AwardedCard award={award} />
             </div>
           </li>
         ))}
@@ -80,7 +80,7 @@ export function RevealZoeira({ awards, nextLabel, onNext }: RevealZoeiraProps) {
       </div>
 
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <div className="flex animate-[reveal-fade_0.4s_ease-out_5.2s_both] flex-col motion-reduce:animate-none items-center text-center leading-tight">
+        <div className="flex animate-[reveal-fade_0.4s_ease-out_3.4s_both] flex-col motion-reduce:animate-none items-center text-center leading-tight">
           <span className="font-display text-2xl font-bold uppercase">{AWARD_LABELS[shown[0]?.kind ?? "bola_murcha"].title}</span>
           <span className="text-sm text-white/75">
             {shown.map((award) => `${award.card.nickname} · ${formatAwardResult(award)}`).join("  ·  ")}
@@ -88,7 +88,7 @@ export function RevealZoeira({ awards, nextLabel, onNext }: RevealZoeiraProps) {
         </div>
         <Button
           size="lg"
-          className="h-11 w-full max-w-sm animate-[reveal-fade_0.4s_ease-out_5.5s_both] text-base motion-reduce:animate-none"
+          className="h-11 w-full max-w-sm animate-[reveal-fade_0.4s_ease-out_3.8s_both] text-base motion-reduce:animate-none"
           onClick={onNext}
         >
           {nextLabel}
