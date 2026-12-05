@@ -1,60 +1,78 @@
-# Prompt do Gemini: insígnias de novembro (Toró)
+# Prompt do Gemini: insígnias de novembro (Toró), versão 2
 
-Pedido do dono do app em 2026-12-05: as insígnias dos prêmios de novembro ganham a coleção do Toró, para os meses passados não ficarem com o desenho do Destino. Regras da fábrica (layout travado, cores do aro, caixa 100 × 116): `.claude/skills/setor-cartas/fabrica-de-insignias.md`.
+Pedido do dono do app em 2026-12-05: formato próprio de cada campanha (no Toró, chuva e tempestade; nada de runa do Destino) e a insígnia montada em **camadas, como as skins**: o corpo da insígnia, um **halo que gira atrás** e **peças que flutuam em volta**. Tudo numa imagem só (uma "folha de peças"), que o Claude separa depois. Regras que não mudam (selo, medalhão e placa vazios; cor pelo peso do prêmio; layout travado por dentro): `.claude/skills/setor-cartas/fabrica-de-insignias.md`.
 
-**Formato do mês:** um **escudo de ardósia molhada**, de pedra escura e lisa, com o aro em **metal escovado** e um detalhe só de Toró: **gotas de chuva escorrendo pela pedra e uma rachadura fina com um fio de raio azul**. Cor do evento (aro dos destaques): **azul-elétrico**, a cor das skins do Toró.
+| Peça | Formato | Prêmios | Arquivo |
+|---|---|---|---|
+| 1 | Gota de chuva com aro de ouro (folha completa: corpo + halo + flutuantes) | Melhor Jogador | `gota-ouro.png` |
+| 2 | A mesma gota em azul-elétrico | Destaques (Atacante, Criativo, Defensor, Goleiro, Gol, Goleador) | `gota-azul.png` |
+| 3 | Gota de lama (feia de propósito) | Bola Murcha | `gota-lama.png` |
+| 4 | Nuvem de tempestade com aro roxo | Time do Mês | `nuvem-roxa.png` |
+| 5 | A mesma nuvem em obsidiana com raios de ouro | Campeão do Mês | `nuvem-campeao.png` |
 
-## Como fazer (o que funcionou em dezembro)
+Salve em `docs/cartas/insignias/toro/pecas/`. Faça a 1 primeiro, numa conversa nova; a 2 e a 3 editando a 1 aprovada; a 4 numa conversa nova; a 5 editando a 4.
 
-1. **Primeiro só a de ouro, do zero** (prompt 1). Se não gostar, peça ajustes na mesma conversa até aprovar.
-2. **As outras 4 saem editando a de ouro aprovada** (prompt 2): anexe a imagem de ouro e cole o prompt trocando o `[MATERIAL]`. Gerar cada uma do zero fazia o Gemini mudar o formato.
-3. Salve em `docs/cartas/insignias/toro/pecas/` como `ouro.png`, `azul.png`, `roxo.png`, `campeao.png` e `ferro.png`.
-
-## Prompt 1: a de ouro, do zero
-
-```
-Create a single photorealistic game award badge, front view, perfectly centered, on a pure black background (#000000). Nothing else in the image.
-
-SHAPE: a heraldic shield, taller than wide (about 100 wide by 116 tall), with a slightly curved top edge, straight sides and a pointed bottom, like a classic football club crest turned into a premium trophy badge.
-
-MATERIAL: dark wet slate stone, smooth and almost black, framed by a thick polished warm gold rim that follows the outline. The surface is wet after a storm: real rain drops beading and running down the stone and the metal. Photographed like a luxury product: soft studio light from above, realistic reflections on the wet metal, real wear marks. No magic glow, no sparkles, no lens flare.
-
-STORM DETAIL (only one, small and elegant): a thin natural crack in the stone near the top-right corner with a faint electric-blue (#4aa8ff) lightning glow inside it. No clouds, no umbrella, no big lightning bolt.
-
-LEAVE THESE THREE AREAS COMPLETELY EMPTY AND PLAIN (we add the content later in software):
-1. TOP: a small flat round seal in the metal, at the top center. EMPTY, no symbol.
-2. CENTER: a large smooth recessed circular medallion in dark polished stone, taking about 45% of the badge width. EMPTY: no icon, no letter, no number, no drawing.
-3. BOTTOM: a small flat horizontal metal plate near the bottom point. EMPTY: no text, no number.
-
-Do NOT write any text, letters, numbers or logos anywhere. No background scene, no floor, no shadow on the ground, no glow spreading far outside the badge, no watermark. Square image, 1024 x 1024, the badge filling about 80% of the height.
-```
-
-## Prompt 2: as outras, editando a de ouro aprovada
-
-Anexe a de ouro aprovada e cole, trocando `[MATERIAL]`:
+## 1. Gota de ouro (folha completa)
 
 ```
-Edit this exact badge. Keep EVERYTHING the same: the same shield shape and size, the same rain drops, the same crack, the same empty top seal, the same empty central medallion, the same empty bottom plate, the same camera angle and the same pure black background.
+Create a photorealistic game asset sheet on a pure black background (#000000), landscape 16:9. Three separate pieces, well spaced apart, nothing touching.
 
-Change only the materials: [MATERIAL]
+PIECE A (left half, large, centered vertically): a premium award badge shaped like a single raindrop, front view, pointed at the top and round at the bottom, slightly taller than wide. The body is dark storm-blue glass, deep and translucent, with real tiny water beads on the surface, framed by a thick polished warm gold rim that follows its outline. A very thin crack of electric-blue (#4aa8ff) lightning runs inside the glass near one edge. Photographed like a luxury collectible: soft studio light from above, real reflections on the wet gold, natural imperfections.
+LEAVE THESE THREE AREAS COMPLETELY EMPTY AND PLAIN (content is added later in software):
+1. TOP: a small flat round gold seal just below the pointed tip. EMPTY, no symbol.
+2. CENTER: a large smooth recessed circular medallion of dark polished stone in the round belly of the drop, about 45% of the badge width. EMPTY: no icon, no letter, no number.
+3. BOTTOM: a small flat horizontal gold plate near the bottom edge. EMPTY: no text.
 
-Keep it photorealistic, like a real photographed object, with the same soft studio light. Do not add text, letters, numbers or logos. Do not change the shape.
+PIECE B (top right): a thin flat circular ring seen from the front, made of swirling dark storm clouds with a few thin lines of rain, lit faintly from inside by blue lightning. It will spin slowly behind the badge. Empty in the middle.
+
+PIECE C (bottom right, in a row with space between each): four small floating elements: two small clear raindrops, one tiny jagged lightning bolt in electric blue, one small splash of water.
+
+No text, letters, numbers or logos anywhere. No scene, no floor, no shadows on the ground, no glow spreading outside the pieces, no watermark.
 ```
 
-| Arquivo | `[MATERIAL]` | Prêmios |
-|---|---|---|
-| `azul.png` | `make the rim a deep electric-blue anodized metal (#4aa8ff), still wet, and make the lightning in the crack a little brighter.` | Gol da Rodada, Goleador, Atacante, Criativo, Defensor, Goleiro |
-| `roxo.png` | `make the rim a deep amethyst purple metal, still wet, and make the lightning in the crack violet.` | Time do Mês |
-| `campeao.png` | `replace the slate with polished black obsidian with thin natural veins of real gold, like a precious stone repaired with gold, and make the gold rim richer with a second very thin inner gold line. Keep the rain drops. No crown, no wings, no added ornaments.` | Campeão do Mês |
-| `ferro.png` | `make it look cheap and worn out: the rim becomes dull rusty iron with flaking paint, the stone gets dirty and chipped, the rain becomes muddy streaks, the lightning in the crack is gone. Ugly on purpose, second-hand, no shine.` | Bola Murcha |
+## 2. Gota azul (editar a 1 aprovada)
+
+```
+Edit this exact image. Keep everything the same: the raindrop shape and size, the empty seal, the empty central medallion, the empty bottom plate, the ring and the floating pieces, the camera angle and the pure black background.
+
+Change only the rim of the badge: make it a deep electric-blue anodized metal (#4aa8ff) instead of gold, still wet, with the lightning inside a little brighter. Keep it photorealistic. No text, letters, numbers or logos.
+```
+
+## 3. Gota de lama, Bola Murcha (editar a 1 aprovada)
+
+```
+Edit this exact image. Keep the same raindrop shape, size and position, the empty seal, the empty central medallion and the empty bottom plate, and the pure black background. Remove the ring and the floating pieces.
+
+Make the badge ugly on purpose, a dirty puddle drop: the glass turns into murky brown muddy water with bits of dirt, the lightning is gone, the gold rim becomes dull rusty iron with flaking paint and mud stains. Second-hand, cheap, no shine. Keep it photorealistic. No text, letters, numbers or logos.
+```
+
+## 4. Nuvem roxa, Time do Mês (conversa nova)
+
+```
+Create a photorealistic game asset sheet on a pure black background (#000000), landscape 16:9. Two separate pieces, well spaced apart.
+
+PIECE A (left half, large): a premium award badge shaped like a puffy storm cloud, front view, slightly wider at the top and with a flat bottom, made of dark carved stone that looks like a frozen thunder cloud, framed by a thick polished deep amethyst purple metal rim that follows its outline. A few thin violet lightning cracks run inside the stone near the edges. Soft studio light, real reflections, natural imperfections.
+LEAVE THESE THREE AREAS COMPLETELY EMPTY AND PLAIN:
+1. TOP: a small flat round purple metal seal on the top of the cloud. EMPTY, no symbol.
+2. CENTER: a large smooth recessed circular medallion of dark polished stone in the middle of the cloud, about 45% of the badge width. EMPTY: no icon, no letter, no number.
+3. BOTTOM: a small flat horizontal purple metal plate at the bottom edge. EMPTY: no text.
+
+PIECE B (right half): a thin flat circular ring seen from the front, made of falling rain lines and small violet lightning sparks in a circle. It will spin slowly behind the badge. Empty in the middle.
+
+No text, letters, numbers or logos anywhere. No scene, no floor, no watermark.
+```
+
+## 5. Nuvem do Campeão do Mês (editar a 4 aprovada)
+
+```
+Edit this exact image. Keep the same cloud shape, size and position, the empty seal, the empty central medallion, the empty bottom plate, the ring and the pure black background.
+
+Change only the materials: the stone becomes polished black obsidian, the violet lightning cracks become thin veins of real gold, like a precious stone repaired with gold, and the purple rim becomes rich deep polished gold with a second very thin inner gold line. The ring becomes gold rain lines. No crown, no wings, no added ornaments. Photographed like luxury jewelry, no glow. No text, letters, numbers or logos.
+```
 
 ## Se vier errado, responda na mesma conversa
 
-- **Símbolo, letra ou número no centro, no selo ou na placa:** `Remove everything inside the central medallion, the top seal and the bottom plate. Keep the three areas completely plain and empty.`
-- **Mudou o formato:** `Keep the exact original badge shape, I only want the materials changed.`
-- **Cara de IA (brilho demais, simétrico demais):** `Make it look like a real photographed object: less shine, less symmetry, more wear and natural imperfections, no glow.`
-- **Raio grande demais:** `Make the lightning a very thin faint line inside the crack only.`
-
-## Depois
-
-Mande as 5 imagens: o Claude mede o selo, o medalhão e a placa (`scripts/cartas/medir-insignia.py`), recorta todas na mesma caixa centrada no medalhão, aplica a marca, o ícone e a rodada (layout travado) e monta a prévia na Coleção e na premiação.
+- **Desenho no medalhão, no selo ou na placa:** `Remove everything inside the central medallion, the top seal and the bottom plate. Keep the three areas completely plain and empty.`
+- **Peças encostando:** `Separate the pieces with more black space between them, nothing touching.`
+- **Mudou o formato ao editar:** `Keep the exact original badge shape, I only want the materials changed.`
+- **Cara de IA:** `Make it look like a real photographed object: less shine, less symmetry, more wear and natural imperfections, no glow.`

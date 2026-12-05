@@ -1,60 +1,78 @@
-# Prompt do Gemini: insígnias de outubro (Halloween)
+# Prompt do Gemini: insígnias de outubro (Halloween), versão 2
 
-Pedido do dono do app em 2026-12-05: as insígnias dos prêmios de outubro ganham a coleção do Halloween, para os meses passados não ficarem com o desenho do Destino. Regras da fábrica (layout travado, cores do aro, caixa 100 × 116): `.claude/skills/setor-cartas/fabrica-de-insignias.md`.
+Pedido do dono do app em 2026-12-05: formato próprio de cada campanha (no Halloween, abóbora e caveira; nada de runa do Destino) e a insígnia montada em **camadas, como as skins**: o corpo da insígnia, um **halo que gira atrás** e **peças que flutuam em volta**. Tudo numa imagem só (uma "folha de peças"), que o Claude separa depois. Regras que não mudam (selo, medalhão e placa vazios; cor pelo peso do prêmio; layout travado por dentro): `.claude/skills/setor-cartas/fabrica-de-insignias.md`.
 
-**Formato do mês:** uma **lápide gótica** de pedra escura, com o topo em arco pontudo de catedral, aro de **ferro forjado** e um detalhe só de Halloween: **uma teia de aranha pequena no canto de cima**. Cor do evento (aro dos destaques): **laranja-abóbora**, com entalhes que brilham por dentro como lanterna de abóbora.
+| Peça | Formato | Prêmios | Arquivo |
+|---|---|---|---|
+| 1 | Abóbora com aro de ouro (folha completa: corpo + halo + flutuantes) | Melhor Jogador | `abobora-ouro.png` |
+| 2 | A mesma abóbora em laranja-abóbora | Destaques (Atacante, Criativo, Defensor, Goleiro, Gol, Goleador) | `abobora-laranja.png` |
+| 3 | Abóbora podre (feia de propósito) | Bola Murcha | `abobora-podre.png` |
+| 4 | Caveira com aro roxo | Time do Mês | `caveira-roxa.png` |
+| 5 | A mesma caveira em obsidiana com veios de ouro | Campeão do Mês | `caveira-campeao.png` |
 
-## Como fazer (o que funcionou em dezembro)
+Salve em `docs/cartas/insignias/halloween/pecas/`. Faça a 1 primeiro, numa conversa nova; a 2 e a 3 editando a 1 aprovada; a 4 numa conversa nova; a 5 editando a 4.
 
-1. **Primeiro só a de ouro, do zero** (prompt 1). Se não gostar, peça ajustes na mesma conversa até aprovar.
-2. **As outras 4 saem editando a de ouro aprovada** (prompt 2): anexe a imagem de ouro e cole o prompt trocando o `[MATERIAL]`. Gerar cada uma do zero fazia o Gemini mudar o formato.
-3. Salve em `docs/cartas/insignias/halloween/pecas/` como `ouro.png`, `abobora.png`, `roxo.png`, `campeao.png` e `ferro.png`.
-
-## Prompt 1: a de ouro, do zero
-
-```
-Create a single photorealistic game award badge, front view, perfectly centered, on a pure black background (#000000). Nothing else in the image.
-
-SHAPE: a gothic tombstone plaque, taller than wide (about 100 wide by 116 tall), with a pointed cathedral arch on top, straight sides and a flat bottom with two small carved steps, like an old cemetery headstone turned into a premium trophy badge.
-
-MATERIAL: dark charcoal-black weathered stone with real texture, moss in the cracks and small chips, framed by a thick polished warm gold rim that follows the outline. Small gothic carvings along the rim glow faintly from inside with a warm pumpkin-orange light (#ff8a2a), like a carved jack-o'-lantern. Photographed like a luxury product: soft studio light from above, realistic reflections on the metal, deep shadows in the carvings, real wear marks. No magic glow, no sparkles, no lens flare.
-
-HALLOWEEN DETAIL (only one, small and elegant): a small delicate spider web in the top-left corner of the stone, with a few dew drops. No pumpkins, no bats, no skulls, no ghosts.
-
-LEAVE THESE THREE AREAS COMPLETELY EMPTY AND PLAIN (we add the content later in software):
-1. TOP: a small flat round seal in the metal, at the top center, under the arch tip, not covered by the web. EMPTY, no symbol.
-2. CENTER: a large smooth recessed circular medallion in dark polished stone, taking about 45% of the badge width. EMPTY: no icon, no letter, no number, no drawing.
-3. BOTTOM: a small flat horizontal metal plate near the bottom. EMPTY: no text, no number.
-
-Do NOT write any text, letters, numbers or logos anywhere. No background scene, no floor, no shadow on the ground, no glow spreading far outside the badge, no watermark. Square image, 1024 x 1024, the badge filling about 80% of the height.
-```
-
-## Prompt 2: as outras, editando a de ouro aprovada
-
-Anexe a de ouro aprovada e cole, trocando `[MATERIAL]`:
+## 1. Abóbora de ouro (folha completa)
 
 ```
-Edit this exact badge. Keep EVERYTHING the same: the same tombstone shape and size, the same carvings, the same spider web, the same empty top seal, the same empty central medallion, the same empty bottom plate, the same camera angle and the same pure black background.
+Create a photorealistic game asset sheet on a pure black background (#000000), landscape 16:9. Three separate pieces, well spaced apart, nothing touching.
 
-Change only the materials: [MATERIAL]
+PIECE A (left half, large, centered vertically): a premium award badge shaped like a carved Halloween pumpkin, front view, about as tall as it is wide, with a short curled stem on top. The pumpkin is dark burnt-orange with real texture and deep ribs, framed by a thick polished warm gold rim that follows its outline. Photographed like a luxury collectible: soft studio light from above, real reflections on the gold, deep shadows in the ribs, small natural imperfections. Inside the pumpkin, a warm candle glow leaks only through thin carved cracks along the edges.
+LEAVE THESE THREE AREAS COMPLETELY EMPTY AND PLAIN (content is added later in software):
+1. TOP: a small flat round gold seal at the base of the stem. EMPTY, no symbol.
+2. CENTER: a large smooth recessed circular medallion of dark polished stone in the middle of the pumpkin, about 45% of the badge width. EMPTY: no face, no icon, no letter, no number.
+3. BOTTOM: a small flat horizontal gold plate near the bottom edge. EMPTY: no text.
 
-Keep it photorealistic, like a real photographed object, with the same soft studio light. Do not add text, letters, numbers or logos. Do not change the shape.
+PIECE B (top right): a thin flat circular ring, seen from the front, made of twisted dark pumpkin vines with small curled tendrils and a few tiny leaves, faintly lit by orange light. It will spin slowly behind the badge. Empty in the middle.
+
+PIECE C (bottom right, in a row with space between each): four small floating elements: two tiny bats in different poses, one small glowing ember, one small curled dry leaf.
+
+No text, letters, numbers or logos anywhere. No scene, no floor, no shadows on the ground, no glow spreading outside the pieces, no watermark.
 ```
 
-| Arquivo | `[MATERIAL]` | Prêmios |
-|---|---|---|
-| `abobora.png` | `make the rim a deep burnt-orange metal, like copper heated by fire, and make the carvings glow a little stronger in pumpkin orange.` | Gol da Rodada, Goleador, Atacante, Criativo, Defensor, Goleiro |
-| `roxo.png` | `make the rim a deep amethyst purple metal and make the carvings glow a soft violet.` | Time do Mês |
-| `campeao.png` | `replace the black stone with polished black obsidian with thin natural veins of real gold, like a precious stone repaired with gold, and make the gold rim richer with a second very thin inner gold line. No crown, no wings, no added ornaments.` | Campeão do Mês |
-| `ferro.png` | `make it look cheap and worn out: the rim becomes dull rusty iron with flaking paint, the stone gets dirty and cracked, the carvings stop glowing and look faded, the web becomes torn and dusty. Ugly on purpose, second-hand, no shine.` | Bola Murcha |
+## 2. Abóbora laranja (editar a 1 aprovada)
+
+```
+Edit this exact image. Keep everything the same: the pumpkin shape, size and stem, the empty seal, the empty central medallion, the empty bottom plate, the ring and the floating pieces, the camera angle and the pure black background.
+
+Change only the rim of the badge: make it a deep burnt-orange copper metal instead of gold, with a slightly stronger pumpkin-orange glow in the carved cracks. Keep it photorealistic. No text, letters, numbers or logos.
+```
+
+## 3. Abóbora podre, Bola Murcha (editar a 1 aprovada)
+
+```
+Edit this exact image. Keep the same pumpkin shape, size and position, the empty seal, the empty central medallion and the empty bottom plate, and the pure black background. Remove the ring and the floating pieces.
+
+Make the badge ugly on purpose, a rotten forgotten pumpkin: the pumpkin turns pale and greyish with soft rotten spots, mold and a sagging side, the stem is broken, the gold rim becomes dull rusty iron with flaking paint, no candle glow. Second-hand, cheap, no shine. Keep it photorealistic. No text, letters, numbers or logos.
+```
+
+## 4. Caveira roxa, Time do Mês (conversa nova)
+
+```
+Create a photorealistic game asset sheet on a pure black background (#000000), landscape 16:9. Two separate pieces, well spaced apart.
+
+PIECE A (left half, large): a premium award badge shaped like an ornate carved skull, front view, slightly taller than wide, made of aged ivory bone with real texture and fine cracks, framed by a thick polished deep amethyst purple metal rim that follows its outline. Elegant, not scary: like a jewelled Day of the Dead skull made by a master craftsman. Soft studio light, real reflections, natural imperfections.
+LEAVE THESE THREE AREAS COMPLETELY EMPTY AND PLAIN:
+1. TOP: a small flat round purple metal seal on the top of the skull. EMPTY, no symbol.
+2. CENTER: a large smooth recessed circular medallion of dark polished stone on the forehead and between the eyes, about 45% of the badge width. EMPTY: no icon, no letter, no number.
+3. BOTTOM: a small flat horizontal purple metal plate on the jaw. EMPTY: no text.
+
+PIECE B (right half): a thin flat circular ring seen from the front, made of small carved bones and tiny purple gems in a chain. It will spin slowly behind the badge. Empty in the middle.
+
+No text, letters, numbers or logos anywhere. No scene, no floor, no watermark.
+```
+
+## 5. Caveira do Campeão do Mês (editar a 4 aprovada)
+
+```
+Edit this exact image. Keep the same skull shape, size and position, the empty seal, the empty central medallion, the empty bottom plate, the ring and the pure black background.
+
+Change only the materials: the bone becomes polished black obsidian with thin natural veins of real gold running through it, like a precious stone repaired with gold, and the purple rim becomes rich deep polished gold with a second very thin inner gold line. The ring becomes gold bones. No crown, no wings, no added ornaments. Photographed like luxury jewelry, no glow. No text, letters, numbers or logos.
+```
 
 ## Se vier errado, responda na mesma conversa
 
-- **Símbolo, letra ou número no centro, no selo ou na placa:** `Remove everything inside the central medallion, the top seal and the bottom plate. Keep the three areas completely plain and empty.`
-- **Mudou o formato:** `Keep the exact original badge shape, I only want the materials changed.`
-- **Cara de IA (brilho demais, simétrico demais):** `Make it look like a real photographed object: less shine, less symmetry, more wear and natural imperfections, no glow.`
-- **Teia grande ou cobrindo o selo:** `Make the spider web smaller and keep it in the top-left corner only, not covering the top seal.`
-
-## Depois
-
-Mande as 5 imagens: o Claude mede o selo, o medalhão e a placa (`scripts/cartas/medir-insignia.py`), recorta todas na mesma caixa centrada no medalhão, aplica a marca, o ícone e a rodada (layout travado) e monta a prévia na Coleção e na premiação.
+- **Rosto da abóbora ou desenho no medalhão:** `Remove everything inside the central medallion, the top seal and the bottom plate. Keep the three areas completely plain and empty.`
+- **Peças encostando:** `Separate the pieces with more black space between them, nothing touching.`
+- **Mudou o formato ao editar:** `Keep the exact original badge shape, I only want the materials changed.`
+- **Cara de IA:** `Make it look like a real photographed object: less shine, less symmetry, more wear and natural imperfections, no glow.`
