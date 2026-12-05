@@ -1,16 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Badge } from "@/components/badge";
 import { BADGE_ASPECT, getBadgeFrame } from "@/lib/badge-themes";
-import type { CardThemeKey } from "@/lib/card-themes";
-import type { AwardKind } from "@/types/award";
+import type { CardBadge } from "@/types/award";
 
-export type ArcBadge = {
-  id: string;
-  kind: AwardKind;
-  theme: CardThemeKey;
-  round: number;
-  date: string;
-};
+export type ArcBadge = CardBadge;
 
 /*
  * O arco de insígnias em cima da carta, como as estrelas sobre o escudo de um time (aprovado pelo dono do app em 2026-12-04;
@@ -136,49 +129,95 @@ export function ArcBand({
   );
 }
 
-/** A faixa do arco (altura fixa, mesmo sem insígnia, para todas as cartas da tela ficarem alinhadas) e a carta embaixo. */
+/**
+ * A faixa do arco (altura fixa, mesmo sem insígnia, para todas as cartas da tela ficarem alinhadas) e a carta embaixo. Com
+ * `showEmptySlots` (Coleção, "Na sua carta"), as vagas livres aparecem tracejadas e cada insígnia fica no lugar da sua vaga.
+ */
 export function BadgeArc({
   badges,
   children,
   layout = ARC_LAYOUT,
+  showEmptySlots = false,
 }: {
   badges: readonly ArcBadge[];
   children: ReactNode;
   layout?: ArcLayout;
+  showEmptySlots?: boolean;
 }) {
   const shown = badges.slice(0, layout.max);
+  const total = showEmptySlots ? layout.max : shown.length;
+  const empty = showEmptySlots
+    ? Array.from(
+        { length: layout.max - shown.length },
+        (_, index) => shown.length + index,
+      )
+    : [];
   // Com camadas, primeiro todos os halos e depois as insígnias: assim o halo de uma nunca cobre a vizinha.
   return (
     <ArcBand
       layout={layout}
-      slots={(["halo", "body"] as const).flatMap((part) =>
-        layout.isLayered || part === "body"
-          ? shown.map((badge, index) => (
-              <span
-                key={`${part}-${badge.id}`}
-                className="absolute"
-                style={arcSlotStyle(
-                  index,
-                  shown.length,
-                  layout,
-                  layout.isLayered ? arcFit(badge) : undefined,
-                )}
-              >
-                <Badge
-                  kind={badge.kind}
-                  theme={badge.theme}
-                  round={badge.round}
-                  date={badge.date}
-                  isLayered={layout.isLayered}
-                  part={part}
-                  className="w-full"
-                />
-              </span>
-            ))
-          : [],
-      )}
+      slots={
+        <>
+          {empty.map((index) => (
+            <span
+              key={`empty-${index}`}
+              aria-hidden
+              className="absolute"
+              style={arcSlotStyle(index, total, layout)}
+            >
+              <span className="absolute inset-x-[8%] top-1/2 aspect-square -translate-y-1/2 rounded-full border-2 border-dashed border-muted-foreground/40" />
+            </span>
+          ))}
+          {(["halo", "body"] as const).flatMap((part) =>
+            layout.isLayered || part === "body"
+              ? shown.map((badge, index) => (
+                  <span
+                    key={`${part}-${badge.id}`}
+                    className="absolute"
+                    style={arcSlotStyle(
+                      index,
+                      total,
+                      layout,
+                      layout.isLayered ? arcFit(badge) : undefined,
+                    )}
+                  >
+                    <Badge
+                      kind={badge.kind}
+                      theme={badge.theme}
+                      round={badge.round}
+                      date={badge.date}
+                      isLayered={layout.isLayered}
+                      part={part}
+                      className="w-full"
+                    />
+                  </span>
+                ))
+              : [],
+          )}
+        </>
+      }
     >
       {children}
     </ArcBand>
+  );
+}
+
+/**
+ * A carta de um jogador com o arco das insígnias que ele escolheu, quando tem alguma (sem nenhuma, só a carta, sem a faixa vazia
+ * em cima). Para as telas de uma carta só, como o atleta e Eu; `className` dá a largura.
+ */
+export function CardWithBadges({
+  badges,
+  className,
+  children,
+}: {
+  badges: readonly ArcBadge[] | undefined;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={className}>
+      {badges && badges.length > 0 ? <BadgeArc badges={badges}>{children}</BadgeArc> : children}
+    </div>
   );
 }

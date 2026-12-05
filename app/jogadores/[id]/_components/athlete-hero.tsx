@@ -1,4 +1,5 @@
 import { OvrDelta } from "@/components/ovr-delta";
+import { CardWithBadges } from "@/components/badge-arc";
 import { PlayerCard } from "@/components/player-card";
 import { CardViewer } from "@/components/card-viewer";
 import { CARD_TIER_LABELS, getCardTier } from "@/lib/card-tier";
@@ -40,9 +41,11 @@ export function AthleteHero({ profile }: AthleteHeroProps) {
         {player.ovr ?? ""}
       </span>
 
-      <CardViewer player={player} className="w-64 md:w-72 md:shrink-0">
-        <PlayerCard player={player} size="fill" />
-      </CardViewer>
+      <CardWithBadges badges={player.badges} className="w-64 md:w-72 md:shrink-0">
+        <CardViewer player={player} className="w-full">
+          <PlayerCard player={player} size="fill" />
+        </CardViewer>
+      </CardWithBadges>
 
       <div className="relative flex w-full flex-col gap-6">
         <div className="text-center md:text-left">

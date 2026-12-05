@@ -2,6 +2,11 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-05 · Insígnias na carta: "Na sua carta" na Coleção, e o arco no atleta e em Eu
+- **O quê:** a Coleção ganhou a seção "Na sua carta" (a carta com o arco, vagas livres tracejadas e "Tirar" em cada uma; na Coleção de outro jogador, só a carta dele, se tiver insígnias). No painel da insígnia, "Colocar na carta" / "Tirar da carta"; com 3, o painel pede qual sai. Na estante, a que está na carta tem um selo lima. A carta do atleta e a de Eu mostram o arco quando o jogador escolheu alguma (`CardWithBadges`); sem nenhuma, a carta fica como antes. A troca aparece na hora e volta se o banco recusar.
+- **Por quê:** o dono do app: "já podemos começar a fazer a alteração da galeria, de tudo já", com o arco de até 3 aprovado.
+- **Falta:** o arco na mesa tática, nos rankings e na Home (precisam de espaço em cima da carta: prévia antes).
+
 ### 2026-12-04 · Aviso de vencedores da Home vira um palco, sem "pacote"
 O cartão "Confira os vencedores" da Home tinha cartas em leque com "?", o texto "8 cartas especiais esperando para serem reveladas" e o botão "Abrir o pacote". O dono: "pacote remete ao que tem na loja, que é o pacote de skin", "8 cartas especiais... remete a como se fosse 8 cartas que eu tenho para abrir e ganhar skin, e daí fica confuso", "abrir o pacote, sem chance". De duas prévias (A, palco; B, pódio), escolheu a A ("achei que a A ficou melhor").
 - **Visual:** à direita, um palquinho com a cortina vermelha aberta (`curtain-panel`, a mesma da revelação), holofote balançando (`curtain-beam`) e o troféu dourado no centro; fundo vermelho-cortina com borda dourada, igual em todo mês (as cores por tema saíram).

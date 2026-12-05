@@ -6,7 +6,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 import { GroupGate } from "@/components/group-gate";
 import { AthleteTabs } from "../_components/athlete-tabs";
-import { CollectionGallery } from "../_components/collection-gallery";
+import { BadgeCollection } from "../_components/badge-collection";
 import { CollectionSummary } from "../_components/collection-summary";
 import { EmptyCollection } from "../_components/empty-collection";
 import { LatestAwardSpotlight } from "../_components/latest-award-spotlight";
@@ -62,7 +62,14 @@ async function CollectionContent({ params }: { params: PageProps<"/jogadores/[id
               canPublish={publishableIds.includes(latest.id)}
               groupName={profile.groupName}
             />
-            <CollectionGallery awards={awards} shareableIds={profile.shareableAwardIds} publishableIds={publishableIds} groupName={profile.groupName} />
+            <BadgeCollection
+              player={player}
+              awards={awards}
+              isOwnProfile={profile.isOwnProfile}
+              shareableIds={profile.shareableAwardIds}
+              publishableIds={publishableIds}
+              groupName={profile.groupName}
+            />
           </>
         ) : (
           <EmptyCollection player={player} isOwnProfile={profile.isOwnProfile} theme={profile.currentTheme} />

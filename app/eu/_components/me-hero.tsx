@@ -1,3 +1,4 @@
+import { CardWithBadges } from "@/components/badge-arc";
 import { CardViewer } from "@/components/card-viewer";
 import { CoinPill } from "@/components/coin-pill";
 import { PlayerCard } from "@/components/player-card";
@@ -18,9 +19,11 @@ type MeHeroProps = {
 export function MeHero({ me, level, groupName, balance }: MeHeroProps) {
   return (
     <section aria-labelledby="me-title" className="flex flex-col items-center gap-3 text-center">
-      <CardViewer player={me} className="w-[58%] max-w-60">
-        <PlayerCard player={me} size="fill" />
-      </CardViewer>
+      <CardWithBadges badges={me.badges} className="w-[58%] max-w-60">
+        <CardViewer player={me} className="w-full">
+          <PlayerCard player={me} size="fill" />
+        </CardViewer>
+      </CardWithBadges>
       <div className="flex flex-col items-center gap-1">
         <h1 id="me-title" className="font-display text-4xl leading-none font-extrabold">
           {me.nickname}

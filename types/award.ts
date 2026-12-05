@@ -248,6 +248,17 @@ export function canReceiveVote(kind: VoteAwardKind, role: PlayerRole): boolean {
  * Carta especial colecionável: foto congelada do jogador no dia do prêmio.
  * `card` traz OVR/atributos da carta (com o bônus) e o apelido/foto atuais.
  */
+/** Insígnia que o jogador colocou na carta (até 3, na ordem do arco): o que o `Badge` precisa para se desenhar. */
+export type CardBadge = {
+  /** Id do prêmio. */
+  id: string;
+  kind: AwardKind;
+  theme: CardThemeKey;
+  round: number;
+  /** Data do jogo, `AAAA-MM-DD`. */
+  date: string;
+};
+
 export type Award = {
   id: string;
   kind: AwardKind;

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDownIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, PlusIcon, XIcon } from "lucide-react";
 import { Badge } from "@/components/badge";
+import { MAX_ARC_BADGES } from "@/components/badge-arc";
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SectionTitle } from "@/components/section-title";
 import { CARD_THEME_LABELS } from "@/lib/card-themes";
@@ -23,6 +25,15 @@ type CollectionGalleryProps = {
   /** Cartas que o dono pode publicar no feed da comunidade. */
   publishableIds?: readonly string[];
   groupName: string;
+  /** Só na Coleção do próprio jogador: colocar e tirar insígnias da carta. */
+  cardBadges?: {
+    /** Na ordem do arco. */
+    activeIds: readonly string[];
+    isPending: boolean;
+    onAdd: (awardId: string) => void;
+    onRemove: (awardId: string) => void;
+    onReplace: (outId: string, inId: string) => void;
+  };
 };
 
 type AwardGroup = { key: string; label: string; awards: Award[] };
@@ -51,7 +62,7 @@ function groupByMonth(awards: readonly Award[]): AwardGroup[] {
  * sem rolar para o lado, 3 cartas por linha, o nome do prêmio pequeno em cima (a rodada já está na faixa da carta), e o resto (data, resultado,
  * compartilhar e publicar) no painel que abre ao tocar na carta.
  */
-export function CollectionGallery({ awards, shareableIds, publishableIds = [], groupName }: CollectionGalleryProps) {
+export function CollectionGallery({ awards, shareableIds, publishableIds = [], groupName, cardBadges }: CollectionGalleryProps) {
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
   const visible = filter === "all" ? awards : awards.filter((award) => award.kind === filter);
@@ -139,11 +150,20 @@ export function CollectionGallery({ awards, shareableIds, publishableIds = [], g
                       <li key={award.id}>
                         <button
                           type="button"
-                          aria-label={`${AWARD_LABELS[award.kind].title}, rodada ${award.round}`}
+                          aria-label={`${AWARD_LABELS[award.kind].title}, rodada ${award.round}${cardBadges?.activeIds.includes(award.id) ? ", na carta" : ""}`}
                           onClick={() => setOpenId(award.id)}
-                          className="flex w-full flex-col items-center gap-1 transition-transform active:scale-[0.96]"
+                          className="relative flex w-full flex-col items-center gap-1 transition-transform active:scale-[0.96]"
                         >
                           <Badge kind={award.kind} theme={award.theme} round={award.round} date={award.date} className="w-full" />
+                          {/* Na carta: selo lima no canto, para achar na estante as que estão em uso. */}
+                          {cardBadges?.activeIds.includes(award.id) && (
+                            <span
+                              aria-hidden
+                              className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-card"
+                            >
+                              <CheckIcon className="size-3.5" strokeWidth={3} />
+                            </span>
+                          )}
                           <span className="w-full truncate text-center text-xs leading-tight text-muted-foreground">
                             {AWARD_LABELS[award.kind].title}
                           </span>
@@ -173,9 +193,10 @@ export function CollectionGallery({ awards, shareableIds, publishableIds = [], g
                   Rodada {opened.round} · {formatShortDate(opened.date)} · {formatAwardResult(opened)}
                 </SheetDescription>
                 <span className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-                  Carta {CARD_THEME_LABELS[opened.theme]} {opened.date.slice(0, 4)}
+                  Insígnia {CARD_THEME_LABELS[opened.theme]} {opened.date.slice(0, 4)}
                 </span>
               </SheetHeader>
+              {cardBadges && <CardBadgeActions award={opened} awards={awards} cardBadges={cardBadges} />}
               {(shareableIds.includes(opened.id) || publishableIds.includes(opened.id)) && (
                 <div className="flex flex-col items-stretch gap-2">
                   {shareableIds.includes(opened.id) && <ShareAwardButton award={opened} groupName={groupName} />}
@@ -187,5 +208,55 @@ export function CollectionGallery({ awards, shareableIds, publishableIds = [], g
         </SheetContent>
       </Sheet>
     </section>
+  );
+}
+
+/** "Colocar na carta" / "Tirar da carta" no painel da insígnia; com a carta cheia, escolher qual sai. */
+function CardBadgeActions({
+  award,
+  awards,
+  cardBadges,
+}: {
+  award: Award;
+  awards: readonly Award[];
+  cardBadges: NonNullable<CollectionGalleryProps["cardBadges"]>;
+}) {
+  const { activeIds, isPending, onAdd, onRemove, onReplace } = cardBadges;
+  if (activeIds.includes(award.id)) {
+    return (
+      <Button type="button" variant="outline" size="lg" disabled={isPending} onClick={() => onRemove(award.id)}>
+        <XIcon aria-hidden />
+        Tirar da carta
+      </Button>
+    );
+  }
+  if (activeIds.length < MAX_ARC_BADGES) {
+    return (
+      <Button type="button" size="lg" disabled={isPending} onClick={() => onAdd(award.id)}>
+        <PlusIcon aria-hidden />
+        Colocar na carta
+      </Button>
+    );
+  }
+  const active = activeIds.flatMap((id) => awards.filter((candidate) => candidate.id === id));
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-center text-sm text-muted-foreground">Sua carta já tem {MAX_ARC_BADGES}. Toque na que sai para esta entrar:</p>
+      <div className="grid grid-cols-3 gap-2">
+        {active.map((current) => (
+          <button
+            key={current.id}
+            type="button"
+            disabled={isPending}
+            onClick={() => onReplace(current.id, award.id)}
+            aria-label={`Trocar ${AWARD_LABELS[current.kind].title}, rodada ${current.round}, por esta`}
+            className="flex min-h-11 flex-col items-center gap-1 rounded-lg border bg-background p-2 transition-transform active:scale-[0.96] disabled:opacity-50"
+          >
+            <Badge kind={current.kind} theme={current.theme} round={current.round} date={current.date} className="w-12" />
+            <span className="w-full truncate text-center text-xs text-muted-foreground">{AWARD_LABELS[current.kind].title}</span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

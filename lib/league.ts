@@ -27,7 +27,7 @@ import { computeRankingPoints, computeRoundRanking, type RoundRankingEntry } fro
 import { computeGoalTotals } from "@/lib/goal-ranking";
 import { requireActiveMembership } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { awardOrder, type Award, type AwardKind } from "@/types/award";
+import { awardOrder, type Award, type AwardKind, type CardBadge } from "@/types/award";
 import { isCardSkinKey } from "@/types/card-skin";
 import type { Json } from "@/types/database";
 import type { Evaluation, Match } from "@/types/match";
@@ -105,6 +105,7 @@ export async function getLeague(nextPath = "/") {
     memberSubmissions,
     groupGoals,
     groupConfig,
+    badgeRows,
   ] = await Promise.all([
       membersWithProfiles,
       supabase
@@ -130,6 +131,8 @@ export async function getLeague(nextPath = "/") {
       ),
       getGroupGoals(membership.groupId),
       supabase.from("groups").select("packs_enabled, pack_min_players").eq("id", membership.groupId).maybeSingle(),
+      // Insígnias que cada jogador pôs na carta (até 3 por jogador).
+      supabase.from("member_badges").select("member_id, award_id, slot").eq("group_id", membership.groupId).order("slot"),
     ]);
 
   if (membersResult.error) throw membersResult.error;
@@ -290,7 +293,7 @@ export async function getLeague(nextPath = "/") {
     .toSorted((a, b) => b.round - a.round || awardOrder(a.kind) - awardOrder(b.kind));
 
   const latestClosedMatch = getLatestClosedMatch(matches);
-  const players = buildPlayers(playerProfiles, matches, evaluations, { confirmedGoals });
+  const players = withBadges(buildPlayers(playerProfiles, matches, evaluations, { confirmedGoals }), awards, badgeRows);
   // Desativados ficam em `players` (histórico, cartas, perfil), mas fora do ranking.
   const inactiveIds = new Set(
     membersResult.data.filter((member) => member.deactivated_at !== null).map((member) => member.id),
@@ -368,3 +371,31 @@ export async function getLeague(nextPath = "/") {
 }
 
 export type League = Awaited<ReturnType<typeof getLeague>>;
+
+/**
+ * Põe em cada jogador as insígnias que ele escolheu para a carta, na ordem do arco. Sem a tabela (migration ainda não aplicada)
+ * ou com erro na leitura, as cartas ficam sem arco: a insígnia é enfeite e não pode derrubar a tela.
+ */
+function withBadges(
+  players: Player[],
+  awards: readonly Award[],
+  badgeRows: { data: { member_id: string; award_id: string; slot: number }[] | null; error: unknown },
+): Player[] {
+  if (badgeRows.error) {
+    console.error("getLeague: leitura das insígnias da carta falhou", badgeRows.error);
+    return players;
+  }
+  const awardById = new Map(awards.map((award) => [award.id, award]));
+  const byMember = new Map<string, CardBadge[]>();
+  for (const row of badgeRows.data ?? []) {
+    const award = awardById.get(row.award_id);
+    if (!award) continue;
+    const list = byMember.get(row.member_id) ?? [];
+    list.push({ id: award.id, kind: award.kind, theme: award.theme, round: award.round, date: award.date });
+    byMember.set(row.member_id, list);
+  }
+  return players.map((player) => {
+    const badges = byMember.get(player.id);
+    return badges ? { ...player, badges } : player;
+  });
+}

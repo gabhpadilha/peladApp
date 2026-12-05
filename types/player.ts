@@ -1,3 +1,4 @@
+import type { CardBadge } from "@/types/award";
 import type { CardSkinKey } from "@/types/card-skin";
 
 /** Linha do futsal. */
@@ -62,6 +63,8 @@ type ProfileBase = {
   level?: number | null;
   /** Quanto do XP do nível atual já foi feito (0 a 1): enche o selo de nível do cabeçalho. */
   levelProgress?: number | null;
+  /** Insígnias que o jogador pôs em cima da carta (até 3, na ordem do arco); sem nenhuma, a carta fica sem arco. */
+  badges?: readonly CardBadge[];
 };
 
 /** Dados cadastrais, sem nada derivado das avaliações. */

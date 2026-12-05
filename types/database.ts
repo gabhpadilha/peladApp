@@ -791,6 +791,42 @@ export type Database = {
           },
         ]
       }
+      member_badges: {
+        Row: {
+          award_id: string
+          group_id: string
+          member_id: string
+          slot: number
+        }
+        Insert: {
+          award_id: string
+          group_id: string
+          member_id: string
+          slot: number
+        }
+        Update: {
+          award_id?: string
+          group_id?: string
+          member_id?: string
+          slot?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_badges_award_id_fkey"
+            columns: ["award_id"]
+            isOneToOne: true
+            referencedRelation: "awards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_badges_group_id_member_id_fkey"
+            columns: ["group_id", "member_id"]
+            isOneToOne: false
+            referencedRelation: "group_members"
+            referencedColumns: ["group_id", "id"]
+          },
+        ]
+      }
       pack_config: {
         Row: {
           key: string
@@ -1441,6 +1477,10 @@ export type Database = {
           vel: number
         }
         Returns: number
+      }
+      set_active_badges: {
+        Args: { award_ids: string[]; target_member: string }
+        Returns: undefined
       }
       set_member_active: {
         Args: { active: boolean; target_member: string }
