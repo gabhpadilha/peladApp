@@ -54,11 +54,11 @@ const DESTINO_NATAL: Record<FrameKey, BadgeFrame> = {
 const H = "/insignias/halloween";
 const PUMPKIN_FLOATERS = (color: string) => [1, 2, 3, 4].map((n) => `${H}/abobora-${color}-flutuante-${n}.webp?v=1`);
 const HALLOWEEN: Record<FrameKey, BadgeFrame> = {
-  ouro: { src: `${H}/abobora-ouro.webp?v=1`, seal: [49.96, 26.07, 9.71], med: [49.8, 54.06, 41.8], plate: [48.97, 80.9, 32.86, 5.43], ink: "#ffe3a1", mark: "#3a2706", halo: `${H}/abobora-ouro-halo.webp?v=1`, floaters: PUMPKIN_FLOATERS("ouro") },
-  esmeralda: { src: `${H}/abobora-laranja.webp?v=1`, seal: [49.88, 26.12, 9.62], med: [49.4, 53.1, 39.2], plate: [49.2, 80.2, 29.2, 4.8], ink: "#ffc58a", mark: "#3a1606", halo: `${H}/abobora-laranja-halo.webp?v=1`, floaters: PUMPKIN_FLOATERS("laranja") },
-  ferro: { src: `${H}/abobora-podre.webp?v=1`, seal: [48.96, 24.97, 8.5], med: [50.2, 53.6, 40.2], plate: [47.7, 80.3, 30.4, 5.6], ink: "#2b2420", mark: "#2b2420" },
-  roxo: { src: `${H}/caveira-roxa.webp?v=1`, seal: [49.82, 10.53, 12.2], med: [49.46, 37.25, 36], plate: [49.6, 89.5, 27.1, 5.6], ink: "#ecdfff", mark: "#f0e6ff", halo: `${H}/caveira-roxa-halo.webp?v=1` },
-  campeao: { src: `${H}/caveira-campeao.webp?v=1`, seal: [49.77, 10.78, 12.26], med: [49.86, 36.12, 36.7], plate: [50.1, 89, 26.5, 6.5], ink: "#ffe3a1", mark: "#3a2706", halo: `${H}/caveira-campeao-halo.webp?v=1` },
+  ouro: { src: `${H}/abobora-ouro.webp?v=1`, seal: [49.96, 26.07, 9.71], med: [49.8, 54.06, 41.8], plate: [49.85, 80.9, 31, 5.43], ink: "#ffe3a1", mark: "#3a2706", halo: `${H}/abobora-ouro-halo.webp?v=1`, floaters: PUMPKIN_FLOATERS("ouro") },
+  esmeralda: { src: `${H}/abobora-laranja.webp?v=1`, seal: [49.6, 26.12, 9.62], med: [49.4, 53.1, 39.2], plate: [49.98, 80.99, 29.2, 4.8], ink: "#ffc58a", mark: "#3a1606", halo: `${H}/abobora-laranja-halo.webp?v=1`, floaters: PUMPKIN_FLOATERS("laranja") },
+  ferro: { src: `${H}/abobora-podre.webp?v=1`, seal: [49.69, 25.79, 8.5], med: [50.2, 53.6, 40.2], plate: [49.8, 80.53, 30.4, 5.6], ink: "#2b2420", mark: "#2b2420" },
+  roxo: { src: `${H}/caveira-roxa.webp?v=1`, seal: [49.8, 10.4, 12.2], med: [49.46, 37.25, 36], plate: [49.6, 89.4, 27.1, 5.6], ink: "#ecdfff", mark: "#f0e6ff", halo: `${H}/caveira-roxa-halo.webp?v=1` },
+  campeao: { src: `${H}/caveira-campeao.webp?v=1`, seal: [49.77, 10.78, 12.26], med: [49.86, 36.12, 36.7], plate: [50.2, 89, 26.5, 6.5], ink: "#ffe3a1", mark: "#3a2706", halo: `${H}/caveira-campeao-halo.webp?v=1` },
 };
 
 /**
