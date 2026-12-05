@@ -73,7 +73,7 @@ async function hasUnseenWelcomeBonus(memberId: string): Promise<boolean> {
   return data.welcome_bonus_seen_at === null;
 }
 
-/** Aviso da última rodada fechada, enquanto o jogador não abrir o pacote dela. */
+/** Aviso da última rodada fechada, enquanto o jogador não abrir a revelação dela. */
 async function getWinnersAlert(memberId: string, match: Match | null, awards: Award[]): Promise<WinnersAlert | null> {
   if (!match) return null;
   const roundAwards = awards.filter((award) => award.matchId === match.id);

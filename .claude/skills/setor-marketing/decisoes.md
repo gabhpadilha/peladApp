@@ -1,12 +1,12 @@
 # Decisões · Marca e marketing
 
-A mais nova em cima. Formato: `### 2026-12-04 · Vídeo "Como funciona" para organizadores
+A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+
+### 2026-12-04 · Vídeo "Como funciona" para organizadores
 Pedido do dono: "material de apresentação para clientes, vídeo explicando como funciona detalhadamente, um passo a passo de todas as funções". Escolhas dele: para o organizador, celular em pé, completo (~2:30). Roteiro de 12 cenas aprovado ("aprovado, pode animar"): `docs/marca/videos/2026-12-como-funciona/roteiro.md`. Feito no kit de vídeo (`app/auth/marca/_videos/2026-12-como-funciona.tsx`, slug `2026-12-como-funciona`), na cor da marca e sem clima de mês (vale o ano todo), cartas com silhueta e jogadores inventados com o OVR batendo. Exportado em 1080 × 1920, 30 fps, 2:30 (o `.mp4` fica fora do Git, como os patch notes). Lição: em cena com muito conteúdo, os blocos de altura fixa precisam de `shrink-0`, senão a coluna os encolhe e o texto de baixo passa por cima; o primeiro quadro das prévias (`--stills`) pode sair vazio, mas o vídeo inteiro sai certo.
 
 ### 2026-12-04 · O patch notes do mês na página de apresentação
 Pedido do dono: "coloca o vídeo de dezembro na página de apresentação também". Seção nova **7 · Sempre tem novidade** ("Todo mês, coisa nova"), antes do plano, com o cartão do vídeo do último patch notes (capa, título, evento, duração e os destaques; abre no modal). Lê `LATEST_PATCH_NOTES`, então troca sozinha quando entrar o mês seguinte. O vídeo manifesto continua no topo.
-
-### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
 ### 2026-12-04 · Patch notes de dezembro e o kit de vídeo
 Roteiro aprovado pelo dono ("pode seguir com essa lista, tá ótima"): bônus diário, Garra, evento Destino, votação rápida, 40 CC por rodada, notificações e "também chegou" (Loja nova, Minhas cartas, OVR no Placar, nova rodada, clima de Natal). Ficaram de fora o society e o campo (assunto de organizador) e a página de apresentação (de quem é de fora). Pedido seguinte: "coloca o patch notes no slider da home"; o slide do patch notes voltou a ser o **primeiro** do slider, à frente do lançamento de pacotes e do bônus diário.
