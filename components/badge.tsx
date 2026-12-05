@@ -43,7 +43,7 @@ export function Badge({ kind, theme, round, date, isLayered = false, className }
           aria-hidden
           draggable={false}
           className="absolute w-[150%] max-w-none animate-[cc-spin_40s_linear_infinite]"
-          style={{ ...at(frame.med[0], frame.med[1]), translate: "-50% -50%", transform: undefined }}
+          style={{ left: "50%", top: "50%", translate: "-50% -50%" }}
         />
       )}
       {/* eslint-disable-next-line @next/next/no-img-element -- moldura estática (public/insignias), sem o otimizador do Next */}
