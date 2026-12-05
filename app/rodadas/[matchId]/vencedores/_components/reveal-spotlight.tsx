@@ -62,11 +62,11 @@ export function RevealSpotlight({ award, nextLabel, onNext }: RevealSpotlightPro
 
       <div className="relative flex w-full flex-1 items-center justify-center">
         <div className="spot-card w-56 motion-reduce:opacity-100">
-          <AwardedCard award={award} />
+          <AwardedCard award={award} landingAt={3.1} />
         </div>
       </div>
 
-      <div className="relative mt-4 flex animate-[reveal-fade_0.4s_ease-out_3.3s_both] flex-col items-center gap-1 text-center">
+      <div className="relative mt-4 flex animate-[reveal-fade_0.4s_ease-out_4.8s_both] motion-reduce:[animation-delay:3.3s] flex-col items-center gap-1 text-center">
         <span className="flex items-center gap-2 font-display text-3xl font-extrabold uppercase">
           <Icon aria-hidden className="size-6 text-(--reveal-color)" />
           {title}
@@ -78,7 +78,7 @@ export function RevealSpotlight({ award, nextLabel, onNext }: RevealSpotlightPro
 
       <Button
         size="lg"
-        className="relative mt-6 h-11 w-full max-w-sm animate-[reveal-fade_0.4s_ease-out_3.6s_both] text-base"
+        className="relative mt-6 h-11 w-full max-w-sm animate-[reveal-fade_0.4s_ease-out_5.1s_both] motion-reduce:[animation-delay:3.6s] text-base"
         onClick={onNext}
       >
         {nextLabel}

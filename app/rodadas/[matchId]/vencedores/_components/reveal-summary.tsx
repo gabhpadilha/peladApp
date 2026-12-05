@@ -41,7 +41,7 @@ export function RevealSummary({ round, awards, team, collectionHref, onReplay }:
                 key={award.id}
                 className={`flex min-w-0 animate-[reveal-pop_0.4s_ease-out_both] flex-col items-center gap-1.5 text-center ${POP_DELAYS[index % POP_DELAYS.length]}`}
               >
-                <AwardedCard award={award} />
+                <AwardedCard award={award} isOpenable />
                 <span className="flex flex-col text-xs leading-tight">
                   <span className="font-medium">{AWARD_LABELS[award.kind].title}</span>
                   <span className="text-muted-foreground">{formatAwardResult(award)}</span>
@@ -57,7 +57,7 @@ export function RevealSummary({ round, awards, team, collectionHref, onReplay }:
             <ul aria-label="Time da Semana" className="grid grid-cols-5 gap-1.5">
               {team.map((award) => (
                 <li key={award.id} className="flex min-w-0 flex-col items-center gap-1 text-center">
-                  <AwardedCard award={award} />
+                  <AwardedCard award={award} isOpenable />
                   <span className="text-[0.6875rem] text-muted-foreground tabular-nums">{formatAwardResult(award)}</span>
                 </li>
               ))}
