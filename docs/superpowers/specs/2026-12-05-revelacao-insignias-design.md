@@ -42,7 +42,7 @@ O dono gosta do **arco de luz acendendo e aparecendo quem ganhou**. A regra para
 
 **Destaques: opção B, pedestais** (escolhida pelo dono entre três prévias; prévia em `app/auth/previa/destaques`, apagada antes do commit). Uma tela só com **6 pedestais pequenos em 2 fileiras de 3**, versões em miniatura do pedestal do Melhor Jogador. Os anéis de luz **acendem um a um, rápido**, e de cada um sobe a insígnia; embaixo, o **nome do jogador grande** e o prêmio pequeno. Sem a carta nesta tela.
 
-**Time do Mês:** a mesma linguagem dos destaques, com **5 pedestais** (como um pódio). As luzes acendem uma a uma, e no fim todas juntas. O nome de cada um embaixo da insígnia.
+**Time do Mês:** os **5 pedestais pequenos dispostos como um quadro tático** de futsal, numa quadrinha vista de cima em perspectiva: goleiro atrás, e na frente dele 1-2-1 (fixo, duas alas, pivô), como o Time do Mês já aparece hoje em campo. Decisão do dono: "na disposição de um quadro tático, num posicionamento tático assim, num quadrinho". Cada jogador fica no pedestal da posição dele. As luzes acendem uma a uma (do goleiro ao pivô) e, no fim, todas juntas. A insígnia sobe de cada pedestal, com o nome grande embaixo. Sem a carta nesta tela.
 
 ## Como é feito
 
@@ -56,7 +56,7 @@ Peças novas no Blender:
 1. `melhor-jogador` refeito com a sequência acima (pode partir de `revelacao-melhor-jogador.py`/`spot2.py`; a pose final precisa bater com o pedestal do story, que usa `melhor-jogador-poster.jpg` com o centro do círculo a 73,4% da altura).
 2. `campeao-do-mes`: variação dourada e mais cheia da anterior.
 3. `destaques`: 6 pedestais pequenos, anéis acendendo em sequência, um slot por pedestal.
-4. `time-do-mes`: 5 pedestais, mesma linguagem.
+4. `time-do-mes`: 5 pedestais numa quadrinha em formação tática (goleiro + 1-2-1), mesma linguagem dos destaques.
 
 ## Fora do escopo (não fazer)
 - Mudar a cortina, a Bola Murcha, o ranking, a "Sua rodada" e a lista final (fora o peso do nome).
