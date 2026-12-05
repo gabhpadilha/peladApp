@@ -46,8 +46,8 @@ const RARITY_SKINS: { skin: CardSkinKey; name: string; rarity: string; color: st
 
 const GOALS: { level: string; tier: PackTier; pack: string; examples: string[] }[] = [
   { level: "Fácil", tier: "C", pack: "Pacote Pelada", examples: ["Jogar 2 rodadas", "Fazer 2 gols no mês"] },
-  { level: "Médio", tier: "B", pack: "Pacote Destaque", examples: ["Fazer 5 gols no mês", "Ganhar 1 carta de prêmio"] },
-  { level: "Difícil", tier: "A", pack: "Pacote Craque", examples: ["Fazer 3 gols num jogo só", "Ganhar 2 cartas de prêmio"] },
+  { level: "Médio", tier: "B", pack: "Pacote Destaque", examples: ["Fazer 5 gols no mês", "Ganhar 1 insígnia"] },
+  { level: "Difícil", tier: "A", pack: "Pacote Craque", examples: ["Fazer 3 gols num jogo só", "Ganhar 2 insígnias"] },
 ];
 
 const LISTINGS = [
@@ -191,7 +191,7 @@ export function Landing({ contactEmail }: { contactEmail: string }) {
         <Section
           eyebrow="2 · Prêmios da rodada"
           title="Prêmio vira carta de colecionador"
-          intro="Quem se destaca na rodada ganha uma carta de prêmio, com o desenho do prêmio e o seu desempenho daquele dia congelado. Ela nunca muda e vai para a sua Coleção."
+          intro="Quem se destaca na rodada ganha uma insígnia, com o desenho do prêmio, a rodada e a data. Ela nunca muda, vai para a sua Coleção e até 3 delas ficam em cima da sua carta."
         >
           <div className="grid grid-cols-3 gap-3">
             <ShowcaseCard award={{ kind: "craque", theme: "temporal" }} />

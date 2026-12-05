@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Trash2Icon } from "lucide-react";
-import { PlayerCard } from "@/components/player-card";
+import { AwardedCard } from "@/components/awarded-card";
 import { Button } from "@/components/ui/button";
 import { formatShortDate } from "@/lib/format-date";
 import { REACTIONS, type ReactionKey } from "@/lib/community";
@@ -12,7 +12,7 @@ import { AWARD_LABELS, formatAwardResult } from "@/types/award";
 import { setReaction, unpublishPost } from "../_actions/community-actions";
 import type { FeedPost } from "../_data-access/community-data";
 
-/** Uma conquista no feed: a carta, quem ganhou, a pelada, as reações e (no dono) "Remover". */
+/** Uma conquista no feed: a insígnia acima da carta, quem ganhou, a pelada, as reações e (no dono) "Remover". */
 export function FeedPostCard({ post }: { post: FeedPost }) {
   const [mine, setMine] = useState<string | null>(post.myReaction);
   const [counts, setCounts] = useState<Record<string, number>>(post.reactions);
@@ -76,7 +76,7 @@ export function FeedPostCard({ post }: { post: FeedPost }) {
         )}
       </header>
       <div className="mx-auto w-full max-w-52">
-        <PlayerCard player={award.card} award={award} size="fill" />
+        <AwardedCard award={award} />
       </div>
       <p className="text-center text-sm text-muted-foreground">{formatAwardResult(award)}</p>
       <div role="group" aria-label="Reações" className="flex flex-wrap justify-center gap-2">

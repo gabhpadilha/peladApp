@@ -1,4 +1,4 @@
-import { ShowcaseCard } from "@/components/showcase-card";
+import { BadgeTile } from "@/components/badge-tile";
 import Link from "next/link";
 import { ArrowRightIcon, LockIcon } from "lucide-react";
 import { BOOSTED_AWARDS } from "@/lib/award-bonus";
@@ -13,7 +13,7 @@ type EmptyCollectionProps = {
   theme: CardThemeKey;
 };
 
-/** Coleção vazia: prévia apagada das cartas que o atleta pode ganhar, e como ganhar. */
+/** Coleção vazia: prévia apagada das insígnias que o atleta pode ganhar, e como ganhar. */
 export function EmptyCollection({ player, isOwnProfile, theme }: EmptyCollectionProps) {
   return (
     <section aria-labelledby="empty-collection-title" className="flex flex-col gap-4 rounded-xl border border-dashed bg-card/50 p-4">
@@ -23,18 +23,18 @@ export function EmptyCollection({ player, isOwnProfile, theme }: EmptyCollection
         </h2>
         <p className="text-sm text-muted-foreground">
           {isOwnProfile
-            ? `Essas são as cartas que você pode ganhar ${theme === "default" ? "agora" : `no tema ${CARD_THEME_LABELS[theme]}`}. Quando a rodada fecha, as notas decidem quase tudo: Melhor Jogador, Atacante, Criativo, Defensor, Goleiro, Goleador (gols confirmados), Time do Mês e, na zoeira, a Bola Murcha (a menor nota). Só o Gol da Rodada é no voto.`
+            ? `Essas são as insígnias que você pode ganhar ${theme === "default" ? "agora" : `no tema ${CARD_THEME_LABELS[theme]}`}. Quando a rodada fecha, as notas decidem quase tudo: Melhor Jogador, Atacante, Criativo, Defensor, Goleiro, Goleador (gols confirmados), Time do Mês e, na zoeira, a Bola Murcha (a menor nota). Só o Gol da Rodada é no voto.`
             : `${player.nickname} ainda não ganhou insígnia. Quando ganhar, ela aparece aqui.`}
         </p>
       </div>
 
-      <ul aria-label="Cartas que dá para ganhar" className="grid grid-cols-3 gap-[clamp(0.75rem,4vw,1.25rem)]">
+      <ul aria-label="Insígnias que dá para ganhar" className="grid grid-cols-3 gap-[clamp(0.75rem,4vw,1.25rem)]">
         {AWARD_KINDS.map((kind) => (
           <li key={kind} className="mx-auto flex w-full max-w-40 min-w-0 flex-col items-center gap-1.5 text-center">
             <div className="relative w-full">
               {/* Bloqueada: apagada e sem cor até ser ganha. */}
               <div className="opacity-40 grayscale">
-                <ShowcaseCard award={{ kind, theme }} />
+                <BadgeTile badge={{ id: kind, kind, theme, round: 1, date: "2026-01-01" }} />
               </div>
               <span className="absolute inset-0 flex items-center justify-center">
                 <span className="rounded-full border bg-background/80 p-2">

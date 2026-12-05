@@ -2,6 +2,11 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-05 · Conferência: todo prêmio individual aparece como insígnia
+- **O quê:** revisão das telas depois da troca. Viraram insígnia: o feed da Comunidade (insígnia em cima da carta, `AwardedCard`), a Coleção vazia (insígnias bloqueadas com halo no lugar das cartas), os slides da Home (Time do Mês e Campeão do Mês, e o leque do evento), os textos ("As duas insígnias saem na última quinta", "A insígnia vem com o visual do evento"), a página de apresentação e os objetivos do mês ("Ganhar 1 insígnia", migration `20261205130000_goal_labels_badges`). A Rodada (resumo) já usava `AwardedCard`. A revelação fica como está (decisão do dono).
+- **Ficou de fora:** os Termos e a Privacidade ainda falam em "cartas especiais" (texto jurídico, com versão e aceite: mudar com o setor Jurídico).
+- **Por quê:** o dono do app: "ver se tudo que era premiação individual se tornou insígnia".
+
 ### 2026-12-05 · Insígnias na carta: "Na sua carta" na Coleção, e o arco no atleta e em Eu
 - **O quê:** a Coleção ganhou a seção "Na sua carta" (a carta com o arco, vagas livres tracejadas e "Tirar" em cada uma; na Coleção de outro jogador, só a carta dele, se tiver insígnias). No painel da insígnia, "Colocar na carta" / "Tirar da carta"; com 3, o painel pede qual sai. Na estante, a que está na carta tem um selo lima. A carta do atleta e a de Eu mostram o arco quando o jogador escolheu alguma (`CardWithBadges`); sem nenhuma, a carta fica como antes. A troca aparece na hora e volta se o banco recusar.
 - **Por quê:** o dono do app: "já podemos começar a fazer a alteração da galeria, de tudo já", com o arco de até 3 aprovado.

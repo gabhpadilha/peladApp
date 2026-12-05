@@ -3,6 +3,7 @@ import { LOGIN_DAY_COINS, LOGIN_LAUNCH_DATE, LOGIN_MONTH_GOAL, LOGIN_WEEK_GOAL }
 import { GARRA_GOAL } from "@/lib/garra";
 import { PatchVideoButton } from "@/components/patch-video-modal";
 import { LATEST_PATCH_NOTES } from "@/lib/patch-notes";
+import { BadgeTile } from "@/components/badge-tile";
 import { ShowcaseCard } from "@/components/showcase-card";
 import { PACK_SHOP_PRICES, PACK_SHOP_TIERS, PACK_TIER_NAMES } from "@/lib/packs";
 import Link from "next/link";
@@ -138,7 +139,7 @@ function SaleBanner({ sale, month }: { sale: ShopSale; month: string }) {
   );
 }
 
-/** As duas cartas da última quinta do mês (espelham `compute_match_awards`). */
+/** As duas insígnias da última quinta do mês (espelham `compute_match_awards`). */
 const MONTH_CARDS: readonly { kind: AwardKind; title: string; text: string }[] = [
   { kind: "jogador_do_mes", title: "Time do Mês", text: "Top 5 do ranking do mês" },
   { kind: "campeao_do_mes", title: "Campeão do Mês", text: "1º do ranking do mês" },
@@ -296,15 +297,15 @@ export function NewsSlider({ event, today, shopSale, player }: NewsSliderProps) 
           icon={TrophyIcon}
           eyebrow="Novidade · ranking por pontos"
           title="Ranking por pontos"
-          meta={`Próximas cartas: ${formatShortDate(getNextPlayerOfTheMonthDate(today))}, ao fechar a rodada`}
-          text="Cada rodada é uma etapa e quem joga mais soma mais. O ranking está logo abaixo. As duas cartas saem na última quinta do mês."
+          meta={`Próximas insígnias: ${formatShortDate(getNextPlayerOfTheMonthDate(today))}, ao fechar a rodada`}
+          text="Cada rodada é uma etapa e quem joga mais soma mais. O ranking está logo abaixo. As duas insígnias saem na última quinta do mês."
           visual={
             <div className="flex w-full flex-col gap-3">
               <div className="grid w-full grid-cols-2 gap-3 sm:mx-auto sm:max-w-lg sm:gap-6">
                 {MONTH_CARDS.map((card) => (
                   <div key={card.kind} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
                     <div className="w-[5.5rem] sm:w-36">
-<ShowcaseCard award={{ kind: card.kind, theme: event.theme }} showMedal />
+<BadgeTile badge={{ id: card.kind, kind: card.kind, theme: event.theme, round: 1, date: today }} />
                     </div>
                     <p className="font-display text-base leading-none font-bold uppercase">{card.title}</p>
                     <p className="text-[0.6875rem] leading-snug text-muted-foreground sm:text-xs">{card.text}</p>
@@ -332,11 +333,11 @@ export function NewsSlider({ event, today, shopSale, player }: NewsSliderProps) 
               ? `Até ${formatShortDate(event.endDate)} · ${formatDaysLeft(event.daysLeft)}`
               : undefined
           }
-          text="As notas da rodada decidem Melhor Jogador, Melhor Atacante, Mais Criativo, Melhor Defensor, Goleiro e a Bola Murcha; só o Gol é no voto. A carta vem com o visual do evento e fica na coleção para sempre."
+          text="As notas da rodada decidem Melhor Jogador, Melhor Atacante, Mais Criativo, Melhor Defensor, Goleiro e a Bola Murcha; só o Gol é no voto. A insígnia vem com o visual do evento e fica na coleção para sempre."
           visual={
             <CardFan
               cards={EVENT_FAN.map((kind) => (
-                <ShowcaseCard key={kind} award={{ kind, theme: event.theme }} showMedal />
+                <BadgeTile key={kind} badge={{ id: kind, kind, theme: event.theme, round: 1, date: today }} />
               )) as [ReactNode, ReactNode, ReactNode]}
             />
           }

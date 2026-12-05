@@ -18,8 +18,8 @@ type BadgeProps = {
   className?: string;
 };
 
-/** Onde cada peça flutuante fica (% da insígnia: x, y, largura, atraso da flutuação em s). */
-const FLOATER_SPOTS = [
+/** Onde ficam as peças que flutuam (x, y e largura em % da insígnia, atraso da animação); o story usa as mesmas. */
+export const FLOATER_SPOTS = [
   [-14, 8, 24, 0],
   [96, 2, 22, 1.1],
   [104, 62, 16, 0.5],

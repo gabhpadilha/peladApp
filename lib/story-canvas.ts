@@ -6,16 +6,22 @@ import {
   mirrorPath,
   NEON_HALO_DIM_STROKES,
   NEON_HALO_STROKES,
+  isTrimmedCard,
   type Roupa,
 } from "@/components/cancha-card";
-import { CARD_THEME_LABELS, type CardThemeKey } from "@/lib/card-themes";
+import { arcFit } from "@/components/badge-arc";
+import { FLOATER_SPOTS } from "@/components/badge";
+import { BADGE_ASPECT, getBadgeFrame, getBadgeLabel } from "@/lib/badge-themes";
+import { CARD_THEME_LABELS } from "@/lib/card-themes";
 import type { CardRank } from "@/lib/card-rank";
-import { formatMonth, formatWeekdayDate } from "@/lib/format-date";
+import { formatMonth } from "@/lib/format-date";
 import { getInitials } from "@/lib/get-initials";
 import { AWARD_LABELS, formatRoundScore, hasSeasonalTheme, STAT_AWARD_SOURCES, type Award } from "@/types/award";
+import type { Player } from "@/types/player";
 
 /**
- * Story do Instagram (1080 × 1920) desenhado direto num canvas, peça por peça, com as
+ * Story do Instagram (1080 × 1920) desenhado direto num canvas (desde 2026-12-05 no pedestal da premiação, com a insígnia em
+ * cima da carta do jogador; layout da prévia aprovada pelo dono do app: "Agora tá perfeito"), peça por peça, com as
  * mesmas contas da carta (`getCanchaCardLook`). Substitui a captura da tela
  * (`modern-screenshot`), que no iPhone (Safari e Chrome) saía sem o fundo e sem o nome da
  * carta (pedido do dono do app em 2026-10-30: "recriar do zero").
@@ -25,14 +31,6 @@ export const STORY_SIZE = { width: 1080, height: 1920 } as const;
 
 const PRIMARY = "#bdf150";
 const INK = "#0b130f";
-
-/** Fundo de cada tema (o mesmo `PACK_THEMES.screen` da revelação, em cores fixas). */
-const THEME_BACKGROUND: Record<CardThemeKey, [string, string]> = {
-  default: ["#17211c", "#070b09"],
-  halloween: ["#1f1430", "#08050d"],
-  temporal: ["#16203a", "#04070f"],
-  natal: ["#173a28", "#06110b"],
-};
 
 /** Selo da patente: cor lisa (carta fosca) ou degradê (as outras), como na carta. */
 const RANK_FLAT: Record<CardRank, string> = {
@@ -219,9 +217,8 @@ type Fonts = { display: string; sans: string };
  * A carta inteira numa caixa de largura `boxWidth` (proporção 5:7), com as medidas da
  * `CanchaCard` em unidades da carta (100 × 140).
  */
-function drawCard(ctx: CanvasRenderingContext2D, award: Award, images: CardImages, fonts: Fonts, boxX: number, boxY: number, boxWidth: number) {
-  const player = award.card;
-  const { roupa, rank, stats, band, subtitle, trim } = getCanchaCardLook(player, award);
+function drawCard(ctx: CanvasRenderingContext2D, player: Player, images: CardImages, fonts: Fonts, boxX: number, boxY: number, boxWidth: number) {
+  const { roupa, rank, stats, band, subtitle, trim } = getCanchaCardLook(player);
   const isNeon = roupa.neon !== undefined;
   const boxHeight = boxWidth * 1.4;
   // Carta de neon: 84% do meio da caixa, o resto é do brilho e do enfeite (`TRIMMED_CARD`).
@@ -477,10 +474,103 @@ export type StoryInput = {
   groupName: string;
   /** SVG do ícone do prêmio (`AWARD_ICONS`), já renderizado na página. */
   iconSvg: string | null;
+  /** SVG da marca (`BrandMark`), já renderizado na página: vai no logo e no selo da insígnia. */
+  markSvg: string | null;
 };
 
-/** Monta o story e devolve o PNG (1080 × 1920). */
-export async function renderStoryPng({ award, groupName, iconSvg }: StoryInput): Promise<Blob> {
+/** O fundo é o pedestal da premiação; o centro do círculo de luz fica a 73,4% da altura. */
+const POSTER = "/revelacao/melhor-jogador-poster.jpg";
+const RING_Y = 0.734;
+/** Medidas da prévia aprovada pelo dono do app em 2026-12-05 (360 × 640), aqui em 3x. */
+const SCALE = STORY_SIZE.width / 360;
+const CARD_BOX = 144 * SCALE;
+const TILE = CARD_BOX * 0.68;
+
+async function svgToImageColored(svg: string | null, color: string): Promise<HTMLImageElement | null> {
+  if (!svg) return null;
+  let source = svg.includes("xmlns=") ? svg : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+  // Sem largura e altura próprias, o Safari pode decodificar o SVG com tamanho zero: usa as do viewBox.
+  const viewBox = /viewBox="[\d.-]+ [\d.-]+ ([\d.]+) ([\d.]+)"/.exec(source);
+  if (viewBox && !/<svg[^>]*\swidth=/.test(source)) source = source.replace("<svg", `<svg width="${viewBox[1]}" height="${viewBox[2]}"`);
+  return svgToImage(source.replaceAll("currentColor", color)).catch(() => null);
+}
+
+function drawTracked(ctx: CanvasRenderingContext2D, text: string, x: number, y: number) {
+  ctx.textAlign = "center";
+  ctx.fillText(text, x, y);
+}
+
+/** A insígnia com halo e flutuantes, no quadrado do halo (a mesma régua do `BadgeTile`). */
+function drawBadge(ctx: CanvasRenderingContext2D, award: Award, images: BadgeImages, fonts: Fonts, tileX: number, tileY: number, tile: number) {
+  const badge = { id: award.id, kind: award.kind, theme: award.theme, round: award.round, date: award.date };
+  const frame = getBadgeFrame(award.kind, award.theme);
+  const fit = arcFit(badge);
+  const width = (tile * (100 / 1.5) * fit.scale) / 100;
+  const height = width / BADGE_ASPECT;
+  const left = tileX + tile / 2 - (width * fit.x) / 100;
+  const top = tileY + tile / 2 - (height * fit.y) / 100;
+  const at = (x: number, y: number) => [left + (width * x) / 100, top + (height * y) / 100] as const;
+
+  if (images.halo && frame.halo) {
+    const size = (width * (frame.haloSize ?? 150)) / 100;
+    const [cx, cy] = at(frame.haloAt?.[0] ?? 50, frame.haloAt?.[1] ?? 50);
+    const h = (size * images.halo.naturalHeight) / images.halo.naturalWidth;
+    ctx.drawImage(images.halo, cx - size / 2, cy - h / 2, size, h);
+  }
+  ctx.drawImage(images.body, left, top, width, height);
+  if (images.mark) {
+    const w = (width * frame.seal[2] * (frame.markScale ?? 0.6)) / 100;
+    const h = (w * 386) / 264;
+    const [cx, cy] = at(frame.seal[0], frame.seal[1]);
+    ctx.drawImage(images.mark, cx - w / 2, cy - h / 2, w, h);
+  }
+  if (images.icon) {
+    const size = (width * frame.med[2] * 0.56) / 100;
+    const [cx, cy] = at(frame.med[0], frame.med[1]);
+    ctx.drawImage(images.icon, cx - size / 2, cy - size / 2, size, size);
+  }
+  const [px, py] = at(frame.plate[0], frame.plate[1]);
+  setFont(ctx, 800, width * 0.08, fonts.display, width * 0.08 * 0.025);
+  ctx.fillStyle = frame.plateInk ?? frame.ink;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(getBadgeLabel(award.kind, award.round, award.date), px, py);
+  ctx.textBaseline = "top";
+  images.floaters.forEach((floater, index) => {
+    const [x, y, w] = FLOATER_SPOTS[index % FLOATER_SPOTS.length];
+    const fw = (width * w) / 100;
+    const [fx, fy] = at(x, y);
+    ctx.drawImage(floater, fx, fy, fw, (fw * floater.naturalHeight) / floater.naturalWidth);
+  });
+}
+
+type BadgeImages = {
+  body: HTMLImageElement;
+  halo: HTMLImageElement | null;
+  floaters: HTMLImageElement[];
+  mark: HTMLImageElement | null;
+  icon: HTMLImageElement | null;
+};
+
+/** A carta do jogador (com a skin dele) numa caixa do mesmo tamanho para toda skin (`UniformCard`), mais a arte que vaza. */
+function drawUniformCard(ctx: CanvasRenderingContext2D, player: Player, images: CardImages, overflow: HTMLImageElement | null, fonts: Fonts, boxX: number, boxY: number, box: number) {
+  const { roupa } = getCanchaCardLook(player);
+  const pad = isTrimmedCard(player) ? (player.cardSkin ? (TRIM_FIX_RATIO[player.cardSkin] ?? 0) : 0) : 0.08;
+  const x = boxX + box * pad;
+  const y = boxY + box * pad;
+  const w = box * (1 - 2 * pad);
+  drawCard(ctx, player, images, fonts, x, y, w);
+  if (overflow) {
+    const width = w * (roupa.overflowWidth ?? 1);
+    ctx.drawImage(overflow, x - w * (roupa.overflowLeft ?? 0), y, width, w * 1.4);
+  }
+}
+
+/** A mesma sobra do `TRIM_FIX` da `UniformCard` (lenda e ícone passam um pouco dos 84%). */
+const TRIM_FIX_RATIO: Partial<Record<string, number>> = { lenda: 0.02, icone: 0.015 };
+
+/** Monta o story e devolve o PNG (1080 × 1920): a insígnia em cima da carta, no pedestal da premiação. */
+export async function renderStoryPng({ award, groupName, iconSvg, markSvg }: StoryInput): Promise<Blob> {
   const fonts = readFonts();
   // `allSettled`: a fonte reserva do `next/font` (local) pode falhar em alguns aparelhos, e
   // isso não pode derrubar o story; a fonte principal já está na página.
@@ -490,12 +580,20 @@ export async function renderStoryPng({ award, groupName, iconSvg }: StoryInput):
     document.fonts.load(`600 30px ${fonts.sans}`),
     document.fonts.load(`400 30px ${fonts.sans}`),
   ]);
-  const { roupa } = getCanchaCardLook(award.card, award);
-  const accent = roupa.accent;
-  const [background, photo, icon] = await Promise.all([
+  const player = award.card;
+  const { roupa } = getCanchaCardLook(player);
+  const frame = getBadgeFrame(award.kind, award.theme);
+  const [poster, background, photo, overflow, body, halo, floaters, badgeMark, logoMark, icon] = await Promise.all([
+    loadImage(POSTER),
     loadImage(`/cartas/fundos/${roupa.background}.webp`),
-    award.card.photo ? loadImage(photoUrl(award.card.photo.url)).catch(() => null) : Promise.resolve(null),
-    iconSvg ? svgToImage(iconSvg.replaceAll("currentColor", accent)).catch(() => null) : Promise.resolve(null),
+    player.photo ? loadImage(photoUrl(player.photo.url)).catch(() => null) : Promise.resolve(null),
+    roupa.overflow ? loadImage(`/cartas/fundos/${roupa.overflow}.webp`).catch(() => null) : Promise.resolve(null),
+    loadImage(frame.src),
+    frame.halo ? loadImage(frame.halo).catch(() => null) : Promise.resolve(null),
+    Promise.all((frame.floaters ?? []).map((src) => loadImage(src).catch(() => null))).then((list) => list.filter((image) => image !== null)),
+    svgToImageColored(markSvg, frame.mark),
+    svgToImageColored(markSvg, PRIMARY),
+    svgToImageColored(iconSvg, frame.ink),
   ]);
 
   const canvas = document.createElement("canvas");
@@ -505,95 +603,104 @@ export async function renderStoryPng({ award, groupName, iconSvg }: StoryInput):
   if (!ctx) throw new Error("sem canvas 2d");
   const { width: W, height: H } = STORY_SIZE;
   const centerX = W / 2;
+  const S = SCALE;
 
-  // Fundo, brilho e raios na cor do prêmio.
-  const [inner, outer] = THEME_BACKGROUND[award.theme];
-  const base = ctx.createRadialGradient(centerX, H * 0.4, 0, centerX, H * 0.4, H * 0.75);
-  base.addColorStop(0, inner);
-  base.addColorStop(1, outer);
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, W, H);
-  const cardCenterY = H * 0.5;
-  const glow = ctx.createRadialGradient(centerX, cardCenterY, 0, centerX, cardCenterY, 630);
-  glow.addColorStop(0, withAlpha(accent, 0.45));
-  glow.addColorStop(0.65, withAlpha(accent, 0));
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
-  const rays = document.createElement("canvas");
-  rays.width = W;
-  rays.height = H;
-  const raysCtx = rays.getContext("2d");
-  if (raysCtx) {
-    raysCtx.fillStyle = withAlpha(accent, 0.22);
-    for (let angle = 0; angle < 360; angle += 18) {
-      const a0 = ((angle - 90) * Math.PI) / 180;
-      const a1 = ((angle + 6 - 90) * Math.PI) / 180;
-      raysCtx.beginPath();
-      raysCtx.moveTo(centerX, cardCenterY);
-      raysCtx.arc(centerX, cardCenterY, 1400, a0, a1);
-      raysCtx.closePath();
-      raysCtx.fill();
-    }
-    const fade = raysCtx.createRadialGradient(centerX, cardCenterY, 0, centerX, cardCenterY, 840);
-    fade.addColorStop(0, "rgba(0,0,0,1)");
-    fade.addColorStop(0.32, "rgba(0,0,0,1)");
-    fade.addColorStop(1, "rgba(0,0,0,0)");
-    raysCtx.globalCompositeOperation = "destination-in";
-    raysCtx.fillStyle = fade;
-    raysCtx.fillRect(0, 0, W, H);
-    ctx.drawImage(rays, 0, 0);
-  }
+  // Fundo: o pedestal, com sombra em cima e embaixo para o texto.
+  drawCover(ctx, poster, 0, 0, W, H);
+  const topShade = ctx.createLinearGradient(0, 0, 0, 192 * S);
+  topShade.addColorStop(0, "rgba(0,0,0,0.85)");
+  topShade.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = topShade;
+  ctx.fillRect(0, 0, W, 192 * S);
+  const bottomShade = ctx.createLinearGradient(0, H, 0, H - 160 * S);
+  bottomShade.addColorStop(0, "rgba(0,0,0,0.9)");
+  bottomShade.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = bottomShade;
+  ctx.fillRect(0, H - 160 * S, W, 160 * S);
 
-  // Cabeçalho: marca, pelada e evento, prêmio e rodada.
-  ctx.textAlign = "left";
+  // Logo: a marca e CANCHA CLUB.
   ctx.textBaseline = "top";
-  setFont(ctx, 800, 66, fonts.display);
+  setFont(ctx, 800, 24 * S, fonts.display, 24 * S * 0.025);
   const cancha = "CANCHA";
-  const brandWidth = ctx.measureText(`${cancha}CLUB`).width;
-  const brandX = centerX - brandWidth / 2;
+  const canchaWidth = ctx.measureText(cancha).width;
+  const wordWidth = canchaWidth + ctx.measureText("CLUB").width;
+  const markW = 21.9 * S;
+  const logoX = centerX - (markW + 8 * S + wordWidth) / 2;
+  if (logoMark) ctx.drawImage(logoMark, logoX, 26 * S, markW, 32 * S);
+  const wordX = logoX + markW + 8 * S;
+  ctx.textAlign = "left";
   ctx.fillStyle = "#ffffff";
-  ctx.fillText(cancha, brandX, 132);
+  ctx.fillText(cancha, wordX, 30 * S);
   ctx.fillStyle = PRIMARY;
-  ctx.fillText("CLUB", brandX + ctx.measureText(cancha).width, 132);
+  ctx.fillText("CLUB", wordX + canchaWidth, 30 * S);
 
+  // Pelada e evento, "Novo título", o prêmio e a rodada (o mês, nos prêmios do mês).
   const year = award.date.slice(0, 4);
   const event = hasSeasonalTheme(award.kind) ? CARD_THEME_LABELS[award.theme] : formatMonth(award.date);
-  setFont(ctx, 400, 36, fonts.sans, 36 * 0.14);
-  ctx.fillStyle = "rgba(255,255,255,0.6)";
-  ctx.textAlign = "center";
-  ctx.fillText(fitText(ctx, `${groupName} · ${event} ${year}`.toUpperCase(), W - 144), centerX + 2.5, 216);
-
-  const title = AWARD_LABELS[award.kind].title.toUpperCase();
-  setFont(ctx, 800, 116, fonts.display);
-  const titleWidth = Math.min(ctx.measureText(title).width, W - 220);
-  const iconSize = icon ? 78 : 0;
-  const gap = icon ? 22 : 0;
-  const rowX = centerX - (iconSize + gap + titleWidth) / 2;
-  if (icon) ctx.drawImage(icon, rowX, 318, iconSize, iconSize);
-  ctx.fillStyle = accent;
-  ctx.textAlign = "left";
-  ctx.fillText(title, rowX + iconSize + gap, 300, W - 220);
-
-  setFont(ctx, 400, 44, fonts.sans);
-  ctx.fillStyle = "rgba(255,255,255,0.72)";
-  ctx.textAlign = "center";
-  ctx.fillText(`Rodada ${award.round} · ${formatWeekdayDate(award.date)}`, centerX, 444);
-
-  // A carta, grande no meio.
-  const boxWidth = 600;
-  drawCard(ctx, award, { background, photo }, fonts, centerX - boxWidth / 2, 540, boxWidth);
-
-  // Nome, nota e rodapé.
-  setFont(ctx, 700, 100, fonts.display);
+  setFont(ctx, 600, 10 * S, fonts.sans, 10 * S * 0.25);
+  ctx.fillStyle = "rgba(255,255,255,0.7)";
+  drawTracked(ctx, fitText(ctx, `${groupName} · ${event} ${year}`.toUpperCase(), W - 48 * S), centerX + 1.25 * S, 62 * S);
+  setFont(ctx, 600, 10 * S, fonts.sans, 10 * S * 0.3);
+  ctx.fillStyle = "#e9c46a";
+  drawTracked(ctx, "NOVO TÍTULO", centerX + 1.5 * S, 97 * S);
+  setFont(ctx, 800, 36 * S, fonts.display);
   ctx.fillStyle = "#ffffff";
-  ctx.textAlign = "center";
-  ctx.fillText(fitText(ctx, award.card.nickname, W - 160), centerX, 1420);
-  setFont(ctx, 400, 44, fonts.sans);
-  ctx.fillStyle = "rgba(255,255,255,0.72)";
-  ctx.fillText(storySubtitle(award), centerX, 1540);
-  setFont(ctx, 400, 33, fonts.sans, 33 * 0.25);
-  ctx.fillStyle = "rgba(255,255,255,0.4)";
-  ctx.fillText("CARTA DE PRÊMIO · CANCHA CLUB", centerX + 4, 1790);
+  drawTracked(ctx, fitText(ctx, AWARD_LABELS[award.kind].title.toUpperCase(), W - 48 * S), centerX, 110 * S);
+  const isMonthly = award.kind === "campeao_do_mes" || award.kind === "jogador_do_mes";
+  setFont(ctx, 700, 16 * S, fonts.display, 16 * S * 0.2);
+  ctx.fillStyle = "rgba(255,255,255,0.8)";
+  drawTracked(ctx, (isMonthly ? formatMonth(award.date) : `Rodada ${award.round}`).toUpperCase(), centerX + 1.6 * S, 154 * S);
+
+  // A base da carta no centro do círculo de luz: sombra de contato, reflexo, a carta e a insígnia em cima.
+  const ringY = H * RING_Y;
+  const pad = isTrimmedCard(player) ? 0 : 0.08 * CARD_BOX;
+  const boxX = centerX - CARD_BOX / 2;
+  const boxY = ringY + pad - CARD_BOX * (isTrimmedCard(player) ? 1.4 : 1.336);
+  const images = { background, photo };
+
+  ctx.save();
+  const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  shadow.addColorStop(0, "rgba(0,0,0,0.75)");
+  shadow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.translate(centerX, ringY);
+  ctx.scale(75 * S, 9 * S);
+  ctx.fillStyle = shadow;
+  ctx.beginPath();
+  ctx.arc(0, 0, 1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Reflexo: a carta de cabeça para baixo, 40 px (da prévia) logo abaixo da base, bem apagada.
+  const reflection = document.createElement("canvas");
+  reflection.width = W;
+  reflection.height = H;
+  const reflectionCtx = reflection.getContext("2d");
+  if (reflectionCtx) {
+    const mirrorTop = ringY - pad;
+    // Espelha em torno da base: a borda de baixo da caixa vai para `mirrorTop` (como o `-scale-y-100` da prévia).
+    reflectionCtx.translate(0, 2 * ringY);
+    reflectionCtx.scale(1, -1);
+    drawUniformCard(reflectionCtx, player, images, overflow, fonts, boxX, boxY, CARD_BOX);
+    ctx.save();
+    ctx.globalAlpha = 0.15;
+    ctx.beginPath();
+    ctx.rect(boxX - CARD_BOX, mirrorTop, CARD_BOX * 3, 40 * S);
+    ctx.clip();
+    ctx.drawImage(reflection, 0, 0);
+    ctx.restore();
+  }
+
+  drawUniformCard(ctx, player, images, overflow, fonts, boxX, boxY, CARD_BOX);
+  drawBadge(ctx, award, { body, halo, floaters, mark: badgeMark, icon }, fonts, centerX - TILE / 2, boxY - TILE, TILE);
+
+  // Apelido e o resultado.
+  ctx.textBaseline = "top";
+  setFont(ctx, 800, 24 * S, fonts.display);
+  ctx.fillStyle = "#ffffff";
+  drawTracked(ctx, fitText(ctx, player.nickname.toUpperCase(), W - 48 * S), centerX, 572 * S);
+  setFont(ctx, 400, 12 * S, fonts.sans);
+  ctx.fillStyle = "rgba(255,255,255,0.8)";
+  drawTracked(ctx, fitText(ctx, storySubtitle(award), W - 48 * S), centerX, 602 * S);
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob vazio"))), "image/png");

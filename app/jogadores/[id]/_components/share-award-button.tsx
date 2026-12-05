@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DownloadIcon, Loader2Icon, Share2Icon } from "lucide-react";
 import { AWARD_ICONS } from "@/components/award-icons";
+import { BrandMark } from "@/components/brand-logo";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { renderStoryPng } from "@/lib/story-canvas";
 import { AWARD_LABELS, type Award } from "@/types/award";
@@ -17,10 +18,11 @@ type ShareAwardButtonProps = {
 
 type StoryImage = { file: File; url: string; canShare: boolean };
 
-/** Botão "Compartilhar": monta o story da carta e abre o compartilhar do celular. */
+/** Botão "Compartilhar": monta o story da insígnia e abre o compartilhar do celular. */
 export function ShareAwardButton({ award, groupName, variant = "full" }: ShareAwardButtonProps) {
-  // Só para pegar o SVG do ícone do prêmio e desenhar no story.
+  // Só para pegar o SVG do ícone do prêmio e da marca e desenhar no story.
   const iconRef = useRef<HTMLSpanElement>(null);
+  const markRef = useRef<HTMLSpanElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [image, setImage] = useState<StoryImage | null>(null);
   const [hasError, setHasError] = useState(false);
@@ -29,7 +31,7 @@ export function ShareAwardButton({ award, groupName, variant = "full" }: ShareAw
     if (!isOpen || image || hasError) return;
     let isCancelled = false;
     const fileName = `canchaclub-${award.kind.replaceAll("_", "-")}-r${award.round}.png`;
-    renderStoryPng({ award, groupName, iconSvg: iconRef.current?.innerHTML ?? null })
+    renderStoryPng({ award, groupName, iconSvg: iconRef.current?.innerHTML ?? null, markSvg: markRef.current?.innerHTML ?? null })
       .then((blob) => {
         const file = new File([blob], fileName, { type: "image/png" });
         if (isCancelled) return;
@@ -83,7 +85,10 @@ export function ShareAwardButton({ award, groupName, variant = "full" }: ShareAw
       </button>
 
       <span ref={iconRef} aria-hidden className="hidden">
-        <Icon />
+        <Icon strokeWidth={1.8} />
+      </span>
+      <span ref={markRef} aria-hidden className="hidden">
+        <BrandMark />
       </span>
 
       <Sheet open={isOpen} onOpenChange={handleOpenChange}>
@@ -100,7 +105,7 @@ export function ShareAwardButton({ award, groupName, variant = "full" }: ShareAw
               {image ? (
                 // Prévia da imagem gerada (blob:), sem otimizador.
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={image.url} alt={`Story da carta ${title}`} className="size-full object-cover" />
+                <img src={image.url} alt={`Story da insígnia ${title}`} className="size-full object-cover" />
               ) : hasError ? (
                 <p className="px-3 text-center text-sm text-muted-foreground">Não deu para montar a imagem. Tente de novo.</p>
               ) : (

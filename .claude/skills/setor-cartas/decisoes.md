@@ -2,6 +2,11 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-05 · Story do "Compartilhar" no pedestal da premiação, com a insígnia
+- **O quê:** o story (1080×1920, `lib/story-canvas.ts`, ainda desenhado no canvas por causa do iPhone) deixou de mostrar a carta de prêmio antiga. Agora: o fundo do pedestal da premiação (`public/revelacao/melhor-jogador-poster.jpg`), a carta do jogador com a skin dele (caixa igual para toda skin, como a `UniformCard`) com a base no centro do círculo de luz (73,4% da altura), sombra de contato e reflexo apagado no chão, e a insígnia com halo e flutuantes em cima (mesma régua do `BadgeTile`). Textos: logo, pelada · evento, "NOVO TÍTULO", o prêmio, "Rodada N" (o mês nos prêmios do mês), o apelido e o resultado. O rodapé "CARTA DE PRÊMIO" saiu.
+- **Por quê:** o dono do app aprovou a prévia: "Agora tá perfeito".
+- **Limite conhecido:** o canvas desenha a carta pelas contas da carta-base; skins com layout próprio (Rajada, Lenda, as de Natal e outras com `contentPad`, `nameDrop`, `statsLift`) saem com nome e números um pouco fora do lugar no story. A arte que vaza (`overflow`) já entra; os raios animados e as flutuantes da skin, não.
+
 ### 2026-12-05 · Arco sempre centrado e a estante com o halo
 - **O quê:** o arco na carta é sempre centrado pela quantidade: 1 no meio, 2 lado a lado no meio, 3 no arco (a Coleção deixou de mostrar vagas tracejadas, que puxavam as insígnias para a esquerda). Na estante da Coleção, cada insígnia aparece com o halo e as flutuantes (`BadgeTile`), na mesma régua do arco (o halo enche o quadrado), 3 por linha no celular.
 - **Por quê:** o dono do app: "quero que fique sempre centralizado"; e "na galeria, eu gostaria que aparecesse o detalhe do arco também em volta da insígnia, que a gente teve trabalho para fazer".
