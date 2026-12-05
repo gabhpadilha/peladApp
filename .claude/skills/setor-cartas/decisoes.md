@@ -2,6 +2,10 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-05 · Arco de até 3 insígnias, com halo e flutuantes, todos do mesmo tamanho
+- **O quê:** a carta mostra até 3 insígnias (antes 4), cada uma com 23% da largura e 37% entre os centros, com o halo girando e as peças flutuando. Em cima da carta, todo halo fica do mesmo tamanho (150% da insígnia padrão: a gota, de 180%, encolhe) e o ponto do arco é o centro do halo; a insígnia sem halo ocupa o mesmo lugar (`arcFit`). A coleção do Destino com Natal vai ganhar anel e flutuantes, mantendo a runa (`docs/cartas/insignias/prompt-destino-natal-camadas.md`; script com `--so-camadas`).
+- **Por quê:** o dono do app: "se não vai aparecer na carta não tem nem sentido fazer esses detalhes a mais"; escolheu 3 depois de ver 2 e 3 lado a lado ("3 ficou bem ok"), pediu "tudo no tamanho igual" (a gota ficava maior e o espaço até a caveira, estranho) e elementos para o Destino, que "ficou menos premium do que as mais antigas".
+
 ### 2026-12-05 · Arco de insígnias: até 4, maiores e mais perto da carta
 - **O quê:** no máximo 4 insígnias no arco (`MAX_ARC_BADGES`), cada uma com 21% da largura da carta (antes 17%), arco mais aberto (raio de 110%, antes 75%; 12,5° entre vizinhas, antes 15°), faixa de 35% (antes 32%) e espaço até a carta de 2% (antes 12%; a caixa uniforme da carta já dá folga aos enfeites das skins).
 - **Por quê:** o dono do app achou 5 demais e pediu as insígnias um pouco maiores e mais perto da carta, depois de ver uma carta com insígnias de Halloween, Toró e Natal misturadas.

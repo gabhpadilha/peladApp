@@ -37,7 +37,7 @@ export const ARC_LAYOUTS = {
   4: { max: 4, width: 21, spacing: 24, isLayered: false },
 } as const satisfies Record<number, ArcLayout>;
 /** O arco em uso. */
-export const ARC_LAYOUT: ArcLayout = ARC_LAYOUTS[4];
+export const ARC_LAYOUT: ArcLayout = ARC_LAYOUTS[3];
 export const MAX_ARC_BADGES = ARC_LAYOUT.max;
 /** Espaço de segurança entre a faixa e a caixa da carta: os enfeites que vazam das skins ficam aqui, sem empurrar nada. */
 export const SAFE_GAP = 2;
