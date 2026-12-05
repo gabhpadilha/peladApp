@@ -48,7 +48,7 @@ export function Badge({ kind, theme, round, date, isLayered = false, className }
       )}
       {/* eslint-disable-next-line @next/next/no-img-element -- moldura estática (public/insignias), sem o otimizador do Next */}
       <img src={frame.src} alt="" draggable={false} className="absolute inset-0 size-full" />
-      <span className="absolute flex items-center justify-center" style={{ ...at(frame.seal[0], frame.seal[1]), width: `${frame.seal[2] * 0.6}%`, color: frame.mark }}>
+      <span className="absolute flex items-center justify-center" style={{ ...at(frame.seal[0], frame.seal[1]), width: `${frame.seal[2] * (frame.markScale ?? 0.6)}%`, color: frame.mark }}>
         <BrandMark className="h-auto w-full text-current" />
       </span>
       <span className="absolute flex items-center justify-center" style={{ ...at(frame.med[0], frame.med[1]), width: `${frame.med[2] * 0.56}%`, aspectRatio: "1" }}>
