@@ -2,7 +2,7 @@ import type { Award } from "@/types/award";
 import type { Match } from "@/types/match";
 
 /**
- * Cartas de prêmio que o jogador ainda pode compartilhar nos stories
+ * Insígnias que o jogador ainda pode compartilhar nos stories
  * (decisão do dono do app): só as próprias e só as da rodada mais recente.
  * Criou a rodada seguinte (aberta ou fechada), as da anterior saem.
  */

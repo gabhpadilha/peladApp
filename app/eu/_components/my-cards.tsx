@@ -58,8 +58,8 @@ export function MyCards({ me, cards, market }: MyCardsProps) {
       <h2 id="my-cards-title" className="font-display text-xl font-bold tracking-wide uppercase">
         Minhas skins <span className="text-muted-foreground tabular-nums">{cards.length}</span>
       </h2>
-      {/* Skin x carta de prêmio (2026-12-04): a skin veste a sua carta; os prêmios ficam na Coleção. */}
-      <p className="-mt-2 text-sm text-muted-foreground">A skin veste a sua carta em todo o app. Os prêmios ficam na Coleção.</p>
+      {/* Skin x insígnia (2026-12-04): a skin veste a sua carta; os prêmios ficam na Coleção. */}
+      <p className="-mt-2 text-sm text-muted-foreground">A skin veste a sua carta em todo o app. As insígnias de prêmio ficam na Coleção.</p>
 
       {message && (
         <p role="status" className={cn("text-sm", message.kind === "saved" ? "text-success" : "text-destructive")}>

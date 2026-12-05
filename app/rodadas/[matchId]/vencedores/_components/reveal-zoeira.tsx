@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { FrownIcon } from "lucide-react";
-import { PlayerCard } from "@/components/player-card";
+import { AwardedCard } from "@/components/awarded-card";
 import { Button } from "@/components/ui/button";
 import { AWARD_LABELS, formatAwardResult, type Award } from "@/types/award";
 
@@ -62,7 +62,7 @@ export function RevealZoeira({ awards, nextLabel, onNext }: RevealZoeiraProps) {
         {shown.map((award, index) => (
           <li key={award.id} style={{ "--d": `${CARD_DELAY_S + index * 0.3}s` } as CSSProperties} className="w-[min(56%,15rem)]">
             <div className="stage-flop motion-reduce:opacity-100 motion-reduce:[animation-delay:0s]">
-              <PlayerCard player={award.card} award={award} size="fill" />
+              <AwardedCard award={award} />
             </div>
           </li>
         ))}

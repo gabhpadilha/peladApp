@@ -20,7 +20,7 @@ export type CloseMatchResult =
 
 /**
  * Fecha a rodada: as notas passam a contar no OVR, ninguém mais envia, e as
- * cartas de prêmio saem das notas e do voto no Gol (com o tema sazonal da data do jogo).
+ * insígnias saem das notas e do voto no Gol (com o tema sazonal da data do jogo).
  */
 export async function closeMatch(matchId: string): Promise<CloseMatchResult> {
   const membership = await requireActiveMembership("/rodadas");

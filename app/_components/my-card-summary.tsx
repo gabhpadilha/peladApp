@@ -15,7 +15,7 @@ type MyCardSummaryProps = {
   rank: { position: number; total: number; points: number };
   gamesPlayed: number;
   evaluationsReceived: number;
-  /** Quantas cartas de prêmio o jogador tem na coleção. */
+  /** Quantas insígnias o jogador tem na coleção. */
   awardCount: number;
   /** Embaixo de Desempenho e Coleção: os objetivos do mês (`GoalsCard`), quando a pelada tem pacotes. */
   footer?: ReactNode;

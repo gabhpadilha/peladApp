@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { SparklesIcon } from "lucide-react";
-import { PlayerCard } from "@/components/player-card";
+import { AwardedCard } from "@/components/awarded-card";
 import { Button } from "@/components/ui/button";
 import { AWARD_LABELS, formatAwardResult, type Award, type AwardKind } from "@/types/award";
 import type { CardThemeKey } from "@/lib/card-themes";
@@ -42,12 +42,6 @@ const SLOT_OF: Partial<Record<AwardKind, number>> = {
   atacante: 0, goleador: 1, gol: 2,
   foguete: 3, criativo: 4, garcom: 5,
   defensor: 6, goleiro: 7, motor: 8,
-};
-/** Nome curto em cima da carta: na fileira de cima as cartas ficam coladas e o nome inteiro encavalava. */
-const SHORT_LABEL: Partial<Record<AwardKind, string>> = {
-  atacante: "Atacante", goleador: "Goleador", gol: "Gol da Rodada",
-  foguete: "Foguete", criativo: "Criativo", garcom: "Garçom",
-  defensor: "Defensor", goleiro: "Goleiro", motor: "Motor",
 };
 const FREE_ORDER = [4, 1, 7, 3, 5, 0, 2, 6, 8] as const;
 
@@ -123,11 +117,9 @@ export function RevealHighlights({ awards, delay = 0, nextLabel, onNext }: Revea
                 className="absolute w-[17%] -translate-x-1/2 -translate-y-full pb-[1%]"
               >
                 <div className="stage-card flex flex-col items-center gap-0.5 motion-reduce:opacity-100">
-                <span className="max-w-[112%] truncate rounded-full bg-black/70 px-1.5 text-[0.625rem] font-semibold whitespace-nowrap text-white">
-                  {SHORT_LABEL[award.kind] ?? AWARD_LABELS[award.kind].title}
-                </span>
+                {/* Sem o rótulo em cima (2026-12-05): a insígnia no topo da carta já diz o prêmio. */}
                 <div className="w-full">
-                  <PlayerCard player={award.card} award={award} size="fill" />
+                  <AwardedCard award={award} compact />
                 </div>
                 <span className="max-w-[112%] truncate rounded-full bg-(--reveal-color) px-1.5 text-[0.625rem] font-semibold whitespace-nowrap text-black tabular-nums">
                   {formatAwardResult(award)}

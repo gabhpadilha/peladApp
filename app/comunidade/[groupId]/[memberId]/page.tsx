@@ -92,7 +92,7 @@ async function PublicAthleteContent({ params }: { params: PageProps<"/comunidade
           <CollectionGallery awards={awards} shareableIds={[]} groupName={group.name} />
         ) : (
           <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-            {player.nickname} ainda não tem cartas de prêmio na coleção.
+            {player.nickname} ainda não tem insígnias na coleção.
           </p>
         )}
       </main>

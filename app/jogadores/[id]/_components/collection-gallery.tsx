@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDownIcon } from "lucide-react";
-import { CardGrid, CardGridTile, UniformCard } from "@/components/card-grid";
-import { PlayerCard } from "@/components/player-card";
+import { Badge } from "@/components/badge";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SectionTitle } from "@/components/section-title";
 import { CARD_THEME_LABELS } from "@/lib/card-themes";
@@ -48,7 +47,7 @@ function groupByMonth(awards: readonly Award[]): AwardGroup[] {
 }
 
 /**
- * Galeria filtrável das cartas de prêmio, agrupada por mês (os 2 mais recentes abertos, os outros fechados). Mesmo padrão de Eu → Minhas skins e da Loja (2026-12-01): filtros
+ * Galeria filtrável das insígnias, agrupada por mês (os 2 mais recentes abertos, os outros fechados). Mesmo padrão de Eu → Minhas skins e da Loja (2026-12-01): filtros
  * sem rolar para o lado, 3 cartas por linha, o nome do prêmio pequeno em cima (a rodada já está na faixa da carta), e o resto (data, resultado,
  * compartilhar e publicar) no painel que abre ao tocar na carta.
  */
@@ -133,21 +132,25 @@ export function CollectionGallery({ awards, shareableIds, publishableIds = [], g
                   />
                 </button>
                 {/* Só monta as cartas do mês aberto: com muitos meses, o celular não carrega dezenas de cartas animadas fora da tela. */}
+                {/* Estante de insígnias (2026-12-05): o prêmio virou insígnia; 4 por linha no celular, mesmo tamanho para todas. */}
                 {open && (
-                  <CardGrid>
+                  <ul className="grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 lg:grid-cols-8">
                     {group.awards.map((award) => (
-                      <CardGridTile
-                        key={award.id}
-                        name={AWARD_LABELS[award.kind].title}
-                        label={`${AWARD_LABELS[award.kind].title}, rodada ${award.round}`}
-                        onSelect={() => setOpenId(award.id)}
-                      >
-                        <UniformCard player={award.card} award={award}>
-                          <PlayerCard player={award.card} award={award} size="fill" />
-                        </UniformCard>
-                      </CardGridTile>
+                      <li key={award.id}>
+                        <button
+                          type="button"
+                          aria-label={`${AWARD_LABELS[award.kind].title}, rodada ${award.round}`}
+                          onClick={() => setOpenId(award.id)}
+                          className="flex w-full flex-col items-center gap-1 transition-transform active:scale-[0.96]"
+                        >
+                          <Badge kind={award.kind} theme={award.theme} round={award.round} date={award.date} className="w-full" />
+                          <span className="w-full truncate text-center text-xs leading-tight text-muted-foreground">
+                            {AWARD_LABELS[award.kind].title}
+                          </span>
+                        </button>
+                      </li>
                     ))}
-                  </CardGrid>
+                  </ul>
                 )}
               </div>
             );
@@ -161,9 +164,7 @@ export function CollectionGallery({ awards, shareableIds, publishableIds = [], g
             <div className="flex flex-col gap-4 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <SheetHeader className="items-center gap-1.5 p-0 text-center">
                 <div className="w-48 py-2">
-                  <UniformCard player={opened.card} award={opened}>
-                    <PlayerCard player={opened.card} award={opened} size="fill" />
-                  </UniformCard>
+                  <Badge kind={opened.kind} theme={opened.theme} round={opened.round} date={opened.date} className="mx-auto w-36" />
                 </div>
                 <SheetTitle className="font-display text-2xl leading-none font-extrabold uppercase">
                   {AWARD_LABELS[opened.kind].title}

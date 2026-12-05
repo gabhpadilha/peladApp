@@ -1,4 +1,4 @@
-import { PlayerCard } from "@/components/player-card";
+import { Badge } from "@/components/badge";
 import { BOOSTED_AWARDS } from "@/lib/award-bonus";
 import { CARD_THEME_LABELS } from "@/lib/card-themes";
 import { formatWeekdayDate } from "@/lib/format-date";
@@ -16,7 +16,7 @@ type LatestAwardSpotlightProps = {
   groupName: string;
 };
 
-/** A conquista mais recente em destaque, com a carta grande. */
+/** A conquista mais recente em destaque, com a insígnia grande (desde 2026-12-05). */
 export function LatestAwardSpotlight({ award, isShareable, canPublish = false, groupName }: LatestAwardSpotlightProps) {
   const Icon = AWARD_ICONS[award.kind];
   const isBoosted = BOOSTED_AWARDS.includes(award.kind);
@@ -35,8 +35,8 @@ export function LatestAwardSpotlight({ award, isShareable, canPublish = false, g
         aria-hidden
         className="pointer-events-none absolute -top-16 left-1/2 size-72 -translate-x-1/2 rounded-full bg-foreground/5 blur-3xl sm:left-28"
       />
-      <div className="relative w-56 shrink-0 sm:w-64">
-        <PlayerCard player={award.card} award={award} size="fill" />
+      <div className="relative w-36 shrink-0 sm:w-44">
+        <Badge kind={award.kind} theme={award.theme} round={award.round} date={award.date} className="w-full" />
       </div>
 
       <div className="relative flex w-full flex-col gap-3 text-center sm:text-left">
@@ -72,9 +72,7 @@ export function LatestAwardSpotlight({ award, isShareable, canPublish = false, g
         </dl>
 
         <p className="text-xs text-muted-foreground">
-          {isBoosted
-            ? "Foto congelada do dia, com +1 em cada atributo e no OVR. Essa carta nunca muda."
-            : "Foto congelada do dia, sem bônus. Essa carta nunca muda (para o bem e para o mal)."}
+          {isBoosted ? "A insígnia marca o prêmio e fica guardada na sua Coleção. O OVR é o do dia, com +1." : "A insígnia marca o prêmio e fica guardada na sua Coleção."}
         </p>
 
         {canPublish && <PublishAwardButton awardId={award.id} />}

@@ -58,7 +58,7 @@ export function AccountDeletionCard({ requestedAt: initialRequestedAt }: { reque
         analisa e apaga.
       </p>
       <p className="text-muted-foreground">
-        Ao apagar, saem a sua carta, as suas cartas de prêmio, o seu XP e as suas CanchaCoins, e as notas que você deu e recebeu
+        Ao apagar, saem a sua carta, as suas insígnias, o seu XP e as suas CanchaCoins, e as notas que você deu e recebeu
         deixam de existir. Isso <strong>muda o OVR e o ranking de quem jogou com você</strong>. Não dá para desfazer.
       </p>
       {isConfirming ? (

@@ -1,5 +1,5 @@
 import { AWARD_ICONS } from "@/components/award-icons";
-import { PlayerCard } from "@/components/player-card";
+import { AwardedCard } from "@/components/awarded-card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { AWARD_LABELS, formatAwardResult, type Award } from "@/types/award";
@@ -89,7 +89,7 @@ export function RevealAward({ award, nextLabel, onNext }: RevealAwardProps) {
               : "animate-[reveal-flip_0.8s_cubic-bezier(0.2,0.9,0.3,1.1)_2.4s_both]",
           )}
         >
-          <PlayerCard player={award.card} award={award} size="fill" />
+          <AwardedCard award={award} />
         </div>
 
         {!isZoeira &&

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronDownIcon, PackageOpenIcon } from "lucide-react";
-import { PlayerCard } from "@/components/player-card";
+import { AwardedCard } from "@/components/awarded-card";
 import { SectionTitle } from "@/components/section-title";
 import { formatShortDate } from "@/lib/format-date";
 import { AWARD_LABELS, formatAwardResult, formatRoundScore, type Award } from "@/types/award";
@@ -27,7 +27,7 @@ function FeaturedAward({ award, others }: { award: Award; others: Award[] }) {
   return (
     <div className="flex items-center gap-4">
       <Link href={awardHref(award)} aria-label={awardLabel(award)} className="w-36 shrink-0 sm:w-48">
-        <PlayerCard player={award.card} award={award} size="fill" />
+        <AwardedCard award={award} />
       </Link>
       <div className="flex min-w-0 flex-col gap-1">
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -40,7 +40,7 @@ function FeaturedAward({ award, others }: { award: Award; others: Award[] }) {
           <div className="isolate mt-2 flex items-center" aria-hidden>
             {others.slice(0, FAN_SIZE).map((other, index) => (
               <div key={other.id} className={`relative -ml-3 w-11 first:ml-0 sm:w-14 ${FAN_LAYERS.at(index)}`}>
-                <PlayerCard player={other.card} award={other} size="fill" />
+                <AwardedCard award={other} />
               </div>
             ))}
             <span className="ml-2 text-sm text-muted-foreground">
@@ -68,7 +68,7 @@ export function LatestRoundCard({ match, awards, ranking, myId }: LatestRoundCar
       </SectionTitle>
 
       {featured === undefined ? (
-        <p className="text-sm text-muted-foreground">Ninguém ganhou carta de prêmio nessa rodada.</p>
+        <p className="text-sm text-muted-foreground">Ninguém ganhou insígnia nessa rodada.</p>
       ) : (
         <FeaturedAward award={featured} others={others} />
       )}
@@ -85,7 +85,7 @@ export function LatestRoundCard({ match, awards, ranking, myId }: LatestRoundCar
             {others.map((award) => (
               <li key={award.id} className="mx-auto flex w-full max-w-40 min-w-0 flex-col items-center gap-1.5 text-center">
                 <Link href={awardHref(award)} aria-label={awardLabel(award)} className="w-full">
-                  <PlayerCard player={award.card} award={award} size="fill" />
+                  <AwardedCard award={award} />
                 </Link>
                 <span className="flex flex-col text-xs leading-tight">
                   <span className="font-medium">{AWARD_LABELS[award.kind].title}</span>

@@ -1,5 +1,5 @@
 import { AWARD_ICONS } from "@/components/award-icons";
-import { PlayerCard } from "@/components/player-card";
+import { AwardedCard } from "@/components/awarded-card";
 import { Button } from "@/components/ui/button";
 import { assignFormation, type FormationSlotKey } from "@/lib/formation";
 import type { CardThemeKey } from "@/lib/card-themes";
@@ -34,7 +34,7 @@ const SLOT_LAYOUT: Record<FormationSlotKey, { place: string; enter: string }> = 
 function TeamCard({ award }: { award: Award }) {
   return (
     <div className="flex w-full flex-col items-center gap-1">
-      <PlayerCard player={award.card} award={award} size="fill" />
+      <AwardedCard award={award} />
       {award.score !== null && (
         <span className="rounded-full bg-primary px-2 text-xs font-semibold text-primary-foreground tabular-nums">
           {formatRoundScore(award.score)}

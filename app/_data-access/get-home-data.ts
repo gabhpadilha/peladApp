@@ -32,7 +32,7 @@ export type HomeData = {
   currentRank: { position: number; total: number; points: number };
   gamesPlayed: number;
   evaluationsReceived: number;
-  /** Cartas de prêmio do jogador logado (coleção). */
+  /** Insígnias do jogador logado (coleção). */
   myAwardCount: number;
   pending: PendingEvaluation[];
   latestRound: { match: Match; awards: Award[]; ranking: RoundRankingEntry[] } | null;
@@ -48,7 +48,7 @@ export type HomeData = {
   ovrGoalkeepers: OvrRankedPlayer[];
   /** Mês do ranking, por extenso ("novembro"). */
   monthLabel: string;
-  /** Evento do mês das cartas de prêmio (tema sazonal ou clássico). */
+  /** Evento do mês das insígnias (tema sazonal ou clássico). */
   cardEvent: CurrentCardEvent;
   /** "Hoje" no fuso da pelada, `AAAA-MM-DD` (cartas de evento à venda no slide da Loja). */
   today: string;

@@ -40,7 +40,7 @@ export type AthleteProfile = {
   isOwnProfile: boolean;
   /** `false` = desativado pelo organizador (fora do ranking). */
   isActive: boolean;
-  /** Coleção de cartas de prêmio do atleta (mais recentes primeiro). */
+  /** Coleção de insígnias do atleta (mais recentes primeiro). */
   awards: Award[];
   /** Cartas que o jogador logado pode compartilhar (só no próprio perfil). */
   shareableAwardIds: string[];
@@ -56,7 +56,7 @@ export type AthleteProfile = {
   pending: PendingEvaluation[];
   /** Média da pelada em cada atributo, só da mesma função (linha ou gol). */
   groupAverages: Record<string, number>;
-  /** Tema das cartas de prêmio deste mês (prévia na coleção vazia). */
+  /** Tema das insígnias deste mês (prévia na coleção vazia). */
   currentTheme: CardThemeKey;
   /** Nível e XP do atleta (públicos para a pelada). */
   levelProgress: LevelProgress;

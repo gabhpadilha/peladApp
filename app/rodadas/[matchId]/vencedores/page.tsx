@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: "Vencedores · Cancha Club",
 };
 
-/** Revelação das cartas de prêmio de uma rodada fechada, como abrir um pacote do FIFA. */
+/** Revelação das insígnias de uma rodada fechada, como abrir um pacote do FIFA. */
 export default function WinnersPage({ params }: PageProps<"/rodadas/[matchId]/vencedores">) {
   return (
     // `params` e a sessão são dados de requisição: a página faz streaming.
@@ -37,7 +37,7 @@ async function WinnersContent({ params }: { params: PageProps<"/rodadas/[matchId
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
         <h1 className="font-display text-3xl font-extrabold uppercase">Rodada {winners.match.round}</h1>
         <p className="text-sm text-muted-foreground">
-          Ninguém ganhou carta de prêmio nessa rodada: não teve voto e ninguém recebeu notas suficientes para o Time
+          Ninguém ganhou insígnia nessa rodada: não teve voto e ninguém recebeu notas suficientes para o Time
           da Semana.
         </p>
         <Button asChild size="lg" className="h-11 text-base">

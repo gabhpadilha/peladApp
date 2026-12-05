@@ -99,7 +99,7 @@ function ClosedMatchItem({ match }: { match: MatchSummary }) {
         <div className="flex flex-col gap-3 pb-3">
           <MatchFacts match={match} />
           {groups.length > 0 && (
-            <ul aria-label="Cartas de prêmio da rodada" className="flex flex-col gap-1.5 text-sm">
+            <ul aria-label="Insígnias da rodada" className="flex flex-col gap-1.5 text-sm">
               {groups.map((winner) => {
                 const Icon = AWARD_ICONS[winner.kind];
                 return (

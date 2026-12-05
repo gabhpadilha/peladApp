@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PlayerCard } from "@/components/player-card";
+import { AwardedCard } from "@/components/awarded-card";
 import { Button } from "@/components/ui/button";
 import { AWARD_LABELS, formatAwardResult, type Award } from "@/types/award";
 
@@ -41,7 +41,7 @@ export function RevealSummary({ round, awards, team, collectionHref, onReplay }:
                 key={award.id}
                 className={`flex min-w-0 animate-[reveal-pop_0.4s_ease-out_both] flex-col items-center gap-1.5 text-center ${POP_DELAYS[index % POP_DELAYS.length]}`}
               >
-                <PlayerCard player={award.card} award={award} size="fill" />
+                <AwardedCard award={award} />
                 <span className="flex flex-col text-xs leading-tight">
                   <span className="font-medium">{AWARD_LABELS[award.kind].title}</span>
                   <span className="text-muted-foreground">{formatAwardResult(award)}</span>
@@ -57,7 +57,7 @@ export function RevealSummary({ round, awards, team, collectionHref, onReplay }:
             <ul aria-label="Time da Semana" className="grid grid-cols-5 gap-1.5">
               {team.map((award) => (
                 <li key={award.id} className="flex min-w-0 flex-col items-center gap-1 text-center">
-                  <PlayerCard player={award.card} award={award} size="fill" />
+                  <AwardedCard award={award} />
                   <span className="text-[0.6875rem] text-muted-foreground tabular-nums">{formatAwardResult(award)}</span>
                 </li>
               ))}

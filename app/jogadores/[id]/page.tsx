@@ -17,7 +17,7 @@ import { PerformanceChart } from "./_components/performance-chart";
 import { TierProgress } from "./_components/tier-progress";
 import { getAthleteProfile } from "./_data-access/get-athlete-profile";
 
-/** Estatísticas da carta vigente; a coleção de cartas de prêmio fica em /colecao. */
+/** Estatísticas da carta vigente; a coleção de insígnias fica em /colecao. */
 export default function AthletePage({ params }: PageProps<"/jogadores/[id]">) {
   return (
     // `params` e a sessão são dados de requisição: a página faz streaming.

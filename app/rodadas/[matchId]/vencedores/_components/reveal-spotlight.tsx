@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { AWARD_ICONS } from "@/components/award-icons";
-import { PlayerCard } from "@/components/player-card";
+import { AwardedCard } from "@/components/awarded-card";
 import { Button } from "@/components/ui/button";
 import { AWARD_LABELS, formatAwardResult, type Award } from "@/types/award";
 import { revealColorStyle } from "./reveal-theme";
@@ -62,7 +62,7 @@ export function RevealSpotlight({ award, nextLabel, onNext }: RevealSpotlightPro
 
       <div className="relative flex w-full flex-1 items-center justify-center">
         <div className="spot-card w-56 motion-reduce:opacity-100">
-          <PlayerCard player={award.card} award={award} size="fill" />
+          <AwardedCard award={award} />
         </div>
       </div>
 

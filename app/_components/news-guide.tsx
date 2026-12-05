@@ -102,7 +102,7 @@ export function MarketGuideVisual() {
 /** Exemplos de objetivo por nível (do catálogo; os de verdade ficam na página Objetivos). */
 const GOAL_EXAMPLES: Record<"easy" | "medium" | "hard", readonly string[]> = {
   easy: ["Jogar 2 rodadas", "Fazer 2 gols no mês"],
-  medium: ["Fazer 5 gols no mês", "Ganhar 1 carta de prêmio"],
+  medium: ["Fazer 5 gols no mês", "Ganhar 1 insígnia"],
   hard: ["Fazer 3 gols num jogo só", "Nota acima de 75 em 3 rodadas"],
 };
 
