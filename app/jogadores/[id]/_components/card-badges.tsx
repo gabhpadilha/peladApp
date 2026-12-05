@@ -22,8 +22,8 @@ type CardBadgesProps = {
 };
 
 /**
- * "Na sua carta" (Coleção, 2026-12-05): a carta do jogador com o arco das insígnias que ele escolheu (até 3) e, na dele, as vagas
- * livres tracejadas e um botão para tirar cada uma. Colocar é pela estante, tocando na insígnia.
+ * "Na sua carta" (Coleção, 2026-12-05): a carta do jogador com o arco das insígnias que ele escolheu (até 3), igual a como aparece
+ * no jogo (centrado pela quantidade), e, na dele, a lista com um botão para tirar cada uma. Colocar é pela estante.
  */
 export function CardBadges({
   player,
@@ -53,7 +53,7 @@ export function CardBadges({
         </p>
       )}
       <div className="mx-auto w-full max-w-60">
-        <BadgeArc badges={badges} showEmptySlots={isOwnProfile}>
+        <BadgeArc badges={badges}>
           <UniformCard player={player}>
             <PlayerCard player={player} size="fill" />
           </UniformCard>

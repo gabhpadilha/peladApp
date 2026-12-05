@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CheckIcon, ChevronDownIcon, PlusIcon, XIcon } from "lucide-react";
 import { Badge } from "@/components/badge";
 import { MAX_ARC_BADGES } from "@/components/badge-arc";
+import { BadgeTile } from "@/components/badge-tile";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SectionTitle } from "@/components/section-title";
@@ -143,9 +144,9 @@ export function CollectionGallery({ awards, shareableIds, publishableIds = [], g
                   />
                 </button>
                 {/* Só monta as cartas do mês aberto: com muitos meses, o celular não carrega dezenas de cartas animadas fora da tela. */}
-                {/* Estante de insígnias (2026-12-05): o prêmio virou insígnia; 4 por linha no celular, mesmo tamanho para todas. */}
+                {/* Estante de insígnias (2026-12-05): com o halo e as peças flutuando, 3 por linha no celular, o halo do mesmo tamanho em todas. */}
                 {open && (
-                  <ul className="grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 lg:grid-cols-8">
+                  <ul className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-5 lg:grid-cols-7">
                     {group.awards.map((award) => (
                       <li key={award.id}>
                         <button
@@ -154,7 +155,7 @@ export function CollectionGallery({ awards, shareableIds, publishableIds = [], g
                           onClick={() => setOpenId(award.id)}
                           className="relative flex w-full flex-col items-center gap-1 transition-transform active:scale-[0.96]"
                         >
-                          <Badge kind={award.kind} theme={award.theme} round={award.round} date={award.date} className="w-full" />
+                          <BadgeTile badge={award} className="w-full" />
                           {/* Na carta: selo lima no canto, para achar na estante as que estão em uso. */}
                           {cardBadges?.activeIds.includes(award.id) && (
                             <span

@@ -2,6 +2,10 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-05 · Arco sempre centrado e a estante com o halo
+- **O quê:** o arco na carta é sempre centrado pela quantidade: 1 no meio, 2 lado a lado no meio, 3 no arco (a Coleção deixou de mostrar vagas tracejadas, que puxavam as insígnias para a esquerda). Na estante da Coleção, cada insígnia aparece com o halo e as flutuantes (`BadgeTile`), na mesma régua do arco (o halo enche o quadrado), 3 por linha no celular.
+- **Por quê:** o dono do app: "quero que fique sempre centralizado"; e "na galeria, eu gostaria que aparecesse o detalhe do arco também em volta da insígnia, que a gente teve trabalho para fazer".
+
 ### 2026-12-05 · Halo e flutuantes só nas conquistas grandes; Destino com Natal ganha camadas
 - **O quê:** só Melhor Jogador (ouro), Time do Mês (roxo) e Campeão do Mês têm halo e peças flutuando, em todas as coleções (`LAYERED_FRAMES` em `lib/badge-themes.ts`); destaques da rodada e Bola Murcha ficam só com a insígnia. No arco, a insígnia sem halo fica do tamanho do corpo do Melhor Jogador da mesma coleção. O Destino com Natal ganhou anel de pedrinhas de runa com neve (ouro e roxo, 172%) e de obsidiana com veios de ouro (Campeão, 182%), e no ouro 4 flutuantes (lasca de runa, floco de neve, pinheiro, pepita de ouro). A folha esmeralda foi recortada mas não é usada.
 - **Por quê:** o dono do app: "manter esse detalhe mais premium somente nas que são conquistas maiores: o melhor da rodada, o melhor do mês e time do mês"; e o Destino "ficou menos premium do que as mais antigas".
