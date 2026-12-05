@@ -108,11 +108,27 @@ Levantado no código em 2026-12-04 (18 telas mostram carta de prêmio hoje). **N
 - **iPhone:** a insígnia em cima da carta segue as regras da carta (sem `filter`); conferir no WebKit.
 - **Desempenho:** a estante com muitos meses usa o mesmo padrão da galeria (só monta o mês aberto).
 
-## Decisões que faltam
+## Decisões fechadas em 2026-12-05 (o dono antecipou para dezembro: "já que temos o design do Destino, dá para implementar esse mês")
 
-1. **Onde o arco aparece:** em todo lugar onde a carta do jogador aparece, ou só nas telas grandes (Home, Eu, atleta, visualizador) e não na mesa tática nem nos rankings?
-2. **Quem ainda não escolheu:** a carta mostra as insígnias mais recentes automaticamente até o jogador escolher, ou fica sem nenhuma?
-3. **Cartas de prêmio antigas:** depois da primeira coleção pronta, viram insígnias com acabamento da época ou ficam como "Cartas de colecionador"?
+1. **Em 2 partes.** Parte 1 antes da próxima rodada fechar (a última foi em 26/11, então todo prêmio de dezembro já nasce insígnia): `Badge` de verdade, estante da Coleção e premiação com insígnias. Parte 2 logo depois: ativar até 5 e o arco na carta.
+2. **O arco aparece em todo lugar** onde a carta do jogador aparece, inclusive mesa tática e rankings (com as insígnias pequenas; essas telas precisam de espaço em cima da carta).
+3. **Quem não escolheu fica sem nenhuma** insígnia na carta; só aparecem as que o jogador ativar.
+4. **As 61 cartas de prêmio de outubro e novembro viram insígnias** com acabamento **neutro** (o mesmo escudo de runa, sem gorro e sem neve), na estante e no arco como as novas.
+
+## Plano de implementação
+
+**Parte 1 (sem migration: a insígnia sai de `awards`, que já guarda tipo, tema e rodada)**
+1. `components/badge.tsx` (a insígnia com o layout travado) e `lib/badge-themes.ts` (tema do prêmio → conjunto de molduras: `natal` → `destino-natal`; `halloween`, `temporal` e `default` → `neutro`).
+2. Molduras neutras: o dono gera no Gemini (editar cada peça aprovada tirando o gorro e a neve); até lá, as antigas usam as de dezembro.
+3. Coleção: a estante de insígnias por mês no lugar da galeria de cartas, com o painel de detalhe (prêmio, rodada, data, nota, compartilhar).
+4. Premiação: as insígnias no lugar das cartas de prêmio nos passos de zoeira, destaques, Time do Mês e resumo; o Melhor Jogador mantém a entrada, agora com a insígnia.
+5. Textos: "carta de prêmio" → "insígnia" na interface, no guia de marca e no `design-system.md`.
+
+**Parte 2 (migration com o ok do dono)**
+6. `member_badges` (até 5, com a ordem) e `set_active_badges`; leitura junto com a liga e a Comunidade.
+7. Ativar e tirar na Coleção ("Na sua carta" + "Colocar na carta").
+8. O arco na carta (`BadgeArc`) em todas as telas, com o espaço reservado na mesa tática e nos rankings.
+9. Story, feed da Comunidade, aviso da Home, resumo da rodada, slider, `/novidades`, patch notes.
 
 ## Próximos passos
 
