@@ -2,6 +2,10 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-05 · Insígnias de outubro (Halloween) em camadas: abóbora e caveira
+- **O quê:** os prêmios de outubro deixam de usar a runa do Destino. Rodada = abóbora (ouro no Melhor Jogador, cobre nos destaques, podre na Bola Murcha); mês = caveira (roxa no Time do Mês, obsidiana com ouro no Campeão do Mês). Cada peça do Gemini é uma folha com corpo, halo e flutuantes, separada por `scripts/cartas/recortar-insignia-camadas.py` em `public/insignias/halloween/` (medidas do selo, medalhão e placa conferidas à mão no desenho de `docs/cartas/insignias/halloween/conferencia/`). No `Badge`, `isLayered` liga o halo girando atrás (150% da largura, centrado no medalhão, 40 s por volta) e os 4 flutuantes (morcegos, brasa, folha) só nas vistas grandes: revelação, painel da insígnia e Coleção aberta. No arco e nas listas, só o corpo. A caixa continua 0,8417 e o layout interno, travado.
+- **Por quê:** pedido do dono do app: formato próprio de cada campanha, montado em camadas como as skins, para os prêmios antigos não aparecerem com o desenho de dezembro.
+
 ### 2026-12-05 · Insígnia na premiação: acima da carta, nunca por cima, e carta do mesmo tamanho em toda skin
 - A insígnia vai **acima** da carta (`AwardedCard`, `reveal-star.tsx`); por cima "tampa a informação". A animação de ela entrar grande e voar até a carta foi recusada ("passa por dentro da borda da carta... muito remendado").
 - Pequena, o ícone e a rodada não se leem: onde ela não pode crescer, **tocar abre grande** num painel (`BadgeDetailButton`).

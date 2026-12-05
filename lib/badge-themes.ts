@@ -20,6 +20,10 @@ export type BadgeFrame = {
   ink: string;
   /** Cor da marca gravada no selo. */
   mark: string;
+  /** Halo que gira atrás, centrado no medalhão (só nas vistas grandes; coleções em camadas, desde 2026-12-05). */
+  halo?: string;
+  /** Peças que flutuam em volta (só nas vistas grandes). */
+  floaters?: readonly string[];
 };
 
 export const BADGE_ASPECT = 0.8417;
@@ -44,12 +48,26 @@ const DESTINO_NATAL: Record<FrameKey, BadgeFrame> = {
 };
 
 /**
- * Coleção de molduras de cada tema de prêmio. Dezembro de 2026 (`natal`) usa a do Destino com Natal; os prêmios de outubro e
+ * Outubro de 2026 (Halloween), em camadas (2026-12-05): abóbora para os prêmios da rodada, caveira para os do mês. Peças em
+ * `docs/cartas/insignias/halloween/pecas/`, recortadas por `scripts/cartas/recortar-insignia-camadas.py` (medidas conferidas à mão).
+ */
+const H = "/insignias/halloween";
+const PUMPKIN_FLOATERS = (color: string) => [1, 2, 3, 4].map((n) => `${H}/abobora-${color}-flutuante-${n}.webp?v=1`);
+const HALLOWEEN: Record<FrameKey, BadgeFrame> = {
+  ouro: { src: `${H}/abobora-ouro.webp?v=1`, seal: [49.96, 26.07, 9.71], med: [49.8, 52.1, 41.37], plate: [48.97, 80.9, 32.86, 5.43], ink: "#ffe3a1", mark: "#3a2706", halo: `${H}/abobora-ouro-halo.webp?v=1`, floaters: PUMPKIN_FLOATERS("ouro") },
+  esmeralda: { src: `${H}/abobora-laranja.webp?v=1`, seal: [49.88, 26.12, 9.62], med: [49.21, 52.4, 38.4], plate: [49.2, 79.8, 29.2, 4.8], ink: "#ffc58a", mark: "#3a1606", halo: `${H}/abobora-laranja-halo.webp?v=1`, floaters: PUMPKIN_FLOATERS("laranja") },
+  ferro: { src: `${H}/abobora-podre.webp?v=1`, seal: [49.2, 24.2, 8], med: [50.2, 53.6, 39], plate: [47.7, 80.3, 30.4, 5.6], ink: "#2b2420", mark: "#2b2420" },
+  roxo: { src: `${H}/caveira-roxa.webp?v=1`, seal: [49.82, 10.92, 12.2], med: [49.46, 35.12, 33.71], plate: [50.5, 89.5, 30.8, 5.6], ink: "#ecdfff", mark: "#f0e6ff", halo: `${H}/caveira-roxa-halo.webp?v=1` },
+  campeao: { src: `${H}/caveira-campeao.webp?v=1`, seal: [49.77, 10.97, 12.26], med: [49.86, 35.57, 34.98], plate: [51.5, 89, 30, 6.5], ink: "#ffe3a1", mark: "#3a2706", halo: `${H}/caveira-campeao-halo.webp?v=1` },
+};
+
+/**
+ * Coleção de molduras de cada tema de prêmio. Dezembro de 2026 (`natal`) usa a do Destino com Natal, outubro (`halloween`) a de abóbora e caveira; os de
  * novembro e os sem tema vão usar a coleção neutra (sem gorro e sem neve) quando ela chegar; até lá, a de dezembro.
  */
 const COLLECTIONS: Record<CardThemeKey, Record<FrameKey, BadgeFrame>> = {
   natal: DESTINO_NATAL,
-  halloween: DESTINO_NATAL,
+  halloween: HALLOWEEN,
   temporal: DESTINO_NATAL,
   default: DESTINO_NATAL,
 };

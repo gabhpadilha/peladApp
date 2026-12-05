@@ -11,20 +11,41 @@ type BadgeProps = {
   round: number;
   /** Data do jogo, `AAAA-MM-DD` (o mês vai na placa dos prêmios do mês). */
   date: string;
+  /** Mostra as camadas da coleção (halo que gira atrás e peças que flutuam). Só nas vistas grandes: revelação e detalhe. */
+  isLayered?: boolean;
   className?: string;
 };
+
+/** Onde cada peça flutuante fica (% da insígnia: x, y, largura, atraso da flutuação em s). */
+const FLOATER_SPOTS = [
+  [-14, 8, 24, 0],
+  [96, 2, 22, 1.1],
+  [104, 62, 16, 0.5],
+  [-10, 72, 20, 1.6],
+] as const;
 
 /**
  * A insígnia de um prêmio: moldura do Gemini + marca no selo + ícone no medalhão + rodada na placa. LAYOUT TRAVADO (aprovado pelo
  * dono do app em 2026-12-04, referência `docs/cartas/insignias/destino-natal/referencia-aprovada.png`): tudo em % da própria
  * insígnia; ela cresce, diminui e gira inteira, sem nada mudar de lugar dentro. Não mexa nas proporções abaixo.
  */
-export function Badge({ kind, theme, round, date, className }: BadgeProps) {
+export function Badge({ kind, theme, round, date, isLayered = false, className }: BadgeProps) {
   const frame = getBadgeFrame(kind, theme);
   const Icon = AWARD_ICONS[kind];
   const at = (x: number, y: number) => ({ left: `${x}%`, top: `${y}%`, transform: "translate(-50%, -50%)" });
   return (
     <span className={cn("@container relative block select-none", className)} style={{ aspectRatio: String(BADGE_ASPECT) }}>
+      {isLayered && frame.halo && (
+        // eslint-disable-next-line @next/next/no-img-element -- camada estática (public/insignias)
+        <img
+          src={frame.halo}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="absolute w-[150%] max-w-none animate-[cc-spin_40s_linear_infinite]"
+          style={{ ...at(frame.med[0], frame.med[1]), translate: "-50% -50%", transform: undefined }}
+        />
+      )}
       {/* eslint-disable-next-line @next/next/no-img-element -- moldura estática (public/insignias), sem o otimizador do Next */}
       <img src={frame.src} alt="" draggable={false} className="absolute inset-0 size-full" />
       <span className="absolute flex items-center justify-center" style={{ ...at(frame.seal[0], frame.seal[1]), width: `${frame.seal[2] * 0.6}%`, color: frame.mark }}>
@@ -39,6 +60,22 @@ export function Badge({ kind, theme, round, date, className }: BadgeProps) {
       >
         {getBadgeLabel(kind, round, date)}
       </span>
+      {isLayered &&
+        frame.floaters?.map((src, index) => {
+          const [x, y, width, delay] = FLOATER_SPOTS[index % FLOATER_SPOTS.length];
+          return (
+            // eslint-disable-next-line @next/next/no-img-element -- camada estática (public/insignias)
+            <img
+              key={src}
+              src={src}
+              alt=""
+              aria-hidden
+              draggable={false}
+              className="absolute max-w-none animate-[cc-float_3.2s_ease-in-out_infinite]"
+              style={{ left: `${x}%`, top: `${y}%`, width: `${width}%`, animationDelay: `${delay}s` }}
+            />
+          );
+        })}
     </span>
   );
 }

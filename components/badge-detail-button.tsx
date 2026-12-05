@@ -26,7 +26,7 @@ export function BadgeDetailButton({ award, className }: { award: Award; classNam
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
         <SheetContent side="bottom" className="mx-auto w-full max-w-md gap-0 rounded-t-2xl">
           <SheetHeader className="items-center gap-1.5 px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
-            <Badge kind={award.kind} theme={award.theme} round={award.round} date={award.date} className="mx-auto mb-2 w-40" />
+            <Badge kind={award.kind} theme={award.theme} round={award.round} date={award.date} isLayered className="mx-auto mb-2 w-40" />
             <SheetTitle className="font-display text-2xl leading-none font-extrabold uppercase">{title}</SheetTitle>
             <SheetDescription className="tabular-nums">
               {award.card.nickname} · Rodada {award.round} · {formatShortDate(award.date)} · {formatAwardResult(award)}

@@ -97,7 +97,7 @@ export function RevealStar({ award, delay = 0, nextLabel, onNext }: RevealStarPr
                 className="absolute bottom-1/2 left-1/2 h-[160%] w-px origin-bottom animate-[star-ray_0.7s_ease-out_both] motion-reduce:hidden bg-linear-to-t from-[#ffe3a1] to-transparent"
               />
               <span style={at(TIMES.set)} className="relative block animate-[star-set_0.55s_cubic-bezier(0.23,1,0.32,1)_both]">
-                <Badge kind={award.kind} theme={award.theme} round={award.round} date={award.date} className="w-full" />
+                <Badge kind={award.kind} theme={award.theme} round={award.round} date={award.date} isLayered className="w-full" />
               </span>
             </span>
             <div className="w-full">

@@ -164,7 +164,7 @@ export function CollectionGallery({ awards, shareableIds, publishableIds = [], g
             <div className="flex flex-col gap-4 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <SheetHeader className="items-center gap-1.5 p-0 text-center">
                 <div className="w-48 py-2">
-                  <Badge kind={opened.kind} theme={opened.theme} round={opened.round} date={opened.date} className="mx-auto w-36" />
+                  <Badge kind={opened.kind} theme={opened.theme} round={opened.round} date={opened.date} isLayered className="mx-auto w-36" />
                 </div>
                 <SheetTitle className="font-display text-2xl leading-none font-extrabold uppercase">
                   {AWARD_LABELS[opened.kind].title}
