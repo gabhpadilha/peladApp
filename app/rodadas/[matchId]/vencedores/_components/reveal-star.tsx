@@ -79,7 +79,7 @@ export function RevealStar({ award, delay = 0, nextLabel, onNext }: RevealStarPr
         <div style={at(TIMES.card)} className="spot-card w-56 motion-reduce:opacity-100">
           {/* A estrela da revelação: maior e mais perto da carta que no arco (aqui é o destaque do momento, não o desenho da carta). */}
           <div className="flex w-full flex-col items-center gap-[5%]">
-            <span className="relative block w-[36%]">
+            <span className="relative block w-[30%]">
               {/* O lugar vazio, contornado em ouro, que some quando a estrela assenta. */}
               <span
                 aria-hidden
