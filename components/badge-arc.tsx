@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Badge } from "@/components/badge";
-import { BADGE_ASPECT } from "@/lib/badge-themes";
+import { BADGE_ASPECT, getBadgeFrame } from "@/lib/badge-themes";
 import type { CardThemeKey } from "@/lib/card-themes";
 import type { AwardKind } from "@/types/award";
 
@@ -42,18 +42,46 @@ export const MAX_ARC_BADGES = ARC_LAYOUT.max;
 /** Espaço de segurança entre a faixa e a caixa da carta: os enfeites que vazam das skins ficam aqui, sem empurrar nada. */
 export const SAFE_GAP = 2;
 
+/** Halo padrão no arco (% da insígnia): todo círculo fica com este tamanho na carta, qualquer que seja a coleção. */
+const ARC_HALO = 150;
+
 function geometry(layout: ArcLayout) {
   const height = layout.width / BADGE_ASPECT;
   const step = 2 * Math.asin(layout.spacing / (2 * ARC_RADIUS));
-  // Com halo, o topo da faixa dá lugar a ele (raio de ~0,85 da largura da insígnia); sem halo, só à insígnia.
-  const top = (layout.isLayered ? layout.width * 0.85 : height / 2) + 1;
   const edge = ((layout.max - 1) / 2) * step;
+  if (layout.isLayered) {
+    // Com camadas, cada insígnia vira um círculo do mesmo tamanho (o halo), e a faixa é a desses círculos.
+    const radius = (layout.width * ARC_HALO) / 200;
+    const top = radius + 1;
+    return {
+      height,
+      step,
+      top,
+      band: top + ARC_RADIUS * (1 - Math.cos(edge)) + radius + 1,
+    };
+  }
+  const top = height / 2 + 1;
   const band =
     top +
     ARC_RADIUS * (1 - Math.cos(edge)) +
     (layout.width / 2) * Math.sin(edge) +
     (height / 2) * Math.cos(edge);
   return { height, step, top, band };
+}
+
+/**
+ * Como encaixar uma insígnia no círculo padrão do arco (pedido do dono do app em 2026-12-05: "o mesmo tamanho, meio padrão"):
+ * o halo de cada coleção tem um tamanho (a gota tem 180%, a abóbora 150%), então a insígnia encolhe ou cresce até o halo dar
+ * `ARC_HALO`, e o centro do halo fica no ponto do arco. Sem halo, conta como se tivesse o padrão, centrado na caixa.
+ */
+export function arcFit(badge: Pick<ArcBadge, "kind" | "theme">) {
+  const frame = getBadgeFrame(badge.kind, badge.theme);
+  const [x, y] = frame.haloAt ?? [50, 50];
+  return {
+    scale: ARC_HALO / (frame.halo ? (frame.haloSize ?? 150) : ARC_HALO),
+    x,
+    y,
+  };
 }
 
 /** Altura da faixa do arco cheio (as das pontas descem com a curva), em % da largura da carta. */
@@ -65,16 +93,20 @@ export function arcSlotStyle(
   index: number,
   total: number,
   layout: ArcLayout = ARC_LAYOUT,
+  fit: { scale: number; x: number; y: number } = { scale: 1, x: 50, y: 50 },
 ): CSSProperties {
-  const { height, step, top, band } = geometry(layout);
+  const { step, top, band } = geometry(layout);
   const angle = (index - (total - 1) / 2) * step;
   const x = 50 + ARC_RADIUS * Math.sin(angle);
   const y = top + ARC_RADIUS * (1 - Math.cos(angle));
+  const width = layout.width * fit.scale;
+  const height = width / BADGE_ASPECT;
   return {
-    width: `${layout.width}%`,
-    left: `${x - layout.width / 2}%`,
-    top: `${((y - height / 2) / band) * 100}%`,
+    width: `${width}%`,
+    left: `${x - (width * fit.x) / 100}%`,
+    top: `${((y - (height * fit.y) / 100) / band) * 100}%`,
     transform: `rotate(${(angle * 180) / Math.PI}deg)`,
+    transformOrigin: `${fit.x}% ${fit.y}%`,
   };
 }
 
@@ -125,7 +157,12 @@ export function BadgeArc({
               <span
                 key={`${part}-${badge.id}`}
                 className="absolute"
-                style={arcSlotStyle(index, shown.length, layout)}
+                style={arcSlotStyle(
+                  index,
+                  shown.length,
+                  layout,
+                  layout.isLayered ? arcFit(badge) : undefined,
+                )}
               >
                 <Badge
                   kind={badge.kind}
