@@ -500,7 +500,7 @@ function OnTheCard() {
                 keyframes={[{ opacity: 0 }, { opacity: 1 }]}
                 className={cn("opacity-0", count === 0 ? "relative" : "absolute inset-0")}
               >
-                {hide === undefined ? card : <HideAt at={hide - show}>{card}</HideAt>}
+                {hide === undefined ? card : <HideAt at={hide}>{card}</HideAt>}
               </Tween>
             );
           })}
@@ -538,7 +538,7 @@ function OnTheCard() {
   );
 }
 
-/** Some no instante `at` (relativo ao pai), sem transição. */
+/** Some no instante `at` (relativo ao plano, como todo `Tween`), sem transição. */
 function HideAt({ at, children }: { at: number; children: ReactNode }) {
   return (
     <Tween at={at} dur={0.08} easing="linear" keyframes={[{ opacity: 1 }, { opacity: 0 }]}>
