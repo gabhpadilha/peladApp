@@ -2,6 +2,10 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-06 · Insígnias em todas as visualizações da carta
+- **O quê:** o arco de até 3 insígnias (`CardWithBadges`) aparece também no Início (Minha carta), nos três rankings do Placar, na mesa tática, no visualizador em tela cheia e nas telas de dar nota (folha da mesa e passo a passo). Numa lista ou time em que alguém tem insígnia, todas as cartas reservam a faixa do arco (`hasBand`, `anyHasBadges` em `components/badge-arc.tsx`) para ficarem alinhadas; sem ninguém com insígnia, nada muda. Na mesa, o selo "Você" fica embaixo do arco. Fora: vitrine de skins, Minhas skins e Comunidade (sem dados de insígnia).
+- **Por quê:** o dono do app: "Eu gostaria que as insígnias aparecessem em todas as visualizações da carta"; prévia aprovada ("Aprovado").
+
 ### 2026-12-05 · Conferência: todo prêmio individual aparece como insígnia
 - **O quê:** revisão das telas depois da troca. Viraram insígnia: o feed da Comunidade (insígnia em cima da carta, `AwardedCard`), a Coleção vazia (insígnias bloqueadas com halo no lugar das cartas), os slides da Home (Time do Mês e Campeão do Mês, e o leque do evento), os textos ("As duas insígnias saem na última quinta", "A insígnia vem com o visual do evento"), a página de apresentação e os objetivos do mês ("Ganhar 1 insígnia", migration `20261205130000_goal_labels_badges`). A Rodada (resumo) já usava `AwardedCard`. A revelação fica como está (decisão do dono).
 - **Ficou de fora:** os Termos e a Privacidade ainda falam em "cartas especiais" (texto jurídico, com versão e aceite: mudar com o setor Jurídico).
@@ -10,7 +14,7 @@ A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o 
 ### 2026-12-05 · Insígnias na carta: "Na sua carta" na Coleção, e o arco no atleta e em Eu
 - **O quê:** a Coleção ganhou a seção "Na sua carta" (a carta com o arco, vagas livres tracejadas e "Tirar" em cada uma; na Coleção de outro jogador, só a carta dele, se tiver insígnias). No painel da insígnia, "Colocar na carta" / "Tirar da carta"; com 3, o painel pede qual sai. Na estante, a que está na carta tem um selo lima. A carta do atleta e a de Eu mostram o arco quando o jogador escolheu alguma (`CardWithBadges`); sem nenhuma, a carta fica como antes. A troca aparece na hora e volta se o banco recusar.
 - **Por quê:** o dono do app: "já podemos começar a fazer a alteração da galeria, de tudo já", com o arco de até 3 aprovado.
-- **Falta:** o arco na mesa tática, nos rankings e na Home (precisam de espaço em cima da carta: prévia antes).
+- **Falta:** o arco na mesa tática, nos rankings e na Home (feito em 2026-12-06).
 
 ### 2026-12-04 · Aviso de vencedores da Home vira um palco, sem "pacote"
 O cartão "Confira os vencedores" da Home tinha cartas em leque com "?", o texto "8 cartas especiais esperando para serem reveladas" e o botão "Abrir o pacote". O dono: "pacote remete ao que tem na loja, que é o pacote de skin", "8 cartas especiais... remete a como se fosse 8 cartas que eu tenho para abrir e ganhar skin, e daí fica confuso", "abrir o pacote, sem chance". De duas prévias (A, palco; B, pódio), escolheu a A ("achei que a A ficou melhor").
