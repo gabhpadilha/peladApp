@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-06 · Revelação dos vencedores num salão só, sem emendas
+O dono do app quer a noite de premiação "bem fluida", "tudo na mesma temática", sem "uma montagem mal feita de quadros" nem "um Frankenstein" de animações diferentes. Em vez de um vídeo por prêmio, uma cena única do Blender (o salão de premiação) com a câmera andando pela ordem da noite (cortina, destaques, Time do Mês, Bola Murcha, Melhor Jogador, Campeão do Mês), cada parada terminando numa pose parada de onde o trecho seguinte começa, e trechos de ligação para pular as paradas do mês. A cortina e a Bola Murcha também são refeitas dentro do salão. Renders na placa de vídeo do computador do dono. Detalhes na atualização de 2026-12-06 de `docs/superpowers/specs/2026-12-05-revelacao-insignias-design.md`.
+
 ### 2026-12-05 · Story do "Compartilhar" no pedestal da premiação, com a insígnia
 - **O quê:** o story (1080×1920, `lib/story-canvas.ts`, ainda desenhado no canvas por causa do iPhone) deixou de mostrar a carta de prêmio antiga. Agora: o fundo do pedestal da premiação (`public/revelacao/melhor-jogador-poster.jpg`), a carta do jogador com a skin dele (caixa igual para toda skin, como a `UniformCard`) com a base no centro do círculo de luz (73,4% da altura), sombra de contato e reflexo apagado no chão, e a insígnia com halo e flutuantes em cima (mesma régua do `BadgeTile`). Textos: logo, pelada · evento, "NOVO TÍTULO", o prêmio, "Rodada N" (o mês nos prêmios do mês), o apelido e o resultado. O rodapé "CARTA DE PRÊMIO" saiu.
 - **Por quê:** o dono do app aprovou a prévia: "Agora tá perfeito".

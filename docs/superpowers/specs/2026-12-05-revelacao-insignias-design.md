@@ -84,5 +84,17 @@ Peças novas no Blender:
 - **Rodadas antigas com Time da Semana:** o passo atual do Time da Semana continua tocando, como hoje, logo depois dos destaques. Não há vídeo novo para ele (o prêmio não sai mais).
 - **O Campeão do Mês também aparece no Time do Mês** (ele é o 1º do ranking): nas duas cenas, como hoje.
 
+## Atualização de 2026-12-06: um salão só, sem emendas
+
+O dono do app pediu que a noite inteira seja **fluida e homogênea**: "minha preocupação é ficar algo que pareça uma montagem mal feita de quadros", "não ficar uma revelação de um jeito e a outra de outro, um Frankenstein", "tudo na mesma temática, na sequência que eu te passei". E liberou a placa de vídeo do computador dele para os renders.
+
+**O que muda neste design:**
+- **Uma cena só no Blender: o salão de premiação.** Ficam no mesmo espaço a entrada com a cortina, os 6 pedestais pequenos dos destaques, a quadrinha tática do Time do Mês, o canto frio da Bola Murcha e o pedestal grande do centro. Mesmos materiais (mármore escuro, aro de bronze), mesma gramática de luz (feixe que desce, anel que acende, a insígnia antes do nome), mesmas partículas. Só muda a temperatura da luz: fria na Bola Murcha, dourada no Campeão do Mês (o salão inteiro dourando).
+- **A câmera anda pelo salão na ordem da noite, sem corte:** cortina, destaques, Time do Mês, Bola Murcha, Melhor Jogador, Campeão do Mês. Cada parada termina numa pose quase parada (o app espera o toque) e o trecho seguinte começa exatamente desse quadro, então a noite parece um vídeo só.
+- **Trechos de ligação** para as paradas que nem toda rodada tem (Time do Mês e Campeão saem uma vez por mês): por exemplo, destaques direto para a Bola Murcha, com o mesmo movimento contínuo.
+- **A cortina e a Bola Murcha são refeitas dentro do salão** (decisão do dono, 2026-12-06), substituindo "fica como está": a cortina vira a entrada do próprio salão (reaproveitando a simulação de tecido de `cortina.py`) e a Bola Murcha acontece no canto frio (reaproveitando a bola de `bola-murcha.py`).
+- **Continua igual:** a insígnia, o nome e a carta entram ao vivo por cima do vídeo (`slots.json` por trecho), o story de compartilhar, o ranking, a "Sua rodada" e a lista final (com o nome pesando mais).
+- **Render na placa de vídeo do dono** (`device=gpu`, Cycles em OptiX/CUDA), com o computador dele conectado à sessão; resolução e amostras maiores que as dos vídeos atuais.
+
 ## Processo
 Prévia visual de cada cena (quadros do Blender e montagem no tamanho do celular) para o dono aprovar antes de integrar, como manda o `CLAUDE.md`. Decisões novas no `decisoes.md` do setor Rodada e do Estúdio de cartas.

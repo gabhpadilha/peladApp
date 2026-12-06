@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-06 · Revelação dos vencedores num salão só, sem emendas
+O dono do app quer a noite de premiação "bem fluida", "tudo na mesma temática", sem "uma montagem mal feita de quadros" nem "um Frankenstein" de animações diferentes. Em vez de um vídeo por prêmio, uma cena única do Blender (o salão de premiação) com a câmera andando pela ordem da noite (cortina, destaques, Time do Mês, Bola Murcha, Melhor Jogador, Campeão do Mês), cada parada terminando numa pose parada de onde o trecho seguinte começa, e trechos de ligação para pular as paradas do mês. A cortina e a Bola Murcha também são refeitas dentro do salão. Renders na placa de vídeo do computador do dono. Detalhes na atualização de 2026-12-06 de `docs/superpowers/specs/2026-12-05-revelacao-insignias-design.md`.
+
 ### 2026-12-05 · Premiação nova: um prêmio por pedestal, a estrela cravada e o quadro de honra
 Depois de duas tentativas recusadas (a insígnia por cima da carta "tampando a informação" e a insígnia grande voando até a carta, "muito remendado... a gente pegou o resto de uma coisa e juntou com uma metade de outra"), o dono definiu o norte: **a carta é o escudo do jogador e a insígnia é a estrela de um título**, como a estrela que o clube borda acima do escudo. Quadros aprovados ("é isso"), depois a tela ("ficou bom assim").
 - **Saiu o palco dos 9 pedestais** (`reveal-highlights`), e também a tela do holofote (`reveal-spotlight`) e a da carta girando (`reveal-award`).
