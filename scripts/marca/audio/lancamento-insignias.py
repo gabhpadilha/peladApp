@@ -2,9 +2,8 @@
 
 Composta aqui, nota por nota, nos tempos dos cortes do vídeo (CUES, os mesmos de lá: mudou um, mude o outro), e tocada com
 instrumentos de orquestra gravados do banco gratuito FluidR3_GM (licença MIT): cordas, contrabaixos, metais, trompas,
-tímpanos, taikos, coral, harpa e glockenspiel. Sem bateria eletrônica e sem efeitos agudos (o dono do app, em 2026-12-06:
-"queria algo mais orquestra", "essa batida seca e aguda não está boa"). Por baixo dos três impactos principais, só um grave
-redondo, sem estalo.
+tímpanos e coral. Só música de fundo, sem efeitos sonoros (o dono do app, em 2026-12-06: "queria algo mais orquestra",
+"essa batida seca e aguda não está boa" e, depois, "só uma música de fundo, uma orquestra ficaria melhor").
 
 Precisa de: fluidsynth e o banco (`apt-get install fluidsynth fluid-soundfont-gm`), `pip install mido`, numpy e scipy.
 
@@ -109,115 +108,78 @@ for instrument in PROGRAMS:
     events.append((0, -1, mido.Message("control_change", channel=CHANNEL[instrument], control=91, value=70)))  # reverb
     events.append((0, -1, mido.Message("control_change", channel=CHANNEL[instrument], control=11, value=127)))
 
-# ---------- 1. Teaser (0–5): cordas em trêmulo no grave, coração nos taikos, rufo até o clarão ----------
-expression(TREMOLO, 0, 4.9, 25, 120)
-note(TREMOLO, 0.2, 4.8, ["D2", "A2", "D3"], 90)
-expression(BASSES, 0, 4.9, 40, 115)
-note(BASSES, 0.2, 4.8, "D1", 100)
-for at in (0.7, 1.7, 2.55, 3.25, 3.8, 4.25):
-    note(TAIKO, at, 0.6, "C2", 62)
-    note(TAIKO, at + 0.17, 0.5, "C2", 44)
-roll(3.6, CUES["reveal"], "A1", 30, 110)
+# ---------- Arranjo: uma peça só, sem efeitos marcando os cortes ----------
+# Pedido do dono (2026-12-06): "só uma música de fundo, uma orquestra ficaria melhor". A música acompanha o arco do vídeo
+# (suspense, revelação, "como ganhar", clímax em ré maior, fechamento), mas como música: harmonia, ostinato e melodia, sem
+# taikos, sem trombone de zoeira, sem brilhos e sem grave de impacto.
 
-# ---------- 2. Revelação (5–10): impacto, metais em ré menor, título no Bb, dominante até o "como ganhar" ----------
-hit(CUES["reveal"], 125)
-note(BRASS, CUES["reveal"], 1.4, ["D3", "A3", "D4"], 120)
-note(STRINGS, CUES["reveal"], 1.6, CHORDS["Dm"], 100)
-note(BASSES, CUES["reveal"], 1.6, "D2", 110)
-note(HORNS, CUES["reveal"] + 0.4, 1.2, "A3", 95)
-hit(CUES["title"], 122, "Bb1")
-note(BRASS, CUES["title"], 1.6, ["Bb2", "F3", "Bb3", "D4"], 122)
-note(STRINGS, CUES["title"], 1.8, CHORDS["Bb"], 105)
-note(BASSES, CUES["title"], 1.8, "Bb1", 112)
-note(HORNS, CUES["title"], 1.6, "D4", 110)
-note(CHOIR, CUES["title"], 3.3, ["D4", "F4", "Bb4"], 70)
-note(STRINGS, 8.4, 1.6, CHORDS["A"], 95)
-note(HORNS, 8.4, 1.6, "C#4", 100)
-note(BASSES, 8.4, 1.6, "A1", 105)
-roll(8.9, CUES["how_to"][0], "A1", 40, 115)
 
-# ---------- 3. Como ganhar (10–29.95): ostinato de cordas graves, um acorde por corte, acento em cada corte ----------
+def ostinato(start, end, chord, strong=84, weak=64):
+    """Celli e contrabaixos em colcheias, o motor da música no lugar da batida."""
+    step = 0
+    while start + step * EIGHTH < end - 0.02:
+        at = start + step * EIGHTH
+        root = ROOT[chord]
+        note(CELLOS, at, EIGHTH * 0.85, root.replace("1", "2") if root.endswith("1") else root, strong if step % 2 == 0 else weak)
+        note(BASSES, at, EIGHTH * 0.85, root, (strong if step % 2 == 0 else weak) - 10)
+        step += 1
+
+
+def bar(start, end, chord, strings=80, horn=None, horn_velocity=78, brass=None, choir=None):
+    note(STRINGS, start, end - start, CHORDS[chord], strings)
+    if horn:
+        note(HORNS, start + 0.05, end - start - 0.1, horn, horn_velocity)
+    if brass:
+        note(BRASS, start, end - start, CHORDS[chord][:3], brass)
+    if choir:
+        note(CHOIR, start, end - start, choir, 78)
+
+
+# 1. Abertura (0–5): cordas graves em trêmulo, crescendo.
+expression(TREMOLO, 0, 4.9, 25, 115)
+note(TREMOLO, 0.2, 4.85, ["D2", "A2", "D3"], 88)
+expression(BASSES, 0, 4.9, 40, 105)
+note(BASSES, 0.2, 4.85, "D1", 96)
+
+# 2. Revelação (5–10): ré menor e Bb, as trompas cantam o tema.
+bar(5.0, 7.85, "Dm", 96, "A3", 92)
+note(HORNS, 6.4, 1.4, "D4", 96)
+bar(7.85, 10.0, "Bb", 96, "F4", 92, choir=["D4", "F4", "Bb4"])
+ostinato(7.85, 10.0, "Bb", 70, 54)
+
+# 3. Como ganhar (10–29.95): o ostinato puxa, um acorde por corte, o tema nas trompas.
 PROGRESSION = ["Dm", "Bb", "F", "C", "Dm", "Gm", "A"]
 MELODY = ["D4", "F4", "A4", "G4", "F4", "Bb3", "C#4"]
 for index, (start, chord) in enumerate(zip(CUES["how_to"], PROGRESSION)):
     end = CUES["how_to"][index + 1] if index + 1 < len(CUES["how_to"]) else CUES["breath"]
-    length = end - start
-    # Acento do corte: taiko + tímpano + metais curtos.
-    hit(start, 108, ROOT[chord])
-    note(BRASS, start, 0.55, CHORDS[chord][1:], 104)
-    # Cama de cordas e trompas.
-    note(STRINGS, start, length, CHORDS[chord], 88)
-    note(HORNS, start + 0.1, length - 0.15, MELODY[index], 84)
-    # Ostinato: celli e contrabaixos em colcheias, acento a cada 2.
-    for step in range(8):
-        at = start + step * EIGHTH
-        if at >= end - 0.02:
-            break
-        accent = 100 if step % 2 == 0 else 78
-        note(CELLOS, at, EIGHTH * 0.8, [ROOT[chord].replace("1", "2") if ROOT[chord].endswith("1") else ROOT[chord]], accent)
-        note(BASSES, at, EIGHTH * 0.8, ROOT[chord], accent - 8)
-    # Taiko leve no meio do corte, para manter o pulso sem estalo.
-    note(TAIKO, start + 4 * EIGHTH, 0.6, "C2", 70)
-    if PROGRESSION[index] == "Gm":
-        # Bola Murcha: o trombone triste, discreto.
-        for step, pitch in enumerate(["A3", "Ab3", "G3", "F#3"]):
-            note(TROMBONE, start + 0.5 + step * 0.32, 0.3 if step < 3 else 0.9, pitch, 74)
-expression(STRINGS, CUES["how_to"][-1], CUES["breath"], 110, 127)
-roll(28.4, CUES["breath"], "A1", 35, 120)
+    bar(start, end, chord, 84, MELODY[index], 82, brass=72 if index >= 5 else None)
+    ostinato(start, end, chord)
+expression(STRINGS, CUES["how_to"][-1], CUES["breath"] + 0.3, 100, 127)
+roll(28.9, CUES["champion"], "A1", 30, 85)
 
-# ---------- 4. Respiro e Campeão do Mês (30.35–36): ré MAIOR, coral, metais em fanfarra ----------
-hit(CUES["champion"], 127)
-note(BRASS, CUES["champion"], 1.6, ["D3", "A3", "D4", "F#4"], 124)
-note(CHOIR, CUES["champion"], 5.6, ["D4", "F#4", "A4", "D5"], 100)
-note(STRINGS, CUES["champion"], 2.2, ["D3", "F#3", "A3", "D4", "F#4"], 110)
-note(BASSES, CUES["champion"], 2.4, "D1", 115)
-note(HORNS, CUES["champion"] + 0.3, 0.6, "A3", 110)
-note(HORNS, CUES["champion"] + 0.9, 1.0, "D4", 112)
-hit(CUES["champion_title"], 120, "G1")
-note(BRASS, CUES["champion_title"], 1.0, ["G2", "D3", "G3", "B3"], 120)
-note(HORNS, CUES["champion_title"], 1.0, "B3", 112)
-note(BRASS, CUES["champion_title"] + 1.0, 1.6, ["D3", "A3", "D4", "F#4"], 118)
-note(HORNS, CUES["champion_title"] + 1.0, 1.6, "A4", 112)
-note(STRINGS, CUES["champion_title"], 4.6, ["D3", "A3", "D4", "F#4", "A4"], 100)
-note(HARP, CUES["champion"] + 0.2, 0.2, "D5", 70)
-for step, pitch in enumerate(["D4", "F#4", "A4", "D5", "F#5", "A5", "D6"]):
-    note(HARP, CUES["champion"] + 0.25 + step * 0.06, 1.5, pitch, 72)
-# Ostinato volta, em ré maior, até a carta.
-for step in range(int((CUES["end"] - 33.2) / EIGHTH)):
-    at = 33.2 + step * EIGHTH
-    chord = "D" if at < CUES["collections"] else ("G" if at < CUES["card"] else ("Bm" if at < 40.0 else "A"))
-    note(CELLOS, at, EIGHTH * 0.8, ROOT[chord].replace("1", "2"), 96 if step % 2 == 0 else 74)
-    note(BASSES, at, EIGHTH * 0.8, ROOT[chord], 88 if step % 2 == 0 else 68)
+# 4. Campeão do Mês (30.35–36): ré MAIOR, coral e metais sustentados.
+bar(CUES["champion"], 33.2, "D", 104, "A4", 98, brass=92, choir=["D4", "F#4", "A4", "D5"])
+note(HORNS, 31.6, 1.6, "D5", 98)
+bar(33.2, CUES["collections"], "G", 98, "B4", 92, brass=84, choir=["D4", "G4", "B4"])
+ostinato(33.2, CUES["collections"], "G", 84, 64)
 
-# ---------- 5. Coleções e carta (36–41.2): glockenspiel e harpa, suaves ----------
-note(STRINGS, CUES["collections"], 2.6, CHORDS["G"] + ["D4"], 92)
-note(HORNS, CUES["collections"], 2.6, "B3", 88)
-for at, pitch in zip(CUES["collection_pops"], ["D5", "F#5", "A5"]):
-    note(GLOCK, at, 1.2, pitch, 58)
-    note(HARP, at, 1.2, pitch.replace("5", "4"), 66)
-note(TAIKO, CUES["collections"], 1.0, "C2", 90)
-note(TIMPANI, CUES["collections"], 1.0, "G1", 90)
-note(STRINGS, CUES["card"], 1.4, CHORDS["Bm"], 92)
-note(STRINGS, 40.0, 1.2, CHORDS["A"], 96)
-note(HORNS, CUES["card"], 2.6, "F#4", 90)
-for at, top in zip(CUES["land"], ["A5", "D6", "F#6"]):
-    for step, pitch in enumerate(["D5", "F#5", top]):
-        note(HARP, at - 0.12 + step * 0.05, 1.0, pitch, 62)
-    note(GLOCK, at, 1.0, top, 48)
+# 5. Coleções e carta (36–41.2): a música continua em maior, mais leve.
+bar(CUES["collections"], CUES["card"], "D", 88, "F#4", 84)
+ostinato(CUES["collections"], CUES["card"], "D", 78, 58)
+bar(CUES["card"], 40.0, "Bm", 86, "D4", 82)
+ostinato(CUES["card"], 40.0, "Bm", 78, 58)
+bar(40.0, CUES["end"], "A", 92, "C#4", 86)
+ostinato(40.0, CUES["end"], "A", 82, 60)
 
-# ---------- 6. Fechamento (41.2–45): tensão na dominante, impacto no "Ganhe a sua", acorde final ----------
-expression(TREMOLO, CUES["end"], CUES["end_slam"], 50, 127, 12)
-note(TREMOLO, CUES["end"], 0.8, ["A2", "E3", "A3", "C#4"], 100)
-roll(CUES["end"], CUES["end_slam"], "A1", 40, 120)
-hit(CUES["end_slam"], 124)
-note(BRASS, CUES["end_slam"], 0.8, ["D3", "A3", "D4", "F4"], 122)
-note(STRINGS, CUES["end_slam"], 0.8, CHORDS["Dm"], 110)
-hit(CUES["end_mark"], 127)
-note(TAIKO, CUES["end_mark"] + 0.25, 1.5, "C2", 100)
-note(BRASS, CUES["end_mark"], 2.2, ["D2", "A2", "D3", "A3", "D4"], 124)
-note(STRINGS, CUES["end_mark"], 2.2, ["D2", "A2", "D3", "F3", "A3", "D4"], 112)
-note(CHOIR, CUES["end_mark"], 2.2, ["D4", "A4", "D5"], 100)
-note(BASSES, CUES["end_mark"], 2.2, "D1", 120)
+# 6. Fechamento (41.2–45): a dominante segura e resolve no acorde final de ré.
+bar(CUES["end"], CUES["end_mark"], "A", 100, "E4", 92, brass=84)
+roll(41.9, CUES["end_mark"], "A1", 30, 80)
+note(STRINGS, CUES["end_mark"], 2.2, ["D2", "A2", "D3", "F3", "A3", "D4"], 104)
+note(BRASS, CUES["end_mark"], 2.2, ["D3", "A3", "D4"], 96)
+note(CHOIR, CUES["end_mark"], 2.2, ["D4", "A4", "D5"], 92)
+note(HORNS, CUES["end_mark"], 2.2, "F4", 92)
+note(BASSES, CUES["end_mark"], 2.2, "D1", 104)
+note(TIMPANI, CUES["end_mark"], 1.5, "D2", 80)
 
 # ---------- MIDI → áudio ----------
 events.sort(key=lambda item: (item[0], item[1]))
@@ -246,14 +208,6 @@ with tempfile.TemporaryDirectory() as folder:
 total = int(RATE * DURATION)
 mix = np.zeros((total, 2))
 mix[: min(total, len(frames))] = frames[:total]
-
-# Grave redondo (sem estalo) por baixo dos três impactos principais.
-for at, level in ((CUES["reveal"], 0.5), (CUES["champion"], 0.55), (CUES["end_mark"], 0.6)):
-    tt = np.arange(int(RATE * 2.5)) / RATE
-    freq = 30 + 40 * np.exp(-tt * 6)
-    sub = np.sin(2 * np.pi * np.cumsum(freq) / RATE) * np.exp(-tt * 1.8) * np.minimum(1, tt / 0.01)
-    start = int(at * RATE)
-    mix[start : start + len(sub)] += (sub * level)[: total - start, None]
 
 sos = butter(2, 28, btype="highpass", fs=RATE, output="sos")
 mix = sosfilt(sos, mix, axis=0)
