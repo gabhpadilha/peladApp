@@ -12,3 +12,9 @@ Na 2ª versão (orquestral), taikos, tímpano, metais curtos, trombone de zoeira
 
 ### 2026-12-06 · Trilha suave de câmara no trailer das insígnias
 Depois de pedir "algo mais harmonioso", o dono ouviu a versão de câmara (harpa, piano, flauta) e preferiu a épica: "gostei da versão anterior mais épica, só queria um ajuste fino" nas transições entre as notas. Harmonioso, para ele, era legato, não menos épico.
+
+### 2026-12-06 · Bola branca e raios irregulares no trailer das insígnias
+A abertura com uma bola branca crescendo ("não parece uma bola de luz, só parece uma bola branca") e os raios do Campeão feitos com `repeating-conic-gradient` ("tem listra que tá mais perto da outra"); no geral, "ar de um monte de imagem recortada e colada". Ficou a versão com luz e atmosfera em camadas (esfera com halo e reflexo de lente, névoa, cone de luz, raios desenhados um a um). O Blender foi oferecido e recusado por custo: "muito custo para só um vídeo".
+
+### 2026-12-06 · Trilha do trailer composta por código
+Mesmo com as notas ligadas, o dono achou "um remendo de nota por cima de nota", "com cara de IA". A música entra pelo Instagram ou por uma trilha gratuita de banco livre.

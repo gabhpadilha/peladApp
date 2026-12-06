@@ -2,6 +2,16 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-06 · Trailer das insígnias: visual refeito com "ar de premium", sem som no arquivo
+Pedido do dono, depois de ver a 1ª versão: "não curti muitas animações", "aquela bola branca não parece uma bola de luz", "o fundo da insígnia do melhor jogador tem listra mais perto da outra", "não fique com esse ar de um monte de imagem recortada e colada". Ofereci o Blender; ele achou "muito custo para só um vídeo" e pediu para refazer em código, "algo bonito".
+- **Tudo é luz e atmosfera em camadas** (`app/auth/marca/_videos/2026-12-lancamento-insignias.tsx`): névoa viva (ruído fractal do SVG, `Fog`), poeira desfocada em três profundidades (`Bokeh`), cone de luz de cima com névoa dentro e borda macia (`Spotlight`; o desfoque fica fora do recorte, senão a borda sai dura), poça de luz no chão, granulação de filme e vinheta (`FilmFinish`).
+- **Abertura:** esfera de energia (núcleo, halo em camadas, reflexo de lente horizontal, pulso) que acende a névoa em volta e vira um clarão macio (`Bloom`), no lugar da bola branca.
+- **Campeão do Mês:** raios desenhados um a um no SVG, com o mesmo ângulo entre eles, desfocados e girando devagar (`GodRays`), no lugar do `repeating-conic-gradient`, que saía com espaçamento torto.
+- **Insígnias:** flutuação 3D sutil, reflexo no chão, entrada "acendendo" (do desfoque e do brilho estourado, `LightIn`) e um brilho que passa acendendo a própria peça (uma cópia com `brightness` que aparece e some; a faixa branca com `mix-blend-overlay` virava um retângulo cinza).
+- **Títulos** revelados por máscara de borda macia (`Wipe`) e com metal correndo nas letras (`MetalText`); fusões suaves entre os planos, sem tremida nem clarão branco.
+- **Carta:** as três insígnias descem até o lugar exato de cada uma no arco cheio (medido no navegador: esquerda, meio e direita), com um anel de luz no encaixe; quando a última pousa, a carta com o arco cheio assume no mesmo lugar.
+- **Som:** o vídeo sai sem som; a música entra no Instagram (biblioteca de músicas do próprio app) ou por uma trilha gratuita com licença conferida. A trilha feita por código continua em `scripts/marca/audio/`, mas o dono achou que ainda tinha "cara de IA".
+
 ### 2026-12-06 · Trailer de lançamento das insígnias, o primeiro vídeo com som
 Pedido do dono: um vídeo de lançamento com "vibe meio NBA, vibe meio jogo mesmo, de lançamento de DLC", que dê vontade de "entrar no jogo e ganhar minha insígnia"; com efeitos sonoros e música "mais na temática do Doom, uma música mais de suspense"; que ensine como se ganha cada insígnia; e que mostre que cada mês traz uma coleção nova. Design em `docs/superpowers/specs/2026-12-06-video-lancamento-insignias-design.md` ("pode seguir, não precisa me perguntar mais nada").
 - 45 s, 9:16: teaser no escuro, revelação da insígnia com **INSÍGNIAS**, "Como ganhar" em 7 cortes no ritmo da batida (regras de `AWARD_LABELS`), Campeão do Mês dourado como clímax, coleções (Halloween, Toró, Natal), três insígnias voando até o arco da carta e "Entre na rodada. Ganhe a sua.".
