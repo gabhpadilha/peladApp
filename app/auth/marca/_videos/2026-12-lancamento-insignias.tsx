@@ -308,7 +308,7 @@ function LightIn({ at, dur = 1.2, from = 1.25, children, className }: { at: numb
 
 const DISPLAY = "font-display font-extrabold uppercase leading-[0.92] tracking-[0.01em] text-balance";
 
-/** Título revelado da esquerda para a direita por uma máscara de borda macia, assentando o espaçamento das letras. */
+/** Título revelado da esquerda para a direita por uma máscara de borda macia, assentando de leve (só transform: mexer no espaçamento das letras fazia o título quebrar em duas linhas e depois voltar a uma). */
 function Wipe({ at, dur = 0.9, children, className, style }: { at: number; dur?: number; children: ReactNode; className?: string; style?: CSSProperties }) {
   return (
     <Tween
@@ -316,8 +316,8 @@ function Wipe({ at, dur = 0.9, children, className, style }: { at: number; dur?:
       dur={dur}
       easing={EASE_OUT}
       keyframes={[
-        { maskPosition: "100% 0", WebkitMaskPosition: "100% 0", letterSpacing: "0.12em", transform: "translateY(18px)" },
-        { maskPosition: "0% 0", WebkitMaskPosition: "0% 0", letterSpacing: "0.01em", transform: "none" },
+        { maskPosition: "100% 0", WebkitMaskPosition: "100% 0", transform: "translateY(18px) scale(1.04)" },
+        { maskPosition: "0% 0", WebkitMaskPosition: "0% 0", transform: "none" },
       ]}
       className={cn("[mask-image:linear-gradient(90deg,black_40%,transparent_60%)] [mask-size:250%_100%] [-webkit-mask-image:linear-gradient(90deg,black_40%,transparent_60%)] [-webkit-mask-size:250%_100%]", className)}
     >
