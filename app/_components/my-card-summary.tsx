@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { CameraIcon, ChartColumnIcon, GalleryVerticalEndIcon, InfoIcon } from "lucide-react";
 import { OvrDelta } from "@/components/ovr-delta";
+import { CardWithBadges } from "@/components/badge-arc";
 import { PlayerCard } from "@/components/player-card";
 import { CardViewer } from "@/components/card-viewer";
 import { buttonVariants } from "@/components/ui/button";
@@ -53,11 +54,11 @@ export function MyCardSummary({
           texto encostava na carta e sobrava um vazio à direita, "tudo meio jogado à esquerda"). */}
       <div className="grid grid-cols-2 items-center gap-4 sm:grid-cols-[15rem_minmax(0,1fr)]">
         {/* A carta escala pela largura do pai: é a carta do próprio jogador, o foco do jogo (maior desde 2026-10-29). */}
-        <div className="mx-auto w-full max-w-56 sm:max-w-none">
+        <CardWithBadges badges={player.badges} className="mx-auto w-full max-w-56 sm:max-w-none">
           <CardViewer player={player}>
             <PlayerCard player={player} size="fill" />
           </CardViewer>
-        </div>
+        </CardWithBadges>
 
         <div className="flex min-w-0 flex-col items-center gap-3 text-center">
           <div className="min-w-0">

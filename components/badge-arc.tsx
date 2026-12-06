@@ -180,16 +180,28 @@ export function BadgeArc({
  */
 export function CardWithBadges({
   badges,
+  hasBand = false,
   className,
   children,
 }: {
   badges: readonly ArcBadge[] | undefined;
+  /**
+   * Guarda a faixa do arco mesmo sem insígnia: nas listas e na mesa, quando alguém do grupo tem insígnia, todas as cartas
+   * ganham a faixa e ficam alinhadas (pedido do dono do app em 2026-12-06: as insígnias "em todas as visualizações da carta").
+   */
+  hasBand?: boolean;
   className?: string;
   children: ReactNode;
 }) {
+  const hasBadges = badges !== undefined && badges.length > 0;
   return (
     <div className={className}>
-      {badges && badges.length > 0 ? <BadgeArc badges={badges}>{children}</BadgeArc> : children}
+      {hasBadges || hasBand ? <BadgeArc badges={badges ?? []}>{children}</BadgeArc> : children}
     </div>
   );
+}
+
+/** Alguém da lista tem insígnia na carta: aí todas as cartas da lista guardam a faixa do arco. */
+export function anyHasBadges(players: readonly { badges?: readonly ArcBadge[] }[]): boolean {
+  return players.some((player) => (player.badges?.length ?? 0) > 0);
 }

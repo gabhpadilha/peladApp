@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronDownIcon } from "lucide-react";
+import { anyHasBadges, CardWithBadges } from "@/components/badge-arc";
 import { PlayerCard } from "@/components/player-card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ export function OvrRanking({ outfield, goalkeepers, currentPlayerId }: OvrRankin
   const [isExpanded, setIsExpanded] = useState(false);
   const players = view === "outfield" ? outfield : goalkeepers;
   const hiddenCount = Math.max(0, players.length - SUMMARY_SIZE);
+  const hasBand = anyHasBadges(players.map((entry) => entry.player));
   const tabs: { key: OvrView; label: string }[] = [
     { key: "outfield", label: "Linha" },
     { key: "goalkeeper", label: "Goleiros" },
@@ -70,7 +72,9 @@ export function OvrRanking({ outfield, goalkeepers, currentPlayerId }: OvrRankin
               >
                 <span className="w-4 text-sm text-muted-foreground tabular-nums">{position}</span>
                 <div className="w-16 shrink-0 sm:w-20">
-                  <PlayerCard player={player} size="fill" />
+                  <CardWithBadges badges={player.badges} hasBand={hasBand}>
+                    <PlayerCard player={player} size="fill" />
+                  </CardWithBadges>
                 </div>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-medium">{player.nickname}</span>

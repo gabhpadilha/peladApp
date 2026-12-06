@@ -1,6 +1,7 @@
 "use client";
 
 import { RatingSliders } from "@/components/rating-sliders";
+import { CardWithBadges } from "@/components/badge-arc";
 import { OffPositionBadge } from "@/components/off-position-badge";
 import { PlayerCard } from "@/components/player-card";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,9 @@ export function RatePlayerSheet({ entry, isThreeStats, draft, onScore, onClear, 
           <>
             <SheetHeader className="flex-row items-center gap-4 border-b pb-4">
               <div className="w-20 shrink-0">
-                <PlayerCard player={player} size="fill" />
+                <CardWithBadges badges={player.badges}>
+                  <PlayerCard player={player} size="fill" />
+                </CardWithBadges>
               </div>
               <div className="min-w-0 text-left">
                 <SheetDescription className="text-xs uppercase">

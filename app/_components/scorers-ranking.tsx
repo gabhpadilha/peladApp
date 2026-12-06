@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronDownIcon } from "lucide-react";
 import { GoalBall } from "@/components/goal-ball";
+import { anyHasBadges, CardWithBadges } from "@/components/badge-arc";
 import { PlayerCard } from "@/components/player-card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ export function ScorersRanking({ month, allTime, monthLabel, currentPlayerId }: 
   const [isExpanded, setIsExpanded] = useState(false);
   const scorers = view === "month" ? month : allTime;
   const hiddenCount = Math.max(0, scorers.length - SUMMARY_SIZE);
+  const hasBand = anyHasBadges(scorers.map((entry) => entry.player));
   const tabs: { key: View; label: string }[] = [
     { key: "month", label: monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1) },
     { key: "all", label: "Todos os tempos" },
@@ -72,7 +74,9 @@ export function ScorersRanking({ month, allTime, monthLabel, currentPlayerId }: 
               >
                 <span className="w-4 text-sm text-muted-foreground tabular-nums">{position}</span>
                 <div className="w-12 shrink-0 sm:w-14">
-                  <PlayerCard player={player} size="fill" />
+                  <CardWithBadges badges={player.badges} hasBand={hasBand}>
+                    <PlayerCard player={player} size="fill" />
+                  </CardWithBadges>
                 </div>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-medium">{player.nickname}</span>

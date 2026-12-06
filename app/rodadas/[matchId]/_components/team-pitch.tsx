@@ -7,6 +7,7 @@ import { assignFormation, assignFormationRows, type FormationSlotKey } from "@/l
 import { MATCH_FORMAT_INFO, type MatchFormat } from "@/lib/match-format";
 import { cn } from "@/lib/utils";
 import type { BoardPlayer, BoardTeam } from "../_data-access/get-match-board";
+import { anyHasBadges } from "@/components/badge-arc";
 import { BoardCard, type RatingState } from "./board-card";
 
 type TeamPitchProps = {
@@ -111,8 +112,9 @@ export function TeamPitch({ team, mode, ratingOf, onRate, theme, format }: TeamP
     [format, formatInfo.rows, team.starters],
   );
   const scene = PITCH_SCENES[theme];
+  const hasBand = anyHasBadges([...team.starters, ...team.reserves].map((entry) => entry.player));
   const cardFor = (entry: BoardPlayer) => (
-    <BoardCard entry={entry} mode={mode} rating={ratingOf(entry.player.id)} onRate={onRate} />
+    <BoardCard entry={entry} mode={mode} rating={ratingOf(entry.player.id)} onRate={onRate} hasBand={hasBand} />
   );
 
   return (

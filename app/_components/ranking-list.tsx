@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { OvrBadge } from "@/components/ovr-badge";
+import { anyHasBadges, CardWithBadges } from "@/components/badge-arc";
 import { PlayerCard } from "@/components/player-card";
 import { cn } from "@/lib/utils";
 import { POSITION_LABELS } from "@/types/player";
@@ -11,6 +12,7 @@ type RankingListProps = {
 };
 
 export function RankingList({ players, currentPlayerId }: RankingListProps) {
+  const hasBand = anyHasBadges(players.map((entry) => entry.player));
   return (
     <ol className="flex flex-col">
       {players.map(({ player, position, points, rounds }) => (
@@ -25,7 +27,9 @@ export function RankingList({ players, currentPlayerId }: RankingListProps) {
             <span className="w-4 text-sm text-muted-foreground tabular-nums">{position}</span>
             {/* Miniatura da carta (com a foto, quando tem): a carta escala pela largura. */}
             <div className="w-16 shrink-0 sm:w-20">
-              <PlayerCard player={player} size="fill" />
+              <CardWithBadges badges={player.badges} hasBand={hasBand}>
+                <PlayerCard player={player} size="fill" />
+              </CardWithBadges>
             </div>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate font-medium">{player.nickname}</span>

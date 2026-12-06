@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckIcon, PlusIcon } from "lucide-react";
 import { OffPositionBadge } from "@/components/off-position-badge";
 import { GoalsChip } from "./round-goals";
+import { CardWithBadges } from "@/components/badge-arc";
 import { PlayerCard } from "@/components/player-card";
 import { cn } from "@/lib/utils";
 import type { BoardPlayer } from "../_data-access/get-match-board";
@@ -18,6 +19,8 @@ type BoardCardProps = {
   mode: "rate" | "view";
   rating: RatingState;
   onRate: (playerId: string) => void;
+  /** Alguém do time tem insígnia: a carta guarda a faixa do arco, para as cartas do time ficarem alinhadas. */
+  hasBand: boolean;
 };
 
 const CARD_CLASS =
@@ -87,22 +90,27 @@ function isSameRating(a: RatingState, b: RatingState): boolean {
  * selo mudou é re-renderizada. `entry` vem da página (estável) e `onRate` é o
  * `setState` do React (estável).
  */
-export const BoardCard = memo(function BoardCard({ entry, mode, rating, onRate }: BoardCardProps) {
+export const BoardCard = memo(function BoardCard({ entry, mode, rating, onRate, hasBand }: BoardCardProps) {
   const { player, isSelf } = entry;
   const isOffPosition = entry.playsInGoal !== null;
   const content = (
     <span className="relative block w-full">
-      <PlayerCard player={player} size="fill" />
-      {(isSelf || isOffPosition) && (
-        <span className="absolute -top-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1">
-          {isSelf && (
-            <span className="rounded-full bg-primary px-1.5 py-px text-xs font-semibold text-primary-foreground">
-              Você
+      <CardWithBadges badges={player.badges} hasBand={hasBand}>
+        {/* O selo "Você" fica no topo da carta, embaixo do arco das insígnias (não por cima delas). */}
+        <span className="relative block">
+          <PlayerCard player={player} size="fill" />
+          {(isSelf || isOffPosition) && (
+            <span className="absolute -top-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1">
+              {isSelf && (
+                <span className="rounded-full bg-primary px-1.5 py-px text-xs font-semibold text-primary-foreground">
+                  Você
+                </span>
+              )}
+              {isOffPosition && <OffPositionBadge role={entry.role} />}
             </span>
           )}
-          {isOffPosition && <OffPositionBadge role={entry.role} />}
         </span>
-      )}
+      </CardWithBadges>
       <Badge entry={entry} mode={mode} rating={rating} />
       {entry.goal?.isConfirmed && <GoalsChip goals={entry.goal.goals} />}
     </span>
@@ -129,4 +137,5 @@ export const BoardCard = memo(function BoardCard({ entry, mode, rating, onRate }
   previous.entry === next.entry &&
   previous.mode === next.mode &&
   previous.onRate === next.onRate &&
+  previous.hasBand === next.hasBand &&
   isSameRating(previous.rating, next.rating));

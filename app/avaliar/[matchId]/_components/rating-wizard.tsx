@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { CardWithBadges } from "@/components/badge-arc";
 import Link from "next/link";
 import { useForm, useWatch } from "react-hook-form";
 import { CheckCircle2Icon, ChevronLeftIcon, ListChecksIcon, PencilIcon, XIcon, ZapIcon } from "lucide-react";
@@ -322,7 +323,9 @@ export function RatingWizard({ match, targets, needsGoals, goalsToCheck }: Ratin
         {step.type === "player" && (
           <>
             <div className="flex items-center gap-4">
-              <PlayerCard player={step.target.player} size="sm" />
+              <CardWithBadges badges={step.target.player.badges}>
+                <PlayerCard player={step.target.player} size="sm" />
+              </CardWithBadges>
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground uppercase">
                   {step.target.team !== null && `${teamRoleLabel(step.target.team, step.target.isReserve)} · `}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { RotateCwIcon } from "lucide-react";
+import { CardWithBadges } from "@/components/badge-arc";
 import { CardBack } from "@/components/card-back";
 import { isTrimmedCard } from "@/components/cancha-card";
 import { ShowcaseCard } from "@/components/showcase-card";
@@ -221,7 +222,9 @@ export function CardViewer({ player, children, className, showcase = false }: { 
         <Dialog open onOpenChange={setIsOpen}>
           <DialogContent className="max-h-[94dvh] gap-5 overflow-y-auto overscroll-contain bg-[#0a110d] p-5 sm:max-w-md">
             <div className="mx-auto w-[min(62vw,248px)] pt-2 pb-5">
-              <ViewerCard player={player} showcase={showcase} />
+              <CardWithBadges badges={showcase ? undefined : player.badges}>
+                <ViewerCard player={player} showcase={showcase} />
+              </CardWithBadges>
             </div>
             {showcase ? <ShowcaseDetails player={player} /> : <ViewerDetails player={player} />}
           </DialogContent>
