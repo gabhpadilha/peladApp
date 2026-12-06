@@ -1,26 +1,34 @@
 "use client";
 
 import { BellIcon, CoinsIcon, FlameIcon } from "lucide-react";
+import { CardWithBadges } from "@/components/badge-arc";
+import { BadgeTile } from "@/components/badge-tile";
 import { BrandMark } from "@/components/brand-logo";
+import { CanchaCard } from "@/components/cancha-card";
 import { LoginCalendarView } from "@/components/daily-login-dialog";
 import { PackCover } from "@/components/pack-cover";
 import { ShowcaseCard } from "@/components/showcase-card";
 import { SpecialPackCover } from "@/components/special-pack-cover";
 import { AttributeSlider } from "@/app/avaliar/[matchId]/_components/attribute-slider";
 import { buildLoginCalendar } from "@/lib/daily-login";
+import { SAMPLE_PLAYER } from "@/lib/sample-player";
+import type { CardBadge } from "@/types/award";
+import type { Player } from "@/types/player";
 import { getCardSkin, type CardSkinKey } from "@/types/card-skin";
 import type { PackTier } from "@/lib/packs";
 import { BigMark, Body, Eyebrow, Gap, Hi, Title } from "../_components/slide-kit";
 import { Hide, PhoneScale, Reveal, Scene, Sequence, Tween, VideoStage } from "../_components/video-kit";
 
 /*
- * Patch notes de dezembro de 2026 (versões 3.29 a 3.55), pilar "Novidades" do guia de marca. Roteiro aprovado pelo dono do app
+ * Patch notes de dezembro de 2026 (versões 3.29 a 3.58), pilar "Novidades" do guia de marca. Roteiro aprovado pelo dono do app
  * em 2026-12-04: bônus diário, Garra, evento Destino, votação rápida, 40 CC por rodada, notificações e "também chegou".
+ * Atualizado em 2026-12-06 (pedido do dono: "atualiza o vídeo de patch notes"): cena das insígnias (3.57 e 3.58) e
+ * "Minhas skins" e a premiação nova no "também chegou".
  * Na cor da marca (patch notes é do app, não do evento), com neve caindo: o Natal é o clima do mês, não um evento.
  * Jogadores e números inventados.
  */
 
-export const PATCH_2026_12_DURATION = 80;
+export const PATCH_2026_12_DURATION = 90;
 
 const MONTH = "2026-12";
 
@@ -121,9 +129,24 @@ function Notification({ title, text, time }: { title: string; text: string; time
   );
 }
 
+// Jogador inventado para a cena das insígnias: OVR 82 batendo com as estatísticas (Ataque 84, Criação 80, Defesa 73).
+const BADGE_PLAYER = {
+  ...SAMPLE_PLAYER,
+  id: "video-tavinho",
+  nickname: "Tavinho",
+  fullName: "Tavinho",
+  position: "ALA",
+  ovr: 82,
+  level: 12,
+  attributes: { vel: 86, chu: 82, pas: 81, dri: 79, def: 72, fis: 74 },
+} as unknown as Player;
+const badge = (id: string, kind: CardBadge["kind"]): CardBadge => ({ id, kind, theme: "natal", round: 14, date: "2026-12-10" });
+const BADGES: CardBadge[] = [badge("b1", "atacante"), badge("b2", "craque"), badge("b3", "goleador")];
+
 const ALSO_NEW: readonly (readonly [string, string])[] = [
   ["Loja nova", "Um pacote em destaque e somente pacotes à venda"],
-  ["Minhas cartas", "Busca e filtros para encontrar cada skin"],
+  ["Minhas skins", "Busca e filtros para encontrar cada skin"],
+  ["Premiação nova", "Os vencedores da rodada revelados num palco"],
   ["OVR no Placar", "Uma aba com o ranking de OVR, linha e goleiros"],
   ["Nova rodada", "Criada em uma única tela, mais rápido"],
   ["Clima de Natal", "Luzes e neve no app durante dezembro"],
@@ -151,7 +174,7 @@ export function PatchNotes202612() {
         </Reveal>
         <Gap size={36} />
         <Reveal at={1.4} from="fade">
-          <Body>Evento Destino · versões 3.29 a 3.55</Body>
+          <Body>Evento Destino · versões 3.29 a 3.58</Body>
         </Reveal>
       </Scene>
 
@@ -451,10 +474,51 @@ export function PatchNotes202612() {
         </Reveal>
       </Scene>
 
-      {/* 7 · Também chegou */}
-      <Scene at={67.5} dur={8.5}>
+      {/* 7 · Insígnias */}
+      <Scene at={67.5} dur={10}>
         <Reveal at={0.1}>
-          <Eyebrow>7 · Também chegou</Eyebrow>
+          <Eyebrow>7 · Insígnias</Eyebrow>
+        </Reveal>
+        <Gap size={24} />
+        <Reveal at={0.25}>
+          <Title>
+            Prêmio vira <Hi>insígnia</Hi>
+          </Title>
+        </Reveal>
+        <Gap size={36} />
+        <Reveal at={0.7} from="fade">
+          <Body>Melhor Jogador, destaques e prêmios do mês viram insígnias. Elas ficam guardadas na Coleção.</Body>
+        </Reveal>
+        <Gap size={36} />
+        <div className="relative flex h-[760px] w-full items-start justify-center">
+          <Hide at={3.6} className="absolute inset-0 flex items-center justify-center gap-[36px]">
+            {BADGES.map((item, index) => (
+              <Reveal key={item.id} at={1.2 + index * 0.45} from="pop" dur={0.7}>
+                <BadgeTile badge={item} className="w-[250px]" />
+              </Reveal>
+            ))}
+          </Hide>
+          <Reveal at={3.8} from="up" dur={0.8} className="absolute inset-x-0 top-0 flex justify-center">
+            <CardWithBadges badges={BADGES} className="w-[460px]">
+              <CanchaCard noPhoto="silhouette" player={BADGE_PLAYER} photoSizes="400px" className="w-full" />
+            </CardWithBadges>
+          </Reveal>
+        </div>
+        <Gap size={36} />
+        <Sequence
+          from="up"
+          className="min-h-[130px] w-full"
+          items={[
+            { at: 4.4, text: "Coloque até 3 em cima da sua carta." },
+            { at: 6.8, text: "Elas aparecem no Início, no Placar e na mesa." },
+          ].map((line) => ({ at: line.at, content: <p className="font-display text-[54px] leading-[1.1] font-bold text-balance uppercase">{line.text}</p> }))}
+        />
+      </Scene>
+
+      {/* 8 · Também chegou */}
+      <Scene at={77.5} dur={8.5}>
+        <Reveal at={0.1}>
+          <Eyebrow>8 · Também chegou</Eyebrow>
         </Reveal>
         <Gap size={24} />
         <Reveal at={0.25}>
@@ -473,7 +537,7 @@ export function PatchNotes202612() {
       </Scene>
 
       {/* Fechamento */}
-      <Scene at={76} dur={4} hideLogo align="center">
+      <Scene at={86} dur={4} hideLogo align="center">
         <Reveal at={0.1} from="pop" dur={0.8}>
           <BigMark />
         </Reveal>

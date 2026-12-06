@@ -35,10 +35,10 @@ export const PATCH_NOTES: readonly PatchMonth[] = [
     key: "2026-12",
     title: "Patch notes de dezembro",
     event: "Evento Destino",
-    versions: "3.29 a 3.55",
+    versions: "3.29 a 3.58",
     summary: "Todo dia rende prêmio: entrar no app passou a valer CanchaCoins e pacotes, e cada pacote aberto aproxima uma lendária garantida.",
     highlights: ["Bônus diário", "Garra", "Evento Destino", "Votação rápida"],
-    video: { src: "/patch-notes/2026-12.mp4", poster: "/patch-notes/2026-12-poster.jpg", duration: "1:20" },
+    video: { src: "/patch-notes/2026-12.mp4", poster: "/patch-notes/2026-12-poster.jpg", duration: "1:30" },
     sections: [
       {
         visual: "bonus",
@@ -90,11 +90,22 @@ export const PATCH_NOTES: readonly PatchMonth[] = [
       },
       {
         visual: "lista",
+        title: "Insígnias",
+        text: "Melhor Jogador, destaques e prêmios do mês viram insígnias, guardadas na Coleção.",
+        items: [
+          ["Até 3 na carta", "Escolha na Coleção quais vão em cima da sua carta"],
+          ["Em todo lugar", "Elas aparecem no Início, no Placar e na mesa"],
+          ["Compartilhe", "A insígnia no pedestal, pronta para o story"],
+        ],
+      },
+      {
+        visual: "lista",
         title: "Também chegou",
         text: "Outras mudanças do mês.",
         items: [
           ["Loja nova", "Um pacote em destaque e somente pacotes à venda"],
           ["Minhas skins", "Busca e filtros para encontrar cada skin"],
+          ["Premiação nova", "Os vencedores da rodada revelados num palco"],
           ["OVR no Placar", "Uma aba com o ranking de OVR, linha e goleiros"],
           ["Nova rodada", "Criada em uma única tela, mais rápido"],
           ["Clima de Natal", "Luzes e neve no app durante dezembro"],
