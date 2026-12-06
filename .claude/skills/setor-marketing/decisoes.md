@@ -2,6 +2,12 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-06 · Trailer de lançamento das insígnias, o primeiro vídeo com som
+Pedido do dono: um vídeo de lançamento com "vibe meio NBA, vibe meio jogo mesmo, de lançamento de DLC", que dê vontade de "entrar no jogo e ganhar minha insígnia"; com efeitos sonoros e música "mais na temática do Doom, uma música mais de suspense"; que ensine como se ganha cada insígnia; e que mostre que cada mês traz uma coleção nova. Design em `docs/superpowers/specs/2026-12-06-video-lancamento-insignias-design.md` ("pode seguir, não precisa me perguntar mais nada").
+- 45 s, 9:16: teaser no escuro, revelação da insígnia com **INSÍGNIAS**, "Como ganhar" em 7 cortes no ritmo da batida (regras de `AWARD_LABELS`), Campeão do Mês dourado como clímax, coleções (Halloween, Toró, Natal), três insígnias voando até o arco da carta e "Entre na rodada. Ganhe a sua.".
+- Linguagem de trailer no kit: componente novo `Shot` (plano com corte seco, sem logo; `video-kit.tsx`), clarão, tremida de câmera, feixe de luz, raios e faíscas, títulos que batem (`Slam`). Fundo quase preto, sem neve.
+- **Som gerado por código** (`scripts/marca/audio/lancamento-insignias.py`, numpy e scipy): drone de suspense em ré menor, batida no ritmo dos cortes, pancadas, brilho metálico, "whoosh" e acorde maior no Campeão. Sem custo e sem direitos de terceiros. Os tempos ficam em `CUES` no vídeo e no script (mudou um, mude o outro); o ffmpeg junta o WAV ao vídeo.
+
 ### 2026-12-06 · Patch notes de dezembro com as insígnias
 Pedido do dono: "atualiza o vídeo de patch notes" e, depois de ver, "se você corrigir o texto, já pode colocar na página principal do site lá e no slider". Cena nova **7 · Insígnias** (as três insígnias aparecem e sobem para o arco em cima da carta, com "Coloque até 3 em cima da sua carta" e "Elas aparecem no Início, no Placar e na mesa"), "Insígnias" no resumo e nos destaques, "Minhas skins" e "Premiação nova" no "Também chegou", versões 3.29 a 3.58 e 1:30. Na página `/novidades`, seção "Insígnias". Lição: num `Scene`, o bloco de altura fixa precisa de `shrink-0`, senão encolhe e o texto de baixo sobe por cima da carta (aconteceu na 1ª versão).
 

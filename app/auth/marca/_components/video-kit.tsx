@@ -84,6 +84,24 @@ export function Scene({ at, dur, hideLogo = false, align = "start", children }: 
   );
 }
 
+/**
+ * Um plano de trailer: como a `Scene`, mas sem o logo nem a área de texto (os filhos se posicionam no palco inteiro) e com
+ * corte seco (`fadeIn`/`fadeOut` curtos). Os filhos contam o tempo a partir do começo do plano.
+ */
+export function Shot({ at, dur, fadeIn = 0.06, fadeOut = 0.06, className, children }: { at: number; dur: number; fadeIn?: number; fadeOut?: number; className?: string; children: ReactNode }) {
+  const ref = useTimelineAnimation(
+    [{ opacity: 0 }, { opacity: 1, offset: fadeIn / dur }, { opacity: 1, offset: 1 - fadeOut / dur }, { opacity: 0 }],
+    { at, dur, easing: "linear", absolute: true },
+  );
+  return (
+    <SceneStartContext.Provider value={at}>
+      <div ref={ref} className={cn("absolute inset-0 opacity-0", className)}>
+        {children}
+      </div>
+    </SceneStartContext.Provider>
+  );
+}
+
 type RevealFrom = "up" | "fade" | "pop" | "left" | "right";
 
 const REVEAL_KEYFRAMES: Record<RevealFrom, Keyframe[]> = {
