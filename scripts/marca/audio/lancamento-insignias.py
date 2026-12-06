@@ -43,14 +43,16 @@ CUES = {
     "end_mark": 42.8,
 }
 CUT = CUES["how_to"][1] - CUES["how_to"][0]
-EIGHTH = CUT / 8  # ostinato em colcheias: 8 por corte
+EIGHTH = CUT / 8
 
 # Canais e instrumentos (General MIDI).
 STRINGS, BASSES, BRASS, HORNS, TIMPANI, CHOIR, TREMOLO, TAIKO, HARP, GLOCK, TROMBONE, CELLOS = range(12)
 PROGRAMS = {STRINGS: 49, BASSES: 43, BRASS: 61, HORNS: 60, TIMPANI: 47, CHOIR: 52, TREMOLO: 44, TAIKO: 116, HARP: 46, GLOCK: 9, TROMBONE: 57, CELLOS: 42}
 # O canal 9 é a bateria no GM: o canal CELLOS (11) não colide, e nenhum instrumento usa o 9.
 CHANNEL = {name: (name if name < 9 else name + 1) for name in PROGRAMS}
-LEGATO = {STRINGS, BRASS, HORNS, CHOIR, TREMOLO}
+LEGATO = {STRINGS, BRASS, HORNS, CHOIR, TREMOLO, CELLOS}
+# Ataque mais leve nas notas longas (a força alta toca a amostra mais "atacada"); o volume volta pelo CC 7.
+SOFT_ATTACK = 0.78
 
 NOTE = {}
 for octave in range(0, 8):
@@ -66,7 +68,7 @@ notes = []  # (instrumento, início, duração, nota MIDI, força); viram evento
 # Instrumentos que seguram notas: ligam uma nota na outra (sem buraco nem ataque novo na mesma nota) e cada nota invade
 # um pouco a seguinte, para os acordes se trocarem sem tranco (pedido do dono do app em 2026-12-06: "as transições entre
 # notas estão muito bruscas").
-LEGATO_OVERLAP = 0.35
+LEGATO_OVERLAP = 0.8  # 2ª rodada de ajuste do dono ("ainda está muito brusca"): as notas se cruzam por quase 1 s
 
 
 def note(instrument, at, length, pitches, velocity):
@@ -95,6 +97,8 @@ def flush_notes():
                 following = merged[index + 1][0] if index + 1 < len(merged) else None
                 end = end + LEGATO_OVERLAP if following is None else min(end + LEGATO_OVERLAP, following - 0.02)
             channel = CHANNEL[instrument]
+            if sustained:
+                velocity = int(velocity * SOFT_ATTACK)
             events.append((start, 1, mido.Message("note_on", channel=channel, note=midi, velocity=velocity)))
             events.append((end, 0, mido.Message("note_off", channel=channel, note=midi, velocity=0)))
 
@@ -137,8 +141,8 @@ ROOT = {"Dm": "D2", "Bb": "Bb1", "F": "F2", "C": "C2", "Gm": "G1", "A": "A1", "D
 # Volume inicial de cada instrumento.
 for instrument in PROGRAMS:
     events.append((0, -1, mido.Message("program_change", channel=CHANNEL[instrument], program=PROGRAMS[instrument])))
-    events.append((0, -1, mido.Message("control_change", channel=CHANNEL[instrument], control=7, value=110)))
-    events.append((0, -1, mido.Message("control_change", channel=CHANNEL[instrument], control=91, value=70)))  # reverb
+    events.append((0, -1, mido.Message("control_change", channel=CHANNEL[instrument], control=7, value=127)))
+    events.append((0, -1, mido.Message("control_change", channel=CHANNEL[instrument], control=91, value=100)))  # reverb
     events.append((0, -1, mido.Message("control_change", channel=CHANNEL[instrument], control=11, value=127)))
 
 # ---------- Arranjo: uma peça só, sem efeitos marcando os cortes ----------
@@ -148,14 +152,13 @@ for instrument in PROGRAMS:
 
 
 def ostinato(start, end, chord, strong=80, weak=70):
-    """Celli e contrabaixos em colcheias, o motor da música no lugar da batida."""
+    """O motor da música: celli seguram a nota (ligada de um acorde a outro) e os contrabaixos pulsam de leve em semínimas."""
+    root = ROOT[chord]
+    note(CELLOS, start, end - start, root.replace("1", "2") if root.endswith("1") else root, strong - 6)
+    beat = CUT / 4
     step = 0
-    while start + step * EIGHTH < end - 0.02:
-        at = start + step * EIGHTH
-        root = ROOT[chord]
-        # Notas quase ligadas (0,95 da colcheia) e acento leve: pulsa sem picotar.
-        note(CELLOS, at, EIGHTH * 0.95, root.replace("1", "2") if root.endswith("1") else root, strong if step % 2 == 0 else weak)
-        note(BASSES, at, EIGHTH * 0.95, root, (strong if step % 2 == 0 else weak) - 10)
+    while start + step * beat < end - 0.02:
+        note(BASSES, start + step * beat, beat * 0.98, root, (strong if step % 2 == 0 else weak) - 16)
         step += 1
 
 
@@ -236,7 +239,7 @@ with tempfile.TemporaryDirectory() as folder:
     raw_path = Path(folder) / "orquestra.wav"
     midi.save(mid_path)
     subprocess.run(
-        ["fluidsynth", "-ni", "-q", "-g", "0.6", "-r", str(RATE), "-o", "synth.reverb.room-size=0.8", "-o", "synth.reverb.level=0.6", "-F", str(raw_path), SOUNDFONT, str(mid_path)],
+        ["fluidsynth", "-ni", "-q", "-g", "0.6", "-r", str(RATE), "-o", "synth.reverb.room-size=0.92", "-o", "synth.reverb.damp=0.3", "-o", "synth.reverb.width=1.0", "-o", "synth.reverb.level=0.85", "-F", str(raw_path), SOUNDFONT, str(mid_path)],
         check=True,
     )
     with wave.open(str(raw_path)) as file:
