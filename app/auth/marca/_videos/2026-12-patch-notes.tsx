@@ -490,7 +490,7 @@ export function PatchNotes202612() {
           <Body>Melhor Jogador, destaques e prêmios do mês viram insígnias. Elas ficam guardadas na Coleção.</Body>
         </Reveal>
         <Gap size={36} />
-        <div className="relative flex h-[760px] w-full items-start justify-center">
+        <div className="relative flex h-[860px] w-full items-start justify-center">
           <Hide at={3.6} className="absolute inset-0 flex items-center justify-center gap-[36px]">
             {BADGES.map((item, index) => (
               <Reveal key={item.id} at={1.2 + index * 0.45} from="pop" dur={0.7}>
