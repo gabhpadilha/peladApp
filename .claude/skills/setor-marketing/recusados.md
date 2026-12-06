@@ -3,3 +3,6 @@
 O que o dono testou e não quis, para não repetir. Formato: `### AAAA-MM-DD · o que foi`, depois por que e o que ele preferiu.
 
 Os recusados até 2026-11-30 estão no `conhecimento.md` (procure por `descartad`, `recusad`, `saiu`, `saíram`).
+
+### 2026-12-06 · Batida eletrônica e efeitos agudos no trailer das insígnias
+A 1ª trilha do trailer (sintetizada: batida seca, caixa, chimbal, brilho metálico e cliques). O dono: "não gostei da batida, queria algo mais orquestra, e os efeitos sonoros estão irritantes". Preferiu trilha orquestral (ficou com cordas, metais, tímpanos, taikos e coral do FluidR3_GM).
