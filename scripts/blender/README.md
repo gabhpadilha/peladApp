@@ -14,6 +14,9 @@ ffmpeg -framerate 30 -i /tmp/saida/f_%04d.png -c:v libx264 -pix_fmt yuv420p -crf
 Argumentos: `frames` (lista `1,5,9` ou faixa `a-b`), `rx`/`ry` (resolução), `samples`, `out`. Teste rápido: `rx=270 ry=480 samples=10`.
 
 ## Os scripts
+- `salao-premiacao.py` (2026-12-06): a noite inteira da revelação num salão só, sem emendas: entrada de cortina, 6 pedestais dos destaques,
+  quadrinha do Time do Mês, canto frio da Bola Murcha, pedestal grande do Melhor Jogador e tablado do Campeão do Mês. A câmera anda na ordem
+  da noite; cada trecho (`seg=`) começa no último quadro do anterior e termina numa pose quase parada. Substitui os vídeos separados.
 - `cortina.py`: cortina de veludo (simulação de tecido, dobras, varal dourado, holofotes); os quadros 62 a 160 são a abertura. Os quadros 1 a 61
   só assentam a simulação e não se renderizam.
 - `revelacao-melhor-jogador.py`: pedestal de mármore com aro dourado, piso molhado, holofote que acende com falha, névoa, poeira e fagulhas.
@@ -103,4 +106,5 @@ Na GPU dá para subir as amostras (`samples=64` a `128`) e a resolução (`rx=10
 | `fusao.py` (vídeo 4:5, `rx=640 ry=800`) | 1-150 (e `slots.json`, base de cada plataforma na tela) | `f_` |
 | `pacote-palco.py` (`pass=base`, `luz` e `extra`, depois `pass=compose rarity=...`) | 1-100 (extra: 38-95; e `slots.json`) | `b_`, `l_`, `x_` (EXR) e `c_` (PNG) |
 | `quadra-toro.py` (`flip=1` = lado do time Preto) | imagem única | `out=arquivo.png` |
+| `salao-premiacao.py` (`seg=abertura`, `destaques-time`, `destaques-murcha`, `time-murcha`, `murcha-melhor`, `destaques-melhor`, `melhor-campeao`; `frames=start,arrive,end` aceita os nomes) | abertura 62-236, os outros 1-fim (e `<seg>-slots.json`) | `<seg>_` |
 | `mesa-natal.py` (`pass=base`, `A`, `B`, `C`, depois `pass=compose src=... out=public/mesa`) | imagem única | `base.png`, `A.png`... e `bulbs.json` |
