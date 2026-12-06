@@ -1,9 +1,9 @@
 """Trilha orquestral do trailer de lançamento das insígnias (app/auth/marca/_videos/2026-12-lancamento-insignias.tsx).
 
 Composta aqui, nota por nota, nos tempos dos cortes do vídeo (CUES, os mesmos de lá: mudou um, mude o outro), e tocada com
-instrumentos de orquestra gravados do banco gratuito FluidR3_GM (licença MIT): cordas, contrabaixos, metais, trompas,
-tímpanos e coral. Só música de fundo, sem efeitos sonoros (o dono do app, em 2026-12-06: "queria algo mais orquestra",
-"essa batida seca e aguda não está boa" e, depois, "só uma música de fundo, uma orquestra ficaria melhor").
+instrumentos gravados do banco gratuito FluidR3_GM (licença MIT): cordas, harpa, piano, flauta, celesta, vozes e trompa.
+Só música de fundo, suave, sem efeitos sonoros (o dono do app, em 2026-12-06: "queria algo mais orquestra", "só uma
+música de fundo" e "algo mais harmonioso").
 
 Precisa de: fluidsynth e o banco (`apt-get install fluidsynth fluid-soundfont-gm`), `pip install mido`, numpy e scipy.
 
@@ -45,11 +45,10 @@ CUES = {
 CUT = CUES["how_to"][1] - CUES["how_to"][0]
 EIGHTH = CUT / 8  # ostinato em colcheias: 8 por corte
 
-# Canais e instrumentos (General MIDI).
-STRINGS, BASSES, BRASS, HORNS, TIMPANI, CHOIR, TREMOLO, TAIKO, HARP, GLOCK, TROMBONE, CELLOS = range(12)
-PROGRAMS = {STRINGS: 48, BASSES: 43, BRASS: 61, HORNS: 60, TIMPANI: 47, CHOIR: 52, TREMOLO: 44, TAIKO: 116, HARP: 46, GLOCK: 9, TROMBONE: 57, CELLOS: 42}
-# O canal 9 é a bateria no GM: o canal CELLOS (11) não colide, e nenhum instrumento usa o 9.
-CHANNEL = {name: (name if name < 9 else name + 1) for name in PROGRAMS}
+# Canais e instrumentos (General MIDI): conjunto de câmara, suave.
+STRINGS, CELLOS, BASSES, HARP, PIANO, FLUTE, HORNS, OOHS, CELESTA = range(9)
+PROGRAMS = {STRINGS: 49, CELLOS: 42, BASSES: 43, HARP: 46, PIANO: 0, FLUTE: 73, HORNS: 60, OOHS: 53, CELESTA: 8}
+CHANNEL = {name: name for name in PROGRAMS}  # 0 a 8: o canal 9 (bateria) fica de fora.
 
 NOTE = {}
 for octave in range(0, 8):
@@ -75,19 +74,6 @@ def expression(instrument, start, end, low, high, steps=24):
         events.append((at, 0, mido.Message("control_change", channel=CHANNEL[instrument], control=11, value=int(value))))
 
 
-def roll(at, end, pitch, low, high):
-    """Rufo de tímpano crescendo."""
-    count = int((end - at) / 0.075)
-    for step in range(count):
-        note(TIMPANI, at + step * 0.075, 0.1, pitch, low + (high - low) * step / max(count - 1, 1))
-
-
-def hit(at, velocity=118, timpani="D2"):
-    """Impacto de orquestra: taikos e tímpano juntos."""
-    note(TAIKO, at, 1.5, ["C2", "G2"], velocity)
-    note(TIMPANI, at, 1.6, timpani, velocity)
-
-
 CHORDS = {
     "Dm": ["D3", "F3", "A3", "D4"],
     "Bb": ["Bb2", "D3", "F3", "Bb3"],
@@ -98,8 +84,9 @@ CHORDS = {
     "D": ["D3", "F#3", "A3", "D4"],
     "G": ["G2", "D3", "G3", "B3"],
     "Bm": ["B2", "F#3", "B3", "D4"],
+    "Em": ["E3", "G3", "B3", "E4"],
 }
-ROOT = {"Dm": "D2", "Bb": "Bb1", "F": "F2", "C": "C2", "Gm": "G1", "A": "A1", "D": "D2", "G": "G1", "Bm": "B1"}
+ROOT = {"Dm": "D2", "Bb": "Bb1", "F": "F2", "C": "C2", "Gm": "G1", "A": "A1", "D": "D2", "G": "G1", "Bm": "B1", "Em": "E2"}
 
 # Volume inicial de cada instrumento.
 for instrument in PROGRAMS:
@@ -108,78 +95,102 @@ for instrument in PROGRAMS:
     events.append((0, -1, mido.Message("control_change", channel=CHANNEL[instrument], control=91, value=70)))  # reverb
     events.append((0, -1, mido.Message("control_change", channel=CHANNEL[instrument], control=11, value=127)))
 
-# ---------- Arranjo: uma peça só, sem efeitos marcando os cortes ----------
-# Pedido do dono (2026-12-06): "só uma música de fundo, uma orquestra ficaria melhor". A música acompanha o arco do vídeo
-# (suspense, revelação, "como ganhar", clímax em ré maior, fechamento), mas como música: harmonia, ostinato e melodia, sem
-# taikos, sem trombone de zoeira, sem brilhos e sem grave de impacto.
+# ---------- Arranjo: música de fundo suave e harmoniosa ----------
+# Pedidos do dono (2026-12-06): "só uma música de fundo, uma orquestra" e, depois, "acho que você tentou fazer algo épico
+# demais, dá pra fazer algo mais harmonioso". Conjunto de câmara (cordas lentas, harpa, piano, flauta), si menor indo para
+# ré maior, dinâmica baixa; sem metais fortes, sem tímpano e sem coral alto. A música acompanha o vídeo sem marcar os cortes.
+
+BEAT = CUT / 4
 
 
-def ostinato(start, end, chord, strong=84, weak=64):
-    """Celli e contrabaixos em colcheias, o motor da música no lugar da batida."""
+def pad(start, end, chord, velocity=62, cello=True):
+    note(STRINGS, start, end - start + 0.15, CHORDS[chord], velocity)
+    if cello:
+        note(CELLOS, start, end - start + 0.1, ROOT[chord].replace("1", "2") if ROOT[chord].endswith("1") else ROOT[chord], velocity - 6)
+        note(BASSES, start, end - start + 0.1, ROOT[chord], velocity - 14)
+
+
+def arpeggio(start, end, chord, velocity=56):
+    """Harpa em colcheias subindo e descendo pelo acorde: o pulso da música."""
+    tones = CHORDS[chord][1:] + [CHORDS[chord][2].replace("3", "4").replace("2", "3")]
+    shape = tones + tones[-2:0:-1]
     step = 0
     while start + step * EIGHTH < end - 0.02:
-        at = start + step * EIGHTH
-        root = ROOT[chord]
-        note(CELLOS, at, EIGHTH * 0.85, root.replace("1", "2") if root.endswith("1") else root, strong if step % 2 == 0 else weak)
-        note(BASSES, at, EIGHTH * 0.85, root, (strong if step % 2 == 0 else weak) - 10)
+        pitch = shape[step % len(shape)]
+        note(HARP, start + step * EIGHTH, EIGHTH * 2.2, pitch, velocity - (0 if step % 4 == 0 else 8))
         step += 1
 
 
-def bar(start, end, chord, strings=80, horn=None, horn_velocity=78, brass=None, choir=None):
-    note(STRINGS, start, end - start, CHORDS[chord], strings)
-    if horn:
-        note(HORNS, start + 0.05, end - start - 0.1, horn, horn_velocity)
-    if brass:
-        note(BRASS, start, end - start, CHORDS[chord][:3], brass)
-    if choir:
-        note(CHOIR, start, end - start, choir, 78)
+def phrase(instrument, start, notes, velocity=66):
+    """Melodia: (nota, batidas a partir do começo, duração em batidas)."""
+    for pitch, beat, length in notes:
+        note(instrument, start + beat * BEAT, length * BEAT, pitch, velocity)
 
 
-# 1. Abertura (0–5): cordas graves em trêmulo, crescendo.
-expression(TREMOLO, 0, 4.9, 25, 115)
-note(TREMOLO, 0.2, 4.85, ["D2", "A2", "D3"], 88)
-expression(BASSES, 0, 4.9, 40, 105)
-note(BASSES, 0.2, 4.85, "D1", 96)
+# 1. Abertura (0–5): cordas lentas em si menor, crescendo de leve; celesta pontua.
+expression(STRINGS, 0, 5.0, 40, 100)
+pad(0.2, 5.0, "Bm", 58)
+for at, pitch in ((1.2, "F#5"), (2.6, "D5"), (3.8, "B4")):
+    note(CELESTA, at, 1.5, pitch, 44)
 
-# 2. Revelação (5–10): ré menor e Bb, as trompas cantam o tema.
-bar(5.0, 7.85, "Dm", 96, "A3", 92)
-note(HORNS, 6.4, 1.4, "D4", 96)
-bar(7.85, 10.0, "Bb", 96, "F4", 92, choir=["D4", "F4", "Bb4"])
-ostinato(7.85, 10.0, "Bb", 70, 54)
+# 2. Revelação (5–10): sol maior e ré maior, a harpa começa.
+pad(5.0, 7.85, "G", 66)
+arpeggio(5.0, 7.85, "G", 52)
+note(OOHS, 5.0, 5.0, ["B3", "D4"], 46)
+pad(7.85, 10.0, "D", 66)
+arpeggio(7.85, 10.0, "D", 54)
+phrase(FLUTE, 6.3, [("D5", 0, 1.5), ("E5", 1.5, 0.5), ("F#5", 2, 2.6)], 60)
 
-# 3. Como ganhar (10–29.95): o ostinato puxa, um acorde por corte, o tema nas trompas.
-PROGRESSION = ["Dm", "Bb", "F", "C", "Dm", "Gm", "A"]
-MELODY = ["D4", "F4", "A4", "G4", "F4", "Bb3", "C#4"]
+# 3. Como ganhar (10–29.95): vi–IV–I–V, harpa no pulso, o piano canta a melodia.
+PROGRESSION = ["Bm", "G", "D", "A", "Bm", "G", "A"]
+MELODY = [
+    [("B4", 0, 2), ("D5", 2, 1), ("C#5", 3, 1)],
+    [("B4", 0, 2), ("A4", 2, 1), ("G4", 3, 1)],
+    [("F#4", 0, 2), ("A4", 2, 1), ("D5", 3, 1)],
+    [("C#5", 0, 3), ("E5", 3, 1)],
+    [("D5", 0, 2), ("C#5", 2, 1), ("B4", 3, 1)],
+    [("B4", 0, 2), ("D5", 2, 1), ("G5", 3, 1)],
+    [("E5", 0, 2), ("C#5", 2, 1), ("A4", 3, 1.6)],
+]
 for index, (start, chord) in enumerate(zip(CUES["how_to"], PROGRESSION)):
     end = CUES["how_to"][index + 1] if index + 1 < len(CUES["how_to"]) else CUES["breath"]
-    bar(start, end, chord, 84, MELODY[index], 82, brass=72 if index >= 5 else None)
-    ostinato(start, end, chord)
-expression(STRINGS, CUES["how_to"][-1], CUES["breath"] + 0.3, 100, 127)
-roll(28.9, CUES["champion"], "A1", 30, 85)
+    pad(start, end, chord, 64)
+    arpeggio(start, end, chord, 56)
+    phrase(PIANO, start, MELODY[index], 62)
 
-# 4. Campeão do Mês (30.35–36): ré MAIOR, coral e metais sustentados.
-bar(CUES["champion"], 33.2, "D", 104, "A4", 98, brass=92, choir=["D4", "F#4", "A4", "D5"])
-note(HORNS, 31.6, 1.6, "D5", 98)
-bar(33.2, CUES["collections"], "G", 98, "B4", 92, brass=84, choir=["D4", "G4", "B4"])
-ostinato(33.2, CUES["collections"], "G", 84, 64)
+# 4. Campeão do Mês (30.35–36): ré maior aberto, flauta com o tema, vozes suaves e trompa de longe.
+pad(CUES["champion"], 33.2, "D", 72)
+arpeggio(CUES["champion"], 33.2, "D", 60)
+note(OOHS, CUES["champion"], 5.6, ["D4", "F#4", "A4"], 58)
+note(HORNS, CUES["champion"], 2.8, ["D3", "A3"], 50)
+phrase(FLUTE, CUES["champion"], [("A5", 0, 1.5), ("F#5", 1.5, 0.5), ("D5", 2, 2)], 70)
+pad(33.2, CUES["collections"], "G", 70)
+arpeggio(33.2, CUES["collections"], "G", 58)
+note(HORNS, 33.2, 2.8, ["G2", "D3"], 48)
+phrase(FLUTE, 33.2, [("B5", 0, 1.5), ("A5", 1.5, 0.5), ("G5", 2, 2)], 68)
 
-# 5. Coleções e carta (36–41.2): a música continua em maior, mais leve.
-bar(CUES["collections"], CUES["card"], "D", 88, "F#4", 84)
-ostinato(CUES["collections"], CUES["card"], "D", 78, 58)
-bar(CUES["card"], 40.0, "Bm", 86, "D4", 82)
-ostinato(CUES["card"], 40.0, "Bm", 78, 58)
-bar(40.0, CUES["end"], "A", 92, "C#4", 86)
-ostinato(40.0, CUES["end"], "A", 82, 60)
+# 5. Coleções e carta (36–41.2): leve, a celesta brilha nas insígnias.
+pad(CUES["collections"], CUES["card"], "D", 64)
+arpeggio(CUES["collections"], CUES["card"], "D", 54)
+for at, pitch in zip(CUES["collection_pops"], ["D6", "F#6", "A6"]):
+    note(CELESTA, at, 1.0, pitch, 40)
+pad(CUES["card"], 40.0, "Em", 62)
+arpeggio(CUES["card"], 40.0, "Em", 52)
+pad(40.0, CUES["end"], "A", 64)
+arpeggio(40.0, CUES["end"], "A", 54)
+phrase(PIANO, CUES["card"], [("G5", 0, 1), ("F#5", 1, 1), ("E5", 2, 1)], 58)
+phrase(PIANO, 40.0, [("C#5", 0, 1.5), ("E5", 1.5, 0.5)], 58)
 
-# 6. Fechamento (41.2–45): a dominante segura e resolve no acorde final de ré.
-bar(CUES["end"], CUES["end_mark"], "A", 100, "E4", 92, brass=84)
-roll(41.9, CUES["end_mark"], "A1", 30, 80)
-note(STRINGS, CUES["end_mark"], 2.2, ["D2", "A2", "D3", "F3", "A3", "D4"], 104)
-note(BRASS, CUES["end_mark"], 2.2, ["D3", "A3", "D4"], 96)
-note(CHOIR, CUES["end_mark"], 2.2, ["D4", "A4", "D5"], 92)
-note(HORNS, CUES["end_mark"], 2.2, "F4", 92)
-note(BASSES, CUES["end_mark"], 2.2, "D1", 104)
-note(TIMPANI, CUES["end_mark"], 1.5, "D2", 80)
+# 6. Fechamento (41.2–45): sol maior e o acorde final de ré, que se apaga.
+pad(CUES["end"], CUES["end_mark"], "G", 66)
+arpeggio(CUES["end"], CUES["end_mark"], "G", 54)
+phrase(FLUTE, CUES["end"], [("B5", 0, 1), ("A5", 1, 1)], 62)
+note(STRINGS, CUES["end_mark"], 2.2, ["D3", "A3", "D4", "F#4"], 68)
+note(CELLOS, CUES["end_mark"], 2.2, "D2", 62)
+note(BASSES, CUES["end_mark"], 2.2, "D1", 54)
+note(OOHS, CUES["end_mark"], 2.2, ["F#4", "A4"], 52)
+note(PIANO, CUES["end_mark"], 2.2, ["D4", "A4", "D5", "F#5"], 58)
+note(HARP, CUES["end_mark"], 2.2, ["D3", "A3", "D4"], 56)
 
 # ---------- MIDI → áudio ----------
 events.sort(key=lambda item: (item[0], item[1]))
@@ -217,10 +228,10 @@ threshold = np.percentile(level, 60)
 gain = np.where(level > threshold, (level / threshold) ** (1 / 3 - 1), 1.0)
 mix *= gain[:, None]
 mix /= np.max(np.abs(mix)) + 1e-9
-mix = np.tanh(mix * 1.6) / np.tanh(1.6)
+mix = np.tanh(mix * 1.1) / np.tanh(1.1)
 fade = int(RATE * 1.5)
 mix[-fade:] *= np.linspace(1, 0, fade)[:, None] ** 1.5
-mix *= 10 ** (-1 / 20)
+mix *= 10 ** (-3 / 20)  # música de fundo: um pouco abaixo do máximo
 
 with wave.open(str(out), "wb") as file:
     file.setnchannels(2)

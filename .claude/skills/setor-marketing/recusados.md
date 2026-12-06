@@ -9,3 +9,6 @@ A 1ª trilha do trailer (sintetizada: batida seca, caixa, chimbal, brilho metál
 
 ### 2026-12-06 · Efeitos sonoros marcando os cortes do trailer
 Na 2ª versão (orquestral), taikos, tímpano, metais curtos, trombone de zoeira, harpa e glockenspiel batiam em cada corte. O dono: "ficou mau feito esses efeitos sonoros, acho que só uma música de fundo, uma orquestra ficaria melhor". Ficou só a música, contínua.
+
+### 2026-12-06 · Trilha épica no trailer das insígnias
+A 3ª versão (orquestra cheia em ré menor: metais, tímpano, coral, ostinato de celli). O dono: "acho que você tentou fazer algo épico demais, dá pra fazer algo mais harmonioso". Ficou música de câmara suave (cordas, harpa, piano, flauta).
