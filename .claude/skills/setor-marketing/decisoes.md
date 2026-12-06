@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-06 · Patch notes de dezembro com as insígnias
+Pedido do dono: "atualiza o vídeo de patch notes" e, depois de ver, "se você corrigir o texto, já pode colocar na página principal do site lá e no slider". Cena nova **7 · Insígnias** (as três insígnias aparecem e sobem para o arco em cima da carta, com "Coloque até 3 em cima da sua carta" e "Elas aparecem no Início, no Placar e na mesa"), "Insígnias" no resumo e nos destaques, "Minhas skins" e "Premiação nova" no "Também chegou", versões 3.29 a 3.58 e 1:30. Na página `/novidades`, seção "Insígnias". Lição: num `Scene`, o bloco de altura fixa precisa de `shrink-0`, senão encolhe e o texto de baixo sobe por cima da carta (aconteceu na 1ª versão).
+
 ### 2026-12-04 · Vídeo "Como funciona" para organizadores
 Pedido do dono: "material de apresentação para clientes, vídeo explicando como funciona detalhadamente, um passo a passo de todas as funções". Escolhas dele: para o organizador, celular em pé, completo (~2:30). Roteiro de 12 cenas aprovado ("aprovado, pode animar"): `docs/marca/videos/2026-12-como-funciona/roteiro.md`. Feito no kit de vídeo (`app/auth/marca/_videos/2026-12-como-funciona.tsx`, slug `2026-12-como-funciona`), na cor da marca e sem clima de mês (vale o ano todo), cartas com silhueta e jogadores inventados com o OVR batendo. Exportado em 1080 × 1920, 30 fps, 2:30 (o `.mp4` fica fora do Git, como os patch notes). Lição: em cena com muito conteúdo, os blocos de altura fixa precisam de `shrink-0`, senão a coluna os encolhe e o texto de baixo passa por cima; o primeiro quadro das prévias (`--stills`) pode sair vazio, mas o vídeo inteiro sai certo.
 

@@ -37,7 +37,7 @@ export const PATCH_NOTES: readonly PatchMonth[] = [
     event: "Evento Destino",
     versions: "3.29 a 3.58",
     summary: "Todo dia rende prêmio: entrar no app passou a valer CanchaCoins e pacotes, e cada pacote aberto aproxima uma lendária garantida.",
-    highlights: ["Bônus diário", "Garra", "Evento Destino", "Votação rápida"],
+    highlights: ["Bônus diário", "Garra", "Evento Destino", "Votação rápida", "Insígnias"],
     video: { src: "/patch-notes/2026-12.mp4", poster: "/patch-notes/2026-12-poster.jpg", duration: "1:30" },
     sections: [
       {

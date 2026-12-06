@@ -200,6 +200,7 @@ export function PatchNotes202612() {
             ["Garra", "A barra que garante uma lendária"],
             ["Evento Destino", "As skins de dezembro nos pacotes"],
             ["Votação rápida", "Uma nota para cada colega"],
+            ["Insígnias", "Os prêmios em cima da sua carta"],
           ].map(([title, text], index) => (
             <Reveal key={title} at={1.3 + index * 0.45} from="left">
               <Chip title={title} text={text} />
@@ -490,7 +491,7 @@ export function PatchNotes202612() {
           <Body>Melhor Jogador, destaques e prêmios do mês viram insígnias. Elas ficam guardadas na Coleção.</Body>
         </Reveal>
         <Gap size={36} />
-        <div className="relative flex h-[860px] w-full items-start justify-center">
+        <div className="relative flex h-[740px] w-full shrink-0 items-start justify-center">
           <Hide at={3.6} className="absolute inset-0 flex items-center justify-center gap-[36px]">
             {BADGES.map((item, index) => (
               <Reveal key={item.id} at={1.2 + index * 0.45} from="pop" dur={0.7}>
@@ -499,7 +500,7 @@ export function PatchNotes202612() {
             ))}
           </Hide>
           <Reveal at={3.8} from="up" dur={0.8} className="absolute inset-x-0 top-0 flex justify-center">
-            <CardWithBadges badges={BADGES} className="w-[460px]">
+            <CardWithBadges badges={BADGES} className="w-[400px]">
               <CanchaCard noPhoto="silhouette" player={BADGE_PLAYER} photoSizes="400px" className="w-full" />
             </CardWithBadges>
           </Reveal>
