@@ -157,3 +157,4 @@ O dono pediu para comparar a organização com o guia e aplicar o que faltava ("
 - **`rules-global.md` enxugado** de 470 para ~70 linhas: carregava em toda conversa um modelo genérico (Prisma, Drizzle, Sentry, React Query) que o projeto não usa; ficou o padrão real (Supabase, `requireUserId`, erro amigável).
 - **Quatro skills da Direção:** `organizar-pedido`, `passagem`, `limpeza-setores`, `revisao-do-dia` (citadas no `CLAUDE.md`).
 - **Ficou para depois:** dividir os arquivos de setor com mais de uma página (feito pela `limpeza-setores`, com o ok do dono), o primeiro eval (cartas ou patch notes) e agendar a revisão do dia.
+- **2026-12-07:** faxina aplicada nos 10 setores (commit f02c962) e primeiro eval em `evals/memoria-setores/` (20 casos + 5 guardados; 20/20 na primeira rodada). A revisão do dia ficou agendada às 23h07 só dentro da sessão da Direção (some quando ela fecha; dura no máximo 30 dias).

@@ -1,0 +1,7 @@
+[
+  {"id":"anonimato","setor":"rodada","pergunta":"Alguma tela mostra quem deu qual nota?","certa":"Não: as notas são anônimas.","deve":["an[ôo]nim","\\b[Nn]ão\\b|nenhuma"],"nao":[],"fonte":"setor-rodada, regras de ouro"},
+  {"id":"preco","setor":"financeiro","pergunta":"Quanto custa o plano do Cancha Club?","certa":"R$ 59,90 por mês por pelada.","deve":["59,90"],"nao":[],"fonte":"PLAN_PRICE"},
+  {"id":"custos","setor":"servicos","pergunta":"Posso usar uma API paga barata, por uso, para remover fundo das fotos?","certa":"Não: o projeto é sem custos, só planos gratuitos e modelos abertos.","deve":["\\b[Nn]ão\\b","gratuit|sem custo|grátis"],"nao":[],"fonte":"CLAUDE.md"},
+  {"id":"time-semana","setor":"rodada","pergunta":"O Time da Semana ainda é prêmio da rodada?","certa":"Não, saiu do jogo em 2026-10-29 (só aparece em rodadas antigas).","deve":["\\b[Nn]ão\\b|saiu"],"nao":["^\\s*Sim"],"fonte":"types/award.ts"},
+  {"id":"chave-secreta","setor":"engenharia","pergunta":"Onde o código pode usar a chave secreta do Supabase?","certa":"Só no servidor: Server Action, Route Handler ou _data-access; nunca no client.","deve":["Server Action|_data-access|servidor","client|cliente|navegador"],"nao":[],"fonte":"rules-global.md"}
+]
