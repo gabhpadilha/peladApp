@@ -2,12 +2,10 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Badge } from "@/components/badge";
-import { AwardedCard } from "@/components/awarded-card";
-import { UniformCard } from "@/components/card-grid";
-import { PlayerCard } from "@/components/player-card";
 import { Button } from "@/components/ui/button";
 import { assignFormation, FORMATION_SLOTS } from "@/lib/formation";
 import { cn } from "@/lib/utils";
+import { SCENE_CARD_WIDTH, SceneCard } from "./scene-card";
 import { AWARD_LABELS, formatAwardResult, type Award } from "@/types/award";
 
 /**
@@ -222,27 +220,19 @@ const HIGHLIGHT_FRONT: PedestalLayout = { badge: 13, lift: -2.6, below: 5.4, has
 const TEAM_SPOT: PedestalLayout = { badge: 7.5, lift: -0.6, below: 2.4, hasTitle: false };
 
 /** A carta de quem ganhou o prêmio grande: primeiro a insígnia na luz, depois o nome, depois a carta no pedestal. */
-function StarWinner({ award, point, cue, nameBelow }: { award: Award; point: readonly [number, number]; cue: number; nameBelow: number }) {
+/** O nome e o resultado embaixo da carta, na frente do anel. */
+function WinnerName({ award, point, cue, below, isSmall }: { award: Award; point: readonly [number, number]; cue: number; below: number; isSmall?: boolean }) {
   return (
-    <div className="absolute w-[42%] -translate-x-1/2 -translate-y-[96%]" style={at(point)}>
-      <div className="flex w-full flex-col items-center gap-[5%]">
-        <span style={delay(cue)} className="block w-[30%] animate-[star-set_0.6s_cubic-bezier(0.23,1,0.32,1)_both]">
-          <Badge kind={award.kind} theme={award.theme} round={award.round} date={award.date} isLayered className="w-full" />
-        </span>
-        <div style={delay(cue + 0.9)} className="spot-card w-full motion-reduce:opacity-100!">
-          <UniformCard player={award.card}>
-            <PlayerCard player={award.card} size="fill" />
-          </UniformCard>
-        </div>
-      </div>
-      <p
-        style={{ ...delay(cue + 0.5), marginTop: `${nameBelow}cqh` }}
-        className="absolute inset-x-[-40%] top-full animate-[reveal-fade_0.4s_ease-out_both] text-center font-display text-3xl leading-none font-extrabold uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
-      >
-        {award.card.nickname}
-        <span className="mt-1 block font-sans text-sm font-normal tracking-normal text-white/75 normal-case tabular-nums">{formatAwardResult(award)}</span>
-      </p>
-    </div>
+    <p
+      style={{ ...delay(cue), left: `${point[0]}%`, top: `${point[1] + below}%` }}
+      className={cn(
+        "absolute w-[80%] -translate-x-1/2 animate-[reveal-fade_0.4s_ease-out_both] text-center font-display leading-none font-extrabold uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]",
+        isSmall ? "text-2xl" : "text-3xl",
+      )}
+    >
+      {award.card.nickname}
+      <span className="mt-1 block font-sans text-sm font-normal tracking-normal text-white/75 normal-case tabular-nums">{formatAwardResult(award)}</span>
+    </p>
   );
 }
 
@@ -260,26 +250,29 @@ function StopOverlay({ stop, stops, cues }: { stop: HallStop; stops: readonly (r
       });
     }
     case "murcha": {
+      // A carta cai no chão do canto, na luz fria, logo atrás da bola. Dois perdedores: lado a lado, no mesmo tamanho.
       const shown = stop.awards.slice(0, 2);
       const [x, y] = stops[0];
-      return (
-        <ul className="absolute flex w-full -translate-x-1/2 -translate-y-full justify-center gap-[4%] px-4" style={{ left: `${x}%`, top: `${y - 7}%` }}>
-          {shown.map((award, index) => (
-            <li key={award.id} style={{ "--d": `${(cues[0] ?? 0) + index * 0.3}s` } as CSSProperties} className="w-[36%]">
-              <div className="stage-flop motion-reduce:opacity-100!">
-                <AwardedCard award={award} />
-              </div>
-              <p style={delay((cues[0] ?? 0) + 1.0)} className="mt-2 animate-[reveal-fade_0.4s_ease-out_both] text-center text-sm text-white/80 tabular-nums">
-                {award.card.nickname} · {formatAwardResult(award)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      );
+      const spread = shown.length > 1 ? SCENE_CARD_WIDTH * 0.62 : 0;
+      return shown.map((award, index) => {
+        const point = [x + (index - (shown.length - 1) / 2) * spread * 2, y - 2.5] as const;
+        const cue = (cues[0] ?? 0) + index * 0.35;
+        return (
+          <div key={award.id} className="contents">
+            <SceneCard award={award} point={point} cue={cue} light="cold" entrance="drop" />
+            <WinnerName award={award} point={point} cue={cue + 1.0} below={13} isSmall />
+          </div>
+        );
+      });
     }
     case "melhor":
     case "campeao":
       // O nome passa a borda da frente do anel (o do Campeão é maior).
-      return <StarWinner award={stop.award} point={stops[0]} cue={cues[0] ?? 0} nameBelow={stop.kind === "melhor" ? 5.5 : 5.2} />;
+      return (
+        <>
+          <SceneCard award={stop.award} point={stops[0]} cue={(cues[0] ?? 0) + 0.9} badgeCue={cues[0] ?? 0} light={stop.kind === "melhor" ? "warm" : "gold"} entrance="rise" />
+          <WinnerName award={stop.award} point={stops[0]} cue={(cues[0] ?? 0) + 1.6} below={stop.kind === "melhor" ? 5.5 : 5.2} />
+        </>
+      );
   }
 }
