@@ -303,7 +303,7 @@ if 'murcha' in (A, B):
 
 # ---------- 5. Melhor Jogador: o pedestal grande do centro ----------
 MC = Vector((0, 6.0, 0))
-pedestal('melhor', MC.x, MC.y, 1.45, 'M', ring_final=10.0, ring_ember=4.0)
+melhor_top = pedestal('melhor', MC.x, MC.y, 1.45, 'M', ring_final=10.0, ring_ember=4.0)
 bpy.ops.mesh.primitive_cylinder_add(radius=1.75, depth=0.07, location=(MC.x, MC.y, 0.035), vertices=96); bpy.context.active_object.data.materials.append(mm)
 hol = beam('melhor', MC.x, MC.y, 8.5, 30, 3900, 700, name='Holofote')
 for n_, dx, col in (('ContraE', -5, (0.5, 0.65, 1.0)), ('ContraD', 5, (1.0, 0.72, 0.4))):
@@ -518,7 +518,7 @@ if A == 'cortina':  # assa o tecido em ordem, do quadro 1 em diante, antes de qu
 # onde a insígnia/carta pousa no último quadro (em % do quadro)
 scene.frame_set(LAST)
 anchors = {'destaques': [(x, y, t) for (x, y), t in zip(DEST, dest_top)], 'time': [(x, y, t) for (x, y), t in zip(TIME, time_top)],
-           'murcha': [(BC.x, BC.y, R)], 'melhor': [(MC.x, MC.y, 1.55)], 'campeao': [(CC.x, CC.y, camp_top + 0.9)]}[B]
+           'murcha': [(BC.x, BC.y, R)], 'melhor': [(MC.x, MC.y, melhor_top)], 'campeao': [(CC.x, CC.y, camp_top)]}[B]  # a base da carta no centro do anel
 slots = []
 for (x, y, z) in anchors:
     v = world_to_camera_view(scene, co, Vector((x, y, z))); slots.append([round(v.x * 100, 2), round((1 - v.y) * 100, 2)])

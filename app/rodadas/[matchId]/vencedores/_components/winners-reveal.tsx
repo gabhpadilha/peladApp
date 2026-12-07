@@ -1,88 +1,74 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AWARD_LABELS, awardOrder, type Award } from "@/types/award";
 import type { MatchWinners } from "../_data-access/get-match-winners";
 import { markAwardsSeen } from "../_actions/mark-awards-seen";
-import { CURTAIN_LEAVE_MS, CURTAIN_OPEN_MS, RevealCurtain } from "./reveal-curtain";
+import { TrophyIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { planHall, RevealHall, type HallLeg } from "./reveal-hall";
 import { RevealRanking } from "./reveal-ranking";
 import { RevealRewards } from "./reveal-rewards";
 import { RevealSummary } from "./reveal-summary";
-import { RevealStar } from "./reveal-star";
 import { RevealTeam } from "./reveal-team";
 import { PACK_THEMES, ZOEIRA_AWARDS } from "./reveal-theme";
-import { RevealZoeira } from "./reveal-zoeira";
 
-/** Com movimento reduzido a cortina não toca: o primeiro passo vem logo. */
-const REDUCED_OPENING_MS = 500;
-/** Atraso do primeiro prêmio quando ele abre por baixo da cortina (o vão começa a abrir aos ~0,8 s do vídeo). */
-const UNDER_CURTAIN_S = 0.7;
+type Stage = { type: "pack" } | { type: "step"; index: number } | { type: "summary" };
 
-type Stage = { type: "pack" } | { type: "opening" } | { type: "step"; index: number } | { type: "summary" };
-
-/** Um passo da revelação: um grupo de cartas numa tela só, o Melhor Jogador ou a sua rodada. */
-type Step =
-  | { type: "zoeira"; awards: Award[] }
-  | { type: "team" }
-  | { type: "month"; awards: Award[] }
-  | { type: "award"; award: Award }
-  | { type: "ranking" }
-  | { type: "rewards" };
+/** Um passo da revelação: uma parada do salão, o Time da Semana (rodadas antigas), a classificação ou a sua rodada. */
+type Step = { type: "hall"; leg: number } | { type: "team" } | { type: "ranking" } | { type: "rewards" };
 
 /**
- * O pacote em até 6 passos (pedido do dono do app em 2026-10-21, "menos
- * maçante"): a zoeira (Bola Murcha e Fominha juntas), os destaques da rodada num
- * quadro (atributos, Goleiro e Gol), o Time da Semana, o Time do Mês (só na última
- * quinta), o Campeão do Mês (na mesma rodada), o Melhor Jogador sozinho e, fechando, a sua rodada.
+ * A noite no salão de premiação (2026-12-06: uma cena só, sem emendas), na ordem do dono do app: destaques, Time do Mês (só
+ * na última semana do mês), Bola Murcha (toda semana), Melhor Jogador e, fechando o mês, o Campeão do Mês. Depois, o Time da
+ * Semana das rodadas antigas, a classificação e a sua rodada.
  */
-function buildSteps(revealed: Award[], hasTeam: boolean, hasRanking: boolean, hasRewards: boolean): Step[] {
-  const zoeira = revealed.filter((award) => ZOEIRA_AWARDS.includes(award.kind));
-  const month = revealed.filter((award) => award.kind === "jogador_do_mes");
-  const champions = revealed.filter((award) => award.kind === "campeao_do_mes");
-  const best = revealed.filter((award) => award.kind === "craque");
-  const highlights = revealed.filter(
+function buildHall(revealed: Award[]): HallLeg[] {
+  const sorted = revealed.toSorted((a, b) => awardOrder(a.kind) - awardOrder(b.kind));
+  const zoeira = sorted.filter((award) => ZOEIRA_AWARDS.includes(award.kind));
+  const month = sorted.filter((award) => award.kind === "jogador_do_mes");
+  const champion = sorted.find((award) => award.kind === "campeao_do_mes") ?? null;
+  const best = sorted.find((award) => award.kind === "craque") ?? null;
+  const highlights = sorted.filter(
     (award) =>
       !ZOEIRA_AWARDS.includes(award.kind) &&
       award.kind !== "jogador_do_mes" &&
       award.kind !== "campeao_do_mes" &&
       award.kind !== "craque",
   );
-  const steps: Step[] = [];
-  // Cada prêmio no seu pedestal, um por vez (2026-12-05: saiu o palco dos 9 pedestais; a lista fica no quadro de honra).
-  for (const award of highlights) steps.push({ type: "award", award });
+  return planHall(highlights, month, zoeira, best, champion);
+}
+
+function buildSteps(legs: HallLeg[], hasTeam: boolean, hasRanking: boolean, hasRewards: boolean): Step[] {
+  const steps: Step[] = legs.map((_, leg) => ({ type: "hall", leg }));
   if (hasTeam) steps.push({ type: "team" });
-  if (month.length > 0) steps.push({ type: "month", awards: month });
-  // O Campeão do Mês (ranking de pontos) é revelado logo depois do Time do Mês, uma carta por vez.
-  for (const award of champions) steps.push({ type: "award", award });
-  for (const award of best) steps.push({ type: "award", award });
-  // A Bola Murcha fecha a noite, depois do Melhor Jogador (pedido do dono do app em 2026-11-11: abrir com ela quebrava o clima).
-  if (zoeira.length > 0) steps.push({ type: "zoeira", awards: zoeira });
   if (hasRanking) steps.push({ type: "ranking" });
   if (hasRewards) steps.push({ type: "rewards" });
   return steps;
 }
 
 /** Texto do botão que leva ao próximo passo (anuncia o que vem). */
-function nextLabel(steps: Step[], index: number): string {
+function nextLabel(steps: Step[], legs: HallLeg[], index: number): string {
   const current = steps[index];
   const next = steps[index + 1];
   if (!next || current.type === "rewards") return "Ver quem ganhou";
   switch (next.type) {
     case "ranking":
       return "Ver a classificação";
-    case "zoeira":
-      return "E a zoeira da rodada…";
     case "team":
       return "E o Time da Semana…";
-    case "month":
-      return "E o Time do Mês…";
     case "rewards":
       return "Ver a sua rodada";
-    case "award":
-      return `E o ${AWARD_LABELS[next.award.kind].title}…`;
+    case "hall": {
+      const stop = legs[next.leg].stop;
+      if (stop.kind === "time") return "E o Time do Mês…";
+      if (stop.kind === "murcha") return "E a zoeira da rodada…";
+      if (stop.kind === "melhor" || stop.kind === "campeao") return `E o ${AWARD_LABELS[stop.award.kind].title}…`;
+      return "Próximo";
+    }
     default:
       return "Próximo";
   }
@@ -103,17 +89,9 @@ function describeContents(cardCount: number, hasTeam: boolean): string {
 export function WinnersReveal({ winners, currentMemberId }: WinnersRevealProps) {
   const { match, theme, revealed, team, rewards, ranking } = winners;
   const [stage, setStage] = useState<Stage>({ type: "pack" });
-  // A cortina abre por cima do primeiro passo, que já toca por baixo (pedido do dono do app em 2026-11-11).
-  const [isCurtainLeaving, setIsCurtainLeaving] = useState(false);
   const [, startTransition] = useTransition();
-  const openingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const steps = buildSteps(revealed, team.length > 0, ranking.length > 0, Boolean(rewards));
-
-  useEffect(() => {
-    return () => {
-      if (openingTimer.current) clearTimeout(openingTimer.current);
-    };
-  }, []);
+  const legs = buildHall(revealed);
+  const steps = buildSteps(legs, team.length > 0, ranking.length > 0, Boolean(rewards));
 
   function goToStep(index: number) {
     setStage(index < steps.length ? { type: "step", index } : { type: "summary" });
@@ -121,7 +99,6 @@ export function WinnersReveal({ winners, currentMemberId }: WinnersRevealProps) 
 
   function handleOpen() {
     if (stage.type !== "pack") return;
-    setStage({ type: "opening" });
     // Abriu o pacote: o aviso some da home (falhar aqui não atrapalha a animação).
     startTransition(async () => {
       try {
@@ -130,14 +107,8 @@ export function WinnersReveal({ winners, currentMemberId }: WinnersRevealProps) 
         console.error("markAwardsSeen", error);
       }
     });
-    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (isReduced || steps.length === 0) {
-      openingTimer.current = setTimeout(() => goToStep(0), isReduced ? REDUCED_OPENING_MS : CURTAIN_OPEN_MS);
-      return;
-    }
-    setIsCurtainLeaving(true);
+    // A cortina é o começo do primeiro trecho do salão: tocar nela já é a noite andando.
     goToStep(0);
-    openingTimer.current = setTimeout(() => setIsCurtainLeaving(false), CURTAIN_LEAVE_MS);
   }
 
   function handleReplay() {
@@ -208,32 +179,30 @@ export function WinnersReveal({ winners, currentMemberId }: WinnersRevealProps) 
         </div>
       )}
 
-      {(stage.type === "pack" || stage.type === "opening" || isCurtainLeaving) && (
-        // Um só elemento do começo ao fim: o vídeo da cortina já carregado segue tocando enquanto ela sai por cima do passo.
-        <div className={cn("absolute inset-0 z-30", isCurtainLeaving && "curtain-leaving pointer-events-none")}>
-          <RevealCurtain
-            round={match.round}
-            contents={describeContents(revealed.length, team.length > 0)}
-            isOpening={stage.type !== "pack"}
-            onOpen={handleOpen}
-          />
-        </div>
-      )}
-
-      {step !== null && current?.type === "award" && (
-        <RevealStar
-          // Nova `key` a cada prêmio: a sequência de animações recomeça.
-          key={current.award.id}
-          award={current.award}
-          // Primeiro passo: o pedestal começa por baixo da cortina; a carta espera o vão abrir.
-          delay={step === 0 ? UNDER_CURTAIN_S : 0}
-          nextLabel={nextLabel(steps, step)}
-          onNext={() => goToStep(step + 1)}
+      {(stage.type === "pack" || current?.type === "hall") && (
+        // Um só salão do começo ao fim: os vídeos ficam montados e a câmera segue de uma parada à outra.
+        <RevealHall
+          legs={legs}
+          current={current?.type === "hall" ? current.leg : -1}
+          nextLabel={step !== null ? nextLabel(steps, legs, step) : ""}
+          onNext={() => step !== null && goToStep(step + 1)}
         />
       )}
 
-      {step !== null && current?.type === "zoeira" && (
-        <RevealZoeira awards={current.awards} nextLabel={nextLabel(steps, step)} onNext={() => goToStep(step + 1)} />
+      {stage.type === "pack" && (
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-7 bg-[radial-gradient(ellipse_at_50%_50%,rgba(0,0,0,0.55),transparent_70%)] px-6 text-center">
+          <span className="flex size-20 items-center justify-center rounded-full border-2 border-amber-300/80 bg-black/35 text-amber-300 shadow-[0_0_40px_rgba(252,211,77,0.35)]">
+            <TrophyIcon aria-hidden className="size-10" />
+          </span>
+          <div className="flex flex-col items-center gap-2 font-display drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
+            <span className="text-sm font-bold tracking-[0.35em] text-amber-300 uppercase">Noite de premiação</span>
+            <span className="text-6xl leading-none font-extrabold text-amber-50 uppercase">Rodada {match.round}</span>
+            <span className="font-sans text-xs tracking-wide text-amber-100/80 uppercase">{describeContents(revealed.length, team.length > 0)}</span>
+          </div>
+          <Button size="lg" className="h-11 w-full max-w-sm text-base" onClick={handleOpen}>
+            Subir as cortinas
+          </Button>
+        </div>
       )}
 
       {step !== null && current?.type === "team" && (
@@ -242,18 +211,7 @@ export function WinnersReveal({ winners, currentMemberId }: WinnersRevealProps) 
           key="time-da-semana"
           team={team}
           subtitle="As 4 maiores notas da linha e a maior do gol"
-          doneLabel={nextLabel(steps, step)}
-          onDone={() => goToStep(step + 1)}
-        />
-      )}
-
-      {step !== null && current?.type === "month" && (
-        <RevealTeam
-          fieldTheme={theme}
-          key="time-do-mes"
-          team={current.awards}
-          subtitle="As 4 maiores médias do mês na linha e a maior do gol"
-          doneLabel={nextLabel(steps, step)}
+          doneLabel={nextLabel(steps, legs, step)}
           onDone={() => goToStep(step + 1)}
         />
       )}
@@ -263,7 +221,7 @@ export function WinnersReveal({ winners, currentMemberId }: WinnersRevealProps) 
           round={match.round}
           entries={ranking}
           myId={currentMemberId}
-          nextLabel={nextLabel(steps, step)}
+          nextLabel={nextLabel(steps, legs, step)}
           onNext={() => goToStep(step + 1)}
         />
       )}
