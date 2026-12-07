@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-07 · A carta como parte do salão
+Pedido do dono: "a carta esteja como parte do cenário, com um fino acabamento, trabalho de sombra e luz", "sempre na mesma dimensão", "sem a impressão que é uma colagem". Aprovado ("Ficou ótimo, gostei"). Nas paradas de um ganhador só (Bola Murcha, Melhor Jogador, Campeão do Mês), `scene-card.tsx` (`SceneCard`): a carta tem sempre 38% da largura do palco e nunca muda de escala. No Melhor e no Campeão, a insígnia aparece antes e a carta sobe de dentro do anel, cortada na linha do piso. Na Bola Murcha, a carta cai em cima da bola e tomba de leve. Luz do canto no topo e no contorno (quente, dourada, fria), reflexo curto no piso (não na bola) e a sombra larga da carta por cima do anel, como no story do Compartilhar (pedido do dono). Com um respiro entre a insígnia e a carta ("ficou meio colado"). Destaques e Time do Mês seguem só com insígnias: são 5 ou 6 ganhadores, e uma carta desse tamanho não cabe.
+
 ### 2026-12-07 · Salão de premiação: duas noites, a da semana e a do fim do mês
 Prévia completa do salão aprovada ("ficou muito bom"). Correção do dono: **toda semana tem Bola Murcha**; o que muda é só a premiação mensal ("Essas premiações só vão aparecer na última semana do mês"). Então são duas noites:
 - **Semana normal:** cortina → destaques → Bola Murcha → Melhor Jogador (trechos `abertura`, `destaques-murcha`, `murcha-melhor`).
