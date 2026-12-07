@@ -2,6 +2,12 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-07 · Salão de premiação: duas noites, a da semana e a do fim do mês
+Prévia completa do salão aprovada ("ficou muito bom"). Correção do dono: **toda semana tem Bola Murcha**; o que muda é só a premiação mensal ("Essas premiações só vão aparecer na última semana do mês"). Então são duas noites:
+- **Semana normal:** cortina → destaques → Bola Murcha → Melhor Jogador (trechos `abertura`, `destaques-murcha`, `murcha-melhor`).
+- **Última semana do mês:** cortina → destaques → Time do Mês → Bola Murcha → Melhor Jogador → Campeão do Mês (`abertura`, `destaques-time`, `time-murcha`, `murcha-melhor`, `melhor-campeao`).
+O trecho `destaques-melhor` do `salao-premiacao.py` (rodada sem Bola Murcha) não é usado.
+
 ### 2026-12-06 · Revelação dos vencedores num salão só, sem emendas
 O dono do app quer a noite de premiação "bem fluida", "tudo na mesma temática", sem "uma montagem mal feita de quadros" nem "um Frankenstein" de animações diferentes. Em vez de um vídeo por prêmio, uma cena única do Blender (o salão de premiação) com a câmera andando pela ordem da noite (cortina, destaques, Time do Mês, Bola Murcha, Melhor Jogador, Campeão do Mês), cada parada terminando numa pose parada de onde o trecho seguinte começa, e trechos de ligação para pular as paradas do mês. A cortina e a Bola Murcha também são refeitas dentro do salão. Renders na placa de vídeo do computador do dono. Detalhes na atualização de 2026-12-06 de `docs/superpowers/specs/2026-12-05-revelacao-insignias-design.md`.
 
