@@ -25,9 +25,9 @@ const FACE_H = 0.84 * 1.4;
 export type SceneLight = "warm" | "gold" | "cold";
 
 const LIGHT: Record<SceneLight, { rgb: string; pool: number; rim: number; top: number }> = {
-  warm: { rgb: "255 214 150", pool: 0.34, rim: 0.55, top: 0.2 },
-  gold: { rgb: "255 188 92", pool: 0.42, rim: 0.65, top: 0.24 },
-  cold: { rgb: "170 200 255", pool: 0.26, rim: 0.42, top: 0.14 },
+  warm: { rgb: "255 214 150", pool: 0.16, rim: 0.55, top: 0.2 },
+  gold: { rgb: "255 188 92", pool: 0.2, rim: 0.65, top: 0.24 },
+  cold: { rgb: "170 200 255", pool: 0.14, rim: 0.42, top: 0.14 },
 };
 
 type SceneCardProps = {
@@ -96,12 +96,22 @@ export function SceneCard({ award, point, cue, light, entrance, badgeCue }: Scen
         </span>
       )}
 
-      {/* Sombra de contato: escura e curta na base, nasce quando a carta toca o chão. */}
+      {/* Sombra da carta por cima do anel (como no story do Compartilhar): larga e macia, apaga a luz do anel onde a carta
+          está; e o núcleo curto e escuro bem na base, onde a carta encosta. */}
       <span
         aria-hidden
-        style={{ ...delay(isDrop ? cue : touch), width: `${SCENE_CARD_WIDTH * 0.95}cqw` }}
+        style={{ ...delay(isDrop ? cue : touch), width: `${SCENE_CARD_WIDTH * (isDrop ? 1.15 : 1.3)}cqw` }}
         className={cn(
-          "absolute h-[2.4cqh] -translate-1/2 bg-[radial-gradient(closest-side,rgb(0_0_0/0.85),rgb(0_0_0/0.35)_55%,transparent)]",
+          "absolute -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(0_0_0/0.8),rgb(0_0_0/0.5)_50%,transparent)]",
+          isDrop ? "h-[3.6cqh] -translate-y-1/2" : "h-[8cqh] -translate-y-[38%]",
+          isDrop ? "animate-[scene-shadow-drop_0.95s_linear_both]" : "animate-[scene-shadow-rise_0.9s_ease-out_both]",
+        )}
+      />
+      <span
+        aria-hidden
+        style={{ ...delay(isDrop ? cue : touch), width: `${SCENE_CARD_WIDTH * 0.8}cqw` }}
+        className={cn(
+          "absolute h-[1.1cqh] -translate-1/2 bg-[radial-gradient(closest-side,rgb(0_0_0/0.9),transparent)]",
           isDrop ? "animate-[scene-shadow-drop_0.95s_linear_both]" : "animate-[scene-shadow-rise_0.9s_ease-out_both]",
         )}
       />
@@ -126,8 +136,8 @@ export function SceneCard({ award, point, cue, light, entrance, badgeCue }: Scen
             aria-hidden
             className="absolute inset-x-[8%] inset-y-[6%] rounded-[9%/6.5%]"
             style={{
-              background: `linear-gradient(180deg, ${color(tone.top)} 0%, transparent 32%, transparent 62%, rgb(0 0 0 / 0.32) 100%)`,
-              boxShadow: `inset 0 1px 0 ${color(tone.rim)}, inset 0 0 0 1px ${color(tone.rim * 0.35)}, 0 0 18px ${color(tone.rim * 0.35)}`,
+              background: `linear-gradient(180deg, ${color(tone.top)} 0%, transparent 30%, transparent 55%, rgb(0 0 0 / 0.22) 80%, rgb(0 0 0 / 0.5) 100%)`,
+              boxShadow: `inset 0 1px 0 ${color(tone.rim)}, inset 0 0 0 1px ${color(tone.rim * 0.3)}, 0 -6px 22px ${color(tone.rim * 0.22)}, 0 14px 28px rgb(0 0 0 / 0.55)`,
             }}
           />
         </div>
@@ -142,7 +152,7 @@ export function SceneCard({ award, point, cue, light, entrance, badgeCue }: Scen
 
       {/* A insígnia: primeiro, sozinha na luz, acima de onde a carta vai ficar. */}
       <span
-        style={{ ...delay(badgeCue ?? cue), width: `${SCENE_CARD_WIDTH * 0.3}cqw`, bottom: `${SCENE_CARD_WIDTH * (FACE_H + 0.06)}cqw` }}
+        style={{ ...delay(badgeCue ?? cue), width: `${SCENE_CARD_WIDTH * 0.3}cqw`, bottom: `${SCENE_CARD_WIDTH * (FACE_H + 0.13)}cqw` }}
         className="absolute left-0 block -translate-x-1/2 animate-[star-set_0.7s_cubic-bezier(0.23,1,0.32,1)_both]"
       >
         <span aria-hidden className="absolute top-1/2 left-1/2 size-[230%] -translate-1/2 rounded-full" style={{ background: `radial-gradient(closest-side, ${color(0.3)}, transparent)` }} />
