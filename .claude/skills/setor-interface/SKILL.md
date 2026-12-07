@@ -9,19 +9,23 @@ Como as telas são e se comportam. A base que vale para toda tela (tema, paleta,
 
 ## O que ler
 
-- `conhecimento.md`: telas, navegação e foto do jogador (parte "Do design-system.md") e a revisão de UI/UX (parte "Do CLAUDE.md").
+- `conhecimento.md`: o que vale hoje nas telas (navegação, cabeçalho, Home, Rodadas, atleta, Eu, Elenco), padrões de componente, regras de render no Android e iPhone e pendências.
+- `conhecimento-foto.md`: só se o pedido for sobre foto do jogador ou recorte na carta.
+- `decisoes.md`: as decisões recentes. O `decisoes-arquivo-2026-12.md` só para saber o porquê de algo antigo.
 - Skills de apoio: `emil-design-eng`, `mobile-native`, `web-design-guidelines`, `break-ui`, `animate` e as outras de animação, `shadcn`.
 - Código: `components/`, `app/_components/`, `components/main-nav.tsx`, `lib/photo-cutout.ts`.
 
 ## Skills externas deste setor
 
-Carregue quando o pedido pedir: `emil-design-eng`, `frontend-design`, `web-design-guidelines`, `mobile-native`, `apple-design`, `break-ui`, `prototype`, `pick-ui-library`, `shadcn`, `animate`, `choreograph`, `gestures`, `animation-performance`, `animation-vocabulary`, `find-animation-opportunities`, `improve-animations`, `review-animations`, `remove-animations`, `webapp-testing`. Lista completa e fontes em `skills-lock.json`.
+Carregue quando o pedido pedir: `emil-design-eng`, `frontend-design`, `web-design-guidelines`, `mobile-native`, `apple-design`, `break-ui`, `prototype`, `pick-ui-library`, `shadcn`, `animate`, `choreograph`, `gestures`, `animation-performance`, `animation-vocabulary`, `find-animation-opportunities`, `improve-animations`, `review-animations`, `remove-animations`, `webapp-testing`. Fontes: `skills-lock.json` para as instaladas com `npx skills add`; as outras (`emil-design-eng`, `mobile-native`, `apple-design`, `break-ui`, `prototype`, `pick-ui-library` e as de animação) estão só na própria pasta em `.claude/skills/`.
 
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.
-- `conhecimento.md`: regras e decisões até 2026-11-30, movidas palavra por palavra do `CLAUDE.md` e do `design-system.md`.
-- `decisoes.md`: decisões a partir de 2026-11-30, a mais nova em cima.
+- `conhecimento.md`: o que vale hoje (reescrito na faxina de 2026-12-06, conferido no código).
+- `conhecimento-foto.md`: foto do jogador e recorte na carta.
+- `decisoes.md`: decisões recentes, a mais nova em cima.
+- `decisoes-arquivo-2026-12.md`: decisões de 2026-11-30 a 2026-12-03 e o texto original do `conhecimento.md`, palavra por palavra (só consulta).
 - `recusados.md`: o que o dono testou e recusou.
 - `referencias.md`: referências do dono e o que aproveitar delas.
 

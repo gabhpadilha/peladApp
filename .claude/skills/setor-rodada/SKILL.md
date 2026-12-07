@@ -5,12 +5,17 @@ description: Setor Rodada do Cancha Club. Use para tudo da partida: criar rodada
 
 # Setor: Rodada
 
-A rodada do começo ao fim e as contas de nota e OVR. O visual das cartas de prêmio é do Estúdio de cartas; XP, moedas, pacotes e ranking por pontos são da Economia do jogo.
+A rodada do começo ao fim e as contas de nota e OVR. O visual das insígnias é do Estúdio de cartas; XP, moedas, pacotes e ranking por pontos são da Economia do jogo.
 
 ## O que ler
 
-- `conhecimento.md`: procure pelo assunto (`grep -n "Gols\|Punição\|Votação rápida" conhecimento.md`). A parte "Do design-system.md" tem as telas (OVR, mesa tática, gols, tela de notas, fechamento e Draft).
-- Código: `lib/ovr.ts`, `lib/round-rules.ts`, `lib/draft.ts`, `lib/goal-rules.ts`, `lib/match-goals.ts`, `lib/quick-rating.ts`, `app/rodadas/`, `app/avaliar/`. Banco: `close_match`, `compute_match_awards`, `counted_evaluations`.
+- `conhecimento.md`: índice e a rodada (criar, corrigir, excluir, fechar, lista de rodadas, Draft, próximos passos). Leia só o arquivo do assunto:
+  - `conhecimento-notas.md`: mesa tática, tela de notas, 3 estatísticas, votação rápida, punição de quem não vota.
+  - `conhecimento-ovr.md`: OVR da carta e da rodada, média aparada, janela de 5 rodadas, jogou fora da posição.
+  - `conhecimento-gols.md`: gols com as notas, confirmação, artilharia, roteiro de gols.
+  - `conhecimento-premios.md`: quem ganha cada prêmio, desempate, insígnia congelada e premiação.
+- Código: `lib/ovr.ts`, `lib/card-stats.ts`, `lib/rating-stats.ts`, `lib/round-rules.ts`, `lib/round-position.ts`, `lib/draft.ts`, `lib/teams.ts`, `lib/match-format.ts`, `lib/formation.ts`, `lib/goal-rules.ts`, `lib/match-goals.ts`, `lib/quick-rating.ts`, `lib/award-bonus.ts`, `lib/card-themes.ts`, `types/award.ts`, `app/rodadas/` (premiação em `app/rodadas/[matchId]/vencedores/`), `app/avaliar/`. Banco: `close_match`, `compute_match_awards`, `counted_evaluations`, `update_match_roster`, `member_badges`.
+- XP, CanchaCoins e pontos do ranking (`lib/progression.ts`, `lib/ranking-points.ts`): `setor-economia`.
 
 ## Skills externas deste setor
 
@@ -19,8 +24,8 @@ Carregue quando o pedido pedir: `blender-pro-workflow`, `blender-animation`, `bl
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.
-- `conhecimento.md`: regras e decisões até 2026-11-30, movidas palavra por palavra do `CLAUDE.md` e do `design-system.md`.
-- `decisoes.md`: decisões a partir de 2026-11-30, a mais nova em cima.
+- `conhecimento.md` e `conhecimento-{notas,ovr,gols,premios}.md`: regras em vigor (vieram do `CLAUDE.md` e do `design-system.md` em 2026-11-30; divididos na faxina de 2026-12-06).
+- `decisoes.md`: decisões a partir de 2026-11-30, a mais nova em cima; no fim, o histórico movido do conhecimento.
 - `recusados.md`: o que o dono testou e recusou.
 - `referencias.md`: referências do dono e o que aproveitar delas.
 

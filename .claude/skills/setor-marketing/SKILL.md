@@ -9,10 +9,10 @@ Como o Cancha Club se apresenta para fora e o padrão que todo material segue. E
 
 ## O que ler
 
-- `conhecimento.md`: marca e logo, nome, apresentação e vídeo manifesto, patch notes.
+- `conhecimento.md`: nome, marca e logo, patch notes, página de apresentação, vídeo manifesto e pendências.
 - `referencias.md`: as referências de marca do dono ("padrão NBA").
 - **`guia-de-marca.md`: leia sempre antes de produzir qualquer material** (voz, logo, cores, fontes, grade do carrossel e do story, pilares, proibições). Imagens e vídeos de posts vão para `docs/marca/`; templates para `scripts/marca/`.
-- **Posts do Instagram:** sempre pelo kit de slides (`app/auth/marca/`, exportados por `scripts/marca/render.mjs`); passo a passo no guia, seção "Produção".
+- **`producao.md`: posts e vídeos** sempre pelos kits (slides em `app/auth/marca/`, exportados por `scripts/marca/render.mjs`; vídeos pelo kit de vídeo e `scripts/marca/render-video.mjs`).
 - Código: `components/brand-logo.tsx`, `app/apresentacao/`, `lib/patch-notes.ts`, `public/apresentacao/`, `public/patch-notes/`.
 
 ## Subagente deste setor
@@ -26,17 +26,17 @@ Carregue quando o pedido pedir: `copywriting`, `content-strategy`, `social`. Ela
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.
-- `conhecimento.md`: regras e decisões até 2026-11-30, movidas palavra por palavra do `CLAUDE.md` e do `design-system.md`.
+- `conhecimento.md`: o que vale hoje (atualizado na faxina de 2026-12-06).
 - `decisoes.md`: decisões a partir de 2026-11-30, a mais nova em cima.
 - `recusados.md`: o que o dono testou e recusou.
-- `guia-de-marca.md`: o padrão da marca, aprovado em 2026-11-30.
+- `guia-de-marca.md`: o padrão da marca, aprovado em 2026-11-30 (como o material é).
+- `producao.md`: como montar e exportar posts e vídeos.
 - `referencias.md`: referências do dono e o que aproveitar delas.
 
 ## Regras de ouro
 
 - **Padrão acima de tudo:** mesmas fontes, mesma grade, mesma voz em todo material. O dono reconhece premium pela consistência.
-- Nunca citar marcas de terceiros (EA, FIFA, nem "WhatsApp" no texto dos vídeos), nunca nomes nem dados de amigos ou jogadores reais.
-- Cartas em material de fora: dados fictícios coerentes (OVR batendo com as estatísticas).
+- Proibições (marcas de terceiros, nomes e dados reais, cartas com dados incoerentes): `guia-de-marca.md`, seção 9.
 - Prévia antes de publicar; quem posta é o dono.
 
 ## Ao terminar um pedido deste setor

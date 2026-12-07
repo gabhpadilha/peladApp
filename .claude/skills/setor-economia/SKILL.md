@@ -9,8 +9,12 @@ Tudo que se ganha, se gasta ou se troca no jogo, e o ranking por pontos. O visua
 
 ## O que ler
 
-- `conhecimento.md`: procure pelo assunto (`grep -n "Mercado\|Pacotes\|Objetivos" conhecimento.md`).
-- Código: `lib/progression.ts`, `lib/packs.ts`, `lib/market.ts`, `lib/shop-sale.ts`, `lib/goals.ts`, `lib/ranking-points.ts`, `app/loja/`, `app/objetivos/`.
+- `conhecimento.md`: índice, XP, nível, CanchaCoins, saldo, valores, Loja, ranking por pontos, objetivos e ideias. Leia só o arquivo do assunto:
+  - `conhecimento-pacotes.md`: pacotes de skins, cópia extra, prêmios do mês, boas-vindas, pacotes da Loja.
+  - `conhecimento-mercado.md`: Mercado e venda rápida.
+  - `decisoes.md`: bônus diário, Garra e as mudanças desde 2026-11-30.
+- Código: `lib/progression.ts`, `lib/ranking-points.ts`, `lib/packs.ts`, `lib/pack-count.ts`, `lib/market.ts`, `lib/market-listings.ts`, `lib/shop-sale.ts`, `lib/shop-events.ts`, `lib/goals.ts`, `lib/daily-login.ts`, `lib/daily-login-data.ts`, `lib/garra.ts`, `app/loja/`, `app/objetivos/`, `app/_actions/market.ts`, `app/_actions/daily-login.ts`.
+- Quem ganha cada prêmio: `setor-rodada/conhecimento-premios.md`. Navegação: `setor-interface`.
 
 ## Skills externas deste setor
 
@@ -19,8 +23,8 @@ Carregue quando o pedido pedir: `supabase-postgres-best-practices`. Lista comple
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.
-- `conhecimento.md`: regras e decisões até 2026-11-30, movidas palavra por palavra do `CLAUDE.md` e do `design-system.md`.
-- `decisoes.md`: decisões a partir de 2026-11-30, a mais nova em cima.
+- `conhecimento.md`, `conhecimento-pacotes.md` e `conhecimento-mercado.md`: regras em vigor (vieram do `CLAUDE.md` e do `design-system.md` em 2026-11-30; divididos na faxina de 2026-12-06).
+- `decisoes.md`: decisões a partir de 2026-11-30, a mais nova em cima; no fim, o histórico movido do conhecimento.
 - `recusados.md`: o que o dono testou e recusou.
 - `referencias.md`: referências do dono e o que aproveitar delas.
 

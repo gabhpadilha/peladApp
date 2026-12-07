@@ -6,10 +6,10 @@ Regras do Next.js mantidas pelo `next dev` (ler a doc da versão instalada antes
 @AGENTS.md
 
 ## ⚽ Contexto do Projeto
-O **Cancha Club** (chamado PeladApp até 2026-10-24) é uma aplicação web full-stack para gamificar o futebol de salão (futsal) semanal: avaliações pós-jogo (linha: Velocidade, Chute, Passe, Drible, Defesa, Físico; goleiro tem atributos próprios), cartinhas dinâmicas estilo "Ultimate Team" com OVR atualizado e um sorteio inteligente (Draft) que equilibra os times pelo OVR dos jogadores.
+O **Cancha Club** (chamado PeladApp até 2026-10-24) é uma aplicação web full-stack para gamificar o futebol de salão (futsal) semanal: avaliações pós-jogo (linha: Velocidade, Chute, Passe, Drible, Defesa, Físico; goleiro tem atributos próprios), cartas dinâmicas estilo "Ultimate Team" com OVR atualizado e um sorteio inteligente (Draft) que equilibra os times pelo OVR dos jogadores.
 
 Design mobile-first é inegociável: a interação principal (dar notas no vestiário) acontece no celular.
-**Estado atual:** tudo lê o Supabase (não há mais mocks). Home (`/`) e atleta (`/jogadores/[memberId]`) leem de `lib/league.ts`; OVR e atributos são sempre calculados das avaliações (`lib/ovr.ts`, `lib/players.ts`); o **OVR é a média das 2 maiores das 3 estatísticas da carta** (Ataque = média de VEL e CHU, Criação = PAS e DRI, Defesa = DEF e FIS; no goleiro Paredão = REF e ELA, Leitura = POS e SAI, Saída = REP e PÉS; cada uma arredondada, a mais fraca sai e o OVR é a média das outras duas, arredondada; desde 2026-10-29, `lib/card-stats.ts` (`OVR_COUNTED_STATS`), migration `20261029130000`, `card_ovr` no banco; antes era a média dos 5 melhores atributos e, por algumas horas, a das 3). Contas: **só o dono da pelada cria e gerencia**, em `/elenco`, por **nome de usuário, sem e-mail** (senha gerada via chave secreta, sem troca obrigatória: o jogador troca se quiser em Eu → "Sua senha"; "Redefinir senha" no elenco). Não existe mais link de convite/cadastro. Login por usuário (ou e-mail, nas contas antigas) e senha (`/entrar`), "Sair" na página Eu. `/bem-vindo` cria a pelada (só o 1º organizador) e leva ao `/elenco`. A antiga `/pelada` virou duas páginas (`/pelada` redireciona para `/rodadas` em `next.config.ts`): **`/rodadas`** (atração principal: nova rodada com data + confirmados do WhatsApp + **sorteio dos times pelo OVR**, lista de rodadas e fechar rodada) e **`/elenco`** (gestão de cadastro, **só o Administrador**: quem não é vai para o Início; cadastrar jogador e painel "Gerenciar" com foto, editar dados, promoção a organizador, redefinir senha e desativar/reativar). A própria conta fica em **`/eu`**: a carta, **Minhas cartas** (escolher a carta em uso), "Sua foto", "Seu nome e apelido", "Sua senha" e "Sair". Sem placar: os times revezam. Todas as rotas, menos `/entrar` e `/auth/*`, exigem login (`proxy.ts`).
+**Estado atual:** tudo lê o Supabase (não há mais mocks). Home (`/`) e atleta (`/jogadores/[id]`) leem de `lib/league.ts`; OVR e atributos são sempre calculados das avaliações (`lib/ovr.ts`, `lib/players.ts`); o **OVR é a média das 2 maiores das 3 estatísticas da carta** (Ataque = VEL e CHU, Criação = PAS e DRI, Defesa = DEF e FIS; no goleiro Paredão = REF e ELA, Leitura = POS e SAI, Saída = REP e PÉS; `lib/card-stats.ts`, `card_ovr` no banco; regra completa e histórico em `setor-rodada`). Contas: **só o dono da pelada cria e gerencia**, em `/elenco`, por **nome de usuário, sem e-mail**, com senha gerada e troca opcional (detalhes em `setor-engenharia`). Não existe mais link de convite/cadastro. Login por usuário (ou e-mail, nas contas antigas) e senha (`/entrar`), "Sair" na página Eu. `/bem-vindo` cria a pelada (só o 1º organizador) e leva ao `/elenco`. A antiga `/pelada` virou duas páginas (`/pelada` redireciona para `/rodadas` em `next.config.ts`): **`/rodadas`** (atração principal: nova rodada com data + confirmados do WhatsApp + **sorteio dos times pelo OVR**, lista de rodadas e fechar rodada) e **`/elenco`** (gestão de cadastro, **só o Administrador**: quem não é vai para o Início; cadastrar jogador e painel "Gerenciar" com foto, editar dados, promoção a organizador, redefinir senha e desativar/reativar). A própria conta fica em **`/eu`**: a carta, **Minhas skins** (a skin que veste a sua carta), "Sua foto", "Seu nome e apelido", "Sua senha" e "Sair". Sem placar: os times revezam. Todas as rotas exigem login (`proxy.ts`), menos `/entrar`, `/auth/*`, `/termos`, `/privacidade` e `/apresentacao` (lista em `lib/supabase/proxy.ts`; quem não está logado e abre `/` vê a apresentação).
 
 **Foco do produto:** é um "fantasy" da pelada: nota, carta, OVR e sorteio. Confirmação de presença e placar ficam no WhatsApp; não construa gestão de pelada além do necessário.
 
@@ -49,7 +49,7 @@ O dono do app fala só com a conversa principal (a **Direção**). A Direção i
 - **Skills externas** (instaladas com `npx skills add`, fontes em `skills-lock.json`, revisadas antes de instalar): cada setor lista as suas no próprio `SKILL.md`. As regras do setor sempre vencem a skill externa. **Animações e renders 3D são feitos no Blender** (decisão do dono do app em 2026-11-30), com as skills `blender-*`.
 
 ## 🛠️ Tech Stack
-- **Instalado:** Next.js 16.4.6 (App Router, Turbopack; versão fixa, sem `^`: a 16.4.0 tinha falhas críticas de segurança, atualizada em 2026-10-28; a 16.4.3 tinha 7 falhas moderadas de cache e imagem, atualizada para a 16.4.6 em 2026-11-28), React 19.3, TypeScript 5 (`strict`), Tailwind CSS 4, ESLint 9 (flat config), shadcn/ui (base Radix, preset `nova`, ícones Lucide; config em `components.json`), React Hook Form + Zod 4 + `@hookform/resolvers`, `modern-screenshot` (story das cartas especiais).
+- **Instalado:** Next.js 16.4.6 (App Router, Turbopack; versão fixa, sem `^`, por segurança; histórico das atualizações em `setor-engenharia/decisoes.md`), React 19.3, TypeScript 5 (`strict`), Tailwind CSS 4, ESLint 9 (flat config), shadcn/ui (base Radix, preset `nova`, ícones Lucide; config em `components.json`), React Hook Form + Zod 4 + `@hookform/resolvers`, `modern-screenshot` (story das cartas especiais), `sharp` (imagens), `onnxruntime-node` e `@mediapipe/tasks-vision` (recorte da foto), `web-push` (notificações) e `three` (devDependency, scripts de arte).
 - **Supabase** (`@supabase/ssr` + `@supabase/supabase-js`, CLI `supabase` como devDependency): projeto remoto "gabhpadilha's Project" (ref `kmpdmbowtkzxmsanddio`, região us-east-1), já linkado. A conta também tem o projeto `vitrine-guaratuba`, que **não** é deste app: nunca rode comandos nele.
 - **Planejado** (confira o `package.json` antes de importar): Framer Motion (animação das cartas), Jest + React Testing Library.
 
@@ -65,25 +65,27 @@ O dono do app fala só com a conversa principal (a **Direção**). A Direção i
 Desenvolvimento no VS Code + WSL (Ubuntu), com Node 20 via nvm. Se o Claude rodar no Windows sobre `\\wsl.localhost\...`, `git`/`node`/`npm` não estão no PATH do Windows. Rode-os pelo WSL, com shell interativo para o nvm carregar:
 `wsl.exe -d ubuntu-26.04 --cd /home/gabriellinux/projetoFut/peladApp -- bash -ic "npm run lint"`
 
+**Checkout principal pode estar desatualizado:** as worktrees (`.claude/worktrees/*`) não têm `node_modules`, então a doc do Next (`node_modules/next/dist/docs/`, pedida no `AGENTS.md`) e o comando acima usam o checkout principal. Em 2026-12-06 ele estava na `main` local da 3.38.0, com o Next 16.4.0 instalado (o `package.json` pede 16.4.6). Antes de ler a doc do Next ou rodar comandos por ele, faça `git pull` e `npm install` no checkout principal (ou `npm ci` na worktree).
+
 - `npm run dev`: servidor local (porta 3000)
 - `npm run build` / `npm start`: build e servidor de produção
 - `npm run lint`: ESLint CLI (`next lint` não existe mais no Next 16, e o `next build` não roda lint)
 - `npm run type-check`: `tsc --noEmit`
 - `npx next typegen`: gera em `.next/` os helpers globais de rota (`PageProps`, `LayoutProps`, `RouteContext`), usados sem import (ex: `app/layout.tsx`). Num clone limpo ou após apagar `.next`, rode antes do `type-check` (ou suba o `dev`); senão o `tsc` falha com `Cannot find name 'LayoutProps'`.
-- Ainda não há test runner nem script `test`.
+- Sem Jest nem script `test`. Testes do banco rodam no PGlite (`supabase/tests/*`, sem tocar no banco real; comando em `setor-engenharia/conhecimento-supabase.md`).
 - `npx supabase migration new <nome>` → editar o SQL → `npx supabase db push --dry-run` → `npx supabase db push`.
-- `npm run db:types`: regenera `types/database.ts` (tipos do banco, usados nos clients) depois de toda migration. Não edite esse arquivo à mão.
+- `npm run db:types`: regenera `types/database.ts` (tipos do banco, usados nos clients) depois de toda migration. À mão só quando o CLI não está disponível (ex.: sessão na nuvem), avisando o dono do app (decisão de 2026-12-06).
 - O CLI precisa de `npx supabase login` feito no WSL; o token fica no keyring da sessão.
 
 ## 🏗️ Architecture
-- **Rotas:** App Router em `app/`, agrupadas por `(grupo)/` (ex: `(auth)`, `(dashboard)`). Cada rota segue `page.tsx` (Server Component) + `_components/` + `_actions/` + `_data-access/`, conforme `.claude/rules/rules-global.md` (carregado automaticamente).
+- **Rotas:** App Router em `app/` (sem grupos `(…)`). Cada rota segue `page.tsx` (Server Component) + `_components/` + `_actions/` + `_data-access/`, conforme `.claude/rules/rules-global.md` (carregado automaticamente).
 - **Código compartilhado fica na raiz.** Não existe `src/`; o alias `@/*` aponta para a raiz (README e regras já usam `components/`):
   - `components/ui/`: primitivos do shadcn/ui
-  - `components/`: componentes de feature usados por mais de uma rota (ex: `player-card.tsx`, `draft-board.tsx`)
-  - `lib/`: clients do Supabase, cálculo de OVR e algoritmo do Draft
-  - `types/`: tipos globais (`Player`, `Match`, `Rating`) e schemas Zod compartilhados
-- **Server Components por padrão;** `'use client'` só nas folhas da árvore (framer-motion, hooks, eventos, APIs do browser).
-- **Performance (auditoria de 2026-10-22, sem mudar função nem visual):** cálculos sobre notas agrupam a lista numa passada só (`Map` por jogador/rodada) em vez de `filter` dentro de laço (`buildPlayers`, `getMatchPerformances`, nota da rodada na mesa tática); consultas independentes vão em paralelo (`profiles` sai assim que os membros chegam no `getLeague`; a presença da mesa vai junto com a liga); na mesa tática, `BoardCard` é `memo` (compara o selo pelo valor) e a formação fica em `useMemo`, para um passo do slider não redesenhar todas as cartas. Mantenha esses padrões ao mexer nesses arquivos.
+  - `components/`: componentes de feature usados por mais de uma rota (ex: `player-card.tsx`, `cancha-card.tsx`)
+  - `lib/`: clients do Supabase, cálculo de OVR e algoritmo do sorteio (`lib/draft.ts`)
+  - `types/`: tipos globais (`Match`, `Evaluation`, `PlayerPosition`) e schemas Zod compartilhados
+- **Server Components por padrão;** `'use client'` só nas folhas da árvore (animação, hooks, eventos, APIs do browser).
+- **Performance:** padrões da auditoria de 2026-10-22 (agrupar notas num `Map` em vez de `filter` dentro de laço, consultas em paralelo, `memo` na mesa tática) em `setor-engenharia/conhecimento-supabase.md`; mantenha-os ao mexer em `buildPlayers`, `getLeague`, `getMatchPerformances` e na mesa tática.
 - **Mutações:** exclusivamente via Server Actions (no `_actions/` da rota). NUNCA chamar o Supabase/DB direto em Client Components.
 - **Cache Components ligado** (`cacheComponents` + `partialPrefetching` em `next.config.ts`), o que muda o modelo de dados:
   - Nada é cacheado por padrão; cache é opt-in com `"use cache"` + `cacheLife`/`cacheTag`.
@@ -102,11 +104,11 @@ Desenvolvimento no VS Code + WSL (Ubuntu), com Node 20 via nvm. Se o Claude roda
 
 ## 🔐 Environment Variables
 - `NEXT_PUBLIC_*` apenas para chaves públicas do Supabase no client.
-- Segredos (Supabase Service Role Key) apenas no servidor: Server Actions, Route Handlers e `_data-access/`.
+- Segredos (chave secreta do Supabase): só no servidor, regra em `.claude/rules/rules-global.md` ("Server Actions").
 - Copiar `.env.example` para `.env.local` ao configurar o ambiente (o `.gitignore` ignora `.env*`, exceto `.env.example`).
 
 ## 🔄 Workflow
-- **Versão (versionamento semântico, `package.json` + tag `vX.Y.Z` no Git):** lançamento oficial = **1.0.0** em 2026-10-22 (1ª rodada real). Correção sem novidade sobe o último número (1.0.1), função nova sobe o do meio (1.1.0, ex.: o evento de dezembro), mudança grande no jeito de usar sobe o primeiro (2.0.0). A cada push na `main` que mereça versão, perguntar ao dono do app qual número subir, atualizar com `npm version X.Y.Z --no-git-tag-version` e criar a tag.
+- **Versão (versionamento semântico, `package.json` + tag `vX.Y.Z` no Git):** lançamento oficial = **1.0.0** em 2026-10-22 (1ª rodada real). Correção sem novidade sobe o último número (1.0.1), função nova sobe o do meio (1.1.0, ex.: o evento de dezembro), mudança grande no jeito de usar sobe o primeiro (2.0.0). A cada push na `main` que mereça versão, perguntar ao dono do app qual número subir, atualizar com `npm version X.Y.Z --no-git-tag-version` e criar a tag. **Mudança só de arte, ou de carta guardada para evento que o app ainda não mostra, não sobe versão nem cria tag** (dono do app, 2026-11-09: "se o app em si não mudou, não precisa de versão nova"): commite e suba sem perguntar o número.
 - ALWAYS run `npm run type-check && npm run lint` após uma série de mudanças.
 - Quando o Jest estiver configurado: rodar um teste por vez, não a suíte completa (`npm run test -- NomeDoArquivo`).
 - Branch naming: `feat/`, `fix/`, `chore/` + descrição em kebab-case.
@@ -120,15 +122,14 @@ Desenvolvimento no VS Code + WSL (Ubuntu), com Node 20 via nvm. Se o Claude roda
 - **Banco de produção** (migration, Storage, dados): pedir o ok antes de aplicar; o dry-run vem antes.
 - **Projeto sem custos:** só planos gratuitos e modelos abertos; nada pago, nem barato por uso.
 - **Nunca imprimir nem pedir chaves secretas** no chat; ler `.env.local` só para saber se a variável existe.
-- **Sessão na nuvem** (sem WSL, sem o login do CLI do Supabase e da Vercel desta máquina): `npm` e `git` rodam direto; migration, `db:types`, consultas ao banco e logs da Vercel podem não estar disponíveis. Nesse caso, deixe a migration pronta com o SQL revisado e peça para o dono aplicar na máquina dele (`npx supabase db push` e `npm run db:types`).
+- **Sessão na nuvem** (sem WSL, sem o login do CLI do Supabase e da Vercel desta máquina): `npm` e `git` rodam direto; migration, `db:types`, consultas ao banco e logs da Vercel podem não estar disponíveis. Nesse caso, a migration pode ser aplicada pela API de gerenciamento do Supabase (`api.supabase.com/v1/projects/<ref>/database/query`, porque o `db push` não conecta) **só com o ok do dono do app, depois de mostrar o SQL e o dry-run** (decisão de 2026-12-06); sem o ok, deixe a migration pronta e peça para ele aplicar na máquina dele (`npx supabase db push` e `npm run db:types`). Tipos à mão nesse caso, avisando.
 
 ## 🗺️ Próximos passos (combinados com o dono do app)
-Cada item mora no setor dele, em `conhecimento.md` (seção "Próximos passos" do `CLAUDE.md`):
+Cada item mora no setor dele (procure no `conhecimento.md` e no `decisoes.md`):
 - Revisão geral de UI/UX, slide novo no `NewsSlider` para cada novidade, linha do tempo no radar: `setor-interface`.
 - Fechamento automático da rodada em 24h, animação de revelação do OVR, roteiro de gols: `setor-rodada`.
 - Itens novos na Loja por nível e evento, objetivos semanais, passe de batalha, mercado: `setor-economia`.
 - Calendário de eventos e cartas futuras, regras para cartas premium e temas: `setor-cartas`.
-- Notificações push (feitas): `setor-engenharia`.
 - Controle de cobrança no `/admin` (projeto à parte, fase 4 do design dos setores): `setor-financeiro`.
 
 ## ⚠️ Common Gotchas (Next 16)
@@ -142,7 +143,7 @@ Cada item mora no setor dele, em `conhecimento.md` (seção "Próximos passos" d
 
 ## 💰 Economia de contexto
 - Antes de ler um arquivo inteiro, procure com grep e leia apenas o que precisar.
-- Para explorar o projeto, use um subagente e traga apenas o resumo.
+- Exploração grande (muitos arquivos) vai para um subagente (Explore) e volta só o resumo; consulta pequena é grep direto.
 - Mostre o diff, não o arquivo completo.
 - Não repita o que já decidimos nesta sessão.
 - Se mudarmos de tarefa, proponha /compact ou uma nova sessão.
