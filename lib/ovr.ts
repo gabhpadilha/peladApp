@@ -79,8 +79,8 @@ export function ovrFromTotals(totals: OvrTotals): number | null {
  * OVR de um conjunto de avaliações (na prática, as de UMA rodada) = média das 2 maiores das 3 estatísticas da carta (Ataque, Criação e Defesa; no goleiro,
  * Paredão, Leitura e Saída), cada uma a média de um par de atributos, e cada atributo
  * a média dele em todas as avaliações que contam (decisão do dono do app em
- * 2026-10-29; antes era a média dos 5 melhores atributos e, no mesmo dia, a das 3). Sempre sobre o histórico
- * inteiro (só rodadas fechadas). As avaliações chegam já sem a maior e a menor de
+ * 2026-10-29; antes era a média dos 5 melhores atributos e, no mesmo dia, a das 3). Só rodadas fechadas;
+ * a carta usa as últimas `CAREER_WINDOW_ROUNDS` rodadas (`computeCareerCard`). As avaliações chegam já sem a maior e a menor de
  * cada rodada (`getGroupEvaluations`); quem chama tira as de fora da posição.
  * A nota da rodada (`getRoundScore`) segue a mesma regra a partir de `ROUND_OVR_SCORE_FROM`.
  */

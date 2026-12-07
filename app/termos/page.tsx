@@ -62,7 +62,7 @@ export default function TermsPage() {
             <>
               <p>
                 O Cancha Club é uma comunidade entre peladas. Para outras peladas, aparecem o seu <strong>apelido, a sua carta, a foto da
-                carta, o seu OVR, patente e nível, os seus pontos e gols e as cartas especiais que você ganhou</strong>. Você também pode
+                carta, o seu OVR, patente e nível, os seus pontos e gols e as insígnias que você ganhou</strong>. Você também pode
                 publicar uma conquista no feed.
               </p>
               <p>

@@ -182,9 +182,9 @@ function describeEventSkins(skins: ReturnType<typeof getEventSkins>): string {
   return `Chegaram ${what}, ${from} nível ${level}. Só ficam à venda durante o evento; quem comprar continua usando depois.`;
 }
 /**
- * Novidades do app na home: promoção, ranking por pontos (com as cartas do Time do Mês e do
- * Campeão do Mês), evento do mês, Loja (com as cartas do evento) e Patentes. XP e CanchaCoins
- * saíram em 2026-11-02 (pedido do dono do app: já aparecem na Carreira e na Loja).
+ * Novidades do app na home: lançamento de pacotes, patch notes do mês, bônus diário, promoção,
+ * ranking, evento do mês e Loja. Novidade nova vai para os patch notes; slide novo só com o ok
+ * do dono do app (2026-11-12). O slide de Patentes saiu em 2026-11-12.
  */
 export function NewsSlider({ event, today, shopSale, player }: NewsSliderProps) {
   const eventCopy = EVENT_COPY[event.theme];

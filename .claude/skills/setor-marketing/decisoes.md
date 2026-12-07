@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-07 · Apresentação: "Prêmio vira insígnia"
+O título da seção 2 da página de apresentação dizia "Prêmio vira carta de colecionador"; virou "Prêmio vira insígnia" (vocabulário de 2026-12-05). As três cartas de exemplo da seção ainda são as cartas de prêmio antigas do Toró (`ShowcaseCard`): trocar por insígnias é mudança visual e fica para quando o dono pedir.
+
 ### 2026-12-06 · Faxina
 - **O quê:** `conhecimento.md` atualizado e conferido no código (apresentação com 7 seções e insígnias, patch notes em 2º no slider durante lançamento, manifesto separado); a produção de posts e o kit de vídeo saíram do `guia-de-marca.md` para `producao.md`; o vocabulário do guia trocou "carta de prêmio" por insígnia e ganhou Minhas skins e "Revelar os vencedores"; as recusas com data foram para `recusados.md`; as proibições ficam só no guia (seção 9).
 - Regra confirmada pelo dono: novidade vai para os patch notes do mês; slide novo na Home só com o ok dele.

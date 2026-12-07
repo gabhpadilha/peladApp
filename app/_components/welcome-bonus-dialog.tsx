@@ -13,7 +13,7 @@ type WelcomeBonusDialogProps = {
 };
 
 
-/** Aviso do prêmio de primeiro login (150 CC + Esmeralda grátis): aparece uma vez e some ao fechar. */
+/** Aviso do prêmio de primeiro login (150 CC e o caminho para os pacotes; a Esmeralda grátis saiu em 2026-12-01): aparece uma vez e some ao fechar. */
 export function WelcomeBonusDialog({ coins }: WelcomeBonusDialogProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(true);

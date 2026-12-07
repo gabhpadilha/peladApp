@@ -57,7 +57,7 @@ export default function PrivacyPage() {
               </p>
               <p>
                 <strong>Em outras peladas (Comunidade):</strong> apelido, carta, foto da carta, OVR, patente, nível, pontos, gols e
-                cartas especiais, e as conquistas que você publicar no feed.
+                insígnias, e as conquistas que você publicar no feed.
               </p>
               <p>
                 <strong>Nunca aparecem fora do que está descrito:</strong> as notas que você deu e recebeu são anônimas (ninguém vê
@@ -105,7 +105,7 @@ export default function PrivacyPage() {
               </p>
               <p>
                 Para pedir a exclusão da sua conta, use o botão <strong>Apagar minha conta</strong> na página Eu do app. O pedido chega
-                a quem opera o Cancha Club, que responde em até 15 dias. Ao apagar a conta, saem a sua carta, as suas cartas especiais e
+                a quem opera o Cancha Club, que responde em até 15 dias. Ao apagar a conta, saem a sua carta, as suas insígnias e
                 as notas que você deu e recebeu, o que pode mudar o OVR e o ranking de outros jogadores.
               </p>
               <ContactInfo />

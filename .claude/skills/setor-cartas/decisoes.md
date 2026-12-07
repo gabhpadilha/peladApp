@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-07 · Carta antiga estilo FUT e palco dos destaques removidos do código
+Pedido do dono do app ("Sim, resolve", depois da faxina): tirar o código sem uso. Saíram `LegacyPlayerCard`/`PremiumPlayerCard` e tudo que só eles usavam (`components/player-card.tsx` caiu de ~1.020 para ~115 linhas; ficaram `PlayerCard`, `PlayerCardDefs`, só com a sombra da foto, e `LevelBadge`), `lib/photo-fades.ts`, `AWARD_ATTRIBUTES` (`types/award.ts`), o `scripts/blender/destaques.py` e os vídeos `public/revelacao/destaques.*` do palco de 9 pedestais. Tudo fica no histórico do Git; o resumo do desenho antigo está em `legado-fut.md`.
+
 ### 2026-12-06 · Faxina
 - `conhecimento.md` dividido em `conhecimento-carta.md`, `-skins.md`, `-pacotes.md` e `-premios.md`, com o legado FUT resumido em `legado-fut.md`; o texto antigo foi para o bloco "Histórico movido do conhecimento" no fim deste arquivo. Recusas foram juntadas em `recusados.md` e as referências do dono em `referencias.md`.
 - Fatos corrigidos pelo código: skins de evento só de pacote (`packOnly`, desde 2026-11-11), tema Natal ligado, Campeão do Mês já concedido pela migration `20261102120100`, caixa da insígnia 0,8417, insígnias no ar desde 2026-12-05, flutuantes em qualquer tamanho e `holeRect` só como exceção.

@@ -89,16 +89,6 @@ export function awardDesignKind(kind: AwardKind): AwardDesignKind {
 /** Os únicos visuais de carta especial (cada um com as versões dos temas). */
 export type AwardDesignKind = "craque" | "gol" | "bola_murcha" | "time_da_semana" | "jogador_do_mes" | "campeao_do_mes";
 
-/** O atributo que deu o prêmio, destacado na carta (VEL no Foguete, DRI no Drible…). */
-export const AWARD_ATTRIBUTES: Partial<Record<AwardKind, string>> = {
-  foguete: "vel",
-  atacante: "chu",
-  garcom: "pas",
-  drible: "dri",
-  defensor: "def",
-  motor: "fis",
-};
-
 /** Prêmios das estatísticas da linha: os "Destaques da rodada" na revelação (+ Goleiro e Gol). */
 export const ATTRIBUTE_AWARD_KINDS = ["atacante", "criativo", "defensor"] as const;
 

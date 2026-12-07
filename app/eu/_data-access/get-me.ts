@@ -26,7 +26,6 @@ export type Me = {
   balance: number;
   /** "Minhas skins": a padrão e as compradas. */
   cards: ShopItem[];
-  /** Resumo do bloco "Minha carreira" (a Carreira saiu da barra e mora aqui). */
   /** Mercado de cada skin em posse, pela chave da skin. */
   market: Record<string, MyCardMarket>;
   /** O jogador no formato do envio de foto (mesmo componente do Elenco). */

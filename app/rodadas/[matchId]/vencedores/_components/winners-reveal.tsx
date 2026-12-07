@@ -33,10 +33,9 @@ type Step =
   | { type: "rewards" };
 
 /**
- * O pacote em até 6 passos (pedido do dono do app em 2026-10-21, "menos
- * maçante"): a zoeira (Bola Murcha e Fominha juntas), os destaques da rodada num
- * quadro (atributos, Goleiro e Gol), o Time da Semana, o Time do Mês (só na última
- * quinta), o Campeão do Mês (na mesma rodada), o Melhor Jogador sozinho e, fechando, a sua rodada.
+ * A premiação, um passo por vez (ordem de 2026-12-05): cada destaque no seu pedestal, o Time da
+ * Semana (só rodadas antigas), o Time do Mês e o Campeão do Mês (última quinta), o Melhor Jogador, a
+ * zoeira (Bola Murcha, e Fominha das rodadas antigas) fechando a noite, a classificação e a sua rodada.
  */
 function buildSteps(revealed: Award[], hasTeam: boolean, hasRanking: boolean, hasRewards: boolean): Step[] {
   const zoeira = revealed.filter((award) => ZOEIRA_AWARDS.includes(award.kind));
