@@ -381,12 +381,14 @@ def stagger_reveal(props, starts, each):
 
 reveals = {}
 props_b = STOP_PROPS[B]
+CUES = []  # quadros em que cada insígnia/carta da parada deve aparecer (vão para o slots.json em segundos)
 if B == 'destaques':
     starts = [R0 + 6 + k * 7 for k in range(6)]
     rings = props_b[:6]; beams = props_b[6:]
     reveals['destaques'] = lambda *a: None
     stagger_reveal(rings, starts, ring_reveal); stagger_reveal(beams, starts, beam_reveal)
     for k, (x, y) in enumerate(DEST): sparks(x, y, 0.2, starts[k] + 4, 9)
+    CUES = [t + 3 for t in starts]
     STOP_PROPS[B] = []
 elif B == 'time':
     rings = props_b[1:6]; beams = props_b[6:]; lines = props_b[0]
@@ -397,6 +399,7 @@ elif B == 'time':
         key(owner, path, t_all, final); key(owner, path, t_all + 5, final * 4); key(owner, path, t_all + 24, final)
     for k, (x, y) in enumerate(TIME): sparks(x, y, 0.16, starts[k] + 4, 7)
     for (x, y) in TIME: sparks(x, y, 0.16, t_all + 3, 5, life=30)
+    CUES = [t + 3 for t in starts] + [t_all]
     STOP_PROPS[B] = []
 elif B == 'murcha':
     lamp = props_b[0]
@@ -404,6 +407,7 @@ elif B == 'murcha':
                    (R0 + 75, 70.0), (R0 + 76, 130.0), (R0 + 77, 85.0), (R0 + 80, 120.0)):
         key(lamp[0], lamp[1], fr_, v)
     for owner, path, final, _ in props_b[1:]: fade_in(R0 - 4, R0 + 6)(owner, path, final)
+    CUES = [R0 - 6 + 80]  # a bola para
     STOP_PROPS[B] = []
 elif B == 'melhor':
     r = R0 - 1  # quadro f do spot2.py = r + f
@@ -413,6 +417,7 @@ elif B == 'melhor':
                    (r + 72, 5200.0), (r + 90, 4600.0), (r + 150, 3900.0)): key(beam_[0], beam_[1], fr_, v)
     for c in (c1, c2):
         for fr_, v in ((1, 0.0), (r + 30, 0.0), (r + 62, 2200.0), (r + 90, 1500.0), (r + 150, 1200.0)): key(c[0], c[1], fr_, v)
+    CUES = [r + 62]
     sparks(MC.x, MC.y, 1.3, r + 62, 110, spread=(1.0, 3.2), up=(1.6, 4.2), size=0.03, life=60)
     STOP_PROPS[B] = []
 elif B == 'campeao':
@@ -429,6 +434,7 @@ elif B == 'campeao':
         key(se_.inputs['Strength'], 'default_value', t0 + 6, 60.0); key(se_.inputs['Strength'], 'default_value', t0 + 30, 22.0)
     for d in base_lights:
         key(d, 'color', 1, (0.85, 0.88, 1.0)); key(d, 'color', r + 58, (0.85, 0.88, 1.0)); key(d, 'color', r + 110, (1.0, 0.82, 0.55))
+    CUES = [r + 58]
     sparks(CC.x, CC.y, camp_top + 0.6, r + 58, 160, spread=(1.2, 3.6), up=(2.0, 4.6), size=0.032, life=70)
     sparks(CC.x, CC.y, camp_top + 0.6, r + 80, 60, spread=(0.4, 1.6), up=(0.6, 1.6), size=0.022, life=60)
     STOP_PROPS[B] = []
@@ -438,16 +444,16 @@ apply_states({})
 POSE = {  # (chegada, fim da parada): (posição, alvo, lente)
     'cortina': None,
     'destaques': (((0, -13.7, 6.7), (0, -7.3, 0.2), 26), ((0, -13.1, 6.3), (0, -7.2, 0.2), 26)),
-    'time': (((-9.0, -8.2, 6.5), (-9.0, -0.5, 0.0), 26), ((-9.0, -7.6, 6.1), (-9.0, -0.4, 0.0), 26)),
+    'time': (((-9.0, -4.0, 8.6), (-9.0, -0.6, 0.0), 24), ((-9.0, -3.6, 8.3), (-9.0, -0.5, 0.0), 24)),  # mais de cima: dá espaço para insígnia e nome
     'murcha': (((9.0, -2.78, 0.96), (9.0, -1.0, 0.08), 50), ((9.0, -2.64, 0.88), (9.0, -1.0, 0.06), 50)),
     'melhor': (((0, -2.4, 1.12), (0, 6.0, 1.55), 42), ((0, -1.2, 1.42), (0, 6.0, 1.55), 42)),
     'campeao': (((0, 8.0, 1.85), (0, 15.0, 2.25), 40), ((0, 8.8, 2.05), (0, 15.0, 2.25), 40)),
 }
 VIA = {  # pontos de passagem da posição da câmera em cada deslocamento
     ('cortina', 'destaques'): [(0, -16.6, 2.6)],
-    ('destaques', 'time'): [(-4.6, -12.2, 7.4)],
+    ('destaques', 'time'): [(-4.6, -10.0, 8.2)],
     ('destaques', 'murcha'): [(5.0, -8.0, 3.2)],
-    ('time', 'murcha'): [(-3.0, -7.2, 4.4), (4.6, -5.0, 1.9)],
+    ('time', 'murcha'): [(-3.0, -5.6, 5.2), (4.6, -4.8, 2.0)],
     ('murcha', 'melhor'): [(5.0, -4.4, 1.35)],
     ('destaques', 'melhor'): [(0, -8.0, 3.6)],
     ('melhor', 'campeao'): [(0, 2.4, 3.7), (0, 5.8, 4.3)],
@@ -516,7 +522,10 @@ anchors = {'destaques': [(x, y, t) for (x, y), t in zip(DEST, dest_top)], 'time'
 slots = []
 for (x, y, z) in anchors:
     v = world_to_camera_view(scene, co, Vector((x, y, z))); slots.append([round(v.x * 100, 2), round((1 - v.y) * 100, 2)])
-json.dump({'seg': SEG, 'first': FIRST, 'last': LAST, 'stops': slots}, open(f'{OUT}/{SEG}-slots.json', 'w'))
+json.dump({'seg': SEG, 'first': FIRST, 'last': LAST, 'duration': round((LAST - FIRST + 1) / 30, 3), 'stops': slots,
+           'cues': [round((c - FIRST) / 30, 3) for c in CUES]}, open(f'{OUT}/{SEG}-slots.json', 'w'))
+if ARGS.get('slots_only') == '1':
+    sys.exit(0)
 
 for fr_ in FRAMES:
     p = f'{OUT}/{SEG}_{fr_:04d}.png'
