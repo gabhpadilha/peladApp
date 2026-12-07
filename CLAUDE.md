@@ -45,6 +45,7 @@ O dono do app fala só com a conversa principal (a **Direção**). A Direção i
 | `pesquisa-marketing` | Marca e marketing | referências, concorrentes, pautas e roteiros de post |
 | `montagem-cartas` | Estúdio de cartas | montar carta ou skin das peças do Gemini e gerar prévias |
 
+- **Skills da Direção** (desde 2026-12-06, de todo o projeto): `organizar-pedido` (pedido grande ou vago vira Objetivo/Contexto/Pronto é/Evitar/Como conferir, com até 5 perguntas), `passagem` (handoff ao trocar de sessão), `limpeza-setores` (faxina semanal: velho, contradição, duplicado, arquivo longo; só muda com o ok do dono) e `revisao-do-dia` (lê as sessões e propõe mudanças em `docs/agentes/propostas/`, sem aplicar).
 - **Skills externas** (instaladas com `npx skills add`, fontes em `skills-lock.json`, revisadas antes de instalar): cada setor lista as suas no próprio `SKILL.md`. As regras do setor sempre vencem a skill externa. **Animações e renders 3D são feitos no Blender** (decisão do dono do app em 2026-11-30), com as skills `blender-*`.
 
 ## 🛠️ Tech Stack

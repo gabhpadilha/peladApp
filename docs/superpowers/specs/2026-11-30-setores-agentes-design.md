@@ -149,3 +149,11 @@ Cada fase termina com o pedido de aprovação e o "Faço push direto na main?", 
 - Os nomes exatos dos arquivos dentro de cada pasta, além dos fixos (`SKILL.md`, `decisoes.md`, `recusados.md`, `referencias.md`).
 - Em que setor cai um trecho limítrofe, desde que fique num só, com apontamento do outro.
 - A redação das `description` das skills, que precisam fazer a Direção carregar o setor certo pelo assunto do pedido.
+
+## Melhorias de 2026-12-06 (guia "How to get dangerously good with AI agents")
+
+O dono pediu para comparar a organização com o guia e aplicar o que faltava ("começa a aplicar essas regras então").
+- **Memória automática corrigida:** saiu a ordem velha "UI com mocks antes do cadastro".
+- **`rules-global.md` enxugado** de 470 para ~70 linhas: carregava em toda conversa um modelo genérico (Prisma, Drizzle, Sentry, React Query) que o projeto não usa; ficou o padrão real (Supabase, `requireUserId`, erro amigável).
+- **Quatro skills da Direção:** `organizar-pedido`, `passagem`, `limpeza-setores`, `revisao-do-dia` (citadas no `CLAUDE.md`).
+- **Ficou para depois:** dividir os arquivos de setor com mais de uma página (feito pela `limpeza-setores`, com o ok do dono), o primeiro eval (cartas ou patch notes) e agendar a revisão do dia.
