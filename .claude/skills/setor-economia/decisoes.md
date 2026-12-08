@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-08 · Skin repetida não ativava na carta
+O dono avisou: "quando eu tenho 2 skins repetidas não dá para ativar, dá um erro na hora de colocar a skin na minha carta". Causa: `equipCardSkin` buscava a compra com `maybeSingle`, e com cópia extra (`is_spare`) há duas linhas da mesma skin; a leitura falhava (PGRST116, nos logs da Vercel desde 2026-12-01). Agora a busca ordena por `is_spare` e pega uma linha: a principal e, se ela já foi vendida, uma extra. Conferido em produção (só leitura): 5 skins repetidas, todas com uma principal.
+
 ### 2026-12-06 · Faxina
 O `conhecimento.md` foi dividido em `conhecimento.md` (XP, CC, Loja, ranking, objetivos), `conhecimento-pacotes.md` e `conhecimento-mercado.md`. Saiu o que o código desmente (Loja de cartas avulsas, `buyCardSkin`, Esmeralda para jogador novo, Black Friday como atual, "não aplicada"/"não mandar para a main"); valores de XP, CC e pontos ficaram só aqui, e quem ganha cada prêmio só na Rodada. O texto antigo está no bloco "Histórico movido do conhecimento (2026-12-06)" no fim deste arquivo.
 Motivo: faxina com a skill limpeza-setores, aprovada pelo dono.

@@ -20,12 +20,16 @@ export async function equipCardSkin(skin: string | null): Promise<ShopActionResu
 
   const admin = createAdminClient();
   if (skin !== null) {
+    // Com skin repetida há mais de uma linha (a principal e as cópias extras, `is_spare`): usa a principal e, se ela já foi vendida,
+    // uma extra. Antes o `maybeSingle` sem esse filtro dava erro com 2 cópias e a skin não ativava (2026-12-08).
     const { data: purchase, error } = await admin
       .from("card_skin_purchases")
       .select("id")
       .eq("member_id", membership.memberId)
       .eq("skin", skin)
       .is("transferred_at", null)
+      .order("is_spare", { ascending: true })
+      .limit(1)
       .maybeSingle();
     if (error) {
       console.error("equipCardSkin: leitura da compra falhou", error);
