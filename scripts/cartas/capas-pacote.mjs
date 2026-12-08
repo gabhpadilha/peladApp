@@ -3,7 +3,8 @@
 // Uso (com o servidor de desenvolvimento ligado: `npm run dev`):
 //   node scripts/cartas/capas-pacote.mjs 2026-12 [endereço]
 //
-// Saída: public/pacotes/<mês>-<faixa>.webp (560 × 853, fundo transparente fora do serrilhado).
+// Saída: public/pacotes/<mês>-<faixa>.webp e as especiais (especial-lendario.webp, especial-mes.webp), 560 × 854, fundo
+// transparente fora do serrilhado.
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -25,11 +26,11 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 2 });
   await page.goto(`${base}/auth/capas-pacote?mes=${month}`, { waitUntil: "networkidle" });
-  await page.addStyleTag({ content: "html, body { background: transparent !important; }" });
+  await page.addStyleTag({ content: "html, body { background: transparent !important; } nextjs-portal { display: none !important; }" });
   await page.evaluate(() => document.fonts.ready);
-  for (const tier of ["A", "B", "C", "D"]) {
+  for (const tier of ["A", "B", "C", "D", "especial-lendario", "especial-mes"]) {
     const png = await page.locator(`[data-tier="${tier}"]`).screenshot({ omitBackground: true });
-    const file = path.join(outDir, `${month}-${tier}.webp`);
+    const file = path.join(outDir, tier.startsWith("especial-") ? `${tier}.webp` : `${month}-${tier}.webp`);
     await sharp(png).webp({ quality: 88, alphaQuality: 100 }).toFile(file);
     console.log(file);
   }

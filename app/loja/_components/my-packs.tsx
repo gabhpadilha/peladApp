@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { GiftIcon } from "lucide-react";
 import { PackOpener } from "@/components/pack-opener";
-import { AnyPackCover } from "@/components/special-pack-cover";
+import { PackCoverImage } from "@/components/pack-cover-image";
 import { Button } from "@/components/ui/button";
 import { getPackName, monthlyPrizeLabel, type MyPack } from "@/lib/packs";
 
@@ -65,7 +65,7 @@ export function MyPacks({ packs }: { packs: readonly MyPack[] }) {
         {shown.map((pack) => (
           <li key={pack.id} className="py-2">
             <div className="flex items-center gap-3">
-              <AnyPackCover pack={pack} className="h-11 shrink-0" />
+              <PackCoverImage pack={pack} className="h-11 w-auto shrink-0" />
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate font-display text-base leading-tight font-bold tracking-wide uppercase">{pack.source === "monthly" ? `Prêmio do mês · ${pack.size} skins` : getPackName(pack)}</span>
                 <span className="text-xs text-muted-foreground">{packOrigin(pack)}</span>

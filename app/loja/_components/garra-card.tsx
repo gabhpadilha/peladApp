@@ -1,6 +1,5 @@
 import { FlameIcon } from "lucide-react";
-import { PackCover } from "@/components/pack-cover";
-import { SpecialPackCover } from "@/components/special-pack-cover";
+import { PackCoverImage, TierCoverImage } from "@/components/pack-cover-image";
 import { GARRA_POINTS, type GarraProgress } from "@/lib/garra";
 import { PACK_SHOP_TIERS } from "@/lib/packs";
 
@@ -22,7 +21,7 @@ export function GarraCard({ progress, month }: { progress: GarraProgress; month:
   return (
     <section aria-labelledby="garra-title" className="flex flex-col gap-3 rounded-2xl border border-orange-400/30 bg-gradient-to-b from-orange-500/10 to-transparent p-4">
       <div className="flex items-center gap-3">
-        <SpecialPackCover kind="lendario" className="w-16" />
+        <PackCoverImage pack={{ tier: "A", month, source: "garra" }} className="w-16" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2">
             <h2 id="garra-title" className="flex items-center gap-1.5 font-display text-2xl leading-none font-extrabold uppercase">
@@ -42,7 +41,7 @@ export function GarraCard({ progress, month }: { progress: GarraProgress; month:
       <ul className="grid grid-cols-4 gap-2 border-t border-border pt-3">
         {PACK_SHOP_TIERS.map((tier) => (
           <li key={tier} className="flex flex-col items-center gap-1">
-            <PackCover tier={tier} month={month} className="w-9" />
+            <TierCoverImage tier={tier} month={month} className="w-9" />
             <span className="font-display text-base leading-none font-bold text-orange-300">+{GARRA_POINTS[tier]}</span>
           </li>
         ))}

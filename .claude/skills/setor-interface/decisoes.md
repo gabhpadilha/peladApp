@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-08 · Loja ainda quebrada no Android: Garra e Meus pacotes com capa em imagem
+O dono avisou que a Loja continuava quebrada no Android. Sem erro no servidor (logs da Vercel limpos em /loja); o que sobrava de capa desenhada em CSS na Loja era o cartão da **Garra** (o Pacote Lendário e as 4 miniaturas das faixas, no topo da tela) e **Meus pacotes**, que entraram no mesmo dia em que as capas à venda viraram imagem. Agora toda capa parada da Loja é imagem: `PackCoverImage` (`components/pack-cover-image.tsx`) escolhe `public/pacotes/<mês>-<faixa>.webp` ou as especiais `especial-lendario.webp` e `especial-mes.webp` (exportadas pela mesma bancada, `node scripts/cartas/capas-pacote.mjs 2026-12`); mês sem imagem ainda cai na capa em código. A abertura do pacote segue em código (é animada). Regra: capa de pacote em tela parada é imagem.
+
 ### 2026-12-06 · Faxina
 - **O quê:** `conhecimento.md` reescrito com o que vale hoje, conferido no código (navegação com 5 itens no celular e Elenco só no computador, slides atuais, Home sem a última rodada, Eu com Minhas skins e `MenuList`, Coleção por mês) e com as regras de render tiradas das decisões; a foto foi para `conhecimento-foto.md`; as decisões de 2026-11-30 a 2026-12-03 e o texto original do `conhecimento.md` foram para `decisoes-arquivo-2026-12.md`, sem apagar nada; as recusas com data, para `recusados.md`.
 - Regras confirmadas pelo dono: o fim da rodada é "Revelar os vencedores"; vocabulário insígnia e Minhas skins; novidade vai para os patch notes do mês, e slide novo na Home só com o ok dele.
