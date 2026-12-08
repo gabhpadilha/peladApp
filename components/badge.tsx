@@ -60,11 +60,14 @@ export function Badge({
           aria-hidden
           draggable={false}
           className="absolute max-w-none animate-[cc-spin_40s_linear_infinite]"
+          // Sem `translate: -50%`: no iPhone a parte vertical não valia e o halo caía para baixo da insígnia (2026-12-08).
+          // O halo é quadrado, então o canto sai da conta direto: metade da largura e, na altura, a mesma medida
+          // convertida para a altura da insígnia (que é 1/BADGE_ASPECT da largura).
           style={{
-            left: `${frame.haloAt?.[0] ?? 50}%`,
-            top: `${frame.haloAt?.[1] ?? 50}%`,
+            left: `${(frame.haloAt?.[0] ?? 50) - (frame.haloSize ?? 150) / 2}%`,
+            top: `${(frame.haloAt?.[1] ?? 50) - ((frame.haloSize ?? 150) * BADGE_ASPECT) / 2}%`,
             width: `${frame.haloSize ?? 150}%`,
-            translate: "-50% -50%",
+            aspectRatio: "1",
           }}
         />
       )}
