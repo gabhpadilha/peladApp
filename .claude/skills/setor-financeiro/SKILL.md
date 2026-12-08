@@ -9,6 +9,7 @@ As regras de dinheiro do negócio: preço, cobrança, custos e a separação ent
 
 ## O que ler
 
+- `conhecimento.md`: preço, como se cobra hoje, onde ficam os dados e custos (resumo com os apontamentos).
 - `decisoes.md`: onde ficam os dados de clientes e cobrança (decidido em 2026-11-30).
 - Preço do plano e o botão de contato: `setor-marketing/conhecimento.md`, parágrafo "Página de apresentação" (`PLAN_PRICE`).
 - Regra "projeto sem custos": `CLAUDE.md`, "Como trabalhar com o dono do app".
@@ -20,6 +21,7 @@ Carregue quando o pedido pedir: `pricing`. Genérica e em dólar: adapte ao Bras
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.
+- `conhecimento.md`: o que vale hoje, com apontamentos (criado em 2026-12-06).
 - `decisoes.md`: decisões a partir de 2026-11-30, a mais nova em cima.
 - `recusados.md`: o que o dono testou e recusou.
 - `referencias.md`: referências do dono e o que aproveitar delas.

@@ -149,3 +149,13 @@ Cada fase termina com o pedido de aprovação e o "Faço push direto na main?", 
 - Os nomes exatos dos arquivos dentro de cada pasta, além dos fixos (`SKILL.md`, `decisoes.md`, `recusados.md`, `referencias.md`).
 - Em que setor cai um trecho limítrofe, desde que fique num só, com apontamento do outro.
 - A redação das `description` das skills, que precisam fazer a Direção carregar o setor certo pelo assunto do pedido.
+
+## Melhorias de 2026-12-06 (guia "How to get dangerously good with AI agents")
+
+O dono pediu para comparar a organização com o guia e aplicar o que faltava ("começa a aplicar essas regras então").
+- **Memória automática corrigida:** saiu a ordem velha "UI com mocks antes do cadastro".
+- **`rules-global.md` enxugado** de 470 para ~70 linhas: carregava em toda conversa um modelo genérico (Prisma, Drizzle, Sentry, React Query) que o projeto não usa; ficou o padrão real (Supabase, `requireUserId`, erro amigável).
+- **Quatro skills da Direção:** `organizar-pedido`, `passagem`, `limpeza-setores`, `revisao-do-dia` (citadas no `CLAUDE.md`).
+- **Ficou para depois:** dividir os arquivos de setor com mais de uma página (feito pela `limpeza-setores`, com o ok do dono), o primeiro eval (cartas ou patch notes) e agendar a revisão do dia.
+- **2026-12-07:** faxina aplicada nos 10 setores (commit f02c962) e primeiro eval em `evals/memoria-setores/` (20 casos + 5 guardados; 20/20 na primeira rodada). A revisão do dia ficou agendada às 23h07 só dentro da sessão da Direção (some quando ela fecha; dura no máximo 30 dias).
+- **2026-12-07 · pasta principal atualizada e modelo por subagente.** O dono perguntou se o chat novo já funciona como Direção. Achado: as skills e os subagentes de uma sessão vêm da pasta principal do projeto no PC, que estava parada na 3.38.0 (12/11, antes dos setores); por isso nenhuma sessão via os `setor-*` como skill nem os 4 subagentes. Atualizada com `git pull` e `npm install` (com o ok do dono); na mesma hora a sessão passou a listar os setores. **Regra:** depois de todo push na `main`, a Direção atualiza a pasta principal (`git -C ~/projetoFut/peladApp pull --ff-only`), senão as sessões novas voltam a ficar velhas. Pedido seguinte do dono ("tarefa que não necessita de um Opus"): skill `escolher-modelo` (Haiku para o mecânico, Sonnet no dia a dia, Opus para banco, segurança e o arriscado) e `model:` em cada subagente (auditoria em Opus; pesquisas e montagem de cartas em Sonnet).

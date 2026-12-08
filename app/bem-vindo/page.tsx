@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Só o organizador passa por aqui, uma vez: os jogadores se cadastram pelo
- * link de convite e já caem dentro da pelada.
+ * Só o organizador passa por aqui, uma vez: depois ele cadastra os jogadores no
+ * `/elenco` (não existe mais link de convite).
  */
 export default function WelcomePage() {
   return (

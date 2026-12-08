@@ -63,7 +63,7 @@ Comprimir (mp4 H.264 ou WebM), guardar uma imagem de capa, carregar só quando a
 O repositório depende do Blender aberto com o addon MCP e da Meshy (paga), então não foi instalado; ficaram as técnicas:
 
 - **Grua (low-to-high):** a câmera começa baixa, olhando de frente, e sobe até a vista final, com *ease-out* cúbico
-  (`1 - (1 - t)^3`): o fim desacelera devagar e não trava (usado em `destaques.py`).
+  (`1 - (1 - t)^3`): o fim desacelera devagar e não trava (era usado no `destaques.py`, o palco dos 9 pedestais, removido em 2026-12-07: está no histórico do Git).
 - **Câmera com `TRACK_TO`** num alvo (`TRACK_NEGATIVE_Z`, `UP_Y`): só a posição tem keyframes; a rotação sai do alvo.
 - **Iluminação de estúdio em 4 pontos** (principal, preenchimento, contraluz e rebote).
 - **Luzes de área fora do reflexo:** `visible_camera = False` e `visible_glossy = False` evitam a mancha no piso molhado.
@@ -83,15 +83,15 @@ oneAPI (Intel) ou Metal (Mac), nessa ordem; sem placa, avisa e segue na CPU. As 
 ```powershell
 py -3.13 -m venv .blender-venv
 .blender-venv\Scripts\pip install bpy==5.3.0 pillow numpy
-.blender-venv\Scripts\python scripts\blender\destaques.py -- device=gpu rx=720 ry=1280 samples=64 frames=1-150 out=C:\renders\destaques
+.blender-venv\Scripts\python scripts\blender\cortina.py -- device=gpu rx=720 ry=1280 samples=64 frames=1-160 out=C:\renders\cortina
 ```
 
 A primeira linha impressa diz a placa usada (`GPU OPTIX NVIDIA GeForce ...`). Os quadros saem em PNG na pasta `out`;
 para virar vídeo, com o ffmpeg:
 
 ```powershell
-ffmpeg -framerate 30 -i C:\renders\destaques\d_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 20 -movflags +faststart destaques.mp4
-ffmpeg -framerate 30 -i C:\renders\destaques\d_%04d.png -c:v libvpx-vp9 -pix_fmt yuv420p -b:v 0 -crf 34 destaques.webm
+ffmpeg -framerate 30 -i C:\renders\cortina\f_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 20 -movflags +faststart cortina.mp4
+ffmpeg -framerate 30 -i C:\renders\cortina\f_%04d.png -c:v libvpx-vp9 -pix_fmt yuv420p -b:v 0 -crf 34 cortina.webm
 ```
 
 Na GPU dá para subir as amostras (`samples=64` a `128`) e a resolução (`rx=1080 ry=1920`) sem esperar horas.
@@ -100,7 +100,6 @@ Na GPU dá para subir as amostras (`samples=64` a `128`) e a resolução (`rx=10
 | Script | Quadros | Saída (prefixo) |
 | --- | --- | --- |
 | `cortina.py` | 1-160 | `f_` |
-| `destaques.py` | 1-150 (e `slots.json`, posição de cada pedestal na tela) | `d_` |
 | `spot2.py` (Melhor Jogador, final suave) | 1-150 | `s_` |
 | `pacote.py` (`tier=A..D`, `mode=anim` ou `mode=still`) | 1-120 | `p_` |
 | `fusao.py` (vídeo 4:5, `rx=640 ry=800`) | 1-150 (e `slots.json`, base de cada plataforma na tela) | `f_` |

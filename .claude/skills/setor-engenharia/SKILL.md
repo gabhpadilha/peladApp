@@ -9,7 +9,10 @@ O que está por baixo: banco, segurança, desempenho e infraestrutura do código
 
 ## O que ler
 
-- `conhecimento.md`: as regras do Supabase, multi-pelada, Comunidade, auditoria e recorte.
+- `conhecimento-supabase.md`: clients, chave secreta, login, sessão, schema, regras do banco, advisors, testes PGlite, auditoria e performance.
+- `conhecimento-multipelada-comunidade.md`: várias peladas, painel `/admin` e Comunidade.
+- `conhecimento-recorte-push-pwa.md`: PWA, recorte de fundo da foto e notificações push.
+- Leia só o que o pedido pede; `conhecimento.md` é o índice dos três.
 - Relatório de auditoria: `docs/auditoria-seguranca-performance-2026-11-12.md`. Pesquisa de recorte: `docs/pesquisa-recorte-gratuito.md`.
 - Código: `lib/supabase/`, `lib/session.ts`, `lib/fetch-all.ts`, `proxy.ts`, `next.config.ts`, `supabase/migrations/`, `supabase/tests/`.
 
@@ -24,16 +27,16 @@ Carregue quando o pedido pedir: `supabase`, `supabase-postgres-best-practices`, 
 ## Arquivos deste setor
 
 - `SKILL.md`: este arquivo.
-- `conhecimento.md`: regras e decisões até 2026-11-30, movidas palavra por palavra do `CLAUDE.md` e do `design-system.md`.
+- `conhecimento.md`: índice; as regras e decisões até 2026-11-30 (movidas do `CLAUDE.md`) estão em `conhecimento-supabase.md`, `conhecimento-multipelada-comunidade.md` e `conhecimento-recorte-push-pwa.md` (divididos em 2026-12-06).
 - `decisoes.md`: decisões a partir de 2026-11-30, a mais nova em cima.
 - `recusados.md`: o que o dono testou e recusou.
 - `referencias.md`: referências do dono e o que aproveitar delas.
 
 ## Regras de ouro
 
-- Banco de produção (migration, Storage, dados): dry-run e o ok do dono antes de aplicar.
-- Nunca imprimir nem pedir chaves; a chave secreta só em Server Actions, depois de checar quem chama.
-- Toda migration nova: `npm run db:types` (ou `types/database.ts` à mão, avisando) e teste em PGlite quando mexe em RLS.
+- Banco de produção (migration, Storage, dados): dry-run e o ok do dono antes de aplicar. Sessão na nuvem: regra única no `CLAUDE.md` ("Sessão na nuvem").
+- Nunca imprimir nem pedir chaves; a chave secreta só no servidor, depois de checar quem chama (regra em `.claude/rules/rules-global.md`).
+- Toda migration nova: `npm run db:types` (à mão só sem o CLI, avisando o dono) e teste em PGlite quando mexe em RLS.
 - Leitura que pode passar de 1000 linhas: `fetchAllRows` com ordem estável.
 - Nunca rodar nada no projeto `vitrine-guaratuba`.
 

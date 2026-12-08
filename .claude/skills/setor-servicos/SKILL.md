@@ -10,9 +10,10 @@ Os fornecedores do Cancha Club: o que usamos, quanto custa, até onde vai o plan
 ## O que ler
 
 - `conhecimento.md`: domínio e DNS.
-- Recorte de foto (Hugging Face, remove.bg, MODNet): `setor-engenharia/conhecimento.md` e `docs/pesquisa-recorte-gratuito.md`.
+- Recorte de foto (Hugging Face, remove.bg, MODNet): `setor-engenharia/conhecimento-recorte-push-pwa.md` e `docs/pesquisa-recorte-gratuito.md`.
 - E-mail de contato (ImprovMX): `setor-juridico/conhecimento.md`, parágrafo "Pedido de exclusão da própria conta".
 - Supabase e Vercel: `CLAUDE.md` (Tech Stack) e `setor-engenharia/`.
+- Busca de marca no INPI: `setor-juridico/conhecimento.md` (Pendências).
 
 ## Subagente deste setor
 
@@ -30,7 +31,7 @@ Os fornecedores do Cancha Club: o que usamos, quanto custa, até onde vai o plan
 
 - Hoje o projeto é sem custos: nada pago sem o ok do dono, nem barato por uso.
 - Comparar sempre com fonte e data: preço, limite do plano grátis, o que acontece ao estourar, como sair.
-- Datas que importam: domínio expira em 04/11/2027; o remove.bg muda para a Leonardo.Ai em 1º/12/2026.
+- Datas que importam: domínio expira em 04/11/2027. O remove.bg passaria para a Leonardo.Ai em 1º/12/2026: a data passou e não foi conferido se o plano grátis continua (teste e registre em `decisoes.md`).
 
 ## Ao terminar um pedido deste setor
 

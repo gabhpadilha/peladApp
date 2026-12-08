@@ -31,7 +31,7 @@ type NavItem = {
 const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "Início", icon: HomeIcon, isActive: (path) => path === "/" },
   { href: "/rodadas", label: "Rodadas", icon: ShuffleIcon, isActive: (path) => path.startsWith("/rodadas") },
-  // A Carreira mora em Eu → "Minha carreira" (decisão do dono do app em 2026-11-09); a Loja traz o Mercado numa aba.
+  // Estatísticas e Coleção ficam na Home, embaixo da sua carta (a Carreira saiu em 2026-12-01); a Loja traz o Mercado numa aba.
   { href: "/comunidade", label: "Comunidade", shortLabel: "Social", icon: GlobeIcon, isActive: (path) => path.startsWith("/comunidade") },
   { href: "/loja", label: "Loja", icon: StoreIcon, isActive: (path) => path.startsWith("/loja") },
   { href: "/elenco", label: "Elenco", icon: UsersIcon, isActive: (path) => path.startsWith("/elenco"), ownerOnly: true },

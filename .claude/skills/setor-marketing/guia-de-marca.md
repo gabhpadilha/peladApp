@@ -2,7 +2,7 @@
 
 Aprovado pelo dono do app em 2026-11-30 como o esqueleto da marca: daqui em diante entram referências novas, mas sempre dentro deste padrão. Prévia visual da voz, do logo e das cores: https://claude.ai/artifact/RHpTUFj1QzDSybUdjahf2s (os slides de exemplo dela, alinhados à esquerda, foram trocados pelo formato centralizado; veja a seção 6).
 
-Todo material que pessoas de fora vão ver (post, story, reels, vídeo, página) segue este guia. Mudou alguma regra? Registre em `decisoes.md` e corrija aqui.
+Todo material que pessoas de fora vão ver (post, story, reels, vídeo, página) segue este guia. As proibições (seção 9) valem para todos eles. Mudou alguma regra? Registre em `decisoes.md` e corrija aqui.
 
 ## 1. A marca
 
@@ -21,7 +21,7 @@ Todo material que pessoas de fora vão ver (post, story, reels, vídeo, página)
 
 **Registro de anúncio (2026-12-01, pedido do dono):** títulos podem ser curtos e com punch ("Chegou o Destino", "Passou, não volta"), mas os **textos de apoio, legendas e botões seguem a norma culta**: frases completas, concordância certa, sem gíria nem fala de conversa ("tem pacote", "de quem tiver") e imperativo formal ("Arraste", "Acesse", não "Arrasta"). Escreva-os com a skill `copywriting` e passe pelo teste dela antes de entregar.
 
-**Vocabulário fixo (o mesmo do app):** nota (nunca "avaliação" em texto de fora), carta (nunca "cartinha"), rodada, organizador, skin, pacote, CanchaCoins (CC). **Carta de prêmio** (o que se ganha jogando, fica na Coleção; nunca "carta especial") é diferente de **skin** (customização da sua carta, vem nos **pacotes de skins**); nunca mostrar pacote junto da premiação. O nome é sempre **Cancha Club**, com espaço; nunca "Cancha Clube", "CanchaClub" em texto corrido nem "PeladApp".
+**Vocabulário fixo (o mesmo do app):** nota (nunca "avaliação" em texto de fora), carta (nunca "cartinha"), rodada, organizador, skin, pacote, CanchaCoins (CC). **Insígnia** (o que se ganha jogando: Melhor Jogador, Time do Mês…; fica na Coleção e até 3 vão em cima da carta; nunca "carta de prêmio" nem "carta especial") é diferente de **skin** (customização da sua carta, vem nos **pacotes de skins** e fica em **Minhas skins**); nunca mostrar pacote junto da premiação, e o fim da rodada é "Revelar os vencedores" (vocabulário trocado em 2026-12-05; regra geral em `.claude/rules/design-system.md`). O nome é sempre **Cancha Club**, com espaço; nunca "Cancha Clube", "CanchaClub" em texto corrido nem "PeladApp".
 
 ## 3. Logo
 
@@ -76,10 +76,10 @@ Só duas, sempre: **Barlow Condensed** e **Geist**.
 - **Tipos de slide:**
   - **Capa:** marca grande no centro, título-pergunta com uma palavra em lima, a frase da marca em cinza e o botão contornado "Arraste para o lado →".
   - **Problema:** a cena do dia a dia (ex.: a conversa do grupo) e uma frase de virada ("Até agora.").
-  - **Conteúdo:** como acima; o objeto é sempre a coisa real do app (carta, tela, cartas de prêmio, skins), com nomes inventados.
+  - **Conteúdo:** como acima; o objeto é sempre a coisa real do app (carta, tela, insígnias, skins), com nomes inventados.
   - **Fechamento:** marca grande, "Sua pelada vira jogo", uma frase de motivo, `canchaclub.com.br` em lima (fonte de título), o botão contornado "Link na bio" e o preço discreto embaixo: **"Plano de R$ 59,90 por mês para a pelada inteira"** (sem "a partir de" enquanto houver um plano só).
 - **Botões:** pílula com contorno lima fino, texto lima, sem preenchimento.
-- **Nomes do app, sempre iguais aos das cartas:** Melhor Jogador, Gol da Rodada, Goleador da Rodada, Bola Murcha, Time do Mês, Campeão do Mês. Nunca um apelido diferente para o mesmo prêmio ("Gol mais bonito", "Artilheiro").
+- **Nomes dos prêmios, sempre iguais aos das insígnias no app:** Melhor Jogador, Gol da Rodada, Goleador da Rodada, Bola Murcha, Time do Mês, Campeão do Mês. Nunca um apelido diferente para o mesmo prêmio ("Gol mais bonito", "Artilheiro").
 - **Cores de raridade** (comum, rara, épica, lendária) podem aparecer nos nomes das raridades, porque são a cor das cartas.
 
 ## 7. Story e reels
@@ -102,15 +102,6 @@ Só duas, sempre: **Barlow Condensed** e **Geist**.
 - Emoji como enfeite de título, degradê roxo, fonte diferente das duas, foto de banco de imagem.
 - Mais de uma ideia por slide, ou slide com parágrafo longo.
 
-## Produção (kit de slides, 2026-11-30)
+## Produção
 
-Todo post novo sai do kit, nunca montado à mão, para sair sempre igual.
-
-- **Kit:** `app/auth/marca/_components/slide-kit.tsx` (`Slide`, `Eyebrow`, `Title` com `Hi` para a palavra em lima, `Body`, `Pill`, `BigMark`, `Gap`). Os objetos dos slides são os componentes reais do app (`CanchaCard`, `ShowcaseCard`, `PackCover`, ícones dos prêmios), com jogadores inventados.
-- **Post novo:** um arquivo em `app/auth/marca/_posts/<AAAA-MM-tema>.tsx` (modelo: `primeiro-carrossel.tsx`) e uma linha em `_posts/index.ts`. O `slug` é o nome da pasta em `docs/marca/posts/`.
-- **Ver:** `npm run dev` e abrir `/auth/marca` (só existe em desenvolvimento; em produção dá 404).
-- **Exportar:** `node scripts/marca/render.mjs <slug>` (ou com o endereço, se o servidor não estiver na 3000). Sai em `docs/marca/posts/<slug>/render/slide-N.jpg`, em 2160 × 2700 (story: 2160 × 3840). Cartas com animação saem paradas.
-- **Lugar da foto nas cartas de exemplo** (`noPhoto` da `CanchaCard`; decisão do dono em 2026-12-01: as iniciais de um nome inventado ficam estranhas): **silhueta** nos posts que explicam o app ("cada jogador vira carta") e **vazio** nos de prêmios e skins, em que a estrela é o design. No app, quem não tem foto continua com as iniciais.
-- **Antes de mandar ao dono:** olhar todos os slides juntos (folha de contato) e conferir conteúdo que transborda (nada encosta no logo nem na borda de baixo) e acentos. Conferir também os cantos: o botão de desenvolvimento do Next (o "N" redondo) saía fotografado no canto de baixo até 2026-12-01; o exportador agora o esconde.
-- **Legenda:** curta, no estilo das grandes marcas (anúncio, os fatos principais, a data e a assinatura "Cancha Club. O fantasy da sua pelada."). Entregue num bloco de código, com "⠀" (caractere invisível) nas linhas em branco: copiar da conversa e o próprio Instagram apagam linha vazia.
-- Cada post publicado fica em `docs/marca/posts/AAAA-MM-<tema>/` com um `README.md` (o que tem em cada slide e o que ele ensinou).
+Como montar e exportar posts e vídeos (kit de slides, kit de vídeo, exportadores, legenda): `producao.md`. Todo post e vídeo novo sai dos kits, nunca montado à mão.

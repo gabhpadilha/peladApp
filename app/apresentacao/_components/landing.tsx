@@ -1,7 +1,7 @@
 /**
  * Página de apresentação (2026-11-28, aprovada pelo dono do app): o que quem não está logado vê em `/` (o `proxy.ts` reescreve
  * para `/apresentacao`). Explica o app para quem chega pelo Instagram ou pelo bot e leva ao WhatsApp para contratar.
- * Separa as quatro coisas que confundem quem é de fora: a carta do jogador, as cartas de prêmio, as skins e o Mercado.
+ * Separa as quatro coisas que confundem quem é de fora: a carta do jogador, as insígnias, as skins e o Mercado.
  */
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
@@ -187,10 +187,10 @@ export function Landing({ contactEmail }: { contactEmail: string }) {
           </div>
         </Section>
 
-        {/* 2. Cartas de prêmio */}
+        {/* 2. Insígnias */}
         <Section
           eyebrow="2 · Prêmios da rodada"
-          title="Prêmio vira carta de colecionador"
+          title="Prêmio vira insígnia"
           intro="Quem se destaca na rodada ganha uma insígnia, com o desenho do prêmio, a rodada e a data. Ela nunca muda, vai para a sua Coleção e até 3 delas ficam em cima da sua carta."
         >
           <div className="grid grid-cols-3 gap-3">
