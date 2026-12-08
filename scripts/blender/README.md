@@ -18,13 +18,13 @@ Argumentos: `frames` (lista `1,5,9` ou faixa `a-b`), `rx`/`ry` (resolução), `s
   quadrinha do Time do Mês, canto frio da Bola Murcha, pedestal grande do Melhor Jogador e tablado do Campeão do Mês. A câmera anda na ordem
   da noite; cada trecho (`seg=`) começa no último quadro do anterior e termina numa pose quase parada. Substitui os vídeos separados.
 - `cortina.py`: cortina de veludo (simulação de tecido, dobras, varal dourado, holofotes); os quadros 62 a 160 são a abertura. Os quadros 1 a 61
-  só assentam a simulação e não se renderizam.
+  só assentam a simulação e não se renderizam. Os vídeos saíram do app em 2026-12-08 (a cortina agora está no salão).
 - `revelacao-melhor-jogador.py`: pedestal de mármore com aro dourado, piso molhado, holofote que acende com falha, névoa, poeira e fagulhas.
   A carta (foto + skin de cada jogador) entra por cima do vídeo, ao vivo, no clarão do quadro ~62.
 - `bola-murcha.py`: zoeira da rodada (3 s, 90 quadros): bola de futsal velha, meio vazia e amassada (icosfera com gomos pentagonais
   em cor de vértice, amassado côncavo e rugas), entra quicando sem força, rola, desliza e para murcha sob uma lâmpada fria que
   tremelica; o preenchimento e a contraluz só iluminam a bola (light linking), para o piso sumir no escuro sem horizonte.
-  ~16 s/quadro em 720x1280 com 24 amostras. Saída `public/revelacao/bola-murcha.*`; a carta cai por cima no app depois que a bola para.
+  ~16 s/quadro em 720x1280 com 24 amostras. Saída `public/revelacao/bola-murcha.*` (vídeos apagados em 2026-12-08: a noite usa o `salao-premiacao.py`).
 - `pacote-palco.py`: palco da abertura do pacote de skins (2026-11-11): piso escuro espelhado, anel de metal no chão e o
   **círculo de luz** que acende na cor da raridade (branco comum, azul rara, roxo épica, dourado escuro lendária), holofote de
   cima, clarão no quadro 41 e fagulhas; câmera parada a partir do quadro 60, para a carta do app ficar presa ao círculo
