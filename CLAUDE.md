@@ -35,17 +35,18 @@ O dono do app fala só com a conversa principal (a **Direção**). A Direção i
 **Regra da Direção:**
 - Antes de trabalhar num assunto, carregue a skill do setor (pedido que toca dois setores carrega os dois).
 - Decisão nova do dono vai para o `decisoes.md` do setor, com data e motivo; se ela muda algo do `conhecimento.md`, corrija lá também. **Não acrescente mais decisões neste arquivo**: aqui fica só o que vale para todo o projeto.
-- **Só a Direção sobe na `main`** (decisão do dono do app em 2026-12-01, depois de três sessões mexerem no app ao mesmo tempo). As outras sessões (inclusive as abertas à parte, como a do Blender) trabalham **na própria branch**, nunca na `main`, e avisam a Direção quando terminam (`send_message` para a sessão "[Direção] Organização por setores", ou o dono traz o resultado). A Direção junta com a `main` atual, confere (tipos, lint, build e a tela) e sobe com o ok do dono. Antes de começar, toda sessão faz `git fetch origin main` e parte da `main` mais nova.
+- **Só a Direção sobe na `main`** (decisão do dono do app em 2026-12-01, depois de três sessões mexerem no app ao mesmo tempo). As outras sessões (inclusive as abertas à parte, como a do Blender) trabalham **na própria branch**, nunca na `main`, e avisam a Direção quando terminam (`send_message` para a sessão "[Direção] Organização por setores", ou o dono traz o resultado). A Direção junta com a `main` atual, confere (tipos, lint, build e a tela) e sobe com o ok do dono. **Depois de todo push na `main`, a Direção atualiza a pasta principal do PC** (`git -C /home/gabriellinux/projetoFut/peladApp pull --ff-only`): as sessões novas leem skills e subagentes de lá (em 2026-12-07 ela estava 186 commits atrás e nenhuma sessão via os setores). Antes de começar, toda sessão faz `git fetch origin main` e parte da `main` mais nova.
 - Subagentes em `.claude/agents/` (desde 2026-11-30), só para trabalho pesado e isolado; começam pelo `SKILL.md` do setor, devolvem o resultado à Direção e nunca decidem o que é do dono, publicam, fazem push, aplicam migration ou gastam:
 
 | Subagente | Setor | Para quê |
 |---|---|---|
-| `pesquisa-servicos` | Serviços e fornecedores | comparar fornecedores e planos, com fontes e datas |
-| `auditoria-engenharia` | Engenharia | auditoria de segurança e desempenho (só lê) |
-| `pesquisa-marketing` | Marca e marketing | referências, concorrentes, pautas e roteiros de post |
-| `montagem-cartas` | Estúdio de cartas | montar carta ou skin das peças do Gemini e gerar prévias |
+| `pesquisa-servicos` (Sonnet) | Serviços e fornecedores | comparar fornecedores e planos, com fontes e datas |
+| `auditoria-engenharia` (Opus) | Engenharia | auditoria de segurança e desempenho (só lê) |
+| `pesquisa-marketing` (Sonnet) | Marca e marketing | referências, concorrentes, pautas e roteiros de post |
+| `montagem-cartas` (Sonnet) | Estúdio de cartas | montar carta ou skin das peças do Gemini e gerar prévias |
 
-- **Skills da Direção** (desde 2026-12-06, de todo o projeto): `organizar-pedido` (pedido grande ou vago vira Objetivo/Contexto/Pronto é/Evitar/Como conferir, com até 5 perguntas), `passagem` (handoff ao trocar de sessão), `limpeza-setores` (faxina semanal: velho, contradição, duplicado, arquivo longo; só muda com o ok do dono) e `revisao-do-dia` (lê as sessões e propõe mudanças em `docs/agentes/propostas/`, sem aplicar).
+- **Modelo de cada subagente** (desde 2026-12-07, pedido do dono do app para economizar): antes de chamar um subagente, a Direção carrega a skill `escolher-modelo` e passa o `model` dela (`haiku` para o mecânico, `sonnet` para o dia a dia, `opus` para banco, segurança e o que é arriscado). Os subagentes de `.claude/agents/` já têm o modelo no próprio arquivo.
+- **Skills da Direção** (desde 2026-12-06, de todo o projeto): `escolher-modelo` (modelo de cada subagente), `organizar-pedido` (pedido grande ou vago vira Objetivo/Contexto/Pronto é/Evitar/Como conferir, com até 5 perguntas), `passagem` (handoff ao trocar de sessão), `limpeza-setores` (faxina semanal: velho, contradição, duplicado, arquivo longo; só muda com o ok do dono) e `revisao-do-dia` (lê as sessões e propõe mudanças em `docs/agentes/propostas/`, sem aplicar).
 - **Skills externas** (instaladas com `npx skills add`, fontes em `skills-lock.json`, revisadas antes de instalar): cada setor lista as suas no próprio `SKILL.md`. As regras do setor sempre vencem a skill externa. **Animações e renders 3D são feitos no Blender** (decisão do dono do app em 2026-11-30), com as skills `blender-*`.
 
 ## 🛠️ Tech Stack
