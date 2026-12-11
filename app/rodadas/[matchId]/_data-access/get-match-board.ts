@@ -1,4 +1,4 @@
-import type { MatchFormat } from "@/lib/match-format";
+import { MATCH_FORMAT_INFO, type MatchFormat } from "@/lib/match-format";
 import { z } from "zod";
 import { getLeague } from "@/lib/league";
 import { getRoundGoalsState, type MatchGoal, type RoundGoalsState } from "@/lib/match-goals";
@@ -36,6 +36,8 @@ export type BoardTeam = {
   name: string;
   starters: BoardPlayer[];
   reserves: BoardPlayer[];
+  /** Esquema escolhido pelo organizador na mesa (`2-3-1`...); `null` = o padrão do formato. */
+  scheme: string | null;
   /** Média de OVR dos titulares que já têm OVR. */
   averageOvr: number | null;
 };
@@ -48,6 +50,8 @@ export type MatchBoard = {
   currentPlayer: Player | undefined;
   teams: BoardTeam[];
   isOrganizer: boolean;
+  /** Organizador, num formato com mais de um esquema (Fut 7): escolhe o esquema de cada time na mesa. */
+  canChooseScheme: boolean;
   /** Rodada aberta, o logado jogou e ainda falta dar nota para alguém. */
   canRate: boolean;
   /** Organizador com a rodada aberta: pode marcar quem jogou fora da posição. */
@@ -87,10 +91,17 @@ export async function getMatchBoard(matchId: string): Promise<MatchBoard | null>
   // depois dela: uma ida e volta a mais ao banco). O RLS protege a consulta do mesmo
   // jeito, e quem não pode ver a pelada continua barrado pelo `getLeague`.
   const supabase = await createClient();
-  const [league, attendanceResult] = await Promise.all([
+  const [league, attendanceResult, schemeResult] = await Promise.all([
     getLeague(`/rodadas/${matchId}`),
     supabase.from("match_attendance").select("member_id, team, reserve, plays_in_goal").eq("match_id", matchId),
+    supabase.from("matches").select("scheme_team_1, scheme_team_2").eq("id", matchId).maybeSingle(),
   ]);
+  // Sem o esquema (coluna nova ainda não aplicada ou leitura falhou), a mesa usa o padrão do formato.
+  if (schemeResult.error) console.error("getMatchBoard: esquema da mesa indisponível", schemeResult.error);
+  const schemes: Record<number, string | null> = {
+    1: schemeResult.data?.scheme_team_1 ?? null,
+    2: schemeResult.data?.scheme_team_2 ?? null,
+  };
   const match = league.matches.find((candidate) => candidate.id === matchId);
   if (!match) return null;
   const isOrganizer = league.membership.role === "organizer";
@@ -151,6 +162,7 @@ export async function getMatchBoard(matchId: string): Promise<MatchBoard | null>
       name: teamName(number),
       starters,
       reserves: members.filter((entry) => entry.isReserve).toSorted(byNickname),
+      scheme: schemes[number] ?? null,
       averageOvr: ovrs.length > 0 ? Math.round(ovrs.reduce((sum, ovr) => sum + ovr, 0) / ovrs.length) : null,
     };
   });
@@ -164,6 +176,7 @@ export async function getMatchBoard(matchId: string): Promise<MatchBoard | null>
     currentPlayer: playerById.get(league.currentMemberId),
     teams,
     isOrganizer: league.membership.role === "organizer",
+    canChooseScheme: league.membership.role === "organizer" && MATCH_FORMAT_INFO[league.membership.format].schemes.length > 1,
     // Na mesa, as notas pedem só os próprios gols antes (o card "Quantos gols você fez?" fica logo acima); ninguém espera ninguém.
     canRate: match.status === "open" && isPresent && isPending && league.currentMemberId in goals.byMember,
     canEditPositions: match.status === "open" && league.membership.role === "organizer",

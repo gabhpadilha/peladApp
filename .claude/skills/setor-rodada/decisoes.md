@@ -2,6 +2,12 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-11 · Fut 7 (6 na linha e 1 no gol) com esquema escolhido na mesa
+Pedido do dono: "colocar uma opção de 6 jogadores na linha e 1 no gol, mas opções de esquema no quadro tático; a pelada que eu coloquei nova joga nesse modelo" (a FUT TERÇA EXPRESSO, criada como society 8). Escolhas dele: o organizador escolhe o esquema na mesa, e o padrão é o 2-3-1.
+- Formato novo `fut7` em `lib/match-format.ts` ("Fut 7", 7 por time, posições de campo, mínimo sugerido para pacote 14). Esquemas em `schemes`: 2-3-1 `[ATA] [MEI VOL MEI] [ZAG ZAG]`, 3-2-1 `[ATA] [MEI MEI] [LAT ZAG LAT]`, 2-2-2 `[ATA ATA] [MEI MEI] [ZAG ZAG]`, 3-1-2 `[ATA ATA] [VOL] [LAT ZAG LAT]`, sempre com o goleiro. Os outros formatos seguem com um esquema só.
+- **Um esquema por time e por rodada** (`matches.scheme_team_1`/`scheme_team_2`, `null` = padrão), migration `20261211120000_fut7_and_team_schemes.sql`, teste `supabase/tests/team-schemes/` (10 verificações). Só o organizador troca (policy de update de `matches`; action `setTeamScheme`). Só muda o desenho da mesa: sorteio, notas e prêmios não leem o esquema.
+- Mesa: o organizador vê os 4 esquemas acima de cada time e a troca aparece na hora; os jogadores veem o esquema escrito ao lado dos titulares. Sem a coluna no banco, a mesa usa o padrão.
+
 ### 2026-12-07 · A carta como parte do salão
 Pedido do dono: "a carta esteja como parte do cenário, com um fino acabamento, trabalho de sombra e luz", "sempre na mesma dimensão", "sem a impressão que é uma colagem". Aprovado ("Ficou ótimo, gostei"). Nas paradas de um ganhador só (Bola Murcha, Melhor Jogador, Campeão do Mês), `scene-card.tsx` (`SceneCard`): a carta tem sempre 38% da largura do palco e nunca muda de escala. No Melhor e no Campeão, a insígnia aparece antes e a carta sobe de dentro do anel, cortada na linha do piso. Na Bola Murcha, a carta cai em cima da bola e tomba de leve. Luz do canto no topo e no contorno (quente, dourada, fria), reflexo curto no piso (não na bola) e a sombra larga da carta por cima do anel, como no story do Compartilhar (pedido do dono). Com um respiro entre a insígnia e a carta ("ficou meio colado"). Destaques e Time do Mês seguem só com insígnias: são 5 ou 6 ganhadores, e uma carta desse tamanho não cabe.
 

@@ -185,6 +185,8 @@ export function MatchBoardView({ board }: MatchBoardViewProps) {
             onRate={setRatingId}
             theme={getThemeForDate(board.match.date)}
             format={board.format}
+            matchId={board.match.id}
+            canChooseScheme={board.canChooseScheme}
           />
         ))}
       </div>

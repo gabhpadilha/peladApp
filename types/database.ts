@@ -751,6 +751,8 @@ export type Database = {
           played_on: string
           ratings_unlocked_at: string | null
           round: number
+          scheme_team_1: string | null
+          scheme_team_2: string | null
           score_a: number | null
           score_b: number | null
           status: Database["public"]["Enums"]["match_status"]
@@ -764,6 +766,8 @@ export type Database = {
           played_on: string
           ratings_unlocked_at?: string | null
           round: number
+          scheme_team_1?: string | null
+          scheme_team_2?: string | null
           score_a?: number | null
           score_b?: number | null
           status?: Database["public"]["Enums"]["match_status"]
@@ -777,6 +781,8 @@ export type Database = {
           played_on?: string
           ratings_unlocked_at?: string | null
           round?: number
+          scheme_team_1?: string | null
+          scheme_team_2?: string | null
           score_a?: number | null
           score_b?: number | null
           status?: Database["public"]["Enums"]["match_status"]

@@ -1,14 +1,15 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { ArmchairIcon } from "lucide-react";
 import type { CardThemeKey } from "@/lib/card-themes";
 import { assignFormation, assignFormationRows, type FormationSlotKey } from "@/lib/formation";
-import { MATCH_FORMAT_INFO, type MatchFormat } from "@/lib/match-format";
+import { MATCH_FORMAT_INFO, formationRows, type MatchFormat } from "@/lib/match-format";
 import { cn } from "@/lib/utils";
 import type { BoardPlayer, BoardTeam } from "../_data-access/get-match-board";
 import { anyHasBadges } from "@/components/badge-arc";
 import { BoardCard, type RatingState } from "./board-card";
+import { setTeamScheme } from "../_actions/set-team-scheme";
 
 type TeamPitchProps = {
   team: BoardTeam;
@@ -17,9 +18,55 @@ type TeamPitchProps = {
   onRate: (playerId: string) => void;
   /** Tema do evento na data da rodada: veste o campo com o cenário dele. */
   theme: CardThemeKey;
-  /** Formato da pelada: futsal no 1-2-1 de sempre; society e campo em linhas de vagas. */
+  /** Formato da pelada: futsal no 1-2-1 de sempre; Fut 7, society e campo em linhas de vagas. */
   format: MatchFormat;
+  /** Rodada da mesa (para gravar o esquema escolhido). */
+  matchId: string;
+  /** Organizador num formato com vários esquemas (Fut 7): mostra a escolha do esquema do time. */
+  canChooseScheme: boolean;
 };
+
+/**
+ * Escolha do esquema do time na mesa (Fut 7, 2026-12-11). A troca aparece na hora e é gravada em seguida; se o banco recusar,
+ * volta ao anterior e mostra o aviso.
+ */
+function SchemePicker({
+  teamName,
+  options,
+  value,
+  isPending,
+  onChange,
+}: {
+  teamName: string;
+  options: readonly string[];
+  value: string;
+  isPending: boolean;
+  onChange: (scheme: string) => void;
+}) {
+  return (
+    <div role="radiogroup" aria-label={`Esquema do time ${teamName}`} className="grid grid-flow-col auto-cols-fr gap-1 rounded-xl bg-muted p-1">
+      {options.map((option) => {
+        const isSelected = option === value;
+        return (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={isSelected}
+            disabled={isPending && !isSelected}
+            onClick={() => !isSelected && onChange(option)}
+            className={cn(
+              "flex h-11 items-center justify-center rounded-lg font-display text-lg font-bold tabular-nums text-muted-foreground transition-colors sm:h-9",
+              isSelected && "bg-background text-foreground shadow-sm",
+            )}
+          >
+            {option}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 /**
  * Cenário de cada evento em volta do campo (pedido do dono do app em 2026-10-30): a arte
@@ -95,7 +142,7 @@ function Swatch({ team }: { team: number }) {
 }
 
 /** Um time na mesa tática: título, campo com os titulares nas posições e a fileira de reservas. */
-export function TeamPitch({ team, mode, ratingOf, onRate, theme, format }: TeamPitchProps): ReactNode {
+export function TeamPitch({ team, mode, ratingOf, onRate, theme, format, matchId, canChooseScheme }: TeamPitchProps): ReactNode {
   // Performance: a formação só depende dos titulares (vindos da página, estáveis);
   // antes era recalculada, com objetos novos, a cada passo de slider na mesa.
   const slots = useMemo(
@@ -104,13 +151,37 @@ export function TeamPitch({ team, mode, ratingOf, onRate, theme, format }: TeamP
     [team.starters],
   );
   const formatInfo = MATCH_FORMAT_INFO[format];
+  // Esquema do time: o escolhido pelo organizador (Fut 7) ou o padrão do formato. Muda na hora ao tocar; o servidor grava depois.
+  const [scheme, setScheme] = useState(team.scheme ?? formatInfo.scheme);
+  const [schemeError, setSchemeError] = useState<string | null>(null);
+  const [isSchemePending, startSchemeTransition] = useTransition();
+  const schemeRows = formationRows(format, scheme);
   const rows = useMemo(
     () =>
       format === "futsal"
         ? null
-        : assignFormationRows(team.starters.map((entry) => ({ ...entry, position: entry.slotPosition })), formatInfo.rows),
-    [format, formatInfo.rows, team.starters],
+        : assignFormationRows(team.starters.map((entry) => ({ ...entry, position: entry.slotPosition })), schemeRows),
+    [format, schemeRows, team.starters],
   );
+  const schemeOptions = formatInfo.schemes.map((option) => option.scheme);
+
+  function handleSchemeChange(next: string) {
+    const previous = scheme;
+    setScheme(next);
+    setSchemeError(null);
+    startSchemeTransition(async () => {
+      try {
+        const result = await setTeamScheme({ matchId, team: team.number === 2 ? 2 : 1, scheme: next });
+        if (!result.success) {
+          setScheme(previous);
+          setSchemeError(result.message);
+        }
+      } catch {
+        setScheme(previous);
+        setSchemeError("Não deu para trocar o esquema agora. Confira a conexão e tente de novo.");
+      }
+    });
+  }
   const scene = PITCH_SCENES[theme];
   const hasBand = anyHasBadges([...team.starters, ...team.reserves].map((entry) => entry.player));
   const cardFor = (entry: BoardPlayer) => (
@@ -125,10 +196,16 @@ export function TeamPitch({ team, mode, ratingOf, onRate, theme, format }: TeamP
           Time {team.name}
         </h2>
         <p className="text-sm text-muted-foreground tabular-nums">
+          {schemeOptions.length > 1 && !canChooseScheme && <>{scheme} · </>}
           {team.starters.length} titulares · média{" "}
           <span className="font-display text-lg font-bold text-foreground">{team.averageOvr ?? "–"}</span>
         </p>
       </div>
+
+      {canChooseScheme && schemeOptions.length > 1 && (
+        <SchemePicker teamName={team.name} options={schemeOptions} value={scheme} isPending={isSchemePending} onChange={handleSchemeChange} />
+      )}
+      {schemeError && <p role="alert" className="px-1 text-sm text-destructive">{schemeError}</p>}
 
       <div
         className={cn(
@@ -149,7 +226,7 @@ export function TeamPitch({ team, mode, ratingOf, onRate, theme, format }: TeamP
           // Society e campo (2026-12-03): uma linha por setor, centralizada; com 4 numa linha, a carta fica com ~22% da largura.
           <div className="relative flex flex-col gap-[clamp(0.75rem,4vw,1.5rem)]">
             {rows.map((row, rowIndex) => {
-              const width = Math.max(...formatInfo.rows.map((line) => line.length)) >= 4 ? "w-[22%]" : "w-[30%]";
+              const width = Math.max(...schemeRows.map((line) => line.length)) >= 4 ? "w-[22%]" : "w-[30%]";
               return (
                 <ul key={rowIndex} className="flex justify-center gap-[3%]">
                   {row.map((entry, column) => (
