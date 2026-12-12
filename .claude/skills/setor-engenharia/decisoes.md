@@ -4,6 +4,8 @@ A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o 
 
 ### 2026-12-12 · Limites de uso, senha gerada mais longa, push só dos navegadores e CSP em teste
 - **O quê:** tabela `rate_limit_events` + funções `rate_limit_count/record/clear/take` (migration `20261212120000_rate_limits.sql`, só `service_role`; teste `supabase/tests/rate-limits/rate-limits.mjs`, 16/16), usadas por `lib/rate-limit.ts`: login com 10 senhas erradas por usuário e 60 por IP em 15 min (mesma mensagem de hoje), recorte de foto 30 por conta em 24 h (o aparelho recorta se estourar), lembrete de nota 1 por rodada a cada 10 min. Qualquer falha do limite deixa passar. Senha gerada `pelada-NNNN-xxx-xxx`. `savePushSubscription` só aceita FCM, Mozilla, Apple e Windows. `Content-Security-Policy-Report-Only` em produção com avisos em `/auth/csp-report` (log `csp-report`; sem nonce, incompatível com PPR). Detalhes em `docs/auditoria-seguranca-2026-12-12.md`.
+- **Banco:** migration aplicada em produção pela API do Supabase em 2026-12-12, com o ok do dono, e registrada em `schema_migrations`; conferido RLS ligado, as 4 funções só para `service_role` e um teste em transação desfeita (1ª vaga aceita, 2ª recusada). `types/database.ts` editado à mão: rodar `npm run db:types` na máquina do dono para conferir.
+- **Visto de passagem:** `20261115120000_extra_indexes.sql` (índices de desempenho) segue sem aplicar em produção, e 8 migrations antigas (`20261110` a `20261119`) estão aplicadas mas fora do histórico do Supabase. Nada mexido.
 - **Motivo:** o dono perguntou se as pendências mudavam as funções depois do login (gamificação e economia); não mudam, e ele respondeu "Pode fazer".
 
 ### 2026-12-12 · Revisão de segurança (20 itens) e correções sem mudar função nem visual
