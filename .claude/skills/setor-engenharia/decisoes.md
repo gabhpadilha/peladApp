@@ -2,6 +2,11 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-12 · Revisão de segurança (20 itens) e correções sem mudar função nem visual
+- **O quê:** relatório em `docs/auditoria-seguranca-2026-12-12.md`. Aplicado: (1) cookies da sessão do Supabase com `HttpOnly` e `Secure` em produção (`SESSION_COOKIE_OPTIONS` em `lib/supabase/env.ts`, usado no `server.ts` e no `proxy.ts`; o client do navegador não é usado no app, então nada muda para o jogador, e a sessão atual continua valendo); (2) `Content-Security-Policy` só com `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'` (não toca em script, estilo nem imagem; o `sw.js` segue com o CSP próprio); (3) `npm audit fix` só nas dependências de desenvolvimento (56 pacotes, nenhum de produção; 11 avisos → 0).
+- **Ficou de fora de propósito** (mudaria função ou precisa do banco/painel): limite de tentativas de login e de recorte de foto (migration), senha gerada mais longa (muda o formato que o Administrador vê), lista de serviços de push (um navegador raro poderia perder a notificação), HSTS com `preload` (difícil de desfazer), CSP para scripts, foto original privada, backups, Firewall e alertas.
+- **Motivo:** "Se for pelo bem do app, pode aplicar, só não quero que tenha alterações em nenhuma função, visual, etc".
+
 ### 2026-12-06 · Faxina
 - `conhecimento.md` dividido em `conhecimento-supabase.md`, `conhecimento-multipelada-comunidade.md` e `conhecimento-recorte-push-pwa.md` (o antigo virou índice). Corrigidos: chave secreta (vale a regra do `rules-global.md`, não "só em Server Actions"), lista de advisors trocada pela regra, pendências já feitas (termos, e-mail de contato), caminho do `boot.mjs` e como rodar os testes PGlite; remove.bg e índices extras marcados como "não conferido".
 - Vieram do `CLAUDE.md`: padrões de performance de 2026-10-22 (no `conhecimento-supabase.md`) e o histórico das versões do Next (abaixo).

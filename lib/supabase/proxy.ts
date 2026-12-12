@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { getSupabaseEnv, hasSupabaseEnv } from "./env";
+import { getSupabaseEnv, hasSupabaseEnv, SESSION_COOKIE_OPTIONS } from "./env";
 
 /** Rotas abertas sem login. Todo o resto exige sessão (contas são criadas pelo organizador). */
 const PUBLIC_PATH_PREFIXES = ["/entrar", "/auth", "/termos", "/privacidade", "/apresentacao"];
@@ -23,6 +23,7 @@ export async function updateSession(request: NextRequest) {
 
   const { url, publishableKey } = getSupabaseEnv();
   const supabase = createServerClient(url, publishableKey, {
+    cookieOptions: SESSION_COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return request.cookies.getAll();

@@ -45,6 +45,9 @@ const nextConfig: NextConfig = {
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "geolocation=(), microphone=(), payment=(), usb=(), interest-cohort=()" },
+      // CSP só com o que não mexe em script, estilo nem imagem (revisão de 2026-12-12): ninguém embute o app,
+      // nem troca a base dos links, nem carrega plugin, e formulário só envia para o próprio site.
+      { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
     ];
     // Imagens, vídeo e modelos estáticos de public/: a Vercel manda `max-age=0, must-revalidate` e cada arquivo era conferido a cada visita.
     // 1 dia fresco + 7 dias servindo o antigo enquanto atualiza (arte trocada com o mesmo nome aparece em até 1 dia).
