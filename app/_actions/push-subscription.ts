@@ -5,8 +5,19 @@ import { requireUserId } from "@/lib/session";
 import { createAdminClient, hasAdminEnv } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
+/**
+ * Serviços de push dos navegadores (Chrome/Android/Edge novo, Firefox, Safari/iPhone, Edge antigo): o servidor só
+ * manda notificação para eles, nunca para um endereço qualquer (revisão de segurança de 2026-12-12).
+ */
+const PUSH_SERVICE_HOSTS = ["fcm.googleapis.com", "android.googleapis.com", "push.services.mozilla.com", "push.apple.com", "notify.windows.com"];
+
+function isKnownPushService(endpoint: string): boolean {
+  const { hostname } = new URL(endpoint);
+  return PUSH_SERVICE_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`));
+}
+
 const subscriptionSchema = z.object({
-  endpoint: z.url().startsWith("https://").max(2000),
+  endpoint: z.url().startsWith("https://").max(2000).refine(isKnownPushService),
   p256dh: z.string().min(1).max(200),
   auth: z.string().min(1).max(200),
 });

@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { sendPushToMembers } from "@/lib/push";
 import { MISSED_RATINGS_PENALTY } from "@/lib/round-rules";
+import { takeRateLimit } from "@/lib/rate-limit";
 import { requireActiveMembership } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,6 +16,10 @@ export async function remindMissingRaters(matchId: string): Promise<RemindMissin
   const membership = await requireActiveMembership(`/rodadas/${parsed.data}`);
   if (membership.role !== "organizer") {
     return { success: false, message: "Só quem organiza a pelada pode lembrar a galera." };
+  }
+  // Um lembrete por rodada a cada 10 minutos, para ninguém receber notificação repetida (revisão de 2026-12-12).
+  if (!(await takeRateLimit("remind_raters", `${membership.groupId}:${parsed.data}`, 1, 10 * 60))) {
+    return { success: false, message: "O lembrete acabou de ser enviado. Espere uns minutos para mandar de novo." };
   }
   const supabase = await createClient();
   const [{ data: missing, error }, { data: match }] = await Promise.all([

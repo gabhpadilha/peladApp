@@ -38,12 +38,19 @@ Feita sobre a `main` na versão 3.60.0: código, as 66 migrations, todo o histó
 2. **`Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'`** em todas as rotas, sem tocar em script, estilo nem imagem. O `sw.js` segue com o CSP próprio. Conferido num servidor de produção local.
 3. **`npm audit fix`** só em pacotes de desenvolvimento (56, nenhum de produção): 11 avisos → 0.
 
-## Pendente (muda função, precisa do banco ou do painel; decidir com o dono)
-- **Alto:** limite de tentativas de login por usuário e por IP (tabela no Postgres, mesma mensagem "Muitas tentativas" de hoje); senha gerada mais longa (muda o formato que o Administrador vê).
+## Aplicado em 2026-12-12, segunda parte (pedido do dono: "Pode fazer")
+4. **Limite de senhas erradas** (`lib/rate-limit.ts`, `app/entrar/_actions/sign-in.ts`): 10 por usuário e 60 por IP em 15 min (folgado para a pelada no mesmo Wi-Fi); login certo zera o do usuário. Bloqueado = a mesma mensagem de hoje ("Muitas tentativas. Espere um minuto e tente de novo."). Usuário e IP vão para o banco só como hash (HMAC com a chave secreta).
+5. **Limite no recorte de foto**: 30 por conta a cada 24 h (`segment-photo.ts`); sem vaga, o aparelho recorta sozinho (plano B que já existia).
+6. **Lembrete "Falta sua nota"**: 1 por rodada a cada 10 min (`remind-missing-raters.ts`).
+7. **Senha gerada mais longa**: `pelada-4827-kxm-tpz` (~600 bilhões de combinações; antes ~50 milhões). As senhas atuais seguem valendo.
+8. **Push só para os serviços dos navegadores** (FCM, Mozilla, Apple, Windows) ao ativar notificação; quem já ativou segue recebendo.
+9. **CSP completo em modo de teste** (`Content-Security-Policy-Report-Only`, só em produção): não bloqueia nada; os avisos vão para `/auth/csp-report` e aparecem no log da Vercel como `csp-report`. Sem nonce de propósito (nonce é incompatível com o Partial Prerendering). No teste local, o único aviso foi um `eval` testado na tela de login (provavelmente o Zod checando se pode usá-lo, com plano B); revisar os avisos de produção antes de ligar a regra de verdade.
+- Banco: migration `20261212120000_rate_limits.sql` (tabela `rate_limit_events` e funções `rate_limit_count/record/clear/take`, só para a chave secreta). Teste: `supabase/tests/rate-limits/rate-limits.mjs` (16/16 no PGlite). Tipos à mão em `types/database.ts`. **Sem a migration aplicada, os limites simplesmente não valem** (o código deixa passar e só registra no log): nada quebra.
+
+## Pendente (decidir com o dono)
 - **Alto:** backups. Supabase → Database → Backups: ver se há backup diário; no plano grátis, fazer `pg_dump` semanal para fora e testar a restauração num projeto vazio.
-- **Médio:** limite diário no recorte de foto e no lembrete por push (tabela); alertas (Supabase → Logs → Auth, Vercel → Observability); regra de Firewall em `/entrar`.
-- **Médio:** CSP também para scripts (com nonce no `proxy.ts`), primeiro em Report-Only.
-- **Baixo:** aceitar inscrição de push só dos serviços conhecidos (FCM, Mozilla, Apple, Windows); HSTS com `includeSubDomains`; foto original privada (URL assinada); atualizar Next para 16.5.x com teste.
+- **Médio:** alertas (Supabase → Logs → Auth, Vercel → Observability); regra de Firewall em `/entrar`; ligar o CSP de verdade depois de ler os avisos.
+- **Baixo:** HSTS com `includeSubDomains`; foto original privada (mexe em todas as telas, não recomendado agora); atualizar Next para 16.5.x com teste.
 
 ## Para conferir no painel do Supabase
 - Advisors → Security Advisor sem alertas.

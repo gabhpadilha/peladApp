@@ -10,9 +10,10 @@ function pick(alphabet: string, length: number): string {
 }
 
 /**
- * Senha gerada fácil de repassar, ex.: "pelada-4827-kxm". Vale até o jogador
+ * Senha gerada fácil de repassar, ex.: "pelada-4827-kxm-tpz". Vale até o jogador
  * trocar (opcional, em Eu → "Sua senha").
  */
 export function generateTempPassword(): string {
-  return `pelada-${pick(DIGITS, 4)}-${pick(LETTERS, 3)}`;
+  // 2 grupos de letras (revisão de segurança de 2026-12-12): ~600 bilhões de combinações, contra ~50 milhões antes.
+  return `pelada-${pick(DIGITS, 4)}-${pick(LETTERS, 3)}-${pick(LETTERS, 3)}`;
 }

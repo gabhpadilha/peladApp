@@ -2,12 +2,15 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { clearLoginFailures, getLoginRateKeys, isLoginBlocked, recordLoginFailure } from "@/lib/rate-limit";
 import { getSafeRedirectPath } from "@/lib/safe-redirect";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { usernameToEmail } from "@/lib/username";
 import type { FieldErrors } from "@/types/member-schema";
 import { signInSchema, type SignInInput } from "../_schemas/sign-in-schema";
+
+const TOO_MANY_ATTEMPTS = "Muitas tentativas. Espere um minuto e tente de novo.";
 
 export type SignInResult = {
   success: false;
@@ -37,10 +40,17 @@ export async function signIn(input: SignInInput, next?: string): Promise<SignInR
   const { login, password } = validation.data;
   const email = login.includes("@") ? login : usernameToEmail(login);
 
+  // Limite de senhas erradas por usuário e por IP (revisão de segurança de 2026-12-12): mesma mensagem do limite do Supabase.
+  const rateKeys = await getLoginRateKeys(email);
+  if (await isLoginBlocked(rateKeys)) {
+    return { success: false, message: TOO_MANY_ATTEMPTS };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
+    if (error.status !== 429) await recordLoginFailure(rateKeys);
     // Jogador desativado pelo organizador: a conta fica bloqueada no Auth.
     if (error.code === "user_banned") {
       return { success: false, message: "Sua conta foi desativada. Fale com o Administrador da pelada." };
@@ -49,10 +59,11 @@ export async function signIn(input: SignInInput, next?: string): Promise<SignInR
       success: false,
       message:
         error.status === 429
-          ? "Muitas tentativas. Espere um minuto e tente de novo."
+          ? TOO_MANY_ATTEMPTS
           : "Usuário ou senha incorretos.",
     };
   }
 
+  await clearLoginFailures(rateKeys);
   redirect(getSafeRedirectPath(next));
 }

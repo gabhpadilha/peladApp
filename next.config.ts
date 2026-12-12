@@ -49,6 +49,30 @@ const nextConfig: NextConfig = {
       // nem troca a base dos links, nem carrega plugin, e formulário só envia para o próprio site.
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
     ];
+    // CSP completo só em modo de teste (Report-Only): não bloqueia nada, só manda aviso para /auth/csp-report (log da Vercel).
+    // Sem nonce de propósito: nonce obriga render dinâmico e é incompatível com o Partial Prerendering (guia de CSP do Next).
+    // 'wasm-unsafe-eval' e blob: são do recorte de foto no aparelho (MediaPipe); supabase.co são as fotos das cartas.
+    if (process.env.NODE_ENV === "production") {
+      securityHeaders.push({
+        key: "Content-Security-Policy-Report-Only",
+        value: [
+          "default-src 'self'",
+          "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+          "style-src 'self' 'unsafe-inline'",
+          "img-src 'self' data: blob: https://*.supabase.co",
+          "font-src 'self' data:",
+          "connect-src 'self' https://*.supabase.co",
+          "media-src 'self' blob:",
+          "worker-src 'self' blob:",
+          "manifest-src 'self'",
+          "object-src 'none'",
+          "base-uri 'self'",
+          "form-action 'self'",
+          "frame-ancestors 'none'",
+          "report-uri /auth/csp-report",
+        ].join("; "),
+      });
+    }
     // Imagens, vídeo e modelos estáticos de public/: a Vercel manda `max-age=0, must-revalidate` e cada arquivo era conferido a cada visita.
     // 1 dia fresco + 7 dias servindo o antigo enquanto atualiza (arte trocada com o mesmo nome aparece em até 1 dia).
     const staticCache = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];

@@ -1044,6 +1044,27 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limit_events: {
+        Row: {
+          bucket: string
+          created_at: string
+          id: number
+          key: string
+        }
+        Insert: {
+          bucket: string
+          created_at?: string
+          id?: never
+          key: string
+        }
+        Update: {
+          bucket?: string
+          created_at?: string
+          id?: never
+          key?: string
+        }
+        Relationships: []
+      }
       round_votes: {
         Row: {
           created_at: string
@@ -1451,6 +1472,27 @@ export type Database = {
         }[]
       }
       publish_award: { Args: { target_award: string }; Returns: string }
+      rate_limit_clear: {
+        Args: { p_bucket: string; p_key: string }
+        Returns: undefined
+      }
+      rate_limit_count: {
+        Args: { p_bucket: string; p_key: string; p_window_seconds: number }
+        Returns: number
+      }
+      rate_limit_record: {
+        Args: { p_bucket: string; p_key: string }
+        Returns: undefined
+      }
+      rate_limit_take: {
+        Args: {
+          p_bucket: string
+          p_key: string
+          p_limit: number
+          p_window_seconds: number
+        }
+        Returns: boolean
+      }
       ratings_open: { Args: { target_match: string }; Returns: boolean }
       rename_group: {
         Args: { new_name: string; target_group: string }
