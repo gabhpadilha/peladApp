@@ -24,11 +24,18 @@ Anotadas durante a conversa de 2026-12-19, na ordem em que vieram. Nada aqui est
 - O dono achou a mira no gol fácil demais ("eu escolho onde no gol que eu quero bater, e não era essa a ideia"). Voltou o **gesto na tela** para a direção, a altura e a curva, sem mira desenhada; a **barra de força** e a **barra de perfeito** continuam. O seletor de "onde bater na bola" saiu: a curva agora vem da forma do gesto.
 - A organização do trabalho foi para o novo `setor-minigame` (`.claude/skills/setor-minigame/`).
 
+## Feito na 4ª versão (2026-12-19)
+- Ambientação como os prints de console que o dono mandou: estádio cheio, placas, fotógrafos, câmera de transmissão, funciona em pé e deitado.
+- Batedor que corre e chuta a bola.
+
 ## A fazer
 1. **Goleiro e barreira com cara de gente.** Já têm articulações e movimento, mas o corpo ainda é feito de formas simples. Trocar por personagens realistas, com corpo, uniforme e animações de verdade (mergulho, espalmar, encaixar, pulo da barreira). Caminho: modelo 3D com esqueleto (feito no Blender, ou de base pronta com licença livre) e animações exportadas em `.glb`.
 2. ~~**Falta: escolher onde chutar na bola.**~~ (feito) O jogador toca numa bola grande na tela para escolher o ponto do contato: de lado faz curva, embaixo levanta, em cima faz a bola cair (folha seca), no meio sai chapada. Enquanto ajusta, aparece uma **flecha até o gol**, como uma mira.
 3. ~~**Barra de força e barra de "perfeito".**~~ (feito) Na hora de bater, uma barra com uma faixa de acerto. Acertou a faixa, o chute sai como planejado; errou, sai mais fraco ou desviado. É o que dá dificuldade e habilidade ao chute.
 4. ~~**A cobrança em três passos**~~ (feito; como o dono quer): primeiro **onde bater na bola**, depois **a força**, depois **o perfeito**. Quanto **mais força**, **menor e mais rápida** fica a faixa do perfeito, ou seja, o chute forte é mais difícil de acertar. Isso troca o deslizar do dedo atual (pelo menos na falta; decidir se o pênalti também usa).
+
+- Corpo realista e movimento de verdade para o batedor e o goleiro: personagem do Mixamo com as animações de pênalti e de defesa do goleiro (dono acha o goleiro atual "um bonecão de plástico").
+- Ajuste de dificuldade do pênalti (teste de 19/12: 65 a 77% de gol em todos os níveis; o nível do goleiro pesa pouco).
 
 ## Para decidir depois
 - Quanto vale em CanchaCoins e qual o limite por dia (para a economia não quebrar).

@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-19 · Ambientação de jogo de console e batedor chutando a bola
+O dono mandou três prints de cobrança de pênalti de jogos de console como referência: "quero que seja esse nível de ambientação; não precisa ser essa qualidade de gráfico". Pediu também **o boneco chutando a bola**: "só jogar a bola com o dedo dá a impressão de que você está jogando a bola com a mão". E achou o goleiro "muito tosco, um bonecão de plástico": o corpo e o movimento precisam ficar mais realistas. Feito: estádio com dois anéis de torcida, cobertura com refletores, faixas, placas de LED, fotógrafos e seguranças atrás do gol, gramado com faixas de corte e desgaste; câmera de transmissão (atrás da bola, batedor à esquerda) que funciona em pé e deitado; batedor que corre e chuta, e a bola só sai quando o pé encosta nela. O corpo realista (do batedor e do goleiro) fica para o modelo com esqueleto e movimentos capturados (Mixamo, gratuito, baixado pelo dono no PC).
+
 ### 2026-12-19 · O chute volta a ser o gesto na tela, com barra de força e de perfeito
 Na 2ª versão o jogador escolhia o ponto do gol com uma mira e uma flecha. O dono achou fácil demais: "eu escolho onde no gol que eu quero bater, e não era essa a ideia". Agora: **o gesto do dedo diz para onde vai a bola** (direção, altura e curva, sem mira na tela, a precisão do dedo é a dificuldade), **a barra de força diz a força** (o gesto não controla a força, porque "fica ruim de controlar") e **a barra de perfeito** dá o erro, mais difícil quanto mais força.
 

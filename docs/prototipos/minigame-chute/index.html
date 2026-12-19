@@ -133,36 +133,47 @@ function canvasTex(w, h, draw, srgb = true) {
   return t;
 }
 
-// céu noturno
+// céu de fim de tarde (quase todo escondido pelas arquibancadas)
 scene.background = canvasTex(4, 256, (g, w, h) => {
   const gr = g.createLinearGradient(0, 0, 0, h);
-  gr.addColorStop(0, '#02060a'); gr.addColorStop(0.55, '#0a1a20'); gr.addColorStop(1, '#16302a');
+  gr.addColorStop(0, '#24384f'); gr.addColorStop(0.6, '#5f7891'); gr.addColorStop(1, '#a9b8c2');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
 });
-scene.fog = new THREE.Fog(0x0b1a18, 45, 120);
+scene.fog = new THREE.Fog(0x8796a0, 70, 190);
 
-// luzes de estádio
-scene.add(new THREE.HemisphereLight(0xa8c4ff, 0x1d3a22, 0.7));
-const key = new THREE.DirectionalLight(0xfff1dc, 2.6);
+// luz de estádio: refletores fortes, sombra curta
+scene.add(new THREE.HemisphereLight(0xe4ecff, 0x2f5a2a, 1.05));
+const key = new THREE.DirectionalLight(0xfff4e2, 2.7);
 key.position.set(9, 22, 20); key.target.position.set(0, 0, 8);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 Object.assign(key.shadow.camera, { left: -14, right: 14, top: 22, bottom: -10, near: 1, far: 70 });
 key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
 scene.add(key, key.target);
-const rim = new THREE.DirectionalLight(0xbfe0ff, 0.9);
+const rim = new THREE.DirectionalLight(0xdbe8ff, 0.8);
 rim.position.set(-8, 9, -10); scene.add(rim);
 
-// gramado com faixas e linhas do futsal
-const FW = 56, FZ0 = -8; // área do gramado desenhado: x de -28 a 28, z de -8 a 48
+// gramado: faixas de corte nos dois sentidos, desgaste na marca do pênalti e na pequena área
+const FW = 64, FZ0 = -10; // x de -32 a 32, z de -10 a 54
 const fieldMap = canvasTex(2048, 2048, (g, S) => {
   const k = S / FW;
-  for (let i = 0; i < FW / 4; i++) { g.fillStyle = i % 2 ? '#2e7a3b' : '#286c33'; g.fillRect(0, i * 4 * k, S, 4 * k); }
-  const img = g.getImageData(0, 0, S, S), d = img.data;
-  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 22; d[i] += n; d[i + 1] += n * 1.2; d[i + 2] += n * 0.6; }
-  g.putImageData(img, 0, 0);
   const P = (x, z) => [(x + FW / 2) * k, (z - FZ0) * k];
-  g.strokeStyle = 'rgba(255,255,255,.9)'; g.fillStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 0.12 * k;
+  for (let i = 0; i < FW / 5.5 + 1; i++) { g.fillStyle = i % 2 ? '#3c8b3b' : '#337c33'; g.fillRect(0, (i * 5.5 + 2) * k, S, 5.5 * k); }
+  g.fillStyle = '#2e6f30'; g.fillRect(0, 0, S, 2 * k); // atrás do gol, fora do campo
+  for (let i = 0; i < FW / 6; i++) if (i % 2) { g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(i * 6 * k, 0, 6 * k, S); }
+  const img = g.getImageData(0, 0, S, S), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 26; d[i] += n * 0.8; d[i + 1] += n; d[i + 2] += n * 0.5; }
+  g.putImageData(img, 0, 0);
+  const wear = (x, z, rx, rz, n, a) => { // terra aparecendo onde se pisa muito
+    for (let i = 0; i < n; i++) {
+      const px = x + gauss() * rx, pz = z + gauss() * rz, r = (0.06 + Math.random() * 0.22) * k;
+      g.fillStyle = `rgba(${120 + Math.random() * 30},${100 + Math.random() * 25},${60 + Math.random() * 20},${a * Math.random()})`;
+      g.beginPath(); g.ellipse(...P(px, pz), r, r * (0.5 + Math.random() * 0.6), Math.random() * 3, 0, 7); g.fill();
+    }
+  };
+  wear(-0.4, 11.9, 0.45, 0.9, 140, 0.22); // corrida do batedor
+  wear(0, 0.9, 1.8, 0.55, 220, 0.2);    // onde o goleiro pisa
+  g.strokeStyle = 'rgba(255,255,255,.92)'; g.fillStyle = 'rgba(255,255,255,.92)'; g.lineWidth = 0.12 * k;
   const rect = (x0, z0, x1, z1) => { g.beginPath(); g.moveTo(...P(x0, z0)); g.lineTo(...P(x0, z1)); g.lineTo(...P(x1, z1)); g.lineTo(...P(x1, z0)); g.stroke(); };
   g.beginPath(); g.moveTo(...P(-FW / 2, 0)); g.lineTo(...P(FW / 2, 0)); g.stroke();
   rect(-20.16, 0, 20.16, 16.5);                       // grande área
@@ -173,40 +184,160 @@ const fieldMap = canvasTex(2048, 2048, (g, S) => {
 });
 const field = new THREE.Mesh(new THREE.PlaneGeometry(FW, FW), new THREE.MeshStandardMaterial({ map: fieldMap, roughness: 0.95 }));
 field.rotation.x = -Math.PI / 2; field.position.set(0, 0, FZ0 + FW / 2); field.receiveShadow = true; scene.add(field);
-const outer = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshStandardMaterial({ color: 0x153d1e, roughness: 1 }));
+const outer = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x2d6a2f, roughness: 1 }));
 outer.rotation.x = -Math.PI / 2; outer.position.y = -0.01; scene.add(outer);
+const track = new THREE.Mesh(new THREE.PlaneGeometry(110, 4.2), new THREE.MeshStandardMaterial({ color: 0x3c4a44, roughness: 1 }));
+track.rotation.x = -Math.PI / 2; track.position.set(0, 0.005, -7.5); scene.add(track);
 
-// placas de publicidade e arquibancada
-const boardTex = canvasTex(2048, 64, (g, w, h) => {
-  g.fillStyle = '#0d1f14'; g.fillRect(0, 0, w, h);
-  g.font = 'italic 800 44px "Barlow Condensed", sans-serif'; g.textBaseline = 'middle';
-  for (let x = 0, i = 0; x < w; x += 340, i++) { g.fillStyle = i % 2 ? '#c8f24a' : '#f2f6ef'; g.fillText('CANCHA CLUB', x + 20, h / 2 + 2); }
+// placas de LED atrás do gol (marcas inventadas)
+const ADS = [
+  ['#c8f24a', '#0d1a10', 'CANCHA CLUB'], ['#0d1a10', '#c8f24a', 'CanchaCoins'], ['#f2f4ef', '#14261a', 'PELADA DE QUINTA'],
+  ['#1d3f8f', '#f2f4ef', 'VESTIÁRIO 10'], ['#0d1a10', '#f2f4ef', 'CANCHA CLUB'], ['#ff8a3a', '#14100a', 'RESENHA FC'],
+];
+const boardTex = canvasTex(4096, 128, (g, w, h) => {
+  const sw = w / ADS.length;
+  g.textBaseline = 'middle'; g.textAlign = 'center';
+  ADS.forEach(([bg, fg, t], i) => {
+    g.fillStyle = bg; g.fillRect(i * sw, 0, sw, h);
+    g.fillStyle = fg; g.font = `italic 800 ${t.length > 12 ? 70 : 84}px "Barlow Condensed", sans-serif`;
+    g.fillText(t, i * sw + sw / 2, h / 2 + 4);
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(i * sw, 0, 3, h);
+  });
+  g.fillStyle = 'rgba(0,0,0,.12)'; for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 1); // linhas do LED
 });
-const boards = new THREE.Mesh(new THREE.PlaneGeometry(50, 0.9), new THREE.MeshStandardMaterial({ map: boardTex, emissive: 0xffffff, emissiveMap: boardTex, emissiveIntensity: 0.55 }));
-boards.position.set(0, 0.45, -5); scene.add(boards);
-const crowdTex = canvasTex(1024, 256, (g, w, h) => {
-  g.fillStyle = '#0a1210'; g.fillRect(0, 0, w, h);
-  const cols = ['#c8f24a', '#f2f6ef', '#3a6b4a', '#24443a', '#e9e2c8', '#5c7d6a'];
-  for (let i = 0; i < 5200; i++) { g.fillStyle = cols[(Math.random() * cols.length) | 0]; g.globalAlpha = 0.25 + Math.random() * 0.5; g.fillRect(Math.random() * w, Math.random() * h, 3, 4); }
-});
-crowdTex.wrapS = THREE.RepeatWrapping; crowdTex.repeat.x = 3;
-const stand = new THREE.Mesh(new THREE.PlaneGeometry(70, 12), new THREE.MeshStandardMaterial({ map: crowdTex, roughness: 1 }));
-stand.position.set(0, 5.6, -10.5); stand.rotation.x = -0.55; scene.add(stand);
+boardTex.wrapS = THREE.RepeatWrapping; boardTex.repeat.x = 2;
+const boards = new THREE.Mesh(new THREE.BoxGeometry(64, 0.9, 0.12), [MATB(0x15191b), MATB(0x15191b), MATB(0x15191b), MATB(0x15191b),
+  new THREE.MeshStandardMaterial({ map: boardTex, emissive: 0xffffff, emissiveMap: boardTex, emissiveIntensity: 0.5, roughness: 0.5 }), MATB(0x15191b)]);
+boards.position.set(0, 0.45, -5.06); scene.add(boards);
+function MATB(c) { return new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }); }
 
-// refletores
+// torcida: fileiras de gente sentada e em pé, escadas, bandeiras
+const SKINS = ['#f0c8a0', '#d9a77c', '#b07a52', '#8a5a3a', '#5e3b26', '#e8b896'];
+const SHIRTS = ['#9fc23e', '#dfe3dc', '#dfe3dc', '#dfe3dc', '#14261a', '#14261a', '#1d2024', '#1d2024', '#2c3f6c', '#8e2f2a', '#4f545b', '#6b7480', '#3a5a44', '#c9b27a', '#262a30'];
+function crowdTex(rows, seatsW = 64, aisleEvery = 22, seed = 0) {
+  const W = 2048, sw = W / seatsW, rh = sw * 1.6, H = Math.round(rows * rh);
+  return canvasTex(W, H, (g) => {
+    for (let r = 0; r < rows; r++) {
+      const y0 = r * rh;
+      g.fillStyle = '#4b5055'; g.fillRect(0, y0, W, rh);          // degrau
+      g.fillStyle = '#62686e'; g.fillRect(0, y0 + rh * 0.82, W, rh * 0.18);
+      for (let s = 0; s < seatsW; s++) {
+        const x0 = s * sw, inAisle = (s + seed) % aisleEvery === 0;
+        if (inAisle) { g.fillStyle = '#7b8186'; g.fillRect(x0, y0, sw, rh); g.fillStyle = '#5b6166'; g.fillRect(x0, y0 + rh * 0.48, sw, rh * 0.08); continue; }
+        if (Math.random() < 0.05) { g.fillStyle = '#1f5a3c'; g.fillRect(x0 + sw * 0.12, y0 + rh * 0.3, sw * 0.76, rh * 0.5); continue; } // cadeira vazia
+        const standing = Math.random() < 0.22, cx = x0 + sw / 2 + (Math.random() - 0.5) * sw * 0.2;
+        const top = y0 + (standing ? -rh * 0.32 : 0) + rh * 0.05, shirt = SHIRTS[(Math.random() * SHIRTS.length) | 0];
+        const skin = SKINS[(Math.random() * SKINS.length) | 0], hr = sw * (0.19 + Math.random() * 0.04);
+        // braços erguidos de vez em quando
+        if (Math.random() < 0.1) { g.strokeStyle = skin; g.lineWidth = sw * 0.12; g.beginPath(); g.moveTo(cx - sw * 0.25, top + rh * 0.55); g.lineTo(cx - sw * 0.32, top - rh * 0.1); g.moveTo(cx + sw * 0.25, top + rh * 0.55); g.lineTo(cx + sw * 0.34, top - rh * 0.08); g.stroke(); }
+        g.fillStyle = shirt;                                         // tronco
+        g.beginPath(); g.roundRect(cx - sw * 0.36, top + rh * 0.4, sw * 0.72, rh * 0.62, sw * 0.18); g.fill();
+        g.fillStyle = skin; g.beginPath(); g.arc(cx, top + rh * 0.28, hr, 0, 7); g.fill(); // cabeça
+        g.fillStyle = Math.random() < 0.8 ? '#1b130d' : '#6b4a2a';   // cabelo ou boné
+        g.beginPath(); g.arc(cx, top + rh * 0.25, hr * 1.02, Math.PI, 0); g.fill();
+        if (Math.random() < 0.07) { g.fillStyle = shirt; g.fillRect(cx - hr * 1.1, top + rh * 0.12, hr * 2.2, hr * 0.5); }
+      }
+    }
+    for (let i = 0; i < 3; i++) { // faixas e bandeiras
+      const fx = Math.random() * W * 0.85, fy = (1 + Math.random() * (rows - 3)) * rh, fw = sw * (4 + Math.random() * 6), fh = rh * 1.3;
+      const c = [['#c8f24a', '#0d1a10'], ['#0d1a10', '#c8f24a'], ['#eef2ea', '#14261a']][i % 3];
+      g.fillStyle = c[0]; g.fillRect(fx, fy, fw, fh);
+      g.fillStyle = c[1]; for (let j = 0; j < 4; j++) g.fillRect(fx + j * fw / 4, fy, fw / 8, fh);
+    }
+  });
+}
+const crowdMats = [0, 9, 17].map(seed => new THREE.MeshStandardMaterial({ map: crowdTex(25, 80, 27, seed), roughness: 1, color: 0xc4c4c4 }));
+const crowd = new THREE.Group(); scene.add(crowd);
+function tier(y0, z0, ang, len, segW, x0, nSeg) {
+  const dz = Math.cos(ang) * len, dy = Math.sin(ang) * len;
+  for (let i = 0; i < nSeg; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(segW, len), crowdMats[(i + (y0 > 5 ? 1 : 0)) % 3]);
+    m.position.set(x0 + segW * (i + 0.5), y0 + dy / 2, z0 - dz / 2); m.rotation.x = -(Math.PI / 2 - ang);
+    crowd.add(m);
+  }
+  return [y0 + dy, z0 - dz];
+}
+const concrete = new THREE.MeshStandardMaterial({ color: 0x7c8287, roughness: 0.9 });
+const darkSteel = new THREE.MeshStandardMaterial({ color: 0x23282c, roughness: 0.7 });
+const [ly, lz] = tier(1.3, -9.6, 0.58, 16, 32, -64, 4);           // anel de baixo
+// faixas da torcida penduradas no muro (frases inventadas)
+const bannerTex = canvasTex(2048, 96, (g, w, h) => {
+  g.fillStyle = '#6e7479'; g.fillRect(0, 0, w, h);
+  const B = [['#0d1a10', '#c8f24a', 'VAMOS, CANCHA!'], ['#eef2ea', '#14261a', 'AQUI É PELADA'], ['#c8f24a', '#0d1a10', 'RAÇA E RESENHA'], ['#14261a', '#eef2ea', 'DOMINGO TEM JOGO']];
+  let x = 30; g.textBaseline = 'middle'; g.textAlign = 'center';
+  for (let i = 0; x < w; i++) {
+    const [bg, fg, t] = B[i % B.length], bw = 300 + Math.random() * 160;
+    g.fillStyle = bg; g.fillRect(x, 8, bw, h - 16);
+    g.fillStyle = fg; g.font = 'italic 800 54px "Barlow Condensed", sans-serif'; g.fillText(t, x + bw / 2, h / 2 + 2);
+    x += bw + 40 + Math.random() * 120;
+  }
+});
+bannerTex.wrapS = THREE.RepeatWrapping; bannerTex.repeat.x = 3;
+const wallFront = new THREE.Mesh(new THREE.PlaneGeometry(128, 1.3), new THREE.MeshStandardMaterial({ map: bannerTex, roughness: 0.9 }));
+wallFront.position.set(0, 0.65, -9.6); scene.add(wallFront);
+// grade em cima do muro
+const rail = new THREE.Mesh(new THREE.BoxGeometry(128, 0.05, 0.05), darkSteel); rail.position.set(0, 2.25, -9.6); scene.add(rail);
+const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.04, 0.95, 0.04), darkSteel, 129);
+for (let i = 0; i <= 128; i++) { posts.setMatrixAt(i, new THREE.Matrix4().makeTranslation(-64 + i, 1.78, -9.6)); } scene.add(posts);
+// faixa de LED entre os anéis e o anel de cima
+const ribbonTex = canvasTex(2048, 64, (g, w, h) => {
+  g.fillStyle = '#0b120e'; g.fillRect(0, 0, w, h);
+  g.font = 'italic 800 46px "Barlow Condensed", sans-serif'; g.textBaseline = 'middle';
+  for (let x = 0, i = 0; x < w; x += 512, i++) { g.fillStyle = i % 2 ? '#c8f24a' : '#f2f6ef'; g.fillText(i % 2 ? 'TEMPORADA 2027' : 'CANCHA CLUB', x + 120, h / 2 + 2); }
+});
+ribbonTex.wrapS = THREE.RepeatWrapping; ribbonTex.repeat.x = 4;
+const fascia = new THREE.Mesh(new THREE.PlaneGeometry(128, 2.2), new THREE.MeshStandardMaterial({ color: 0x111, emissive: 0xffffff, emissiveMap: ribbonTex, emissiveIntensity: 0.7, map: ribbonTex }));
+fascia.position.set(0, ly + 1.3, lz + 0.4); scene.add(fascia);
+const [uy, uz] = tier(ly + 2.4, lz, 0.64, 17, 32, -64, 4);        // anel de cima
+// cobertura com luzes
+const roof = new THREE.Mesh(new THREE.PlaneGeometry(130, 22), new THREE.MeshStandardMaterial({ color: 0x2b3136, roughness: 0.8, side: THREE.DoubleSide }));
+roof.position.set(0, uy + 2.6, uz + 8); roof.rotation.x = Math.PI / 2 - 0.12; scene.add(roof);
+const roofEdge = new THREE.Mesh(new THREE.BoxGeometry(130, 0.8, 0.6), darkSteel); roofEdge.position.set(0, uy + 1.3, uz + 18.8); scene.add(roofEdge);
+const lampMat = new THREE.MeshBasicMaterial({ color: 0xfffbea });
+const lamps = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 0.35, 0.2), lampMat, 26);
+for (let i = 0; i < 26; i++) lamps.setMatrixAt(i, new THREE.Matrix4().makeTranslation(-50 + i * 4, uy + 0.75, uz + 19.1)); scene.add(lamps);
 const glowTex = canvasTex(128, 128, (g, w) => {
   const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-  gr.addColorStop(0, 'rgba(255,250,235,1)'); gr.addColorStop(0.25, 'rgba(255,240,210,.45)'); gr.addColorStop(1, 'rgba(255,240,210,0)');
+  gr.addColorStop(0, 'rgba(255,250,235,.9)'); gr.addColorStop(0.3, 'rgba(255,240,210,.25)'); gr.addColorStop(1, 'rgba(255,240,210,0)');
   g.fillStyle = gr; g.fillRect(0, 0, w, w);
 });
-for (const x of [-22, 22]) {
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 15, 8), new THREE.MeshStandardMaterial({ color: 0x222a28 }));
-  pole.position.set(x, 7.5, -9); scene.add(pole);
-  const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.2, 0.3), new THREE.MeshBasicMaterial({ color: 0xfff6e0 }));
-  lamp.position.set(x, 15, -9); lamp.lookAt(0, 0, 8); scene.add(lamp);
+for (let i = 0; i < 13; i++) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-  s.scale.set(9, 9, 1); s.position.copy(lamp.position); scene.add(s);
+  s.scale.set(5, 5, 1); s.position.set(-50 + i * 8, uy + 0.75, uz + 19.4); scene.add(s);
 }
+// torcida pulando no gol
+const crowdFx = { t: 0 };
+function crowdStep(dt) {
+  if (crowdFx.t > 0) crowdFx.t -= dt;
+  const a = crowdFx.t > 0 ? Math.min(1, crowdFx.t) : 0, tm = performance.now() / 1000;
+  crowd.children.forEach((m, i) => { m.position.y = m.userData.y0 + Math.abs(Math.sin(tm * 9 + i * 1.7)) * 0.18 * a; });
+}
+crowd.children.forEach(m => m.userData.y0 = m.position.y);
+
+// pessoas atrás do gol: fotógrafos agachados e seguranças de colete
+function extra(x, z, o) {
+  const g = new THREE.Group(), M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
+  const shirt = M(o.shirt), pants = M(o.pants), skin = M(o.skin), dark = M(0x15171a);
+  const add = (geo, mat, px, py, pz, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); m.rotation.x = rx; g.add(m); return m; };
+  const h = o.kneel ? 0.62 : 1.0; // altura do quadril
+  if (o.kneel) {
+    add(new THREE.CapsuleGeometry(0.075, 0.3, 4, 8), pants, -0.11, 0.25, 0.12, 1.3);
+    add(new THREE.CapsuleGeometry(0.075, 0.3, 4, 8), pants, 0.11, 0.42, 0.15, 1.5);
+    add(new THREE.CapsuleGeometry(0.07, 0.3, 4, 8), pants, 0.11, 0.2, 0.32, 0);
+  } else for (const s of [-1, 1]) add(new THREE.CapsuleGeometry(0.075, 0.75, 4, 8), pants, s * 0.1, 0.5, 0);
+  add(new THREE.CapsuleGeometry(0.17, 0.42, 4, 10), shirt, 0, h + 0.3, 0).scale.set(1.15, 1, 0.75);
+  add(new THREE.SphereGeometry(0.11, 12, 10), skin, 0, h + 0.75, 0.01);
+  add(new THREE.SphereGeometry(0.115, 12, 8, 0, Math.PI * 2, 0, 1.6), dark, 0, h + 0.77, -0.01);
+  for (const s of [-1, 1]) add(new THREE.CapsuleGeometry(0.055, 0.5, 4, 8), o.cam ? shirt : shirt, s * 0.24, h + 0.22, o.cam ? 0.14 : 0, o.cam ? 1.1 : 0);
+  if (o.cam) { add(new THREE.BoxGeometry(0.16, 0.13, 0.14), dark, 0, h + 0.68, 0.18); add(new THREE.CylinderGeometry(0.06, 0.07, 0.42, 10), dark, 0, h + 0.68, 0.45, Math.PI / 2); }
+  g.position.set(x, 0, z); g.rotation.y = o.face || 0; scene.add(g);
+  return g;
+}
+const SK = [0xd9a77c, 0x8a5a3a, 0xf0c8a0, 0x5e3b26, 0xb07a52];
+[[-6.2, -6.0], [-5.1, -6.2], [-3.9, -6.0], [3.6, -6.1], [4.8, -5.9], [6.4, -6.2], [9.5, -6.0], [-9.8, -6.1]].forEach(([x, z], i) =>
+  extra(x, z, { kneel: true, cam: true, shirt: [0x1c2024, 0x3a4048, 0xd9dde0][i % 3], pants: 0x23262b, skin: SK[i % 5] }));
+[[-14, -8.6], [-2.2, -8.8], [11, -8.7], [21, -8.6], [-23, -8.7]].forEach(([x, z], i) =>
+  extra(x, z, { shirt: i % 2 ? 0xff7a1a : 0xe9f23a, pants: 0x1c1f24, skin: SK[(i + 2) % 5], face: Math.PI }));
 
 // gol
 const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.2 });
@@ -451,7 +582,7 @@ function makeHuman(c) {
     const k = G(hp, 0, -0.43, 0);
     mesh(cap(0.062, 0.27), m.socks, k, 0, -0.2, 0);
     const an = G(k, 0, -0.42, 0);
-    mesh(new THREE.BoxGeometry(0.1, 0.07, 0.25), m.boots, an, 0, -0.04, 0.05);
+    mesh(new THREE.CapsuleGeometry(0.042, 0.15, 4, 10), m.boots, an, 0, -0.045, 0.05, 1.1, 1, 0.75).rotation.x = Math.PI / 2;
     hip.push(hp); knee.push(k); ankle.push(an); toe.push(G(an, 0, -0.05, 0.16));
   }
   return { root, pelvis, spine, chest, neck, headPt, sh, el, handPt, hip, knee, ankle, toe, cur: null };
@@ -625,6 +756,67 @@ function wallUpdate() {
   });
 }
 
+// ---------- Batedor: corre e chuta (destro, vem pela esquerda da bola) ----------
+const bRig = makeHuman({ jersey: 0xeef2ea, sleeve: 0xeef2ea, shorts: 0x15181a, socks: 0xeef2ea, skin: 0xb07a52, hand: 0xb07a52 });
+Object.assign(POSE, {
+  stand: pose(0.06, 0, [0.18, 0.05, 0.3], [0.18, 0.05, 0.3], [0.02, 0.07, 0.06], [0.02, 0.07, 0.06], 0.15),
+  runA: pose(0.28, 0, [0.2, 0.75, 1.5], [0.2, -0.65, 1.2], [0.75, 0.04, 0.55], [-0.45, 0.04, 1.5], 0.1),
+  plant: pose(0.18, 0, [1.15, 0.35, 0.4], [0.45, -0.45, 0.6], [0.4, 0.06, 0.4], [-0.8, 0.1, 1.95], 0.35),
+  strike: pose(0.02, 0, [1.25, 0.45, 0.3], [0.6, -0.7, 0.4], [0.12, 0.06, 0.3], [0.95, 0.02, 0.3], 0.3),
+  follow: pose(-0.12, 0, [1.0, 0.65, 0.3], [0.4, -0.2, 0.45], [0.05, 0.06, 0.2], [1.5, 0.0, 0.25], 0.1),
+});
+POSE.runB = mirror(POSE.runA);
+const RUN = 0.62; // segundos de corrida até o chute
+const kicker = { mode: 'stand', t: 0, from: new V3(), to: new V3(), dir: new V3(0, 0, -1), yaw: Math.PI, cycle: 0, pend: null };
+function kickerPlace() { // fica atrás e à esquerda da bola, olhando para ela
+  const d = new V3(aim.x, 0, 0).sub(ball.p).setY(0).normalize(), left = new V3(d.z, 0, -d.x);
+  kicker.dir.copy(d);
+  kicker.from.copy(ball.p).setY(0).addScaledVector(d, -2.1).addScaledVector(left, 1.25);
+  kicker.to.copy(ball.p).setY(0).addScaledVector(d, -0.32).addScaledVector(left, 0.3);
+  kicker.mode = 'stand'; kicker.t = 0; kicker.pend = null;
+  bRig.root.position.copy(kicker.from);
+  kicker.yaw = Math.atan2(ball.p.x - kicker.from.x, ball.p.z - kicker.from.z);
+}
+function startRun(p, u) {
+  // a mira define para onde ele corre; o chute sai quando o pé encosta na bola
+  const d = new V3(aim.x, 0, 0).sub(ball.p).setY(0).normalize(), left = new V3(d.z, 0, -d.x);
+  kicker.to.copy(ball.p).setY(0).addScaledVector(d, -0.32).addScaledVector(left, 0.3);
+  kicker.from.copy(bRig.root.position).setY(0);
+  kicker.dir.copy(d); kicker.mode = 'run'; kicker.t = 0; kicker.pend = { p, u };
+  phase = 'run'; setPhaseUI();
+}
+function kickerStep(dt) {
+  const k = kicker;
+  let target = POSE.stand, rate = 8;
+  k.t += dt;
+  if (k.mode === 'stand') {
+    const tm = performance.now() / 1000;
+    target = POSE.stand.slice(); target[0] += Math.sin(tm * 1.6) * 0.02;
+  } else if (k.mode === 'run') {
+    const s = clamp(k.t / RUN, 0, 1), e = s * s * (1.6 - 0.6 * s); // acelera na corrida
+    const pos = new V3().lerpVectors(k.from, k.to, e);
+    const prev = bRig.root.position.clone();
+    bRig.root.position.copy(pos);
+    k.cycle += pos.distanceTo(prev) * 3.4;
+    const run = Math.sin(k.cycle) > 0 ? POSE.runA : POSE.runB;
+    const toBall = Math.atan2(ball.p.x - pos.x, ball.p.z - pos.z), shot = Math.atan2(k.dir.x, k.dir.z);
+    k.yaw = s < 0.7 ? toBall : lerp(toBall, shot, (s - 0.7) / 0.3);
+    target = s < 0.72 ? run : POSE.plant; rate = s < 0.72 ? 14 : 22;
+    if (s >= 1) { const pd = k.pend; k.pend = null; k.mode = 'strike'; k.t = 0; kick(pd.p, pd.u); }
+  } else if (k.mode === 'strike') {
+    target = k.t < 0.1 ? POSE.strike : POSE.follow; rate = k.t < 0.1 ? 40 : 9;
+    if (k.t > 1.1) { k.mode = 'after'; k.t = 0; }
+  } else if (k.mode === 'after') {
+    target = POSE.stand; rate = 4;
+  }
+  bRig.root.rotation.set(0, k.yaw, 0);
+  bRig.root.position.y = 0;
+  blendPose(bRig, target, 1 - Math.exp(-rate * dt));
+  bRig.root.updateMatrixWorld(true);
+  bRig.root.position.y = -lowest(bRig);
+}
+
+
 // ---------- Mira: alvo no gol e caminho previsto ----------
 const aim = { x: 0, y: 1.2, cx: 0, cy: 0 };
 const aimMat = new THREE.MeshBasicMaterial({ color: 0xc8f24a, transparent: true, opacity: 0.95, depthTest: false, side: THREE.DoubleSide });
@@ -723,6 +915,7 @@ function resetShot() {
   keeper.x = keeper.home;
   kickPos.copy(ball.p);
   netReset(); keeperStep(1 / 60, lvl(st.ref)); wallUpdate();
+  kickerPlace(); kickerStep(1 / 60);
   showAim(false); setPhaseUI();
   $('msg').className = ''; $('info').textContent = '';
 }
@@ -812,7 +1005,7 @@ function sim(dt) {
       flags.gol = true; st.gols++; paintScore();
       timeScale = 0.28; slowT = 1.3;
       showMsg('GOL!', flags.post ? 'Bateu na trave e entrou!' : flags.keeper ? 'Passou pelo goleiro!' : '', 'gol');
-      sfx.crowd(true);
+      sfx.crowd(true); crowdFx.t = 2.6;
     }
     if (barrier.on) { const t = ball.t - 0.12; barrier.jump = t > 0 && t < 0.45 ? 0.32 * Math.sin(Math.PI * t / 0.45) : 0; }
   }
@@ -826,8 +1019,12 @@ function camTarget(snap) {
   let pos, at;
   if (!flags.gol) {
     const fk = st.mode === 'falta';
-    pos = kickPos.clone().addScaledVector(toBall, fk ? 4.6 : 3).setY(fk ? 2 : 1.5);
-    at = new V3(kickPos.x * 0.2, fk ? -1.6 : 0.6, 0);
+    // câmera de transmissão: atrás da bola, com o batedor à esquerda; a bola fica no terço de baixo
+    const tall = camera.aspect < 1, D = tall ? 7.4 : 9, H = tall ? 2.7 : fk ? 3.2 : 2.6;
+    pos = kickPos.clone().addScaledVector(toBall, D).setY(H);
+    const dir = new V3(kickPos.x * 0.25 - pos.x, 0, kickPos.z * 0.3 - pos.z).normalize();
+    const pitch = Math.atan2(H - R, D) - 0.55 * camera.fov * Math.PI / 360;
+    at = pos.clone().addScaledVector(dir, 10 * Math.cos(pitch)); at.y -= 10 * Math.sin(pitch);
     if (phase === 'flight') at.lerp(ball.p, 0.25);
   } else {
     const sd = Math.sign(ball.p.x || 1); // ângulo de replay, perto da trave
@@ -844,8 +1041,8 @@ function camUpdate(dt) {
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
-  const hfov = 2 * Math.atan(5.6 / 14);
-  camera.fov = clamp(2 * Math.atan(Math.tan(hfov / 2) / camera.aspect) * 180 / Math.PI, 42, 72);
+  const hfov = 52 * Math.PI / 180; // em pé fica estreito; deitado mostra o estádio
+  camera.fov = clamp(2 * Math.atan(Math.tan(hfov / 2) / camera.aspect) * 180 / Math.PI, 28, 62);
   camera.updateProjectionMatrix();
   trailCv.width = innerWidth * devicePixelRatio; trailCv.height = innerHeight * devicePixelRatio;
 }
@@ -907,7 +1104,7 @@ addEventListener('pointerdown', e => {
     $('zone').style.left = (0.5 - zoneW / 2) * 100 + '%'; $('zone').style.width = zoneW * 100 + '%';
     setPhaseUI(); e.preventDefault();
   } else if (phase === 'perfect') {
-    kick(power, tri(perfT * perfSpeed(power))); e.preventDefault();
+    startRun(power, tri(perfT * perfSpeed(power))); e.preventDefault();
   }
 }, true);
 
@@ -955,6 +1152,8 @@ function frame(now) {
   }
   ballMesh.position.copy(ball.p);
   wallUpdate();
+  kickerStep(real * timeScale);
+  crowdStep(real);
   drawSwipe(real);
   if (phase === 'flight' || phase === 'done') netDraw();
   camUpdate(real);
@@ -975,7 +1174,7 @@ window.claude?.hot?.snapshot(() => ({ ...st }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 
 // ganchos para testes automáticos
-window.__proto = { st, ball, keeper, aim, flags: () => flags, phase: () => phase, resetShot, lvl, sim, DT, kick, setContact, kRig };
+window.__proto = { st, ball, keeper, aim, flags: () => flags, phase: () => phase, resetShot, lvl, sim, DT, kick, setContact, kRig, bRig, kicker, startRun, camera };
 }
 </script>
 </body>

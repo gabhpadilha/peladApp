@@ -19,6 +19,12 @@ Gol de 7,32 × 2,44 m com fundo de 1,6 m, trave de 12 cm, bola de 11 cm de raio 
 3. **Barra de perfeito:** a faixa verde fica menor (26% a 8% da barra) e o cursor mais rápido quanto mais força. Fora da faixa, o chute desvia (cedo: esquerda; tarde: direita e para cima) e perde até 12% da força.
 - Gesto reto, no meio, com força acima de 70%: bola chapada, que balança no ar.
 
+## Estádio, câmera e batedor (desde 2026-12-19)
+- Estádio procedural, sem arquivos: dois anéis de torcida (textura desenhada no canvas, com gente sentada e em pé, escadas e bandeiras), faixa de LED entre os anéis, cobertura com refletores, muro com faixas, placas de LED atrás do gol (a 5 m, a bola bate nelas), fotógrafos e seguranças. A torcida pula no gol.
+- Câmera de transmissão: atrás da bola, batedor à esquerda, bola no terço de baixo. Em pé: 7,4 m atrás e 2,7 m de altura; deitado: 9 m atrás, mais fechada, e mostra mais o estádio.
+- Batedor (destro, vem pela esquerda da bola): corre 0,62 s depois do toque no perfeito e a bola só sai quando o pé encosta nela. O corpo ainda é o boneco de cápsulas; o realista virá de um modelo com esqueleto (Mixamo).
+- Com a câmera mais longe, o mesmo gesto vai mais longe no gol: o dedo ficou mais sensível.
+
 ## Goleiro
 - Corpo articulado (quadril, tronco, ombros, cotovelos, joelhos, tornozelos), feito de formas simples. Poses: base, preparação, mergulho, deitado, bloqueio, pulo, encaixe.
 - Pula na hora certa: calcula quando a bola chega e começa o mergulho para chegar junto (antes, caía cedo e a bola lenta passava por cima).
