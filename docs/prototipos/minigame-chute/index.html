@@ -1156,7 +1156,13 @@ function sim(dt) {
     if (ball.caught) {
       ball.p.set(keeper.hands.x, keeper.hands.y, keeper.hands.z + 0.12); ball.v.set(0, 0, 0); ball.t += dt;
     } else {
+      const z0 = ball.p.z, x0 = ball.p.x, y0 = ball.p.y;
       const bounce = ballForces(ball, dt);
+      // por onde a bola cruzou a linha do gol: só entre as traves e abaixo do travessão vale gol
+      if (z0 >= 0 && ball.p.z < 0) {
+        const f = z0 / (z0 - ball.p.z), cx = x0 + (ball.p.x - x0) * f, cy = y0 + (ball.p.y - y0) * f;
+        flags.mouth = Math.abs(cx) < HW && cy < GH;
+      }
       if (bounce > 2 && ball.p.z > 0) noise(0.06, 300, 1, Math.min(0.3, bounce / 20));
       for (const sg of [[-PX, 0, 0, -PX, BY, 0], [PX, 0, 0, PX, BY, 0], [-PX, BY, 0, PX, BY, 0]]) {
         const hit = capHit(...sg, PR, 0.7);
@@ -1188,7 +1194,7 @@ function sim(dt) {
       if (Math.abs(p.x) > xl) { p.x = Math.sign(p.x) * xl; v.x *= -0.1; }
       if (p.y > yl) { p.y = yl; if (v.y > 0) v.y = 0; }
     }
-    if (!flags.gol && !ball.caught && ball.p.z < -R && Math.abs(ball.p.x) < HW && ball.p.y < GH) {
+    if (!flags.gol && !ball.caught && flags.mouth && ball.p.z < -R && Math.abs(ball.p.x) < HW && ball.p.y < GH) {
       flags.gol = true; st.gols++; paintScore();
       timeScale = 0.28; slowT = 1.3;
       showMsg('GOL!', flags.post ? 'Bateu na trave e entrou!' : flags.keeper ? 'Passou pelo goleiro!' : '', 'gol');
