@@ -1,0 +1,26 @@
+# Minigame de chute · ideias do dono do app
+
+Anotadas durante a conversa de 2026-12-19, na ordem em que vieram. Nada aqui está decidido nem dentro do app: é a lista para polir o protótipo.
+
+## Por quê
+- O app fica parado nos dias sem jogo, como no fim de ano, bem quando saíram as skins de dezembro. O minigame dá um motivo para entrar durante a semana.
+- Quem joga bem ganha CanchaCoins, com **peso bem menor que a partida real**.
+- Visual caprichado, com cara de jogo de console ("Winning Eleven / PS6"), nada de "gráfico de Play 2". Roda no navegador do celular.
+
+## Já está no protótipo (`index.html`)
+- Pênalti e falta, controle por deslizar o dedo (direção, força e curva).
+- Física da bola: gravidade, resistência do ar, curva por efeito, bola chapada que balança, quique, trave e travessão.
+- Goleiro que adivinha o canto ou lê o chute, com reação, alcance e três níveis (55, 75 e 92).
+- Rede de tecido que estufa e segura a bola, câmera lenta e ângulo de replay no gol.
+- **Medidas do futebol de campo** (pedido do dono: "o Cancha não é só futsal, é para todas as modalidades, e o campo é o mais popular"): gol de 7,32 × 2,44 m, pênalti a 11 m, barreira de 4 jogadores a 9,15 m, faltas de 18 a 24 m.
+
+## A fazer
+1. **Goleiro e barreira com cara de gente.** Hoje são "bonecões" de cápsulas. Trocar por personagens realistas, com corpo, uniforme e animações de verdade (mergulho, espalmar, encaixar, pulo da barreira). Caminho: modelo 3D com esqueleto (feito no Blender, ou de base pronta com licença livre) e animações exportadas em `.glb`.
+2. **Falta: escolher onde chutar na bola.** O jogador toca numa bola grande na tela para escolher o ponto do contato: de lado faz curva, embaixo levanta, em cima faz a bola cair (folha seca), no meio sai chapada. Enquanto ajusta, aparece uma **flecha até o gol**, como uma mira.
+3. **Barra de força e barra de "perfeito".** Na hora de bater, uma barra com uma faixa de acerto. Acertou a faixa, o chute sai como planejado; errou, sai mais fraco ou desviado. É o que dá dificuldade e habilidade ao chute.
+4. **A cobrança em três passos** (como o dono quer): primeiro **onde bater na bola**, depois **a força**, depois **o perfeito**. Quanto **mais força**, **menor e mais rápida** fica a faixa do perfeito, ou seja, o chute forte é mais difícil de acertar. Isso troca o deslizar do dedo atual (pelo menos na falta; decidir se o pênalti também usa).
+
+## Para decidir depois
+- Quanto vale em CanchaCoins e qual o limite por dia (para a economia não quebrar).
+- Contra quem se chuta: o goleiro pode ser a carta de um colega, com a skin dele, e os atributos de goleiro (REF, ELA e POS) podem definir a dificuldade.
+- O servidor precisa conferir o resultado (não dá para confiar no placar que vem do celular).

@@ -1,0 +1,7 @@
+# Protótipo do minigame de chute
+
+Página solta, fora do app (nada do Cancha Club usa isto ainda). Serve para testar no celular a física da bola, o goleiro e a rede antes de decidir se o minigame entra no app.
+
+- `index.html`: o protótipo inteiro (Three.js r170, sem build).
+- `IDEIAS.md`: ideias do dono do app para as próximas versões.
+- Para abrir aqui, coloque ao lado o `three.module.min.js` (de `node_modules/three/build/`, versão 0.170.0) e sirva a pasta: `npx serve docs/prototipos/minigame-chute`. O arquivo do Three.js não vai para o Git.
