@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-19 · Mixamo pelo MCP, instalado no PC do dono
+O dono quer bonecos "mais fotorrealistas" e pediu um MCP para o Claude baixar do Mixamo, revisado antes de instalar. Escolhido o `V1xel/mixamo-mcp` (Playwright, ~1.200 linhas): revisado na versão `8bdb0a3`, sem nada malicioso (só abre o mixamo.com; sem comandos do sistema nem envio de dados para outro lugar). Roda **no PC do dono**, porque o login da Adobe é num navegador visível. Instalação com versão travada, duas travas nos valores das ferramentas e o login salvo fora do repositório: `docs/prototipos/minigame-chute/mixamo/instalar-mixamo-mcp.sh`.
+
 ### 2026-12-19 · Ambientação de jogo de console e batedor chutando a bola
 O dono mandou três prints de cobrança de pênalti de jogos de console como referência: "quero que seja esse nível de ambientação; não precisa ser essa qualidade de gráfico". Pediu também **o boneco chutando a bola**: "só jogar a bola com o dedo dá a impressão de que você está jogando a bola com a mão". E achou o goleiro "muito tosco, um bonecão de plástico": o corpo e o movimento precisam ficar mais realistas. Feito: estádio com dois anéis de torcida, cobertura com refletores, faixas, placas de LED, fotógrafos e seguranças atrás do gol, gramado com faixas de corte e desgaste; câmera de transmissão (atrás da bola, batedor à esquerda) que funciona em pé e deitado; batedor que corre e chuta, e a bola só sai quando o pé encosta nela. O corpo realista (do batedor e do goleiro) fica para o modelo com esqueleto e movimentos capturados (Mixamo, gratuito, baixado pelo dono no PC).
 
