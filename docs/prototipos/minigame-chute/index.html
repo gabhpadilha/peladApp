@@ -96,8 +96,6 @@ const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * M
 
 // ---------- Física: medidas do futebol de campo ----------
 const R = 0.11, M = 0.43, G = 9.81;             // bola oficial (tamanho 5): raio e massa
-const KD = 0.5 * 1.2 * 0.25 * Math.PI * R * R / M; // resistência do ar
-const CM = 0.0065;                               // efeito Magnus (curva)
 const HW = 3.66, GH = 2.44, GD = 2.0, PR = 0.06; // gol 7,32 x 2,44 m, rede funda de 2 m (padrão de estádio), trave de 12 cm
 const PX = HW + PR, BY = GH + PR;                // centro das traves e do travessão
 const DT = 1 / 360, KZ = 0.3;                    // passo da física e linha do goleiro
@@ -407,7 +405,7 @@ const net = {
 };
 for (let c = 0; c < net.len.length; c++) {
   const a = net.cons[2 * c] * 3, b = net.cons[2 * c + 1] * 3, p = net.pos;
-  net.len[c] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) * 1.04; // 4% de folga: a rede cai um pouco
+  net.len[c] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) * 1.07; // 7% de folga: a rede cai um pouco e estufa bem com o chute
 }
 // desenho: cada painel tem os próprios vértices (para a textura da malha não emendar torto) e copia a posição do nó
 const netRV = [], netUV = [], netIdx = [];
@@ -511,7 +509,7 @@ function netStep(dt, ball, from) {
       let nx, ny, nz, o;
       if (mv) { // o fio fica na frente da bola e é levado junto (não escorrega pelo lado e não deixa a bola passar)
         const t = dx * ux + dy * uy + dz * uz, qx = dx - t * ux, qy = dy - t * uy, qz = dz - t * uz, q2 = qx * qx + qy * qy + qz * qz;
-        if (t < -0.04) continue;
+        if (t < -0.09) continue; // fio que ficou um pouco atrás do centro ainda é trazido para a frente
         o = Math.sqrt(Math.max(0, NR2 * NR2 - q2)) - t; nx = ux; ny = uy; nz = uz;
       } else {
         const d = Math.hypot(dx, dy, dz) || 1e-6; o = NR2 - d; nx = dx / d; ny = dy / d; nz = dz / d;
@@ -543,27 +541,57 @@ const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(R, 40, 20), new THREE.M
 ballMesh.castShadow = true; scene.add(ballMesh);
 const ball = { p: new V3(), v: new V3(), w: new V3(), knuck: null, t: 0, caught: false };
 
+// Força do ar medida em túnel de vento para bolas de futebol (Asai, Goff, Hong e Carré):
+// - arrasto: Cd ~0,45 devagar e cai para ~0,2 acima de ~55 km/h ("crise do arrasto"; a bola forte segura a velocidade)
+// - curva (Magnus): Cl cresce com o giro em relação à velocidade (S = R·ω/v), até ~0,35
+// - chapada (quase sem giro): força lateral que muda de lado 1 a 3 vezes por segundo
+const RHO = 1.2, AREA = Math.PI * R * R, AK = 0.5 * RHO * AREA / M;
+const cdOf = v => 0.2 + 0.25 / (1 + Math.exp((v - 14.5) / 1.3));
 function ballForces(s, dt, knuckle = true) {
-  const v = s.v, sp = v.length();
-  let ax = -KD * sp * v.x + CM * (s.w.y * v.z - s.w.z * v.y);
-  let ay = -G - KD * sp * v.y + CM * (s.w.z * v.x - s.w.x * v.z);
-  let az = -KD * sp * v.z + CM * (s.w.x * v.y - s.w.y * v.x);
-  if (knuckle && s.knuck && sp > 14) { // bola chapada: balança no ar
-    const k = s.knuck, t = s.t;
-    ax += k.a * Math.sin(k.f * t + k.p); ay += k.a * 0.6 * Math.sin(k.f * 1.37 * t + k.q);
+  const v = s.v, sp = v.length(), w = s.w;
+  const kd = AK * cdOf(sp) * sp;
+  let ax = -kd * v.x, ay = -G - kd * v.y, az = -kd * v.z;
+  const wl = w.length();
+  if (wl > 1e-3 && sp > 0.5) {
+    const S = R * wl / sp, cl = Math.min(0.35, 1.1 * S);
+    // direção ω × v, com força ½ρA·Cl·v²
+    let cx = w.y * v.z - w.z * v.y, cy = w.z * v.x - w.x * v.z, cz = w.x * v.y - w.y * v.x;
+    const cn = Math.hypot(cx, cy, cz);
+    if (cn > 1e-6) { const f = AK * cl * sp * sp / cn; ax += cx * f; ay += cy * f; az += cz * f; }
+  }
+  if (knuckle && s.knuck && sp > 16) { // bola chapada: balança no ar, mais forte e mais rápido quanto mais veloz
+    const k = s.knuck, t = s.t, sc = (sp / 30) * (sp / 30);
+    ax += k.a * sc * Math.sin(k.f * t + k.p); ay += k.a * 0.6 * sc * Math.sin(k.f * 1.37 * t + k.q);
   }
   v.x += ax * dt; v.y += ay * dt; v.z += az * dt;
   s.p.addScaledVector(v, dt);
-  s.w.multiplyScalar(Math.exp(-0.25 * dt));
+  w.multiplyScalar(Math.exp(-0.012 * sp * dt)); // o ar freia o giro aos poucos
   s.t += dt;
-  if (s.p.y < R) { // chão
-    s.p.y = R;
-    if (v.y < -0.6) { v.y = -v.y * 0.5; v.x *= 0.86; v.z *= 0.86; s.w.multiplyScalar(0.6); return v.y; }
-    v.y = 0;
-    const h = Math.hypot(v.x, v.z);
-    if (h > 0) { const f = Math.max(0, h - 1.2 * dt) / h; v.x *= f; v.z *= f; }
-    s.w.multiplyScalar(Math.exp(-3 * dt));
+  if (s.p.y < R) return ground(s, dt);
+  return 0;
+}
+// chão: quique com restituição que cai com a força do impacto e atrito na grama que troca deslizar por rolar
+const ROLL = 0.9;
+function ground(s, dt) {
+  const v = s.v, w = s.w;
+  s.p.y = R;
+  if (v.y < -0.6) {
+    const vn = -v.y, e = clamp(0.72 - 0.018 * vn, 0.45, 0.72);
+    // velocidade do ponto que toca a grama: v + ω × (0, -R, 0)
+    const cx = v.x + w.z * R, cz = v.z - w.x * R, cl = Math.hypot(cx, cz);
+    v.y = vn * e;
+    if (cl > 1e-4) {
+      const dv = Math.min(0.55 * (1 + e) * vn, 0.4 * cl); // desliza com atrito, ou já sai rolando
+      const ux = cx / cl, uz = cz / cl;
+      v.x -= ux * dv; v.z -= uz * dv;
+      w.z -= ux * dv * 1.5 / R; w.x += uz * dv * 1.5 / R; // bola oca: I = ⅔ m R²
+    }
+    return vn;
   }
+  v.y = 0;
+  const h = Math.hypot(v.x, v.z);
+  if (h > 0) { const f = Math.max(0, h - ROLL * dt) / h; v.x *= f; v.z *= f; }
+  w.set(v.z / R, w.y * Math.exp(-3 * dt), -v.x / R); // rolando: o giro acompanha o chão
   return 0;
 }
 
@@ -1191,7 +1219,7 @@ function kick(p, u) {
   const yaw = sol.yaw + Math.sign(e) * m * 0.2 + gauss() * 0.003;
   const pitch = sol.pitch + m * (e > 0 ? 0.1 : -0.04) + gauss() * 0.003;
   ball.v.copy(launchVel(vel, yaw, pitch)); ball.w.copy(spin);
-  ball.knuck = knuck ? { a: 2.6 + Math.random() * 1.6, f: 9 + Math.random() * 5, p: Math.random() * 6, q: Math.random() * 6 } : null;
+  ball.knuck = knuck ? { a: 1.6 + Math.random() * 1.6, f: 7 + Math.random() * 10, p: Math.random() * 6, q: Math.random() * 6 } : null;
   ball.t = 0; phase = 'flight'; flags = {}; trailN = 0;
   st.chutes++; paintScore();
   sfx.kick(p);
@@ -1256,12 +1284,14 @@ function sim(dt) {
     const pre = ball.p.clone();
     const touch = netStep(dt, ball.caught ? null : ball, ballFrom);
     if (touch) {
+      const sp0 = ball.v.length();
       ball.v.addScaledVector(ball.p.clone().sub(pre), 1 / dt);
-      ball.v.multiplyScalar(1 - 4 * dt);
+      if (ball.v.length() > sp0) ball.v.setLength(sp0); // a rede freia ou desvia a bola, nunca acelera (senão ela 'escapa' pelo canto)
+      ball.v.multiplyScalar(1 - 7 * dt); // a rede amortece a bola
       if (!flags.netSnd) { flags.netSnd = true; sfx.net(); }
     }
     if (flags.gol && !ball.caught) { // a bola não sai da rede depois do gol
-      const p = ball.p, v = ball.v, zl = -(GD + 0.75), xl = PX + 0.3, yl = BY + 0.3;
+      const p = ball.p, v = ball.v, zl = -(GD + 0.45), xl = PX + 0.12, yl = BY + 0.3;
       if (p.z < zl) { p.z = zl; if (v.z < 0) v.z *= -0.1; }
       if (Math.abs(p.x) > xl) { p.x = Math.sign(p.x) * xl; v.x *= -0.1; }
       if (p.y > yl) { p.y = yl; if (v.y > 0) v.y = 0; }

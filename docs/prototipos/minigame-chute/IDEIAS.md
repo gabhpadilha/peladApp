@@ -29,7 +29,7 @@ Anotadas durante a conversa de 2026-12-19, na ordem em que vieram. Nada aqui est
 - Batedor que corre e chuta a bola.
 
 ## A fazer
-- Física da bola e da rede mais realistas (dono, 2026-12-19: "tá muito genérico"): bola com arrasto que cai na velocidade alta, curva pela medida de giro, bola chapada a 1–3 Hz e quique com atrito na grama; rede com malha mais fina, fios que esticam pouco e balançam, e a bola afundando nela. Plano mostrado ao dono, esperando o ok.
+- Física da bola e da rede: feita a 1ª versão (2026-12-19). Afinar o balanço da rede com prints de gols de Copa em câmera lenta.
 1. **Goleiro e barreira com cara de gente.** Já têm articulações e movimento, mas o corpo ainda é feito de formas simples. Trocar por personagens realistas, com corpo, uniforme e animações de verdade (mergulho, espalmar, encaixar, pulo da barreira). Caminho: modelo 3D com esqueleto (feito no Blender, ou de base pronta com licença livre) e animações exportadas em `.glb`.
 2. ~~**Falta: escolher onde chutar na bola.**~~ (feito) O jogador toca numa bola grande na tela para escolher o ponto do contato: de lado faz curva, embaixo levanta, em cima faz a bola cair (folha seca), no meio sai chapada. Enquanto ajusta, aparece uma **flecha até o gol**, como uma mira.
 3. ~~**Barra de força e barra de "perfeito".**~~ (feito) Na hora de bater, uma barra com uma faixa de acerto. Acertou a faixa, o chute sai como planejado; errou, sai mais fraco ou desviado. É o que dá dificuldade e habilidade ao chute.

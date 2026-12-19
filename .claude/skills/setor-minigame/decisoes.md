@@ -2,6 +2,13 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-19 · Rede de estádio de Copa, física da bola medida e gol só dentro do retângulo
+- **Gol:** o dono viu chute para fora contando como gol ("o gol tem que ser a bola entrando dentro do retângulo"). Causa: valia qualquer bola atrás da linha dentro da largura e da altura do gol (a que passava por cima e quicava atrás virava gol). Agora só vale se a bola cruzar a linha entre as traves e abaixo do travessão.
+- **Goleiro no ar:** a altura extra do mergulho ficava para sempre; agora sobe até a defesa e cai com a gravidade.
+- **Chute direto sem barras:** o toque só conta 0,3 s depois da barra aparecer e nunca com o dedo ainda no gesto.
+- **Rede:** o dono quer "aquela padrão FIFA, das Copas do Mundo, quadradinha, sem a estrutura de ferro por trás, que dá aquela sensação de movimento". Feita: malha quadrada de 12 cm com fio grosso (textura), funda (2 m), presa nas traves, no chão e em dois postes atrás do gol, com 7% de folga para cair e estufar. A bola refaz o caminho em passos de 2 cm perto da rede para não atravessar, e a rede só freia a bola, nunca acelera. Pesquisa: não há biblioteca de rede que valha a pena (knit.js, three-pbd são pequenas); seguimos com o método próprio.
+- **Bola:** arrasto que cai acima de ~55 km/h (Cd de 0,45 para 0,2), curva pela medida do giro (Cl até 0,35), giro que o ar freia, chapada de 1 a 3 Hz e quique com atrito na grama (desliza e depois rola). Números de Asai, Goff, Hong e Carré (em `referencias.md`). Equilíbrio no teste de chutes perfeitos: 77/73/77% de gols contra goleiros 55/75/92 (o nível do goleiro ainda quase não muda nada; o ajuste de dificuldade continua pendente).
+
 ### 2026-12-19 · Batedor, goleiro e barreira com o personagem do Mixamo
 A sessão do PC baixou pelo MCP o personagem Adam e 7 movimentos (`mixamo/jogador.glb`, 1,1 MB). No jogo: o batedor corre e chuta com o movimento de pênalti e a bola sai quando o pé encosta; o goleiro escolhe entre mergulho, defesa baixa e encaixe (e o lado) para levar as mãos ao ponto que a física pedia, então o equilíbrio continua o mesmo; a colisão do goleiro segue os ossos do corpo; a barreira são 4 do mesmo personagem. Se o modelo não carregar, voltam as cápsulas. O pulo do goleiro (`gk_jump`) ficou de fora porque ele corre 4 m para a frente. Falta: uniforme de futebol (hoje é moletom) e o ajuste de dificuldade, esperando o ok do dono.
 
