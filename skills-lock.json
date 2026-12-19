@@ -1,158 +1,284 @@
 {
-  "version": 2,
   "skills": {
     "blender-animation": {
-      "source": "roble3/cc-blender-skill",
       "commit": "a2634b588e80265e796aa53f8ab178d75105c2af",
-      "sourceType": "github",
+      "computedHash": "968f0de2677e4ce9911b1bdc65abe474250ac9a17d1cf1109a6e6e2e12d22b54",
       "skillPath": "plugin/skills/blender-animation/SKILL.md",
-      "computedHash": "968f0de2677e4ce9911b1bdc65abe474250ac9a17d1cf1109a6e6e2e12d22b54"
+      "source": "roble3/cc-blender-skill",
+      "sourceType": "github"
+    },
+    "blender-image-to-3d": {
+      "commit": "f5a1a73aad4a75911185df76dcafd60b1a506c6d",
+      "computedHash": "94d6669dc51759e540a5d7a0a2924a0a9b2f5dd893d0876bd9c38389f32f9a22",
+      "skillPath": "skills/blender-image-to-3d/SKILL.md",
+      "source": "majidmanzarpour/blender-game-skills",
+      "sourceType": "github"
     },
     "blender-lighting": {
-      "source": "roble3/cc-blender-skill",
       "commit": "a2634b588e80265e796aa53f8ab178d75105c2af",
-      "sourceType": "github",
+      "computedHash": "5b0f7d2eba9696fd62456f2c9502d487865790215567e10165acc8abf76044ac",
       "skillPath": "plugin/skills/blender-lighting/SKILL.md",
-      "computedHash": "5b0f7d2eba9696fd62456f2c9502d487865790215567e10165acc8abf76044ac"
+      "source": "roble3/cc-blender-skill",
+      "sourceType": "github"
     },
     "blender-materials": {
-      "source": "roble3/cc-blender-skill",
       "commit": "a2634b588e80265e796aa53f8ab178d75105c2af",
-      "sourceType": "github",
+      "computedHash": "0e2b8347d3b30222a90646c19930846ec1ae40082830c06da4c8924812ebe444",
       "skillPath": "plugin/skills/blender-materials/SKILL.md",
-      "computedHash": "0e2b8347d3b30222a90646c19930846ec1ae40082830c06da4c8924812ebe444"
+      "source": "roble3/cc-blender-skill",
+      "sourceType": "github"
     },
     "blender-pro-workflow": {
-      "source": "roble3/cc-blender-skill",
       "commit": "a2634b588e80265e796aa53f8ab178d75105c2af",
-      "sourceType": "github",
+      "computedHash": "78865d15d4e94ba5e018f473374a916c8b51e84673a9afbe7669487cebb4b8fd",
       "skillPath": "plugin/skills/blender-pro-workflow/SKILL.md",
-      "computedHash": "78865d15d4e94ba5e018f473374a916c8b51e84673a9afbe7669487cebb4b8fd"
+      "source": "roble3/cc-blender-skill",
+      "sourceType": "github"
     },
     "blender-rendering": {
-      "source": "roble3/cc-blender-skill",
       "commit": "a2634b588e80265e796aa53f8ab178d75105c2af",
-      "sourceType": "github",
+      "computedHash": "9290a6537a268ab8c3f6e54800dd3075e928867974e6a1a21584418acc28f28d",
       "skillPath": "plugin/skills/blender-rendering/SKILL.md",
-      "computedHash": "9290a6537a268ab8c3f6e54800dd3075e928867974e6a1a21584418acc28f28d"
+      "source": "roble3/cc-blender-skill",
+      "sourceType": "github"
     },
     "brainstorming": {
-      "source": "obra/superpowers",
-      "sourceType": "github",
+      "computedHash": "7d948b659fa494b6121055f66d6b94133381110a9f2304b8c0187a8e1581cdb0",
       "skillPath": "skills/brainstorming/SKILL.md",
-      "computedHash": "7d948b659fa494b6121055f66d6b94133381110a9f2304b8c0187a8e1581cdb0"
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "camera-systems": {
+      "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+      "computedHash": "8e251db4188a58d83ac25712bd1ef84193563835c7728096f8d91b8dd00f2817",
+      "skillPath": "skills/disciplines/camera-systems/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
     },
     "content-strategy": {
-      "source": "coreyhaines31/marketingskills",
       "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
-      "sourceType": "github",
+      "computedHash": "94a23ddb279c20ea8c7c7751eb07f548c855a5287aed8983f31e63b49e7dbf1a",
       "skillPath": "skills/content-strategy/SKILL.md",
-      "computedHash": "94a23ddb279c20ea8c7c7751eb07f548c855a5287aed8983f31e63b49e7dbf1a"
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
     },
     "copywriting": {
-      "source": "coreyhaines31/marketingskills",
       "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
-      "sourceType": "github",
+      "computedHash": "6b86be15d7e8397c27d339fbcbf72718854f96f096ca617889e45b5b8174c393",
       "skillPath": "skills/copywriting/SKILL.md",
-      "computedHash": "6b86be15d7e8397c27d339fbcbf72718854f96f096ca617889e45b5b8174c393"
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
     },
     "find-skills": {
-      "source": "vercel-labs/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/find-skills/SKILL.md",
-      "computedHash": ""
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
     },
     "frontend-design": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
       "skillPath": "skills/frontend-design/SKILL.md",
-      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c"
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "game-feel": {
+      "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+      "computedHash": "46e1d4adef01ae2b63aa69ca6faa41d1830da3088a04f6655eeb1bc29e6c7cb2",
+      "skillPath": "skills/disciplines/game-feel/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
     },
     "grill-me": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
       "skillPath": "skills/productivity/grill-me/SKILL.md",
-      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "grilling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "74de5501c2b0cec8410bf4ebc9eaddc84f6f7706e04d2c70a814872b1c44e410",
       "skillPath": "skills/productivity/grilling/SKILL.md",
-      "computedHash": "74de5501c2b0cec8410bf4ebc9eaddc84f6f7706e04d2c70a814872b1c44e410"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "legal-risk-assessment": {
-      "source": "anthropics/knowledge-work-plugins",
       "commit": "5e504ae11498f2b8daa30d86b7dab97b2ecd8092",
-      "sourceType": "github",
+      "computedHash": "b3f02b18987b10b7f8c50b10fd2012afdc7e5b9c6581323978bcd431a5a535ad",
       "skillPath": "legal/skills/legal-risk-assessment/SKILL.md",
-      "computedHash": "b3f02b18987b10b7f8c50b10fd2012afdc7e5b9c6581323978bcd431a5a535ad"
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
     },
     "onboarding": {
-      "source": "coreyhaines31/marketingskills",
       "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
-      "sourceType": "github",
+      "computedHash": "5ce184188474818e786f36cbccac979bff528cc597a17eb241e58868be9c4609",
       "skillPath": "skills/onboarding/SKILL.md",
-      "computedHash": "5ce184188474818e786f36cbccac979bff528cc597a17eb241e58868be9c4609"
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "physics-tuning": {
+      "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+      "computedHash": "0fa871a891dffab28e1a04e55e9f9f3caadfebfe143cc431f0b36faeb70bbd10",
+      "skillPath": "skills/disciplines/physics-tuning/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
     },
     "pricing": {
-      "source": "coreyhaines31/marketingskills",
       "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
-      "sourceType": "github",
+      "computedHash": "9bea1819645df0b2d95429ecb64745ef5d2940b0bb161a40131eae3db8222813",
       "skillPath": "skills/pricing/SKILL.md",
-      "computedHash": "9bea1819645df0b2d95429ecb64745ef5d2940b0bb161a40131eae3db8222813"
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
     },
     "security-and-hardening": {
-      "source": "addyosmani/agent-skills",
       "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
-      "sourceType": "github",
+      "computedHash": "208e6266166f4a97792a391487f8df528c6a02ad70a0a86ada699836b2a70730",
       "skillPath": "skills/security-and-hardening/SKILL.md",
-      "computedHash": "208e6266166f4a97792a391487f8df528c6a02ad70a0a86ada699836b2a70730"
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
     },
     "shadcn": {
-      "source": "shadcn-ui/ui",
-      "sourceType": "github",
+      "computedHash": "388962d16c7a4f13aaeee0d8f128e50a87df8553d42ef7988c39c0e1c74a40e8",
       "skillPath": "skills/shadcn/SKILL.md",
-      "computedHash": "388962d16c7a4f13aaeee0d8f128e50a87df8553d42ef7988c39c0e1c74a40e8"
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
     },
     "social": {
-      "source": "coreyhaines31/marketingskills",
       "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
-      "sourceType": "github",
+      "computedHash": "a8a42ff595b0fa8e2b3be3a96a88fe0a0fffc7c95076c7d295a0d09f794406ee",
       "skillPath": "skills/social/SKILL.md",
-      "computedHash": "a8a42ff595b0fa8e2b3be3a96a88fe0a0fffc7c95076c7d295a0d09f794406ee"
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
     },
     "supabase": {
-      "source": "supabase/agent-skills",
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
-      "sourceType": "github",
+      "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",
       "skillPath": "skills/supabase/SKILL.md",
-      "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1"
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
     },
     "supabase-postgres-best-practices": {
-      "source": "supabase/agent-skills",
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
-      "sourceType": "github",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
       "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
-      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505"
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
+    },
+    "threejs-3d-generator": {
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "computedHash": "cdf6cc5aa3bfbf54a441df9813466bbb29581ed99bb8a6ae99c1a90012b1188d",
+      "skillPath": "skills/threejs-3d-generator/SKILL.md",
+      "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github"
+    },
+    "threejs-aaa-graphics-builder": {
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "computedHash": "471efa220149fa2719a3507bfcad23c34e701cda81b68976385b818dd8cf42ad",
+      "skillPath": "skills/threejs-aaa-graphics-builder/SKILL.md",
+      "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github"
+    },
+    "threejs-aaa-vfx-builder": {
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "computedHash": "89afcf01af98a7803155cede4fe3117aa9549f37b820e5f304f7436910fb6bd7",
+      "skillPath": "skills/threejs-aaa-vfx-builder/SKILL.md",
+      "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github"
+    },
+    "threejs-animation": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "2686d953e17a59121254760b34b3af59c861a29fac28cd5f40f9b054e916ccfb",
+      "skillPath": "skills/threejs-animation/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-asset-pipeline": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "9187f3f4ccb4961ed13a903a351e8acc84fd3a8fb270d303b38d88f951f4797e",
+      "skillPath": "skills/threejs-asset-pipeline/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-audio-generator": {
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "computedHash": "62295ee8e5221510b01984d572c8e66553cc62c370da7f0c7730ef3b421d9668",
+      "skillPath": "skills/threejs-audio-generator/SKILL.md",
+      "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github"
+    },
+    "threejs-debug-profiler": {
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "computedHash": "d863b17a70b0fe25a314b123439c854d4c6a0e8fdb2bfeb9a8e85dd4175f255a",
+      "skillPath": "skills/threejs-debug-profiler/SKILL.md",
+      "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github"
+    },
+    "threejs-game-director": {
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "computedHash": "b34f0bd431c13a13744bf4bfa743064ad782608cc56a587e694b493a4040dc2b",
+      "skillPath": "skills/threejs-game-director/SKILL.md",
+      "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github"
+    },
+    "threejs-game-ui-designer": {
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "computedHash": "23a738e4a17426f9010de7922b926403e3de3c85dbecd21068d6637e5c08548a",
+      "skillPath": "skills/threejs-game-ui-designer/SKILL.md",
+      "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github"
+    },
+    "threejs-gameplay-systems": {
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "computedHash": "91af949e5146ae4d36f83cfe3ace62f189821c8efd4fbec083eae4df297fb203",
+      "skillPath": "skills/threejs-gameplay-systems/SKILL.md",
+      "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github"
+    },
+    "threejs-gltf-loading": {
+      "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+      "computedHash": "de129df2ac66d0d0de32843a3c2af40e76631fbe756d2f1aa97f7267ea48bf9c",
+      "skillPath": "skills/web-engines/threejs-gltf-loading/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "threejs-image-generator": {
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "computedHash": "fe34ffbd6febb0d8aa3d5d709443df9201c30ffba4499b0cd5ea61c580c1d67f",
+      "skillPath": "skills/threejs-image-generator/SKILL.md",
+      "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github"
+    },
+    "threejs-interaction": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "160f06e61488f74734eaf75ef51e8a55624777e3ffa3d6a0fd4f325813ceff87",
+      "skillPath": "skills/threejs-interaction/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-qa-release": {
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "computedHash": "1bb58c2292f2ae4e5a3f0551296fd08f1c032aa6c5089a8a5167c7b51ceb414c",
+      "skillPath": "skills/threejs-qa-release/SKILL.md",
+      "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github"
     },
     "vercel-react-best-practices": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/react-best-practices/SKILL.md",
-      "computedHash": ""
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "web-design-guidelines": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
-      "computedHash": ""
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "webapp-testing": {
-      "source": "anthropics/skills",
       "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
-      "sourceType": "github",
+      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d",
       "skillPath": "skills/webapp-testing/SKILL.md",
-      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d"
+      "source": "anthropics/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
