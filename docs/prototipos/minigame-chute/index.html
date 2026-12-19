@@ -965,8 +965,11 @@ function gkStep(dt) {
   const k = keeper;
   if (!gk.active && k.mode === 'ready') { if (gAv.cur !== gAv.acts.gk_idle) play(gAv, 'gk_idle', { fade: 0.2 }); }
   gAv.mixer.update(dt);
-  const e = gk.active ? (s => 1 - (1 - s) * (1 - s))(clamp((ball.t - gk.t0) / gk.T, 0, 1)) : 0;
-  gAv.holder.position.set((gk.active ? gk.x0 : k.x) + gk.off.x * e, Math.max(0, gk.off.y) * e + Math.min(0, gk.off.y) * e, KZ);
+  const tt = gk.active ? (ball.t - gk.t0) / gk.T : 0, e = gk.active ? (s => 1 - (1 - s) * (1 - s))(clamp(tt, 0, 1)) : 0;
+  // a altura extra é um impulso: sobe até a hora da defesa e depois cai com a gravidade (antes ficava no ar para sempre)
+  let oy = gk.off.y * e;
+  if (gk.active && tt > 1) { const tf = (tt - 1) * gk.T; oy = gk.off.y > 0 ? Math.max(0, gk.off.y - 0.5 * G * tf * tf) : gk.off.y * Math.max(0, 1 - tf / 0.25); }
+  gAv.holder.position.set((gk.active ? gk.x0 : k.x) + gk.off.x * e, oy, KZ);
   gAv.holder.scale.x = gk.mirror;
   gAv.holder.updateMatrixWorld(true);
   // colisões pelos ossos do personagem: braços, luvas, pernas, tronco e cabeça
@@ -1059,7 +1062,9 @@ let powT = 0, perfT = 0, power = 0, zoneW = 0.2;
 const spotsFalta = [[-5.5, 21], [4.5, 19.5], [0.8, 24], [-9, 18.5], [7.5, 23]];
 let spotIdx = 0;
 
+let phaseAt = 0;
 function setPhaseUI() {
+  phaseAt = performance.now();
   $('powb').hidden = !(phase === 'power' || phase === 'perfect');
   $('perfb').hidden = phase !== 'perfect';
   $('ctrl').hidden = !(phase === 'power' || phase === 'perfect');
@@ -1281,6 +1286,7 @@ function drawSwipe(dt) {
 }
 addEventListener('pointerdown', e => {
   if (e.target.closest('.seg')) return;
+  if (swipe || performance.now() - phaseAt < 300) return; // dedo ainda no gesto, ou toque logo depois de trocar de fase
   if (phase === 'power') {
     power = tri(powT / 0.8); phase = 'perfect'; perfT = 0; zoneW = 0.26 - 0.18 * power;
     $('zone').style.left = (0.5 - zoneW / 2) * 100 + '%'; $('zone').style.width = zoneW * 100 + '%';
