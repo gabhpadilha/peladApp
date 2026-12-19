@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-19 · Batedor, goleiro e barreira com o personagem do Mixamo
+A sessão do PC baixou pelo MCP o personagem Adam e 7 movimentos (`mixamo/jogador.glb`, 1,1 MB). No jogo: o batedor corre e chuta com o movimento de pênalti e a bola sai quando o pé encosta; o goleiro escolhe entre mergulho, defesa baixa e encaixe (e o lado) para levar as mãos ao ponto que a física pedia, então o equilíbrio continua o mesmo; a colisão do goleiro segue os ossos do corpo; a barreira são 4 do mesmo personagem. Se o modelo não carregar, voltam as cápsulas. O pulo do goleiro (`gk_jump`) ficou de fora porque ele corre 4 m para a frente. Falta: uniforme de futebol (hoje é moletom) e o ajuste de dificuldade, esperando o ok do dono.
+
 ### 2026-12-19 · Mixamo pelo MCP, instalado no PC do dono
 O dono quer bonecos "mais fotorrealistas" e pediu um MCP para o Claude baixar do Mixamo, revisado antes de instalar. Escolhido o `V1xel/mixamo-mcp` (Playwright, ~1.200 linhas): revisado na versão `8bdb0a3`, sem nada malicioso (só abre o mixamo.com; sem comandos do sistema nem envio de dados para outro lugar). Roda **no PC do dono**, porque o login da Adobe é num navegador visível. Instalação com versão travada, duas travas nos valores das ferramentas e o login salvo fora do repositório: `docs/prototipos/minigame-chute/mixamo/instalar-mixamo-mcp.sh`.
 

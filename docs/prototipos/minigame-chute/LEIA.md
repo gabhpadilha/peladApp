@@ -4,4 +4,4 @@ Página solta, fora do app (nada do Cancha Club usa isto ainda). Serve para test
 
 - `index.html`: o protótipo inteiro (Three.js r170, sem build).
 - `IDEIAS.md`: ideias do dono do app para as próximas versões.
-- Para abrir aqui, coloque ao lado o `three.module.min.js` (de `node_modules/three/build/`, versão 0.170.0) e sirva a pasta: `npx serve docs/prototipos/minigame-chute`. O arquivo do Three.js não vai para o Git.
+- Para abrir aqui, coloque ao lado o `three.module.min.js` (de `node_modules/three/build/`, versão 0.170.0) e sirva a pasta: `npx serve docs/prototipos/minigame-chute`. O arquivo do Three.js não vai para o Git. Copie também, do pacote `three@0.170.0` (`examples/jsm/`), para a pasta `addons/` (fora do Git): `loaders/GLTFLoader.js`, `utils/SkeletonUtils.js`, `utils/BufferGeometryUtils.js` e `libs/meshopt_decoder.module.js`. O personagem e os movimentos do Mixamo ficam em `mixamo/jogador.glb` (no Git); sem ele, o jogo volta para os bonecos de cápsulas.

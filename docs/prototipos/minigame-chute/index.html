@@ -45,7 +45,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#07110c;font:700 28px 'Barlow Condensed',sans-serif;color:var(--lime)}
 @media (prefers-reduced-motion:reduce){#msg,#grade{transition:none}}
 </style>
-<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./three.module.min.js","three/addons/":"./addons/"}}</script>
 </head>
 <body>
 <div id="load">Carregando o estádio…</div>
@@ -84,6 +84,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 
 <script type="module">
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 {
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3;
@@ -122,6 +125,14 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
 const scene = new THREE.Scene();
+// Na pasta do protótipo o modelo está em mixamo/; no link de teste ele fica como anexo (/_blob/...).
+const GLB_URLS = ['./mixamo/jogador.glb', '/_blob/79f233535351eead230acd1e73959382'];
+let GL = null;
+for (const url of GLB_URLS) {
+  GL = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url).catch(() => null);
+  if (GL) break;
+}
+if (!GL) console.warn('jogador.glb não carregou; uso os bonecos de cápsulas');
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
 
 function canvasTex(w, h, draw, srgb = true) {
@@ -630,12 +641,18 @@ function lowest(rig) { // ponto mais baixo do corpo (para encostar no chão)
 
 // ---------- Goleiro ----------
 const kRig = makeHuman({ jersey: 0xff4f9a, sleeve: 0xe0387f, shorts: 0x15151c, socks: 0xff4f9a, skin: 0xc48a5f, hand: 0xc8f24a });
+if (GL) kRig.root.visible = false; // o goleiro visível é o personagem do Mixamo
 const keeper = { x: 0, y: 0.9, th: 0, mode: 'ready', plan: null, home: 0, d: null, vx: 0, vy: 0, kvx: 0, kvy: 0, side: 1, cols: [], hands: new V3(), step: 0 };
 // alcance: do quadril até as mãos com os braços esticados
 applyPose(kRig, POSE.diveR); kRig.root.updateMatrixWorld(true);
 const LREACH = (WP(kRig.handPt[0]).y + WP(kRig.handPt[1]).y) / 2 - WP(kRig.pelvis).y;
 
-function diveSpec(tgt, L) {
+function diveSpec(tgt, L) { // onde as mãos precisam chegar, para o personagem do Mixamo
+  const sp = diveSpec0(tgt, L), to = sp.to;
+  sp.hand = sp.kind === 'dive' ? { x: to.x + LREACH * Math.sin(to.th), y: to.y + LREACH * Math.cos(to.th) } : { x: tgt[0], y: tgt[1] };
+  return sp;
+}
+function diveSpec0(tgt, L) {
   const k = keeper, dx = tgt[0] - k.x;
   if (Math.abs(dx) < 0.65 && tgt[1] < 1.3) return { kind: 'block', T: 0.2, to: { x: tgt[0], y: k.y, th: 0 } };
   if (Math.abs(dx) < 0.85) return { kind: 'jump', T: 0.3, to: { x: tgt[0], y: clamp(tgt[1] - LREACH, 0.85, 0.95 + L.jump), th: 0 } };
@@ -666,7 +683,8 @@ function planKeeper() {
   }
   k.plan = { tgt, tArr: pr.t, earliest };
 }
-function startDive(spec) {
+function startDive(spec, tArr) {
+  if (GL) gkStart(spec, tArr);
   const k = keeper;
   k.mode = spec.kind; k.plan = null;
   k.d = { t0: ball.t, T: spec.T, from: { x: k.x, y: k.y, th: k.th }, to: spec.to, kind: spec.kind };
@@ -686,7 +704,7 @@ function keeperStep(dt, L) {
         if (Math.sign(goal - k.x) === dir) { const d = clamp(goal - k.x, -2.4 * dt, 2.4 * dt); k.x += d; k.step += Math.abs(d) * 8; }
       }
       if (t >= t0 - 0.12) target = POSE.set;
-      if (t >= t0) startDive(spec);
+      if (t >= t0) startDive(spec, pl.tArr);
     }
     if (k.mode === 'ready') {
       target = target.slice();
@@ -738,6 +756,7 @@ function keeperStep(dt, L) {
   c.push([WP(r.pelvis), WP(r.chest), 0.18, 0.4, 0], [hd, hd, 0.12, 0.45, 0]);
   k.cols = c;
   k.hands.copy(WP(r.handPt[0])).add(WP(r.handPt[1])).multiplyScalar(0.5);
+  if (GL) gkStep(dt);
 }
 
 // ---------- Barreira ----------
@@ -745,7 +764,7 @@ const barrier = { on: false, pts: [], jump: 0 };
 const wallRigs = [0xc48a5f, 0x8d5a3b, 0xe0b08a, 0x6b4128].map(sk => makeHuman({ jersey: 0x1f3b8f, sleeve: 0x1f3b8f, shorts: 0xf2f2f2, socks: 0x1f3b8f, skin: sk, hand: sk }));
 function wallUpdate() {
   wallRigs.forEach((rg, i) => {
-    rg.root.visible = barrier.on;
+    rg.root.visible = barrier.on && !GL;
     if (!barrier.on) return;
     const p = barrier.pts[i];
     rg.root.position.set(p.x, 0, p.z);
@@ -758,6 +777,7 @@ function wallUpdate() {
 
 // ---------- Batedor: corre e chuta (destro, vem pela esquerda da bola) ----------
 const bRig = makeHuman({ jersey: 0xeef2ea, sleeve: 0xeef2ea, shorts: 0x15181a, socks: 0xeef2ea, skin: 0xb07a52, hand: 0xb07a52 });
+if (GL) bRig.root.visible = false;
 Object.assign(POSE, {
   stand: pose(0.06, 0, [0.18, 0.05, 0.3], [0.18, 0.05, 0.3], [0.02, 0.07, 0.06], [0.02, 0.07, 0.06], 0.15),
   runA: pose(0.28, 0, [0.2, 0.75, 1.5], [0.2, -0.65, 1.2], [0.75, 0.04, 0.55], [-0.45, 0.04, 1.5], 0.1),
@@ -778,6 +798,7 @@ function kickerPlace() { // fica atrás e à esquerda da bola, olhando para ela
   kicker.yaw = Math.atan2(ball.p.x - kicker.from.x, ball.p.z - kicker.from.z);
 }
 function startRun(p, u) {
+  if (GL) return kickAvRun(p, u);
   // a mira define para onde ele corre; o chute sai quando o pé encosta na bola
   const d = new V3(aim.x, 0, 0).sub(ball.p).setY(0).normalize(), left = new V3(d.z, 0, -d.x);
   kicker.to.copy(ball.p).setY(0).addScaledVector(d, -0.32).addScaledVector(left, 0.3);
@@ -786,6 +807,7 @@ function startRun(p, u) {
   phase = 'run'; setPhaseUI();
 }
 function kickerStep(dt) {
+  if (GL) return kickAvStep(dt);
   const k = kicker;
   let target = POSE.stand, rate = 8;
   k.t += dt;
@@ -816,6 +838,166 @@ function kickerStep(dt) {
   bRig.root.position.y = -lowest(bRig);
 }
 
+
+// ---------- Jogadores de verdade (personagem e movimentos do Mixamo, em mixamo/jogador.glb) ----------
+// Sem o arquivo, o jogo continua com os bonecos de cápsulas.
+const AVS = [];
+function makeAvatar(tints = {}, add = true) {
+  const root = SkeletonUtils.clone(GL.scene), holder = new THREE.Group();
+  holder.add(root); if (add) scene.add(holder);
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.frustumCulled = false;
+    const t = tints[o.name.replace(/^Ch\d+_/, '')];
+    if (t) { o.material = o.material.clone(); o.material.color.set(t); }
+  });
+  const bones = {}; root.traverse(o => { if (o.isBone) bones[o.name.replace(/^mixamorig\d*:?/, '')] = o; });
+  const mixer = new THREE.AnimationMixer(root), acts = {};
+  for (const c of GL.animations) acts[c.name] = mixer.clipAction(c);
+  const av = { holder, root, bones, mixer, acts, cur: null };
+  if (add) AVS.push(av);
+  return av;
+}
+function play(av, name, { fade = 0.2, once = false, ts = 1, at = 0 } = {}) {
+  const a = av.acts[name];
+  if (av.cur === a && !once) return a;
+  a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once;
+  a.time = at; a.timeScale = ts; a.setEffectiveWeight(1);
+  if (av.cur && av.cur !== a && fade > 0) { a.play(); av.cur.crossFadeTo(a, fade, false); }
+  else { if (av.cur && av.cur !== a) av.cur.stop(); a.play(); }
+  av.cur = a; return a;
+}
+const BP = (av, n, v = new V3()) => av.bones[n].getWorldPosition(v);
+
+// medidas de cada movimento, tiradas uma vez ao carregar: onde estão as mãos, o quadril e o pé direito
+const CLIP = {};
+if (GL) {
+  const probe = makeAvatar({}, false), FPS = 30;
+  for (const c of GL.animations) {
+    const a = probe.mixer.clipAction(c), fr = [];
+    probe.mixer.stopAllAction(); a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.play();
+    for (let i = 0; i <= Math.round(c.duration * FPS); i++) {
+      probe.mixer.setTime(Math.min(i / FPS, c.duration - 0.001)); probe.holder.updateMatrixWorld(true);
+      const hl = BP(probe, 'LeftHand'), hr = BP(probe, 'RightHand');
+      fr.push({ t: i / FPS, hand: hl.clone().add(hr).multiplyScalar(0.5), hip: BP(probe, 'Hips'), toe: BP(probe, 'RightToeBase'), lh: hl, rh: hr });
+    }
+    a.stop();
+    const f0 = fr[0];
+    // começo do movimento: quando as mãos ou o quadril saem do lugar
+    let iPre = fr.findIndex(f => f.hand.distanceTo(f0.hand) > 0.12 || f.hip.distanceTo(f0.hip) > 0.12);
+    iPre = Math.max(0, iPre - 3);
+    // ponto de maior alcance das mãos (para os movimentos do goleiro)
+    let iExt = iPre, best = -1;
+    for (let i = iPre; i < fr.length; i++) { const d = fr[i].hand.distanceTo(fr[iPre].hand); if (d > best) { best = d; iExt = i; } }
+    CLIP[c.name] = { fr, dur: c.duration, tPre: fr[iPre].t, tExt: fr[iExt].t, ext: fr[iExt], pre: fr[iPre] };
+  }
+  // chute: o contato é o momento em que o pé direito anda mais rápido para a frente
+  const K = CLIP.kick;
+  if (K) {
+    let iC = 1, vmax = 0;
+    for (let i = 1; i < K.fr.length; i++) { const v = K.fr[i].toe.distanceTo(K.fr[i - 1].toe); if (K.fr[i].t > K.dur * 0.3 && v > vmax) { vmax = v; iC = i; } }
+    let iS = K.fr.findIndex(f => f.hip.distanceTo(K.fr[0].hip) > 0.08); iS = Math.max(0, iS - 4);
+    const fwd = K.fr[iC].hip.clone().sub(K.fr[iS].hip).setY(0).normalize();
+    Object.assign(K, { tC: (K.fr[iC - 1].t + K.fr[iC].t) / 2, tS: K.fr[iS].t, fwd, toeC: K.fr[iC - 1].toe.clone().lerp(K.fr[iC].toe, 0.5), hipS: K.fr[iS].hip.clone() });
+  }
+  console.log('movimentos', Object.fromEntries(Object.entries(CLIP).map(([k, c]) => [k, { dur: +c.dur.toFixed(2), pre: c.tPre, ext: c.tExt, hand: c.ext.hand.toArray().map(x => +x.toFixed(2)), tC: c.tC, tS: c.tS }])));
+}
+
+// batedor: posiciona o movimento do Mixamo para o pé direito encostar na bola
+const kAv = GL ? makeAvatar() : null;
+const KICK_TS = 1.1; // um pouco mais rápido que o original
+const kickAv = { yaw: 0, pos: new V3(), idlePos: new V3(), pending: null, contactAt: 0, t: 0, mode: 'idle' };
+function kickAvPlace() {
+  const K = CLIP.kick, d = new V3(0, 0, 0).sub(ball.p).setY(0).normalize(); // sempre de frente para o meio do gol
+  kickAv.yaw = Math.atan2(d.x, d.z) - Math.atan2(K.fwd.x, K.fwd.z);
+  const toe = K.toeC.clone().setY(0).applyAxisAngle(new V3(0, 1, 0), kickAv.yaw);
+  kickAv.pos.copy(ball.p).setY(0).addScaledVector(d, -0.14).sub(toe);
+  const hipS = K.hipS.clone().setY(0).applyAxisAngle(new V3(0, 1, 0), kickAv.yaw);
+  const hipI = CLIP.idle.fr[0].hip.clone().setY(0).applyAxisAngle(new V3(0, 1, 0), kickAv.yaw);
+  kickAv.idlePos.copy(kickAv.pos).add(hipS).sub(hipI);
+  kAv.holder.position.copy(kickAv.idlePos); kAv.holder.rotation.set(0, kickAv.yaw, 0);
+  kickAv.mode = 'idle'; kickAv.pending = null;
+  play(kAv, 'idle', { fade: 0, at: Math.random() * 3 });
+}
+function kickAvRun(p, u) {
+  const K = CLIP.kick;
+  kAv.holder.position.copy(kickAv.pos);
+  play(kAv, 'kick', { fade: 0.15, once: true, ts: KICK_TS, at: K.tS });
+  kickAv.pending = { p, u }; kickAv.t = 0; kickAv.contactAt = (K.tC - K.tS) / KICK_TS; kickAv.mode = 'run';
+  phase = 'run'; setPhaseUI();
+}
+function kickAvStep(dt) {
+  kickAv.t += dt;
+  if (kickAv.mode === 'run' && kickAv.t >= kickAv.contactAt) {
+    const pd = kickAv.pending; kickAv.pending = null; kickAv.mode = 'after'; kick(pd.p, pd.u);
+  }
+  kAv.mixer.update(dt);
+}
+
+// goleiro: escolhe o movimento, ajusta a velocidade para chegar na hora e corrige o alcance que a física pede
+const gAv = GL ? makeAvatar({ Hoodie: 0xff5fa0, Pants: 0x2a2a33 }) : null;
+const gk = { mirror: 1, x0: 0, off: new V3(), t0: 0, T: 1, active: false, lastHip: new V3(), name: 'gk_idle' };
+// procura, entre os movimentos de defesa (e o espelho deles), o quadro em que as mãos ficam mais perto de onde a bola vai passar
+const GK_LIM = { gk_dive: 1.5, gk_block: 1.1, gk_catch: 0.5 };
+function gkStart(spec, tArr) {
+  const k = keeper, want = Math.max(0.12, Math.min(spec.T, (tArr ?? ball.t + spec.T) - ball.t));
+  let best = null;
+  for (const name of Object.keys(GK_LIM)) {
+    const C = CLIP[name]; if (!C) continue;
+    for (const mir of [1, -1]) for (const f of C.fr) {
+      if (f.t < C.tPre + 0.1 || f.t > GK_LIM[name]) continue;
+      const dx = spec.hand.x - (k.x + mir * f.hand.x), dy = spec.hand.y - f.hand.y;
+      const ts = (f.t - C.tPre) / want;
+      const cost = Math.abs(dy) * 1.2 + Math.abs(dx) + Math.max(0, ts - 2.6) * 0.8 + Math.max(0, 0.7 - ts) * 0.5;
+      if (!best || cost < best.cost) best = { cost, name, mir, f, dx, dy, ts: clamp(ts, 0.7, 2.6) };
+    }
+  }
+  const C = CLIP[best.name];
+  gk.mirror = best.mir; gk.x0 = k.x; gk.t0 = ball.t; gk.T = (best.f.t - C.tPre) / best.ts; gk.active = true; gk.name = best.name;
+  gk.off.set(best.dx, clamp(best.dy, -0.2, 1.1), 0);
+  play(gAv, best.name, { fade: 0.06, once: true, ts: best.ts, at: C.tPre });
+}
+function gkReset() {
+  gk.active = false; gk.off.set(0, 0, 0); gk.mirror = 1;
+  play(gAv, 'gk_idle', { fade: 0, at: Math.random() * 2 });
+}
+function gkStep(dt) {
+  const k = keeper;
+  if (!gk.active && k.mode === 'ready') { if (gAv.cur !== gAv.acts.gk_idle) play(gAv, 'gk_idle', { fade: 0.2 }); }
+  gAv.mixer.update(dt);
+  const e = gk.active ? (s => 1 - (1 - s) * (1 - s))(clamp((ball.t - gk.t0) / gk.T, 0, 1)) : 0;
+  gAv.holder.position.set((gk.active ? gk.x0 : k.x) + gk.off.x * e, Math.max(0, gk.off.y) * e + Math.min(0, gk.off.y) * e, KZ);
+  gAv.holder.scale.x = gk.mirror;
+  gAv.holder.updateMatrixWorld(true);
+  // colisões pelos ossos do personagem: braços, luvas, pernas, tronco e cabeça
+  const c = [];
+  for (const s of ['Left', 'Right']) {
+    const sh = BP(gAv, s + 'Arm'), el = BP(gAv, s + 'ForeArm'), h = BP(gAv, s + 'Hand'), f = BP(gAv, s + 'HandMiddle1');
+    const hp = BP(gAv, s + 'UpLeg'), kn = BP(gAv, s + 'Leg'), an = BP(gAv, s + 'Foot'), to = BP(gAv, s + 'ToeBase');
+    c.push([sh, el, 0.06, 0.35, 0], [el, h, 0.055, 0.3, 0], [h, f, 0.085, 0.25, 1], [hp, kn, 0.085, 0.45, 0], [kn, an, 0.065, 0.45, 0], [an, to, 0.06, 0.45, 0]);
+  }
+  const hd = BP(gAv, 'Head');
+  c.push([BP(gAv, 'Hips'), BP(gAv, 'Spine2'), 0.17, 0.4, 0], [hd, hd, 0.12, 0.45, 0]);
+  k.cols = c;
+  k.hands.copy(BP(gAv, 'LeftHandMiddle1')).add(BP(gAv, 'RightHandMiddle1')).multiplyScalar(0.5);
+  const hip = BP(gAv, 'Hips');
+  if (dt > 0) { k.kvx = clamp((hip.x - gk.lastHip.x) / dt, -9, 9); k.kvy = clamp((hip.y - gk.lastHip.y) / dt, -6, 6); }
+  gk.lastHip.copy(hip);
+}
+
+// barreira: o personagem parado, de frente para a bola
+const wallAv = GL ? [0, 1, 2, 3].map(() => makeAvatar({ Hoodie: 0x2f55c8, Pants: 0xe8e8e8 })) : [];
+wallAv.forEach(av => play(av, 'idle', { fade: 0, at: Math.random() * 4 }));
+function wallAvStep(dt) {
+  wallAv.forEach((av, i) => {
+    av.holder.visible = barrier.on;
+    if (!barrier.on) return;
+    const p = barrier.pts[i];
+    av.holder.position.set(p.x, barrier.jump, p.z);
+    av.holder.rotation.set(0, Math.atan2(ball.p.x - p.x, kickPos.z - p.z), 0);
+    av.mixer.update(dt * 0.5);
+  });
+}
 
 // ---------- Mira: alvo no gol e caminho previsto ----------
 const aim = { x: 0, y: 1.2, cx: 0, cy: 0 };
@@ -915,7 +1097,7 @@ function resetShot() {
   keeper.x = keeper.home;
   kickPos.copy(ball.p);
   netReset(); keeperStep(1 / 60, lvl(st.ref)); wallUpdate();
-  kickerPlace(); kickerStep(1 / 60);
+  kickerPlace(); if (GL) { kickAvPlace(); gkReset(); } kickerStep(1 / 60);
   showAim(false); setPhaseUI();
   $('msg').className = ''; $('info').textContent = '';
 }
@@ -1153,6 +1335,7 @@ function frame(now) {
   ballMesh.position.copy(ball.p);
   wallUpdate();
   kickerStep(real * timeScale);
+  if (GL) wallAvStep(real);
   crowdStep(real);
   drawSwipe(real);
   if (phase === 'flight' || phase === 'done') netDraw();
@@ -1174,7 +1357,7 @@ window.claude?.hot?.snapshot(() => ({ ...st }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 
 // ganchos para testes automáticos
-window.__proto = { st, ball, keeper, aim, flags: () => flags, phase: () => phase, resetShot, lvl, sim, DT, kick, setContact, kRig, bRig, kicker, startRun, camera };
+window.__proto = { st, ball, keeper, aim, flags: () => flags, phase: () => phase, resetShot, lvl, sim, DT, kick, setContact, kRig, bRig, kicker, startRun, camera, GL, CLIP, gAv, kAv, gk };
 }
 </script>
 </body>
