@@ -1,0 +1,30 @@
+# Conhecimento · Minigame
+
+Estado do minigame em 2026-12-19. Corrija aqui quando uma decisão mudar algo.
+
+## O que é
+Um jogo 3D de pênalti e falta no navegador do celular (Three.js r170, uma página só, sem build), para dar motivo de abrir o app nos dias sem jogo, como no fim de ano. Protótipo em `docs/prototipos/minigame-chute/index.html`, com prévia num link do Claude (artifact "Protótipo de chute"). Ainda não está no app.
+
+## Medidas (futebol de campo)
+Gol de 7,32 × 2,44 m com fundo de 1,6 m, trave de 12 cm, bola de 11 cm de raio e 430 g. Pênalti a 11 m. Falta de 18 a 24 m, barreira de 4 jogadores a 9,15 m cobrindo o canto mais perto.
+
+## Física
+- Bola: gravidade, resistência do ar, efeito Magnus (curva), bola chapada que balança no ar, quique no chão, colisão com trave, travessão, barreira e corpo do goleiro. Passo fixo de 1/360 s.
+- Rede: tecido de pontos ligados por fios (malha de 14 cm), estufa e segura a bola; trava de segurança impede a bola de escapar depois do gol.
+- O chute é resolvido por mira: o jogo calcula a direção para a bola passar no ponto que o gesto apontou, já contando gravidade, ar e efeito; o erro vem da barra de perfeito.
+
+## Controles (3ª versão, desde 2026-12-19)
+1. **Gesto:** o jogador desliza o dedo para cima. O ponto onde o dedo termina, contado a partir da bola na tela, vira o alvo no plano do gol (direção e altura). A forma do caminho dá a curva (barriga para a direita: a bola sai para a direita e curva para a esquerda). Não há mira nem flecha antes do chute: a precisão do dedo é a dificuldade. Depois do gesto, um anel mostra onde ficou, sem poder corrigir.
+2. **Barra de força:** sobe e desce; o toque escolhe a força (50 a 126 km/h). O gesto não controla a força.
+3. **Barra de perfeito:** a faixa verde fica menor (26% a 8% da barra) e o cursor mais rápido quanto mais força. Fora da faixa, o chute desvia (cedo: esquerda; tarde: direita e para cima) e perde até 12% da força.
+- Gesto reto, no meio, com força acima de 70%: bola chapada, que balança no ar.
+
+## Goleiro
+- Corpo articulado (quadril, tronco, ombros, cotovelos, joelhos, tornozelos), feito de formas simples. Poses: base, preparação, mergulho, deitado, bloqueio, pulo, encaixe.
+- Pula na hora certa: calcula quando a bola chega e começa o mergulho para chegar junto (antes, caía cedo e a bola lenta passava por cima).
+- Pênalti: escolhe um canto na hora do chute. Bola lenta (mais de 0,85 s até ele): reage à bola de verdade.
+- Falta: reage depois do tempo de reação e lê só parte da curva da bola.
+- Níveis 55, 75 e 92: chance de acertar o canto, tempo de reação, velocidade do mergulho, altura do pulo e até que velocidade encaixa.
+
+## Números de equilíbrio medidos (2ª versão, mira no gol)
+Pênalti com perfeito: cerca de 75% de gols em qualquer nível. Bola fraca no canto contra o 92: metade defendida. Falta com perfeito: cerca de 40% de gols, 50% na barreira (mira aleatória). O dono achou fácil demais, porque escolher o ponto do gol tira a dificuldade (veja `decisoes.md`).

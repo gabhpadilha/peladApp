@@ -31,6 +31,7 @@ O dono do app fala só com a conversa principal (a **Direção**). A Direção i
 | Jurídico | `setor-juridico` | termos, privacidade, LGPD, exclusão de conta, CNPJ, INPI, contratos, advogada |
 | Serviços e fornecedores | `setor-servicos` | Supabase, Vercel, domínio, e-mail, Hugging Face, remove.bg, Gemini, planos pagos e cotas |
 | Atendimento | `setor-atendimento` | primeiro contato, criar pelada no `/admin`, boas-vindas ao organizador, dúvidas frequentes |
+| Minigame | `setor-minigame` | minigame 3D de pênalti e falta (protótipo fora do app): controles, física, goleiro, visual, testes e recompensa (desde 2026-12-19) |
 
 **Regra da Direção:**
 - Antes de trabalhar num assunto, carregue a skill do setor (pedido que toca dois setores carrega os dois).
@@ -44,6 +45,7 @@ O dono do app fala só com a conversa principal (a **Direção**). A Direção i
 | `auditoria-engenharia` (Opus) | Engenharia | auditoria de segurança e desempenho (só lê) |
 | `pesquisa-marketing` (Sonnet) | Marca e marketing | referências, concorrentes, pautas e roteiros de post |
 | `montagem-cartas` (Sonnet) | Estúdio de cartas | montar carta ou skin das peças do Gemini e gerar prévias |
+| `teste-minigame` (Sonnet) | Minigame | chutes simulados, equilíbrio e prints do protótipo |
 
 - **Modelo de cada subagente** (desde 2026-12-07, pedido do dono do app para economizar): antes de chamar um subagente, a Direção carrega a skill `escolher-modelo` e passa o `model` dela (`haiku` para o mecânico, `sonnet` para o dia a dia, `opus` para banco, segurança e o que é arriscado). Os subagentes de `.claude/agents/` já têm o modelo no próprio arquivo.
 - **Skills da Direção** (desde 2026-12-06, de todo o projeto): `escolher-modelo` (modelo de cada subagente), `organizar-pedido` (pedido grande ou vago vira Objetivo/Contexto/Pronto é/Evitar/Como conferir, com até 5 perguntas), `passagem` (handoff ao trocar de sessão), `limpeza-setores` (faxina semanal: velho, contradição, duplicado, arquivo longo; só muda com o ok do dono) e `revisao-do-dia` (lê as sessões e propõe mudanças em `docs/agentes/propostas/`, sem aplicar).

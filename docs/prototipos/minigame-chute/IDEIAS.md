@@ -20,6 +20,10 @@ Anotadas durante a conversa de 2026-12-19, na ordem em que vieram. Nada aqui est
 - **Goleiro e barreira com articulações:** base quicando, passinhos, impulso, mergulho esticado, queda e encaixe. Ainda são formas simples; a cara de gente de verdade continua no item 1 abaixo.
 - Na falta, a curva engana o goleiro (ele lê só parte do efeito).
 
+## Feito na 3ª versão (2026-12-19)
+- O dono achou a mira no gol fácil demais ("eu escolho onde no gol que eu quero bater, e não era essa a ideia"). Voltou o **gesto na tela** para a direção, a altura e a curva, sem mira desenhada; a **barra de força** e a **barra de perfeito** continuam. O seletor de "onde bater na bola" saiu: a curva agora vem da forma do gesto.
+- A organização do trabalho foi para o novo `setor-minigame` (`.claude/skills/setor-minigame/`).
+
 ## A fazer
 1. **Goleiro e barreira com cara de gente.** Já têm articulações e movimento, mas o corpo ainda é feito de formas simples. Trocar por personagens realistas, com corpo, uniforme e animações de verdade (mergulho, espalmar, encaixar, pulo da barreira). Caminho: modelo 3D com esqueleto (feito no Blender, ou de base pronta com licença livre) e animações exportadas em `.glb`.
 2. ~~**Falta: escolher onde chutar na bola.**~~ (feito) O jogador toca numa bola grande na tela para escolher o ponto do contato: de lado faz curva, embaixo levanta, em cima faz a bola cair (folha seca), no meio sai chapada. Enquanto ajusta, aparece uma **flecha até o gol**, como uma mira.

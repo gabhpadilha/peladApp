@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Protótipo de chute</title>
-<meta name="claude:search" content="Protótipo de minigame de futebol de campo 3D no navegador: bater pênalti e falta mirando no gol, escolhendo onde bater na bola, a força e acertando a barra de perfeito. Mostra a física da bola com curva, folha seca e chute chapado, um goleiro articulado que escolhe o canto e mergulha, e uma rede que balança no gol. Lembra jogos de cobrança de falta de console, num estádio iluminado à noite.">
+<meta name="claude:search" content="Protótipo de minigame de futebol de campo 3D no navegador: bater pênalti e falta deslizando o dedo para onde quer chutar, com curva no gesto, depois escolhendo a força e acertando a barra de perfeito. Mostra a física da bola com curva, folha seca e chute chapado, um goleiro articulado que escolhe o canto e mergulha, e uma rede que balança no gol. Lembra jogos de cobrança de falta de console, num estádio iluminado à noite.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
@@ -13,6 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#07110c;color:var(--ink);font:15px/1.4 Geist,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#trail{pointer-events:none}
 #hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .row{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .seg{display:flex;background:var(--panel);border-radius:12px;padding:3px;pointer-events:auto;backdrop-filter:blur(6px)}
@@ -30,13 +31,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #info:empty{display:none}
 #hint{font-size:14px;color:var(--ink);text-shadow:0 1px 6px #000;text-align:center;max-width:360px}
 #ctrl{display:flex;gap:14px;align-items:center;width:100%;max-width:440px}
-#pickw{display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:auto;flex:none}
-#pick{width:84px;height:84px;border-radius:50%;position:relative;touch-action:none;cursor:pointer;
-  background:radial-gradient(circle at 35% 30%,#fff 0,#e9ebe4 45%,#b9bdb2 100%);box-shadow:0 4px 18px rgba(0,0,0,.5),inset 0 -6px 12px rgba(0,0,0,.18)}
-#pick::before{content:"";position:absolute;inset:0;border-radius:50%;background:
-  radial-gradient(circle at 50% 50%,#1a1f17 0 12%,transparent 13%),radial-gradient(circle at 18% 30%,#1a1f17 0 8%,transparent 9%),radial-gradient(circle at 82% 30%,#1a1f17 0 8%,transparent 9%),radial-gradient(circle at 30% 85%,#1a1f17 0 8%,transparent 9%),radial-gradient(circle at 70% 85%,#1a1f17 0 8%,transparent 9%);opacity:.55}
-#pick::after{content:"";position:absolute;left:50%;top:6px;bottom:6px;border-left:1px dashed rgba(0,0,0,.25)}
-#dot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--lime);border:3px solid #14200a;left:50%;top:50%;box-shadow:0 0 0 3px rgba(200,242,74,.35)}
 #pickl{font-size:12px;color:var(--ink);text-shadow:0 1px 4px #000;white-space:nowrap}
 #main{flex:1;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
 #go{all:unset;cursor:pointer;height:56px;border-radius:14px;background:var(--lime);color:#14200a;font:italic 800 26px 'Barlow Condensed',sans-serif;text-align:center;line-height:56px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
@@ -56,6 +50,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <body>
 <div id="load">Carregando o estádio…</div>
 <canvas id="c"></canvas>
+<canvas id="trail"></canvas>
 <div id="hud">
   <div class="row">
     <div class="seg" id="modo" role="group" aria-label="Tipo de chute">
@@ -79,9 +74,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   <div id="info"></div>
   <div id="hint"></div>
   <div id="ctrl">
-    <div id="pickw"><div id="pick" role="slider" aria-label="Onde bater na bola"><div id="dot"></div></div><div id="pickl">No meio</div></div>
+    <div id="pickl" hidden>No meio</div>
     <div id="main">
-      <button id="go">BATER</button>
       <div class="bar" id="powb" hidden><label>FORÇA</label><div id="powf"></div></div>
       <div class="bar" id="perfb" hidden><label>PERFEITO</label><div id="zone"></div><div id="cur"></div></div>
     </div>
@@ -692,13 +686,10 @@ const spotsFalta = [[-5.5, 21], [4.5, 19.5], [0.8, 24], [-9, 18.5], [7.5, 23]];
 let spotIdx = 0;
 
 function setPhaseUI() {
-  const aiming = phase === 'aim';
-  $('go').hidden = !aiming;
   $('powb').hidden = !(phase === 'power' || phase === 'perfect');
   $('perfb').hidden = phase !== 'perfect';
-  $('pickw').style.opacity = aiming ? 1 : 0.45;
-  $('ctrl').hidden = phase === 'flight' || phase === 'done';
-  $('hint').textContent = aiming ? 'Arraste na tela para mirar. Toque na bola para escolher onde bater.'
+  $('ctrl').hidden = !(phase === 'power' || phase === 'perfect');
+  $('hint').textContent = phase === 'aim' ? 'Deslize o dedo da bola até onde quer chutar. Faça uma curva com o dedo para dar efeito.'
     : phase === 'power' ? 'Toque na tela para escolher a força'
     : phase === 'perfect' ? 'Toque quando o cursor passar no verde' : '';
 }
@@ -707,7 +698,6 @@ function setContact(cx, cy) {
   if (r > 0.85) { cx *= 0.85 / r; cy *= 0.85 / r; }
   if (Math.hypot(cx, cy) < 0.18) { cx = 0; cy = 0; }
   aim.cx = cx; aim.cy = cy;
-  $('dot').style.left = 50 + cx * 50 + '%'; $('dot').style.top = 50 - cy * 50 + '%';
   const parts = [];
   if (cx > 0.25) parts.push('curva para a esquerda'); else if (cx < -0.25) parts.push('curva para a direita');
   if (cy > 0.25) parts.push('cai'); else if (cy < -0.25) parts.push('sobe');
@@ -733,7 +723,7 @@ function resetShot() {
   keeper.x = keeper.home;
   kickPos.copy(ball.p);
   netReset(); keeperStep(1 / 60, lvl(st.ref)); wallUpdate();
-  showAim(true); updatePreview(); setPhaseUI();
+  showAim(false); setPhaseUI();
   $('msg').className = ''; $('info').textContent = '';
 }
 
@@ -857,46 +847,59 @@ function resize() {
   const hfov = 2 * Math.atan(5.6 / 14);
   camera.fov = clamp(2 * Math.atan(Math.tan(hfov / 2) / camera.aspect) * 180 / Math.PI, 42, 72);
   camera.updateProjectionMatrix();
+  trailCv.width = innerWidth * devicePixelRatio; trailCv.height = innerHeight * devicePixelRatio;
 }
 
 // ---------- Toques ----------
 const ray = new THREE.Raycaster();
-function screenOf(p) { const v = p.clone().project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }
-let drag = null, prevPending = false;
-function schedulePreview() { if (!prevPending) { prevPending = true; requestAnimationFrame(() => { prevPending = false; updatePreview(); }); } }
-function setAim(x, y) { aim.x = clamp(x, -HW - 1.6, HW + 1.6); aim.y = clamp(y, 0.12, GH + 1.3); schedulePreview(); }
+function screenOf(p) { const v = p.clone().project(camera), r = canvas.getBoundingClientRect(); return [(v.x + 1) / 2 * r.width, (1 - v.y) / 2 * r.height]; }
+// o gesto: direção e altura pelo ponto onde o dedo termina (a partir da bola), curva pela forma do caminho
+const trailCv = $('trail'), tg = trailCv.getContext('2d');
+let swipe = null, swipeDraw = [];
+function canvasXY(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: e.timeStamp }; }
 canvas.addEventListener('pointerdown', e => {
   audio();
   if (phase !== 'aim') return;
   canvas.setPointerCapture(e.pointerId);
-  const [a] = screenOf(new V3(-HW, 1, 0)), [b] = screenOf(new V3(HW, 1, 0));
-  drag = { x: e.clientX, y: e.clientY, ax: aim.x, ay: aim.y, s: 0.8 * 2 * HW / Math.max(40, b - a), moved: false };
+  swipe = [canvasXY(e)]; swipeDraw = [];
 });
 canvas.addEventListener('pointermove', e => {
-  if (!drag) return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (Math.hypot(dx, dy) > 6) drag.moved = true;
-  if (drag.moved) setAim(drag.ax + dx * drag.s, drag.ay - dy * drag.s);
+  if (!swipe) return;
+  for (const ev of e.getCoalescedEvents ? e.getCoalescedEvents() : [e]) swipe.push(canvasXY(ev));
+  swipeDraw = swipe.map(p => ({ ...p, life: 1 }));
 });
 canvas.addEventListener('pointerup', e => {
-  const d = drag; drag = null;
-  if (!d || d.moved || phase !== 'aim') return;
-  // toque simples: mira onde tocou
-  ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
+  const sw = swipe; swipe = null;
+  if (!sw || phase !== 'aim') return;
+  sw.push(canvasXY(e));
+  const a = sw[0], b = sw[sw.length - 1], dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+  if (dy > -40 || len < 50) { $('hint').textContent = 'Deslize para cima, na direção do gol.'; return; }
+  let dev = 0; // quanto o caminho se afasta da reta (positivo: barriga para a direita)
+  for (const p of sw) { const c = (dx * (p.y - a.y) - dy * (p.x - a.x)) / len; if (Math.abs(c) > Math.abs(dev)) dev = c; }
+  const curv = dev / len;
+  setContact(Math.abs(curv) < 0.04 ? 0 : clamp(curv * 3.2, -1, 1), 0);
+  const [bx, by] = screenOf(ball.p), r = canvas.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((bx + dx) / r.width * 2 - 1, -((by + dy) / r.height) * 2 + 1), camera);
   const o = ray.ray.origin, v = ray.ray.direction;
-  if (v.z < 0) { const t = -o.z / v.z; setAim(o.x + v.x * t, o.y + v.y * t); }
+  if (v.z >= 0) return;
+  const t = -o.z / v.z;
+  aim.x = clamp(o.x + v.x * t, -HW - 3, HW + 3); aim.y = clamp(o.y + v.y * t, 0.05, GH + 3);
+  ring.position.set(aim.x, aim.y, 0.03); ring.visible = true; // só mostra onde ficou, não dá para corrigir
+  phase = 'power'; powT = 0; setPhaseUI();
 });
-canvas.addEventListener('pointercancel', () => { drag = null; });
-const pick = $('pick');
-function pickAt(e) {
-  const r = pick.getBoundingClientRect();
-  setContact((e.clientX - r.left - r.width / 2) / (r.width / 2), -(e.clientY - r.top - r.height / 2) / (r.height / 2));
-  schedulePreview();
+canvas.addEventListener('pointercancel', () => { swipe = null; });
+function drawSwipe(dt) {
+  const dpr = devicePixelRatio;
+  tg.clearRect(0, 0, trailCv.width, trailCv.height);
+  if (!swipeDraw.length) return;
+  tg.lineCap = 'round'; tg.lineJoin = 'round';
+  for (let i = 1; i < swipeDraw.length; i++) {
+    const p = swipeDraw[i - 1], q = swipeDraw[i];
+    tg.strokeStyle = `rgba(200,242,74,${q.life * 0.85})`; tg.lineWidth = (4 + 8 * i / swipeDraw.length) * dpr;
+    tg.beginPath(); tg.moveTo(p.x * dpr, p.y * dpr); tg.lineTo(q.x * dpr, q.y * dpr); tg.stroke();
+  }
+  if (!swipe) { swipeDraw.forEach(p => p.life -= dt * 2); swipeDraw = swipeDraw.filter(p => p.life > 0); }
 }
-pick.addEventListener('pointerdown', e => { audio(); if (phase !== 'aim') return; pick.setPointerCapture(e.pointerId); pickAt(e); pick.dragging = true; });
-pick.addEventListener('pointermove', e => { if (pick.dragging && phase === 'aim') pickAt(e); });
-pick.addEventListener('pointerup', () => { pick.dragging = false; });
-$('go').addEventListener('click', () => { if (phase !== 'aim') return; audio(); phase = 'power'; powT = 0; setPhaseUI(); });
 addEventListener('pointerdown', e => {
   if (e.target.closest('.seg')) return;
   if (phase === 'power') {
@@ -952,6 +955,7 @@ function frame(now) {
   }
   ballMesh.position.copy(ball.p);
   wallUpdate();
+  drawSwipe(real);
   if (phase === 'flight' || phase === 'done') netDraw();
   camUpdate(real);
   renderer.render(scene, camera);
@@ -963,7 +967,7 @@ function start(data) {
   if (data && typeof data === 'object') for (const k of ['mode', 'ref', 'gols', 'chutes', 'rastro']) if (k in data) st[k] = data[k];
   paintMode(); paintLvl(); paintOpts(); paintScore();
   resize(); resetShot(); camTarget(true);
-  addEventListener('resize', () => { resize(); updatePreview(); });
+  addEventListener('resize', resize);
   $('load').remove();
   requestAnimationFrame(frame);
 }
