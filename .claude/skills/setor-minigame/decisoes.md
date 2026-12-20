@@ -2,6 +2,12 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Sem batedor, goleiro de uniforme por nível e bola nova
+O dono: "a física da rede finalmente ficou boa... dá pra gente criar uma persona pra ele... botar uma roupinha... Eu gostei da versão só da bola... dá pra gente eliminar o jogador que chuta naquela versão do celular deitado... quero deixar a bola mais bonita... parece que ela tá pequena".
+- **Batedor removido** em pé e deitado: a bola sai na hora do chute. `?batedor=1` ainda mostra, só para teste.
+- **Goleiro com uniforme** (o boneco segue sem rosto): camisa de manga longa com detalhe no antebraço e na gola, calça, chuteira e luvas, pintados pelo osso que move cada parte. O capuz do moletom do modelo deixou de ser desenhado (no goleiro e na barreira). Cores: **55** grafite com antebraço e luvas brancas; **75** preto com lima; **92** preto com dourado. O contorno de luz ficou bem mais fraco, para o uniforme aparecer.
+- **Bola nova "Cancha":** 6 gomos curvos (como as bolas de Copa recentes), cada um com uma faixa em bumerangue lima ou preta, costura em baixo-relevo e verniz. **14% maior** que a oficial (25 cm em vez de 22), para ler melhor no celular; o voo usa o tamanho oficial, então a curva e a velocidade não mudam. A rede continua igual (afunda 29 a 61 cm).
+
 ### 2026-12-21 · Ajustes da madrugada: teto da rede, linhas do gramado e celular lento
 O dono: "pode fazer sem me perguntar mais nada... eu quero ver só o resultado amanhã". Feito sozinho, só na branch do protótipo:
 - **Teto da rede não pula mais acima do travessão.** Com a folga de 3%, o teto cede 23 cm em repouso; quando a bola puxa o fundo para trás, ele esticava e chicoteava até 28 cm acima do travessão (aparecia como um calombo). Agora sobe no máximo 5 cm. O fundo afunda igual (31 a 61 cm); 123 gols, 0 atravessaram.
