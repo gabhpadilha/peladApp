@@ -6,7 +6,7 @@ import type { ArcadeKind } from "@/lib/arcade";
 import { arcadeKick, startArcadeRun, type ArcadeKickInput } from "../../_actions/arcade";
 
 /** Versão do jogo na URL do iframe: suba ao mudar os arquivos de `public/arcade/jogo/` (o navegador guarda o antigo). */
-const GAME_VERSION = "2026-12-21";
+const GAME_VERSION = "2026-12-20b";
 
 type GameMessage =
   | { type: "arcade:ready" }
@@ -69,11 +69,21 @@ export function ArcadePlayer({ kind }: { kind: ArcadeKind }) {
     return () => window.removeEventListener("message", handleMessage);
   }, [beginRun, post, router]);
 
+  // O Next deixa a tela anterior montada e escondida (Activity). Com o jogo vivo lá atrás, o iPhone fica sem memória de
+  // vídeo e o jogo novo abre com a tela preta. Então o jogo só carrega com a tela visível e descarrega ao esconder.
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    frame.src = `/arcade/jogo/index.html?app=1&modo=${kind}&v=${GAME_VERSION}`;
+    return () => {
+      frame.src = "about:blank";
+    };
+  }, [kind]);
+
   return (
     <div className="fixed inset-0 z-50 bg-[#05090a]">
       <iframe
         ref={frameRef}
-        src={`/arcade/jogo/index.html?app=1&modo=${kind}&v=${GAME_VERSION}`}
         title={kind === "falta" ? "Cancha Arcade · Run de falta" : "Cancha Arcade · Run de pênalti"}
         className="size-full border-0"
         allow="autoplay; fullscreen"

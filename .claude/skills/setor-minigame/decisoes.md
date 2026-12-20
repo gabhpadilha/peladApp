@@ -1,6 +1,16 @@
 # Decisões · Minigame
 
-A mais nova em cima. Formato: `### 2026-12-20 · Barra de 4 faixas, goleiro por nota e posição, servidor calcula o chute e 150 CC por dia (no ar, 3.62.0)
+A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+
+### 2026-12-20 · Tela preta no iPhone: o jogo descarrega ao sair e se recarrega se perder o WebGL (no ar, 3.62.1)
+O dono: "Tela do jogo não tá aparecendo, fica tela preta só" (print do iPhone). A lógica seguiu rodando: a run das 20:22 foi jogada às cegas (7 cobranças gravadas). No WebKit do Playwright, nas qualidades baixa e média, o jogo abre normal.
+- **Causa provável:** o Next deixa a tela anterior montada e escondida (`<Activity mode="hidden">`) e, com ela, o iframe do jogo anterior e o seu WebGL. O Safari do iPhone fica sem memória de vídeo e tira o contexto do jogo novo.
+- **Mudou:**
+  - `arcade-player.tsx`: o `src` do iframe é posto num effect e volta para `about:blank` na limpeza; o jogo só existe com a tela visível.
+  - `index.html`: em `webglcontextlost`, o jogo se recarrega se o contexto não voltar em 1,5 s. No app, a run aberta é encerrada com os pontos e começa outra.
+  - `GAME_VERSION` passa a `2026-12-20b`.
+
+### 2026-12-20 · Barra de 4 faixas, goleiro por nota e posição, servidor calcula o chute e 150 CC por dia (no ar, 3.62.0)
 O dono: "a recompensa tá muito baixa... umas 150"; "se eu chutar no canto do goleiro, ele quase nunca defende"; "o que a gente tem que focar é para ter o skill gap"; "que a barra de Perfect fosse mais bem elaborada... o ruim, o normal, o bom, perfeito... uma animaçãozinha... o perfeito ser quase um chute indefensável"; "um chute forte no meio do gol, se o goleiro ficar parado, ele defende... no ângulo ou bem no cantinho, é mais difícil"; "na falta, por cima da barreira... dificulta mais pro goleiro"; "não pode existir trapaça nem se for por uma cancha coin"; e "quero fazer tudo já" (sem pedir mais autorização).
 - **Moedas ×5:** 1–2 gols → 5, 3–4 → 10, 5–7 → 15, 8–11 → 20, 12+ → 25; máx. 25 por run e 150 por dia (só runs depois da migration).
 - **Barra do perfeito** (prévia aprovada): faixas ruim, normal, bom e perfeito (`bands` em `fisica.js`: perfeito = meia-largura (0,26 − 0,18·força)/2, bom 2,4×, normal 4,4×); o cursor começa num ponto sorteado pelo banco; acertou o perfeito: barra acesa, anel, faíscas, clarão e "PERFEITO!" grande. A barra fica na tela durante a corrida com o cursor onde parou.
@@ -17,9 +27,6 @@ O dono aprovou a prévia ("a prévia tá aprovada"), pediu "o máximo de CanchaC
 - **Segunda migration** `20261221130000_arcade_garra_and_ranking.sql` (**aplicada em produção em 2026-12-20**, com o ok do dono: "pode aplicar na minha"): `get_my_arcade_days` (Garra na Loja) e o prêmio do ranking semanal de cada run (1º Pacote Destaque, 2º e 3º Pacote Pelada; pago na 1ª run da pelada depois que a semana fecha). A insígnia do 1º lugar espera a arte do Estúdio de cartas.
 - **App:** o jogo mora agora em `public/arcade/jogo/` (cópia do protótipo com o modo `?app=1`; o Three.js é copiado do `node_modules` no `postinstall`, `scripts/copy-three-arcade.mjs`). A página `/arcade/jogar` abre o jogo num iframe e leva cada cobrança ao servidor (`app/arcade/_actions/arcade.ts`); o jogo calcula a mira antes do contato, espera a resposta e obedece: o goleiro voa para onde o servidor mandou e, se a física ia entrar numa defesa ou trave, a bola bate na luva ou na trave antes da linha. A dificuldade visual sobe com os gols (goleiro 55, 75, 92). Página `/arcade` (runs, recorde, objetivo da semana, Rei do Pênalti e Rei da Falta), botão "Arcade" no cabeçalho com bolinha e balão da primeira vez, slide na Home, linha em "Como ganhar CanchaCoins" e as moedas no saldo (`getLeague`). Só esta pasta aceita ser aberta em iframe, e só pelo próprio site (`next.config.ts`).
 - **Risco que fica:** quem mexer no código pode mandar sempre a mira perfeita; o goleiro ainda pega ~10% e o teto segue 5 CC por run e 30 por dia.
-
-### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
-
 ### 2026-12-21 · Rede mais solta, barreira sem gorro e resolução maior
 O dono: "pode tirar esse gorro... ficou fora da cabeça"; "a rede... ainda acho que ela tá muito rígida, ainda tá muito elástica... dá pra deixar ela mais solta"; "a gente vai aumentar a resolução, mesmo que pese um pouco no celular".
 - **Rede mais solta:** os valores padrão de `rede.js` mudaram:

@@ -180,6 +180,11 @@ const Q = { name: ['low', 'medium', 'high'].includes(QS.get('q')) ? QS.get('q') 
 // ---------- Cena ----------
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+// O iPhone tira o WebGL da página quando falta memória de vídeo: a tela fica preta e o jogo segue rodando às cegas.
+// Se ele não devolver em 1,5 s, recarrega o jogo (no app, a run aberta é encerrada com os pontos feitos e começa outra).
+let glLostTimer = 0;
+canvas.addEventListener('webglcontextlost', () => { clearTimeout(glLostTimer); glLostTimer = setTimeout(() => location.reload(), 1500); });
+canvas.addEventListener('webglcontextrestored', () => clearTimeout(glLostTimer));
 renderer.setPixelRatio(Q.name === 'high' ? Math.min(devicePixelRatio, 2) : Q.name === 'medium' ? Math.min(devicePixelRatio, 2) : 1);
 renderer.shadowMap.enabled = Q.name !== 'low';
 renderer.shadowMap.type = THREE.PCFShadowMap;
