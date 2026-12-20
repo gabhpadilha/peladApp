@@ -1,7 +1,10 @@
 # Decisões · Economia do jogo
 
-A mais nova em cima. Formato: `### 2026-12-20 · Arcade paga até 150 CC por dia; o dono prefere moeda a garantia
-O dono aprovou o Arcade a até **25 CC por run e 150 por dia** (antes 5 e 30; detalhes em `setor-minigame/decisoes.md`, migration ainda não aplicada). E corrigiu a direção de 2026-12 ("a certeza vem de garantia"): "é legal esse farming de cancha coins... pra você ficar abrindo pacotinho e tendo a esperança... a garantia tira um pouco da emoção"; "mais opções de pack pra abrir... de poder movimentar o mercado". Quer também **mais CC nas partidas reais**: "um player ativo que jogou todas as partidas possíveis desse mês... não consegui tirar uma skin épica... pelo menos uma vez por semana tirar uma épica, uma vez por mês tirar uma lendária". Números das partidas reais em proposta, esperando o ok.
+A mais nova em cima. Formato: `### 2026-12-20 · Rodada paga 150 CC, gol 20, nota 30/60/90; Arcade até 150 CC por dia (no ar, 3.62.0)
+O dono preferiu moeda a garantia: "é legal esse farming de cancha coins... pra você ficar abrindo pacotinho e tendo a esperança... a garantia tira um pouco da emoção"; "mais opções de pack pra abrir... de poder movimentar o mercado". Meta dele: "pelo menos uma vez por semana tirar uma épica, uma vez por mês tirar uma lendária" (ele jogou todas as rodadas do mês e não tirou épica). Aprovado ("quero fazer tudo já"):
+- **Rodada:** jogar 40 → **150 CC**, gol confirmado 5 → **20**, bônus da nota 7+/8+/9+ 10/20/30 → **30/60/90**. Só nas rodadas a partir de **2026-12-20** (`COINS_BOOST_DATE` em `lib/progression.ts`); as anteriores ficam com o valor antigo, para o saldo de ninguém pular de uma vez.
+- **Arcade:** até 25 CC por run e 150 por dia (detalhes em `setor-minigame/decisoes.md`).
+- Conta mostrada: jogador assíduo que joga o Arcade quase todo dia fica com ~3.900 CC por mês (uns 4 Pacotes Craque); a épica da semana vem do objetivo semanal do Arcade e a lendária do mês, da Garra.
 
 ### 2026-12-20 · Cancha Arcade: objetivo semanal de 5 dias e prêmios do ranking aprovados
 O dono aprovou a prévia ("pode ser 5 dias e esses prêmios"): o objetivo semanal é **jogar em 5 dias da semana**, e dá o pacote com épica garantida. Ranking semanal de cada run: **1º lugar Pacote Destaque + insígnia**, **2º e 3º Pacote Pelada**, e todo mundo ganha CC pela pontuação. Ainda em aberto: mostrar ou não "até 30 CC/dia" no slide, e as faixas de CC.

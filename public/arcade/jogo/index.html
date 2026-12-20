@@ -58,13 +58,30 @@ body.app #runhud{display:flex}
 .bar{position:relative;height:26px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .bar label{position:absolute;left:10px;top:0;line-height:26px;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.04em;z-index:2;text-shadow:0 1px 3px #000}
 #powf{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#7bbf2a,#c8f24a 55%,#ffb02e 80%,#ff4a3a)}
-#zone{position:absolute;top:0;bottom:0;background:rgba(200,242,74,.85);box-shadow:0 0 14px rgba(200,242,74,.8)}
-#cur{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2.5px;background:#fff;border-radius:3px;box-shadow:0 0 8px #fff}
+#perfb{height:34px;background:#1a1f1c;overflow:visible;transition:box-shadow .2s}
+#bands{position:absolute;inset:0;border-radius:9px;overflow:hidden}
+#bands i{position:absolute;top:0;bottom:0;border-right:1px solid rgba(0,0,0,.5)}
+#bands i.ruim{background:linear-gradient(90deg,#6b1f14,#a8361f)}
+#bands i.normal{background:#4a5149}
+#bands i.bom{background:#2f6e7a}
+#bands i.perfeito{background:#c8f24a;box-shadow:0 0 16px #c8f24a}
+#bands b{position:absolute;top:0;line-height:34px;font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:rgba(255,255,255,.78);transform:translateX(-50%);text-shadow:0 1px 2px #000;white-space:nowrap;pointer-events:none}
+#cur{position:absolute;top:-3px;bottom:-3px;width:6px;margin-left:-3px;background:#fff;border-radius:3px;box-shadow:0 0 10px #fff;z-index:2}
+#perfb.hit{box-shadow:inset 0 0 0 2px #c8f24a,0 0 26px rgba(200,242,74,.85)}
+#perfb .ring{position:absolute;top:50%;left:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:3px solid #c8f24a;box-shadow:0 0 18px #c8f24a;pointer-events:none;animation:ring .55s ease-out forwards}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(2.2);opacity:0}}
 #grade{position:fixed;left:0;right:0;top:46%;text-align:center;font:italic 800 40px 'Barlow Condensed',sans-serif;pointer-events:none;opacity:0;transition:opacity .15s}
 #grade.on{opacity:1}
+#grade.perf{font-size:60px;color:#c8f24a;text-shadow:0 0 24px rgba(200,242,74,.8);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+#grade .spark{position:absolute;left:50%;top:50%;width:4px;height:14px;margin:-7px 0 0 -2px;background:#e8ff9a;border-radius:2px;box-shadow:0 0 6px #c8f24a;animation:spark .6s ease-out forwards}
+@keyframes spark{from{transform:rotate(var(--a)) translateY(-20px);opacity:1}to{transform:rotate(var(--a)) translateY(-110px);opacity:0}}
+#flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(200,242,74,.35),transparent 60%);opacity:0}
+#flash.on{animation:flash .5s ease-out}
+@keyframes flash{from{opacity:1}to{opacity:0}}
 [hidden]{display:none!important}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#07110c;font:700 28px 'Barlow Condensed',sans-serif;color:var(--lime)}
-@media (prefers-reduced-motion:reduce){#msg,#grade{transition:none}}
+@media (prefers-reduced-motion:reduce){#msg,#grade{transition:none}#grade.perf,#grade .spark,#perfb .ring,#flash.on{animation:none}#grade .spark,#perfb .ring{display:none}}
 #dbg{position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 104px);z-index:9;font:12px Geist,sans-serif;color:var(--ink);pointer-events:auto}
 #dbg>button{all:unset;cursor:pointer;background:var(--panel);border-radius:9px;padding:6px 10px;font-weight:600}
 #dbg .box{margin-top:6px;background:rgba(5,10,8,.88);border-radius:10px;padding:8px 10px;width:230px;max-height:60vh;overflow:auto}
@@ -102,6 +119,7 @@ body.app #runhud{display:flex}
 </div></div>
 <div id="msg"><span id="msgt"></span><span id="sub"></span></div>
 <div id="grade"></div>
+<div id="flash"></div>
 <div id="panel">
   <div id="info"></div>
   <div id="hint"></div>
@@ -109,7 +127,7 @@ body.app #runhud{display:flex}
     <div id="pickl" hidden>No meio</div>
     <div id="main">
       <div class="bar" id="powb" hidden><label>FORÇA</label><div id="powf"></div></div>
-      <div class="bar" id="perfb" hidden><label>PERFEITO</label><div id="zone"></div><div id="cur"></div></div>
+      <div class="bar" id="perfb" hidden><div id="bands"></div><div id="cur"></div></div>
     </div>
   </div>
 </div>
@@ -125,6 +143,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { materialGramado, gramaFios } from './blender/gramado-three.js';
 import { createNet } from './rede.js';
+import * as F from './fisica.js';
 {
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3;
@@ -582,59 +601,8 @@ const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(R, 64, 40), new THREE.M
 ballMesh.castShadow = true; scene.add(ballMesh);
 const ball = { p: new V3(), v: new V3(), w: new V3(), knuck: null, t: 0, caught: false };
 
-// Força do ar medida em túnel de vento para bolas de futebol (Asai, Goff, Hong e Carré):
-// - arrasto: Cd ~0,45 devagar e cai para ~0,2 acima de ~55 km/h ("crise do arrasto"; a bola forte segura a velocidade)
-// - curva (Magnus): Cl cresce com o giro em relação à velocidade (S = R·ω/v), até ~0,35
-// - chapada (quase sem giro): força lateral que muda de lado 1 a 3 vezes por segundo
-const RHO = 1.2, AREA = Math.PI * R_AR * R_AR, AK = 0.5 * RHO * AREA / M;
-const cdOf = v => 0.2 + 0.25 / (1 + Math.exp((v - 14.5) / 1.3));
-function ballForces(s, dt, knuckle = true) {
-  const v = s.v, sp = v.length(), w = s.w;
-  const kd = AK * cdOf(sp) * sp;
-  let ax = -kd * v.x, ay = -G - kd * v.y, az = -kd * v.z;
-  const wl = w.length();
-  if (wl > 1e-3 && sp > 0.5) {
-    const S = R * wl / sp, cl = Math.min(0.35, 1.1 * S);
-    // direção ω × v, com força ½ρA·Cl·v²
-    let cx = w.y * v.z - w.z * v.y, cy = w.z * v.x - w.x * v.z, cz = w.x * v.y - w.y * v.x;
-    const cn = Math.hypot(cx, cy, cz);
-    if (cn > 1e-6) { const f = AK * cl * sp * sp / cn; ax += cx * f; ay += cy * f; az += cz * f; }
-  }
-  if (knuckle && s.knuck && sp > 16) { // bola chapada: balança no ar, mais forte e mais rápido quanto mais veloz
-    const k = s.knuck, t = s.t, sc = (sp / 30) * (sp / 30);
-    ax += k.a * sc * Math.sin(k.f * t + k.p); ay += k.a * 0.6 * sc * Math.sin(k.f * 1.37 * t + k.q);
-  }
-  v.x += ax * dt; v.y += ay * dt; v.z += az * dt;
-  s.p.addScaledVector(v, dt);
-  w.multiplyScalar(Math.exp(-0.012 * sp * dt)); // o ar freia o giro aos poucos
-  s.t += dt;
-  if (s.p.y < R) return ground(s, dt);
-  return 0;
-}
-// chão: quique com restituição que cai com a força do impacto e atrito na grama que troca deslizar por rolar
-const ROLL = 0.9;
-function ground(s, dt) {
-  const v = s.v, w = s.w;
-  s.p.y = R;
-  if (v.y < -0.6) {
-    const vn = -v.y, e = clamp(0.84 - 0.016 * vn, 0.55, 0.78); // bola de campo cheia em grama boa: solta de 2 m, volta ~1 m (antes 0,66 m e parecia de futsal)
-    // velocidade do ponto que toca a grama: v + ω × (0, -R, 0)
-    const cx = v.x + w.z * R, cz = v.z - w.x * R, cl = Math.hypot(cx, cz);
-    v.y = vn * e;
-    if (cl > 1e-4) {
-      const dv = Math.min(0.55 * (1 + e) * vn, 0.4 * cl); // desliza com atrito, ou já sai rolando
-      const ux = cx / cl, uz = cz / cl;
-      v.x -= ux * dv; v.z -= uz * dv;
-      w.z -= ux * dv * 1.5 / R; w.x += uz * dv * 1.5 / R; // bola oca: I = ⅔ m R²
-    }
-    return vn;
-  }
-  v.y = 0;
-  const h = Math.hypot(v.x, v.z);
-  if (h > 0) { const f = Math.max(0, h - ROLL * dt) / h; v.x *= f; v.z *= f; }
-  w.set(v.z / R, w.y * Math.exp(-3 * dt), -v.x / R); // rolando: o giro acompanha o chão
-  return 0;
-}
+// Física da bola (ar, curva, chapada, quique e rolar): em fisica.js, a mesma que o servidor usa para calcular cada cobrança.
+const ballForces = F.ballForces;
 
 // colisão bola x cápsula (trave, barreira, corpo do goleiro)
 function capHit(ax, ay, az, bx, by, bz, r, e, kvx = 0, kvy = 0) {
@@ -1530,59 +1498,16 @@ const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 18), aimMat); ar
 const PREVIEW_POWER = 0.55;
 
 // onde bater na bola vira giro: de lado faz curva, em cima faz cair, embaixo faz subir
-function spinOf(cx, cy, p) { const k = 0.6 + 0.6 * p; return new V3(-cy * 42 * k, cx * 48 * k, 0); }
+const spinOf = F.spinOf;
 // pênalti de 50 a 126 km/h; na falta o mais fraco já é um chute colocado (72 km/h), sem balão por cima da barreira
-const speedOf = p => st.mode === 'falta' ? 20 + p * 15 : 14 + p * 21;
-function launchVel(v, yaw, pitch) { return new V3(Math.sin(yaw) * Math.cos(pitch) * v, Math.sin(pitch) * v, -Math.cos(yaw) * Math.cos(pitch) * v); }
-function simToPlane(p0, v0, w, zPlane, store) {
-  const s = { p: p0.clone(), v: v0.clone(), w: w.clone(), t: 0, knuck: null };
-  for (let i = 0; i < 360 * 4; i++) {
-    ballForces(s, DT, false);
-    if (store && i % 3 === 0 && store.length < PREV_MAX - 1) store.push(s.p.clone());
-    if (s.p.z <= zPlane) { if (store) store.push(s.p.clone()); return { P: [s.p.x, s.p.y], t: s.t }; }
-    if (s.p.y <= R + 1e-4 && s.v.lengthSq() < 0.04) return null;
-  }
-  return null;
-}
+const speedOf = p => F.speedOf(st.mode, p);
+const launchVel = F.launchVel;
+const simToPlane = (p0, v0, w, zPlane, store) => F.simToPlane(p0, v0, w, zPlane, store, PREV_MAX);
 const predict = (p, v, w) => simToPlane(p, v, w, KZ);
-// acha a direção do chute para a bola passar no alvo (com gravidade, ar e efeito)
-function solve(p0, v, w, tx, ty) {
-  const D = Math.hypot(tx - p0.x, p0.z), tf = D / v;
-  let yaw = Math.atan2(tx - p0.x, p0.z), pitch = Math.atan((ty - R + 0.5 * G * tf * tf * 1.2) / D);
-  for (let i = 0; i < 12; i++) {
-    const r = simToPlane(p0, launchVel(v, yaw, pitch), w, 0);
-    if (!r) { pitch = Math.min(1, pitch + 0.06); continue; }
-    const ex = tx - r.P[0], ey = ty - r.P[1];
-    if (Math.abs(ex) < 0.01 && Math.abs(ey) < 0.01) break;
-    yaw += ex / D * 0.95; pitch = clamp(pitch + ey / D * 0.95, -0.1, 1);
-  }
-  return { yaw, pitch };
-}
-// falta: a bola passa pela barreira? (mesma cápsula do jogo, com o pulo previsto pelo tempo)
-function wallClear(p0, v0, w) {
-  const s = { p: p0.clone(), v: v0.clone(), w: w.clone(), t: 0, knuck: null }, rr = (0.21 + R) ** 2;
-  for (let i = 0; i < 360 * 2; i++) {
-    ballForces(s, DT, false);
-    if (s.p.z <= 0) return true;
-    const t = s.t - 0.12, j = t > 0 && t < 0.45 ? 0.32 * Math.sin(Math.PI * t / 0.45) : 0;
-    for (const b of barrier.pts) {
-      const dx = s.p.x - b.x, dz = s.p.z - b.z; if (dx * dx + dz * dz > rr) continue;
-      const dy = s.p.y - clamp(s.p.y, 0.2 + j, 1.7 + j);
-      if (dx * dx + dy * dy + dz * dz < rr) return false;
-    }
-  }
-  return true;
-}
-// mira atrás da barreira: põe efeito por cima (folha seca) até a bola passar, como faria o batedor
-function fkSpin(p, v) {
-  let w = spinOf(aim.cx, aim.cy, p), sol = solve(ball.p, v, w, aim.x, aim.y);
-  if (!barrier.on || aim.cy !== 0 || aim.y < 1.75 || wallClear(ball.p, launchVel(v, sol.yaw, sol.pitch), w)) return { w, sol, dip: 0 };
-  for (const cy of [0.35, 0.6, 0.85, 1.1]) {
-    const w2 = spinOf(aim.cx, cy, p), s2 = solve(ball.p, v, w2, aim.x, aim.y);
-    if (wallClear(ball.p, launchVel(v, s2.yaw, s2.pitch), w2)) return { w: w2, sol: s2, dip: cy };
-  }
-  return { w, sol, dip: 0 };
-}
+const solve = F.solve;
+// falta: a bola passa pela barreira? / mira atrás da barreira com folha seca (fisica.js)
+const wallClear = (p0, v0, w) => F.wallClear(p0, v0, w, barrier.pts);
+const fkSpin = (p, v) => F.fkSpin(ball.p, aim, barrier.on ? barrier.pts : null, p, v);
 function updatePreview() {
   const p = PREVIEW_POWER, v = speedOf(p), w = spinOf(aim.cx, aim.cy, p), sol = solve(ball.p, v, w, aim.x, aim.y);
   const pts = [ball.p.clone()];
@@ -1601,14 +1526,14 @@ const up = new V3(0, 1, 0);
 let phase = 'aim', timeScale = 1, slowT = 0, endT = 0, flags = {}, kickPos = new V3(), resultShown = false;
 let powT = 0, perfT = 0, power = 0, zoneW = 0.2;
 const spotsFalta = [[-5.5, 21], [4.5, 19.5], [0.8, 24], [-9, 18.5], [7.5, 23]];
-let spotIdx = 0;
+let spotIdx = 0, curSpot = 0, barPhase = 0, tPow = 0, perfKeepT = 0;
 
 let phaseAt = 0;
 function setPhaseUI() {
   phaseAt = performance.now();
   $('powb').hidden = !(phase === 'power' || phase === 'perfect');
-  $('perfb').hidden = phase !== 'perfect';
-  $('ctrl').hidden = !(phase === 'power' || phase === 'perfect');
+  $('perfb').hidden = phase !== 'perfect' && !(perfKeepT && performance.now() < perfKeepT);
+  $('ctrl').hidden = !(phase === 'power' || phase === 'perfect' || (perfKeepT && performance.now() < perfKeepT));
   $('hint').textContent = phase === 'aim' ? 'Deslize o dedo da bola até onde quer chutar. Faça uma curva com o dedo para dar efeito.'
     : phase === 'power' ? 'Toque na tela para escolher a força'
     : phase === 'perfect' ? 'Toque quando o cursor passar no verde' : '';
@@ -1631,12 +1556,11 @@ function resetShot() {
   barrier.on = false; barrier.jump = 0;
   if (st.mode === 'penalti') { ball.p.set(0, R, 11); aim.x = 0; aim.y = 1.2; setContact(0, 0); }
   else {
-    const [x, z] = spotsFalta[spotIdx++ % spotsFalta.length], sx = Math.sign(x || 1);
-    ball.p.set(x, R, z);
+    curSpot = APP ? app.spot : spotIdx++ % F.SPOTS_FALTA.length; // no app, o servidor escolhe o local da falta
+    ball.p.copy(F.ballStart('falta', curSpot));
+    const sx = Math.sign(ball.p.x || 1);
     // barreira de 4 a 9,15 m, cobrindo o canto mais perto
-    const tgt = new V3(sx * 2.2, 0, 0), dir = tgt.clone().sub(ball.p).setY(0).normalize();
-    const c = ball.p.clone().addScaledVector(dir, 9.15), side = new V3(-dir.z, 0, dir.x);
-    barrier.pts = [-1.5, -0.5, 0.5, 1.5].map(i => c.clone().addScaledVector(side, i * WALL_GAP));
+    barrier.pts = F.barrierFor(ball.p);
     barrier.on = true;
     keeper.home = -sx * 0.9;
     aim.x = -sx * 2.6; aim.y = 1.9; setContact(sx * 0.55, 0);
@@ -1650,23 +1574,33 @@ function resetShot() {
 }
 
 // barra de força e barra do perfeito: quanto mais força, menor e mais rápida a faixa
-const tri = x => 1 - Math.abs((x % 2) - 1);
-const perfSpeed = p => 0.85 + 1.5 * p; // varreduras por segundo
-// calcula o chute (direção, giro, nota da barra) sem soltar a bola: no app, vai para o servidor antes do contato
+const tri = F.tri;
+const perfSpeed = F.perfSpeed; // varreduras por segundo
+const GRADE = {
+  perfeito: { text: 'PERFEITO!', color: '#c8f24a' }, bom: { text: 'BOM', color: '#6fd3e3' },
+  normal: { text: 'NORMAL', color: '#dfe8db' }, ruim: { text: 'RUIM', color: '#ff8a3a' },
+};
+// barra do perfeito: ruim, normal, bom e perfeito, do mesmo tamanho que o servidor usa para dar a nota (fisica.js)
+function paintBands(p) {
+  const b = F.bands(p), n = b.normal, o = b.bom, w = b.perfeito;
+  const seg = [[0, .5 - n, 'ruim'], [.5 - n, .5 - o, 'normal'], [.5 - o, .5 - w, 'bom'], [.5 - w, .5 + w, 'perfeito'], [.5 + w, .5 + o, 'bom'], [.5 + o, .5 + n, 'normal'], [.5 + n, 1, 'ruim']];
+  let h = seg.map(([a, z, c]) => `<i class="${c}" style="left:${a * 100}%;width:${(z - a) * 100}%"></i>`).join('');
+  const lbl = (x, t) => `<b style="left:${x * 100}%">${t}</b>`;
+  h += lbl((.5 - n) / 2, 'RUIM') + lbl((1.5 + n) / 2, 'RUIM');
+  if (n - o > 0.14) h += lbl(.5 - (n + o) / 2, 'NORMAL') + lbl(.5 + (n + o) / 2, 'NORMAL');
+  if (o - w > 0.085) h += lbl(.5 - (o + w) / 2, 'BOM') + lbl(.5 + (o + w) / 2, 'BOM');
+  $('bands').innerHTML = h;
+}
+// calcula o chute (direção, giro, nota da barra) sem soltar a bola. No app quem calcula é o servidor (mesma fisica.js).
 function prepKick(p, u) {
-  const w = 0.26 - 0.18 * p, e = u - 0.5;
-  const m = Math.abs(e) <= w / 2 ? 0 : (Math.abs(e) - w / 2) / (0.5 - w / 2);
-  const vel = speedOf(p) * (1 - m * 0.12), { w: spin, sol, dip } = fkSpin(p, vel);
-  const knuck = aim.cx === 0 && aim.cy === 0 && !dip && p > 0.7; // no meio e forte: chapada
-  // errou a faixa: cedo puxa para a esquerda, tarde empurra para a direita e para cima
-  const yaw = sol.yaw + Math.sign(e) * m * 0.2 + gauss() * 0.003;
-  const pitch = sol.pitch + m * (e > 0 ? 0.1 : -0.04) + gauss() * 0.003;
-  return { p, u, m, vel, spin, dip, knuck, yaw, pitch };
+  const k = F.planShot({ mode: st.mode, spot: curSpot, aim, p, u, noise: [gauss(), gauss()] });
+  return { ...k, p, u, spin: new V3(...k.spin) };
 }
 function kick(p, u) {
   if (APP && !app.result) { app.hold = { p, u }; return; } // a resposta do servidor ainda não chegou: o pé espera
   const k = (APP && app.prep) || prepKick(p, u), m = k.m, vel = k.vel, dip = k.dip, knuck = k.knuck;
-  const grade = m === 0 ? 'PERFEITO!' : m < 0.35 ? 'BOM' : 'RUIM';
+  const grade = GRADE[k.grade] || GRADE.ruim;
+  if (perfKeepT) perfKeepT = performance.now() + 500; // a barra some meio segundo depois do contato
   ball.v.copy(launchVel(vel, k.yaw, k.pitch)); ball.w.copy(k.spin);
   ball.knuck = knuck ? { a: 1.6 + Math.random() * 1.6, f: 7 + Math.random() * 10, p: Math.random() * 6, q: Math.random() * 6 } : null;
   if (APP && app.result.outcome !== 'gol') ball.knuck = null; // no app a chapada não muda o que o servidor decidiu
@@ -1678,9 +1612,14 @@ function kick(p, u) {
   showAim(false); setPhaseUI();
   const curva = knuck ? 'chapada' : dip ? ($('pickl').textContent === 'No meio' ? 'folha seca' : $('pickl').textContent.toLowerCase() + ' e folha seca') : $('pickl').textContent.toLowerCase();
   $('info').textContent = `${Math.round(vel * 3.6)} km/h · ${curva}`;
-  const g = $('grade'); g.textContent = grade; g.style.color = m === 0 ? '#c8f24a' : m < 0.35 ? '#f2f6ef' : '#ff8a3a'; g.className = 'on';
-  clearTimeout(kick.t); kick.t = setTimeout(() => g.className = '', 900);
-  return grade;
+  const g = $('grade'); g.textContent = grade.text; g.style.color = grade.color; g.className = 'on';
+  if (k.grade === 'perfeito') { // acertou o perfeito: a barra brilha, o anel abre, faíscas e um clarão
+    g.className = 'on perf';
+    g.innerHTML += Array.from({ length: 10 }, (_, i) => `<i class="spark" style="--a:${i * 36}deg"></i>`).join('');
+    const fl = $('flash'); fl.className = ''; void fl.offsetWidth; fl.className = 'on';
+  }
+  clearTimeout(kick.t); kick.t = setTimeout(() => g.className = '', k.grade === 'perfeito' ? 1300 : 900);
+  return grade.text;
 }
 
 function showMsg(t, sub, cls) {
@@ -1893,11 +1832,18 @@ addEventListener('pointerdown', e => {
   if (e.target.closest('.seg')) return;
   if (swipe || performance.now() - phaseAt < 300) return; // dedo ainda no gesto, ou toque logo depois de trocar de fase
   if (phase === 'power') {
-    power = tri(powT / 0.8); phase = 'perfect'; perfT = 0; zoneW = 0.26 - 0.18 * power;
-    $('zone').style.left = (0.5 - zoneW / 2) * 100 + '%'; $('zone').style.width = zoneW * 100 + '%';
+    tPow = powT; power = F.powerOf(tPow); phase = 'perfect'; perfT = 0;
+    barPhase = APP ? app.barPhase : Math.random() * 2; // o cursor começa num ponto sorteado (no app, pelo servidor)
+    paintBands(power); $('perfb').classList.remove('hit'); $('perfb').querySelector('.ring')?.remove();
     setPhaseUI(); e.preventDefault();
   } else if (phase === 'perfect') {
-    startRun(power, tri(perfT * perfSpeed(power))); e.preventDefault();
+    const u = F.cursorOf(power, perfT, barPhase);
+    if (APP) app.taps = { tPow, tPerf: perfT };
+    // a barra fica na tela durante a corrida, com o cursor onde parou; no perfeito ela brilha e o anel abre
+    $('cur').style.left = u * 100 + '%';
+    if (F.gradeOf(power, u).grade === 'perfeito') { const pb = $('perfb'); pb.classList.add('hit'); pb.insertAdjacentHTML('beforeend', '<i class="ring"></i>'); }
+    perfKeepT = performance.now() + 4000;
+    startRun(power, u); e.preventDefault();
   }
 }, true);
 
@@ -1924,7 +1870,8 @@ function frame(now) {
   if (window.__rec) { real = window.__rec.n > 0 ? 1 / 30 : 0; if (real) { window.__rec.n--; window.__rec.f++; } } // só para os testes: grava quadro a quadro a 30 por segundo
   if (slowT > 0) { slowT -= real; if (slowT <= 0) timeScale = 1; }
   if (phase === 'power') { powT += real; $('powf').style.width = tri(powT / 0.8) * 100 + '%'; }
-  if (phase === 'perfect') { perfT += real; $('cur').style.left = tri(perfT * perfSpeed(power)) * 100 + '%'; }
+  if (phase === 'perfect') { perfT += real; $('cur').style.left = F.cursorOf(power, perfT, barPhase) * 100 + '%'; }
+  if (perfKeepT && performance.now() > perfKeepT) { perfKeepT = 0; setPhaseUI(); }
   acc += real * timeScale * (window.__pause ? 0 : 1); // __pause: só para os testes
   let n = 0;
   while (acc >= DT && n < 40) { sim(DT); acc -= DT; n++; }
@@ -1968,7 +1915,7 @@ function frame(now) {
 // A página do app (pai do iframe) começa a run no servidor e manda cada cobrança para lá. Aqui o jogo só calcula a mira,
 // mostra a animação e obedece o resultado: o goleiro voa para onde o servidor mandou, e gol só vale se ele disse gol.
 const APP = QS.get('app') === '1';
-const app = { running: false, counts: false, seq: 0, lives: 3, points: 0, goals: 0, ended: false, coins: 0, busy: false, prep: null, result: null, hold: null };
+const app = { running: false, counts: false, seq: 0, lives: 3, points: 0, goals: 0, ended: false, coins: 0, busy: false, prep: null, result: null, hold: null, spot: 0, barPhase: 0, taps: null };
 function appPost(msg) { parent.postMessage(msg, location.origin); }
 const fmtPts = n => n.toLocaleString('pt-BR');
 function paintRun() {
@@ -1977,18 +1924,14 @@ function paintRun() {
   $('runtag').textContent = app.counts ? '' : 'treino';
 }
 function appForcedGoal() { return APP && app.result?.outcome === 'gol'; }
+// Manda só os toques (onde mirou, a curva do gesto e o tempo de cada barra). O servidor calcula a força, a nota da barra,
+// o caminho da bola (fisica.js), a barreira e o goleiro, e devolve o chute pronto para o jogo animar.
 function appSend(p, u) {
-  if (!app.running || app.busy || app.ended) return false;
-  app.busy = true; app.result = null; app.hold = null;
-  const k = prepKick(p, u), v0 = launchVel(k.vel, k.yaw, k.pitch);
-  app.prep = k;
-  let claim = 'alvo', x = 9, y = 9;
-  if (barrier.on && !wallClear(ball.p, v0, k.spin)) claim = 'barreira';
-  const line = simToPlane(ball.p, v0, k.spin, 0);
-  if (line) { x = line.P[0]; y = line.P[1]; } else if (claim === 'alvo') claim = 'fora';
-  if (claim === 'alvo' && (Math.abs(x) > HW + R || y > GH + R)) claim = 'fora';
+  if (!app.running || app.busy || app.ended || !app.taps) return false;
+  app.busy = true; app.result = null; app.hold = null; app.prep = null;
   app.seq++;
-  appPost({ type: 'arcade:kick', seq: app.seq, x, y, power: p, perfect: k.m === 0, miss: k.m, ballX: ball.p.x, curve: aim.cx, claim });
+  appPost({ type: 'arcade:kick', seq: app.seq, aimX: aim.x, aimY: aim.y, cx: aim.cx, cy: aim.cy, tPow: app.taps.tPow, tPerf: app.taps.tPerf });
+  app.taps = null;
   return true;
 }
 function appPlanKeeper() {
@@ -2021,7 +1964,7 @@ function appFinish() {
 function appReset() {
   // a dificuldade sobe com os gols da run: goleiro 55, depois 75, depois 92 (o servidor também aperta a adivinhação)
   st.ref = app.goals >= 5 ? 92 : app.goals >= 2 ? 75 : 55;
-  app.result = null; app.prep = null; app.hold = null; app.busy = false;
+  app.result = null; app.prep = null; app.hold = null; app.busy = false; app.taps = null;
 }
 function appEnd() {
   $('fimgols').textContent = app.goals === 1 ? '1 gol na run' : `${app.goals} gols na run`;
@@ -2039,10 +1982,13 @@ if (APP) {
     if (e.origin !== location.origin || e.source !== parent) return;
     const m = e.data || {};
     if (m.type === 'arcade:run') {
-      Object.assign(app, { running: true, counts: !!m.counts, seq: 0, lives: 3, points: 0, goals: 0, ended: false, coins: 0 });
+      Object.assign(app, { running: true, counts: !!m.counts, seq: 0, lives: 3, points: 0, goals: 0, ended: false, coins: 0, spot: m.spot | 0, barPhase: +m.barPhase || 0 });
       $('fim').classList.remove('on'); paintRun(); resetShot(); camTarget(true);
     } else if (m.type === 'arcade:result' && m.seq === app.seq) {
       app.result = m.result;
+      const sh = m.result.shot;
+      app.prep = { ...sh, p: power, spin: new V3(...sh.spin) };
+      app.spot = m.result.next_spot | 0; app.barPhase = +m.result.next_bar || 0;
       if (app.hold) { const h = app.hold; app.hold = null; kick(h.p, h.u); }
     } else if (m.type === 'arcade:error') {
       app.running = false; app.busy = false;

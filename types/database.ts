@@ -1111,14 +1111,15 @@ export type Database = {
     Functions: {
       arcade_kick: {
         Args: {
-          p_ball_x?: number
           p_claim: string
           p_curve: number
-          p_miss?: number
-          p_perfect: boolean
+          p_grade: string
+          p_member: string
           p_power: number
           p_run: string
           p_seq: number
+          p_t_perf: number
+          p_t_pow: number
           p_x: number
           p_y: number
         }
@@ -1130,9 +1131,21 @@ export type Database = {
           keeper_y: number
           kick_points: number
           lives: number
+          next_bar: number
           next_phase: number
+          next_spot: number
           outcome: string
           total_points: number
+        }[]
+      }
+      arcade_run_setup: {
+        Args: { p_run: string }
+        Returns: {
+          ended: boolean
+          kind: string
+          member_id: string
+          next_bar: number
+          next_spot: number
         }[]
       }
       arcade_start_run: {

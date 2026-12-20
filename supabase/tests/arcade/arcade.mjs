@@ -16,15 +16,21 @@ await db.query(`insert into public.pack_sets (month, skin, design, rarity) value
 
 const A = await W.scenario("AA", { count: 3 });
 const B = await W.scenario("AB", { count: 2 });
+const memberOf = new Map([...A.users.map((u, i) => [u, A.ids[i]]), ...B.users.map((u, i) => [u, B.ids[i]])]);
 const start = async (user, group, kind) => {
   const r = await tryAs(user, "select * from public.arcade_start_run($1, $2)", [group, kind]);
   if (!r.ok) throw new Error(r.error);
   return r.rows[0];
 };
-const unthrottle = (run) => db.query("update public.arcade_runs set last_kick_at = now() - interval '5 seconds' where id = $1", [run]);
-const kick = async (user, run, seq, { x = 0, y = 1, power = 0.5, perfect = false, curve = 0, claim = "alvo" } = {}) => {
+const unthrottle = (run) => db.query("update public.arcade_runs set last_kick_at = now() - interval '5 seconds', ready_at = now() - interval '5 seconds' where id = $1", [run]);
+// arcade_kick só aceita a chave secreta: o servidor do app chama com o membro que conferiu no login.
+const KICK_SQL = "select * from public.arcade_kick($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)";
+const asService = async (sql, params) => {
+  try { return { ok: true, rows: (await db.query(sql, params)).rows }; } catch (err) { return { ok: false, error: String(err.message ?? err) }; }
+};
+const kick = async (user, run, seq, { x = 0, y = 1, power = 0.5, perfect = false, grade, curve = 0, claim = "alvo", tPow = 0.5, tPerf = 0.5, member } = {}) => {
   await unthrottle(run);
-  return tryAs(user, "select * from public.arcade_kick($1,$2,$3,$4,$5,$6,$7,$8)", [run, seq, x, y, power, perfect, curve, claim]);
+  return asService(KICK_SQL, [member ?? memberOf.get(user), run, seq, x, y, power, grade ?? (perfect ? "perfeito" : "ruim"), curve, claim, tPow, tPerf]);
 };
 const runRow = async (id) => (await q("select * from public.arcade_runs where id = $1", [id]))[0];
 
@@ -34,8 +40,13 @@ const runRow = async (id) => (await q("select * from public.arcade_runs where id
   check(S, "primeira run vale, 3 restantes", r.counts === true && r.runs_left === 3);
   const k = await kick(A.users[0], r.run_id, 1, { claim: "fora" });
   check(S, "chute fora tira uma vida", k.ok && k.rows[0].outcome === "fora" && k.rows[0].lives === 2 && k.rows[0].kick_points === 0);
-  const fast = await tryAs(A.users[0], "select * from public.arcade_kick($1,2,0,1,0.5,false,0,'alvo')", [r.run_id]);
+  const fast = await asService(KICK_SQL, [A.ids[0], r.run_id, 2, 0, 1, 0.5, "ruim", 0, "alvo", 0, 0]);
   check(S, "chute em menos de 1,5 s é recusado", !fast.ok && /too fast/.test(fast.error));
+  await db.query("update public.arcade_runs set last_kick_at = now() - interval '5 seconds', ready_at = now() - interval '1 second' where id = $1", [r.run_id]);
+  const slowTaps = await asService(KICK_SQL, [A.ids[0], r.run_id, 2, 0, 1, 0.5, "ruim", 0, "alvo", 0.8, 0.9]);
+  check(S, "toques mais longos que o tempo que passou são recusados", !slowTaps.ok && /too fast/.test(slowTaps.error));
+  const direct = await tryAs(A.users[0], KICK_SQL, [A.ids[0], r.run_id, 2, 3, 1, 1, "perfeito", 0, "alvo", 0, 0]);
+  check(S, "o celular não chama arcade_kick direto", !direct.ok);
   const order = await kick(A.users[0], r.run_id, 5);
   check(S, "fora de ordem é recusado", !order.ok && /out of order/.test(order.error));
   const other = await kick(A.users[1], r.run_id, 2);
@@ -59,10 +70,12 @@ const runRow = async (id) => (await q("select * from public.arcade_runs where id
     const r = await start(A.users[2], A.group, i % 2 ? "falta" : "penalti");
     let seq = 1;
     for (; seq <= 20; seq++) {
-      const k = await kick(A.users[2], r.run_id, seq, { x: 3.2, y: 2.0, power: 0.95, perfect: true });
+      // um perfeito e um bom, alternados (só perfeito forte seguido é coisa de robô e não paga: parte 11)
+      const isPerfect = seq % 2 === 1;
+      const k = await kick(A.users[2], r.run_id, seq, { x: 3.2, y: 2.0, power: 0.95, grade: isPerfect ? "perfeito" : "bom" });
       if (!k.ok) throw new Error(k.error);
-      n++;
-      if (k.rows[0].outcome === "gol") strongGoals++;
+      if (isPerfect) n++;
+      if (isPerfect && k.rows[0].outcome === "gol") strongGoals++;
       if (k.rows[0].ended) break;
     }
   }
@@ -182,30 +195,61 @@ const runRow = async (id) => (await q("select * from public.arcade_runs where id
 }
 
 {
-  // Migration 20261222120000: força e perfeito contam separados, e na falta o canto do goleiro é bem mais defendido.
+  // Migration 20261222120000: a defesa sai da nota da barra, da força e de onde a bola passa.
   const S = "10 skill gap do goleiro";
-  // chance de defesa = palpite × defesa se acertou o canto + (1 − palpite) × defesa se errou
-  const save = async (kind, phase, x, y, power, perfect, miss, ballX) => {
-    const c = (await q("select * from public.arcade_save_chance($1,$2,$3,$4,$5,$6,$7,$8)", [kind, phase, x, y, power, perfect, miss, ballX]))[0];
+  // chance de defesa = vai para o lado certo × defende + (1 − foi) × defende mesmo assim
+  const save = async (kind, phase, x, y, power, grade, ballX = null) => {
+    const c = (await q("select * from public.arcade_save_chance($1,$2,$3,$4,$5,$6,$7)", [kind, phase, x, y, power, grade, ballX]))[0];
     return c.guess * c.save_guessed + (1 - c.guess) * c.save_missed;
   };
-  const rows = [];
-  for (const phase of [1, 8]) {
-    const pen = (power, perfect, miss = 0) => save("penalti", phase, 3.0, 0.4, power, perfect, miss, null);
-    const strongPerfect = await pen(0.95, true), midPerfect = await pen(0.65, true), strongBad = await pen(0.95, false, 0.6);
-    rows.push({ phase, strongPerfect, midPerfect, strongBad });
-    check(S, `pênalti ${phase}º gol: forte e perfeito no canto quase sempre entra`, strongPerfect <= 0.05, strongPerfect.toFixed(2));
-    check(S, `pênalti ${phase}º gol: meia força e perfeito é mais defendido`, midPerfect >= strongPerfect + 0.15, midPerfect.toFixed(2));
-    check(S, `pênalti ${phase}º gol: forte sem perfeito é mais defendido`, strongBad >= strongPerfect + 0.15, strongBad.toFixed(2));
-    // falta com a bola à direita (x = 5): o goleiro fica à esquerda (x < 0), a barreira cobre a direita
-    const lowKeeper = await save("falta", phase, -3.0, 0.3, 0.7, false, 0.4, 5);
-    const lowKeeperStrongPerfect = await save("falta", phase, -3.0, 0.3, 0.95, true, 0, 5);
-    const overWall = await save("falta", phase, 3.0, 2.0, 0.9, true, 0, 5);
-    check(S, `falta ${phase}º gol: rasteiro no canto do goleiro quase sempre é defendido`, lowKeeper >= 0.85, lowKeeper.toFixed(2));
-    check(S, `falta ${phase}º gol: forte e perfeito no canto do goleiro ainda pode entrar`, lowKeeperStrongPerfect <= 0.35, lowKeeperStrongPerfect.toFixed(2));
-    check(S, `falta ${phase}º gol: por cima da barreira, forte e perfeito, quase sempre entra`, overWall <= 0.06, overWall.toFixed(2));
+  const pct = (v) => Math.round(v * 100);
+  const table = [];
+  for (const grade of ["perfeito", "bom", "normal", "ruim"]) {
+    const row = { nota: grade };
+    for (const [label, power] of [["forte", 0.95], ["meia", 0.65]]) {
+      const lo = await save("penalti", 1, 3.2, 2.1, power, grade), hi = await save("penalti", 8, 3.2, 2.1, power, grade);
+      row[`ângulo ${label}`] = `${pct(lo)}–${pct(hi)}%`;
+    }
+    row["meia altura (x 1,8)"] = `${pct(await save("penalti", 1, 1.8, 1.0, 0.95, grade))}–${pct(await save("penalti", 8, 1.8, 1.0, 0.95, grade))}%`;
+    row["no meio, forte"] = `${pct(await save("penalti", 4, 0.2, 1.0, 0.95, grade))}%`;
+    table.push(row);
   }
-  console.log("   chances de defesa:", JSON.stringify(rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, +v.toFixed(2)])))));
+  console.table(table);
+  for (const phase of [1, 8]) {
+    const angle = (power, grade) => save("penalti", phase, 3.2, 2.1, power, grade);
+    const pf = await angle(0.95, "perfeito"), pm = await angle(0.65, "perfeito"), bf = await angle(0.95, "bom"), nf = await angle(0.95, "normal"), rf = await angle(0.95, "ruim");
+    check(S, `pênalti ${phase}º gol: forte e perfeito no ângulo quase sempre entra`, pf <= 0.06, pct(pf) + "%");
+    check(S, `pênalti ${phase}º gol: meia força e perfeito ainda é difícil`, pm <= 0.2 && pm > pf, pct(pm) + "%");
+    check(S, `pênalti ${phase}º gol: perfeito < bom < normal < ruim`, pf < bf && bf < nf && nf < rf, [pf, bf, nf, rf].map(pct).join(" < "));
+    const middle = await save("penalti", phase, 0.2, 1.0, 0.95, "perfeito"), half = await save("penalti", phase, 1.8, 1.0, 0.95, "perfeito");
+    check(S, `pênalti ${phase}º gol: no meio, o goleiro parado pega até o perfeito`, middle >= 0.75, pct(middle) + "%");
+    check(S, `pênalti ${phase}º gol: quanto mais no canto, mais difícil`, middle > half && half > pf, [middle, half, pf].map(pct).join(" > "));
+    // falta com a bola à direita (x = 4,5): o goleiro fica à esquerda (x < 0), a barreira cobre a direita
+    const lowKeeper = await save("falta", phase, -3.0, 0.3, 0.7, "bom", 4.5);
+    const keeperAngle = await save("falta", phase, -3.2, 2.1, 0.95, "perfeito", 4.5);
+    const keeperAngleBad = await save("falta", phase, -3.2, 2.1, 0.95, "normal", 4.5);
+    const overWall = await save("falta", phase, 3.0, 2.0, 0.9, "perfeito", 4.5);
+    check(S, `falta ${phase}º gol: rasteiro no canto do goleiro quase sempre é defendido`, lowKeeper >= 0.85, pct(lowKeeper) + "%");
+    check(S, `falta ${phase}º gol: no ângulo dele, forte e perfeito costuma entrar`, keeperAngle <= 0.25, pct(keeperAngle) + "%");
+    check(S, `falta ${phase}º gol: no ângulo dele sem perfeito, ele pega bem mais`, keeperAngleBad >= keeperAngle + 0.25, pct(keeperAngleBad) + "%");
+    check(S, `falta ${phase}º gol: por cima da barreira, forte e perfeito quase sempre entra`, overWall <= 0.06, pct(overWall) + "%");
+  }
+}
+
+{
+  const S = "11 robô do perfeito";
+  // 12 chutes fortes e perfeitos seguidos: nenhuma pessoa acerta essa faixa toda vez. A run não paga nem entra no ranking.
+  const r = await start(B.users[1], B.group, "penalti");
+  let last;
+  for (let seq = 1; seq <= 60; seq++) {
+    last = await kick(B.users[1], r.run_id, seq, { x: seq % 2 ? 3.2 : -3.2, y: 2.1, power: 0.95, grade: "perfeito" });
+    if (!last.ok) throw new Error(last.error);
+    if (last.rows[0].ended) break;
+  }
+  const row = await runRow(r.run_id);
+  check(S, "run suspeita", row.suspect === true, `${row.kicks} chutes`);
+  check(S, "não paga moeda nem pontos", row.coins === 0 && row.points === 0, JSON.stringify({ coins: row.coins, points: row.points }));
+  check(S, "o banco sorteia o local da falta e o cursor", last.rows[0].next_spot >= 0 && last.rows[0].next_spot <= 4 && last.rows[0].next_bar >= 0 && last.rows[0].next_bar < 2);
 }
 
 const failed = results.filter((r) => !r.ok);

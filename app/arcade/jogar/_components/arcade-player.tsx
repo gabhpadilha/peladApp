@@ -40,7 +40,7 @@ export function ArcadePlayer({ kind }: { kind: ArcadeKind }) {
       return;
     }
     runIdRef.current = started.runId;
-    post({ type: "arcade:run", counts: started.counts });
+    post({ type: "arcade:run", counts: started.counts, spot: started.spot, barPhase: started.barPhase });
   }, [kind, post]);
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export function ArcadePlayer({ kind }: { kind: ArcadeKind }) {
       } else if (message.type === "arcade:kick") {
         const runId = runIdRef.current;
         if (!runId) return;
-        const kick = { seq: message.seq, x: message.x, y: message.y, power: message.power, perfect: message.perfect, miss: message.miss, ballX: message.ballX, curve: message.curve, claim: message.claim };
+        const kick = { seq: message.seq, aimX: message.aimX, aimY: message.aimY, cx: message.cx, cy: message.cy, tPow: message.tPow, tPerf: message.tPerf };
         const answer = await arcadeKick({ ...kick, runId });
         if (answer.success) post({ type: "arcade:result", seq: kick.seq, result: answer.result });
         else {

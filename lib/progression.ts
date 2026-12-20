@@ -27,15 +27,23 @@ const LEGACY_XP_BEST_PLAYER = 100;
 const LEGACY_XP_OTHER_POSITIVE_AWARD = 60;
 
 /** CanchaCoins de uma rodada. Jogar subiu de 20 para 40 no lançamento do bônus diário (pedido do dono do app em 2026-12-03, só daqui para frente). */
-const COINS_PLAYED = 40;
+const COINS_PLAYED = 150;
 const LEGACY_COINS_PLAYED = 20;
+/**
+ * Moedas da rodada subiram em 2026-12-20 (pedido do dono do app: quem joga todas as rodadas tinha poucas moedas para abrir pacotes).
+ * Valem só nas rodadas a partir dessa data; as anteriores continuam com o valor antigo, para o saldo de ninguém pular de uma vez.
+ */
+const COINS_BOOST_DATE = "2026-12-20";
+const PRE_BOOST_COINS_PLAYED = 40;
 const COINS_SUBMITTED = 10;
-const COINS_SCORE_BONUS = { 90: 30, 80: 20, 70: 10 } as const;
+const COINS_SCORE_BONUS = { 90: 90, 80: 60, 70: 30 } as const;
+const PRE_BOOST_COINS_SCORE_BONUS = { 90: 30, 80: 20, 70: 10 } as const;
 const COINS_OVR_UP = 10;
 const COINS_BEST_PLAYER = 60;
 const COINS_OTHER_POSITIVE_AWARD = 30;
 const COINS_PER_LEVEL = 20;
-const COINS_PER_GOAL = 5;
+const COINS_PER_GOAL = 20;
+const PRE_BOOST_COINS_PER_GOAL = 5;
 /** Bônus de primeiro login: todo jogador começa com ele (aviso na home). */
 export const WELCOME_BONUS_COINS = 150;
 
@@ -207,6 +215,7 @@ function* walkRounds({ playerId, matches, evaluations, awards, submissions, conf
     const ovr = careerCard.ovr;
     const gains: RoundGain[] = [];
     const isLegacyRound = match.date < AWARD_XP_CUTOFF;
+    const isBoostedRound = match.date >= COINS_BOOST_DATE;
     const bestPlayerXp = isLegacyRound ? LEGACY_XP_BEST_PLAYER : XP_BEST_PLAYER;
     const otherAwardXp = isLegacyRound ? LEGACY_XP_OTHER_POSITIVE_AWARD : XP_OTHER_POSITIVE_AWARD;
 
@@ -220,7 +229,7 @@ function* walkRounds({ playerId, matches, evaluations, awards, submissions, conf
           label: "Nota da rodada",
           detail: `${scoreFormatter.format(score / 10)} × 10${bonusLabel}`,
           xp: score + xpBonus,
-          coins: pickBonus(score, COINS_SCORE_BONUS),
+          coins: pickBonus(score, isBoostedRound ? COINS_SCORE_BONUS : PRE_BOOST_COINS_SCORE_BONUS),
         });
       }
       for (const award of playerAwards) {
@@ -240,13 +249,13 @@ function* walkRounds({ playerId, matches, evaluations, awards, submissions, conf
           key: "goals",
           label: goals === 1 ? "1 gol confirmado" : `${goals} gols confirmados`,
           xp: goals * XP_PER_GOAL,
-          coins: goals * COINS_PER_GOAL,
+          coins: goals * (isBoostedRound ? COINS_PER_GOAL : PRE_BOOST_COINS_PER_GOAL),
         });
       }
       if (submissions.has(submissionKey(match.id, playerId))) {
         gains.push({ key: "submitted", label: "Enviou as suas notas", xp: XP_SUBMITTED, coins: COINS_SUBMITTED });
       }
-      gains.push({ key: "played", label: "Jogou a rodada", xp: 0, coins: match.date < LOGIN_LAUNCH_DATE ? LEGACY_COINS_PLAYED : COINS_PLAYED });
+      gains.push({ key: "played", label: "Jogou a rodada", xp: 0, coins: match.date < LOGIN_LAUNCH_DATE ? LEGACY_COINS_PLAYED : isBoostedRound ? COINS_PLAYED : PRE_BOOST_COINS_PLAYED });
       if (previousOvr !== null && ovr !== null && ovr > previousOvr) {
         gains.push({
           key: "ovr",
