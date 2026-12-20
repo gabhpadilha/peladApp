@@ -235,23 +235,27 @@ const boardTex = canvasTex(4096, 128, (g, w, h) => {
   ADS.forEach(([bg, fg, t], i) => {
     g.fillStyle = bg; g.fillRect(i * sw, 0, sw, h);
     g.fillStyle = fg; g.font = `italic 800 ${t.length > 12 ? 70 : 84}px "Barlow Condensed", sans-serif`;
-    g.fillText(t, i * sw + sw / 2, h / 2 + 4);
+    g.shadowColor = fg; g.shadowBlur = 16; g.fillText(t, i * sw + sw / 2, h / 2 + 4); g.shadowBlur = 0; // halo de neon
     g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(i * sw, 0, 3, h);
   });
   g.fillStyle = 'rgba(0,0,0,.12)'; for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 1); // linhas do LED
 });
 boardTex.wrapS = THREE.RepeatWrapping; boardTex.repeat.x = 2;
 const boards = new THREE.Mesh(new THREE.BoxGeometry(64, 0.9, 0.12), [MATB(0x15191b), MATB(0x15191b), MATB(0x15191b), MATB(0x15191b),
-  new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: boardTex, emissiveIntensity: 1.0, roughness: 0.6 }), MATB(0x15191b)]);
+  new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: boardTex, emissiveIntensity: 1.25, roughness: 0.6 }), MATB(0x15191b)]);
 boards.position.set(0, 0.45, -5.06); scene.add(boards);
 function MATB(c) { return new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }); }
 
-// torcida: fileiras de gente sentada e em pé, escadas, bandeiras
+// torcida: fileiras de gente sentada e em pé, escadas, bandeiras; camisas do time listradas, cachecóis, bonés, celulares acesos
 const SKINS = ['#f0c8a0', '#d9a77c', '#b07a52', '#8a5a3a', '#5e3b26', '#e8b896'];
-const SHIRTS = ['#9fc23e', '#dfe3dc', '#dfe3dc', '#dfe3dc', '#14261a', '#14261a', '#1d2024', '#1d2024', '#2c3f6c', '#8e2f2a', '#4f545b', '#6b7480', '#3a5a44', '#c9b27a', '#262a30'];
+const SHIRTS = ['#9fc23e', '#9fc23e', '#dfe3dc', '#dfe3dc', '#dfe3dc', '#14261a', '#14261a', '#1d2024', '#1d2024', '#1d2024', '#2c3f6c', '#8e2f2a', '#4f545b', '#6b7480', '#3a5a44', '#c9b27a', '#262a30'];
+const HAIR = ['#1b130d', '#1b130d', '#2a1c12', '#3b2a1c', '#6b4a2a', '#151515', '#8a6a44'];
 function crowdTex(rows, seatsW = 64, aisleEvery = 22, seed = 0) {
   const W = 2048, sw = W / seatsW, rh = sw * 1.6, H = Math.round(rows * rh);
-  return canvasTex(W, H, (g) => {
+  const glowC = document.createElement('canvas'); glowC.width = W; glowC.height = H; // celulares e flashes: viram brilho (emissive)
+  const gl = glowC.getContext('2d'); gl.fillStyle = '#000'; gl.fillRect(0, 0, W, H);
+  const pick = a => a[(Math.random() * a.length) | 0];
+  const map = canvasTex(W, H, (g) => {
     for (let r = 0; r < rows; r++) {
       const y0 = r * rh;
       g.fillStyle = '#4b5055'; g.fillRect(0, y0, W, rh);          // degrau
@@ -259,33 +263,58 @@ function crowdTex(rows, seatsW = 64, aisleEvery = 22, seed = 0) {
       for (let s = 0; s < seatsW; s++) {
         const x0 = s * sw, inAisle = (s + seed) % aisleEvery === 0;
         if (inAisle) { g.fillStyle = '#7b8186'; g.fillRect(x0, y0, sw, rh); g.fillStyle = '#5b6166'; g.fillRect(x0, y0 + rh * 0.48, sw, rh * 0.08); continue; }
-        if (Math.random() < 0.05) { g.fillStyle = '#1f5a3c'; g.fillRect(x0 + sw * 0.12, y0 + rh * 0.3, sw * 0.76, rh * 0.5); continue; } // cadeira vazia
-        const standing = Math.random() < 0.22, cx = x0 + sw / 2 + (Math.random() - 0.5) * sw * 0.2;
-        const top = y0 + (standing ? -rh * 0.32 : 0) + rh * 0.05, shirt = SHIRTS[(Math.random() * SHIRTS.length) | 0];
-        const skin = SKINS[(Math.random() * SKINS.length) | 0], hr = sw * (0.19 + Math.random() * 0.04);
-        // braços erguidos de vez em quando
-        if (Math.random() < 0.1) { g.strokeStyle = skin; g.lineWidth = sw * 0.12; g.beginPath(); g.moveTo(cx - sw * 0.25, top + rh * 0.55); g.lineTo(cx - sw * 0.32, top - rh * 0.1); g.moveTo(cx + sw * 0.25, top + rh * 0.55); g.lineTo(cx + sw * 0.34, top - rh * 0.08); g.stroke(); }
-        g.fillStyle = shirt;                                         // tronco
-        g.beginPath(); g.roundRect(cx - sw * 0.36, top + rh * 0.4, sw * 0.72, rh * 0.62, sw * 0.18); g.fill();
-        g.fillStyle = skin; g.beginPath(); g.arc(cx, top + rh * 0.28, hr, 0, 7); g.fill(); // cabeça
-        g.fillStyle = Math.random() < 0.8 ? '#1b130d' : '#6b4a2a';   // cabelo ou boné
-        g.beginPath(); g.arc(cx, top + rh * 0.25, hr * 1.02, Math.PI, 0); g.fill();
-        if (Math.random() < 0.07) { g.fillStyle = shirt; g.fillRect(cx - hr * 1.1, top + rh * 0.12, hr * 2.2, hr * 0.5); }
+        if (Math.random() < 0.04) { g.fillStyle = '#1f5a3c'; g.fillRect(x0 + sw * 0.12, y0 + rh * 0.3, sw * 0.76, rh * 0.5); continue; } // cadeira vazia
+        const standing = Math.random() < 0.25, cx = x0 + sw / 2 + (Math.random() - 0.5) * sw * 0.2;
+        const top = y0 + (standing ? -rh * 0.32 : 0) + rh * 0.05, shirt = pick(SHIRTS), skin = pick(SKINS), hr = sw * (0.18 + Math.random() * 0.04);
+        const ty = top + rh * 0.4, tw = sw * (0.66 + Math.random() * 0.1), th = rh * 0.62;
+        const pose = Math.random(); // 0-0,1 braços pra cima; 0,1-0,16 cachecol erguido; resto parado
+        const armUp = pose < 0.1, scarfUp = pose >= 0.1 && pose < 0.16;
+        if (armUp || scarfUp) { // braços erguidos (com o cachecol esticado em cima, às vezes)
+          g.strokeStyle = shirt; g.lineCap = 'round'; g.lineWidth = sw * 0.13;
+          g.beginPath(); g.moveTo(cx - tw * 0.42, ty + rh * 0.12); g.lineTo(cx - sw * 0.36, top - rh * 0.06); g.moveTo(cx + tw * 0.42, ty + rh * 0.12); g.lineTo(cx + sw * 0.38, top - rh * 0.04); g.stroke();
+          g.fillStyle = skin; g.beginPath(); g.arc(cx - sw * 0.36, top - rh * 0.08, sw * 0.07, 0, 7); g.arc(cx + sw * 0.38, top - rh * 0.06, sw * 0.07, 0, 7); g.fill();
+          if (scarfUp) { const yy = top - rh * 0.12; for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#0d1a10' : '#c8f24a'; g.fillRect(cx - sw * 0.38 + k * sw * 0.127, yy, sw * 0.127, rh * 0.1); } }
+        }
+        // tronco com ombros e um pouco de luz de cima (refletores)
+        g.fillStyle = shirt; g.beginPath(); g.roundRect(cx - tw / 2, ty, tw, th, [sw * 0.24, sw * 0.24, sw * 0.06, sw * 0.06]); g.fill();
+        if ((shirt === '#9fc23e' || shirt === '#14261a') && Math.random() < 0.5) { // camisa listrada do time
+          g.fillStyle = shirt === '#9fc23e' ? '#14261a' : '#9fc23e';
+          for (let k = -1; k <= 1; k += 2) g.fillRect(cx + k * tw * 0.22 - sw * 0.04, ty + rh * 0.05, sw * 0.08, th * 0.9);
+        }
+        const hl = g.createLinearGradient(0, ty, 0, ty + th); hl.addColorStop(0, 'rgba(255,255,255,.22)'); hl.addColorStop(0.35, 'rgba(255,255,255,0)'); hl.addColorStop(1, 'rgba(0,0,0,.25)');
+        g.fillStyle = hl; g.beginPath(); g.roundRect(cx - tw / 2, ty, tw, th, [sw * 0.24, sw * 0.24, sw * 0.06, sw * 0.06]); g.fill();
+        if (!scarfUp && Math.random() < 0.14) { for (let k = 0; k < 4; k++) { g.fillStyle = k % 2 ? '#0d1a10' : '#c8f24a'; g.fillRect(cx - tw * 0.4 + k * tw * 0.2, ty + rh * 0.02, tw * 0.2, rh * 0.1); } } // cachecol no pescoço
+        // cabeça: pele, sombra do queixo e cabelo, boné ou careca
+        g.fillStyle = skin; g.beginPath(); g.arc(cx, top + rh * 0.27, hr, 0, 7); g.fill();
+        g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.arc(cx, top + rh * 0.27, hr, 0.2, Math.PI - 0.2); g.fill();
+        const hs = Math.random();
+        if (hs < 0.16) { const cap = pick(['#c8f24a', '#14261a', '#1d2024', '#dfe3dc']); g.fillStyle = cap; g.beginPath(); g.arc(cx, top + rh * 0.25, hr * 1.04, Math.PI, 0); g.fill(); g.fillRect(cx - hr * 0.2, top + rh * 0.23, hr * 1.4, hr * 0.28); }
+        else if (hs < 0.26) { g.fillStyle = pick(HAIR); g.beginPath(); g.arc(cx, top + rh * 0.25, hr * 1.08, Math.PI, 0); g.fill(); g.fillRect(cx - hr * 1.08, top + rh * 0.25, hr * 0.4, hr * 1.2); g.fillRect(cx + hr * 0.68, top + rh * 0.25, hr * 0.4, hr * 1.2); } // cabelo comprido
+        else if (hs < 0.9) { g.fillStyle = pick(HAIR); g.beginPath(); g.arc(cx, top + rh * 0.24, hr * 1.02, Math.PI * 1.05, -0.05); g.fill(); }
+        // celular aceso filmando
+        if (Math.random() < 0.03) {
+          const px = cx + sw * 0.2, py = top - rh * 0.02;
+          g.fillStyle = '#e9f0ff'; g.fillRect(px, py, sw * 0.12, rh * 0.12);
+          gl.fillStyle = 'rgba(230,240,255,1)'; gl.fillRect(px, py, sw * 0.12, rh * 0.12);
+        }
       }
     }
-    for (let i = 0; i < 3; i++) { // faixas e bandeiras
+    for (let i = 0; i < 5; i++) { // faixas e bandeiras
       const fx = Math.random() * W * 0.85, fy = (1 + Math.random() * (rows - 3)) * rh, fw = sw * (4 + Math.random() * 6), fh = rh * 1.3;
       const c = [['#c8f24a', '#0d1a10'], ['#0d1a10', '#c8f24a'], ['#eef2ea', '#14261a']][i % 3];
       g.fillStyle = c[0]; g.fillRect(fx, fy, fw, fh);
       g.fillStyle = c[1]; for (let j = 0; j < 4; j++) g.fillRect(fx + j * fw / 4, fy, fw / 8, fh);
+      g.fillStyle = 'rgba(0,0,0,.25)'; for (let j = 0; j < 3; j++) g.fillRect(fx, fy + fh * (0.25 + j * 0.25), fw, 1.5); // dobras do pano
     }
     // fosco: pouca cor e um pouco desfocado (atrás do gol, não pode brigar com a rede)
     const c2 = document.createElement('canvas'); c2.width = g.canvas.width; c2.height = g.canvas.height;
-    const g2 = c2.getContext('2d'); g2.filter = 'saturate(0.35) brightness(0.8) blur(1.5px)'; g2.drawImage(g.canvas, 0, 0);
+    const g2 = c2.getContext('2d'); g2.filter = 'saturate(0.5) brightness(0.85) blur(1px)'; g2.drawImage(g.canvas, 0, 0);
     g.clearRect(0, 0, c2.width, c2.height); g.drawImage(c2, 0, 0);
   });
+  const glow = new THREE.CanvasTexture(glowC); glow.colorSpace = THREE.SRGBColorSpace;
+  return { map, glow };
 }
-const crowdMats = [0, 9, 17].map(seed => new THREE.MeshStandardMaterial({ map: crowdTex(25, 80, 27, seed), roughness: 1, color: 0x55595f }));
+const crowdMats = [0, 9, 17].map(seed => { const t = crowdTex(25, 80, 27, seed); return new THREE.MeshStandardMaterial({ map: t.map, emissive: 0xffffff, emissiveMap: t.glow, emissiveIntensity: 0.9, roughness: 1, color: 0x5d6168 }); });
 const crowd = new THREE.Group(); scene.add(crowd);
 function tier(y0, z0, ang, len, segW, x0, nSeg) {
   const dz = Math.cos(ang) * len, dy = Math.sin(ang) * len;
@@ -307,12 +336,12 @@ const bannerTex = canvasTex(2048, 96, (g, w, h) => {
   for (let i = 0; x < w; i++) {
     const [bg, fg, t] = B[i % B.length], bw = 300 + Math.random() * 160;
     g.fillStyle = bg; g.fillRect(x, 8, bw, h - 16);
-    g.fillStyle = fg; g.font = 'italic 800 54px "Barlow Condensed", sans-serif'; g.fillText(t, x + bw / 2, h / 2 + 2);
+    g.fillStyle = fg; g.font = 'italic 800 54px "Barlow Condensed", sans-serif'; g.shadowColor = fg; g.shadowBlur = 12; g.fillText(t, x + bw / 2, h / 2 + 2); g.shadowBlur = 0;
     x += bw + 40 + Math.random() * 120;
   }
 });
 bannerTex.wrapS = THREE.RepeatWrapping; bannerTex.repeat.x = 3;
-const wallFront = new THREE.Mesh(new THREE.PlaneGeometry(128, 1.3), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: bannerTex, emissiveIntensity: 0.8, roughness: 0.9 }));
+const wallFront = new THREE.Mesh(new THREE.PlaneGeometry(128, 1.3), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: bannerTex, emissiveIntensity: 1.0, roughness: 0.9 }));
 wallFront.position.set(0, 0.65, -9.6); scene.add(wallFront);
 // grade em cima do muro
 const rail = new THREE.Mesh(new THREE.BoxGeometry(128, 0.05, 0.05), darkSteel); rail.position.set(0, 2.25, -9.6); scene.add(rail);
@@ -322,10 +351,10 @@ for (let i = 0; i <= 128; i++) { posts.setMatrixAt(i, new THREE.Matrix4().makeTr
 const ribbonTex = canvasTex(2048, 64, (g, w, h) => {
   g.fillStyle = '#0b120e'; g.fillRect(0, 0, w, h);
   g.font = 'italic 800 46px "Barlow Condensed", sans-serif'; g.textBaseline = 'middle';
-  for (let x = 0, i = 0; x < w; x += 512, i++) { g.fillStyle = i % 2 ? '#c8f24a' : '#f2f6ef'; g.fillText(i % 2 ? 'TEMPORADA 2026' : 'CANCHA CLUB', x + 120, h / 2 + 2); }
+  for (let x = 0, i = 0; x < w; x += 512, i++) { g.fillStyle = g.shadowColor = i % 2 ? '#c8f24a' : '#f2f6ef'; g.shadowBlur = 10; g.fillText(i % 2 ? 'TEMPORADA 2026' : 'CANCHA CLUB', x + 120, h / 2 + 2); }
 });
 ribbonTex.wrapS = THREE.RepeatWrapping; ribbonTex.repeat.x = 4;
-const fascia = new THREE.Mesh(new THREE.PlaneGeometry(128, 2.2), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: ribbonTex, emissiveIntensity: 1.1 }));
+const fascia = new THREE.Mesh(new THREE.PlaneGeometry(128, 2.2), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: ribbonTex, emissiveIntensity: 1.25 }));
 fascia.position.set(0, ly + 1.3, lz + 0.4); scene.add(fascia);
 const [uy, uz] = tier(ly + 2.4, lz, 0.64, 17, 32, -64, 4);        // anel de cima
 // cobertura com luzes
@@ -343,6 +372,11 @@ const glowTex = canvasTex(128, 128, (g, w) => {
 for (let i = 0; i < 13; i++) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   s.scale.set(9, 9, 1); s.position.set(-50 + i * 8, uy + 0.75, uz + 19.4); scene.add(s);
+}
+// filetes de neon lima em cima das placas, do muro e embaixo da faixa (fininhos: só desenham a linha do estádio)
+const neonMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xc8f24a).multiplyScalar(1.35) });
+for (const [w, y, z] of [[64, 0.915, -5.0], [128, 1.31, -9.58], [128, ly + 0.2, lz + 0.42]]) {
+  const n = new THREE.Mesh(new THREE.BoxGeometry(w, 0.025, 0.02), neonMat); n.position.set(0, y, z); scene.add(n);
 }
 // placas de LED piscam em verde-limão no gol
 const ledMats = [boards.material[4], wallFront.material, fascia.material], ledBase = ledMats.map(m => m.emissiveIntensity);
@@ -492,7 +526,7 @@ function ground(s, dt) {
   const v = s.v, w = s.w;
   s.p.y = R;
   if (v.y < -0.6) {
-    const vn = -v.y, e = clamp(0.72 - 0.018 * vn, 0.45, 0.72);
+    const vn = -v.y, e = clamp(0.84 - 0.016 * vn, 0.55, 0.78); // bola de campo cheia em grama boa: solta de 2 m, volta ~1 m (antes 0,66 m e parecia de futsal)
     // velocidade do ponto que toca a grama: v + ω × (0, -R, 0)
     const cx = v.x + w.z * R, cz = v.z - w.x * R, cl = Math.hypot(cx, cz);
     v.y = vn * e;

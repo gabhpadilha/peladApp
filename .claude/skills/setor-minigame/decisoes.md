@@ -2,6 +2,12 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Bola quica como de campo, placas com mais neon e torcida caprichada
+O dono: "tá muito parecendo uma bola de coco... bola de futsal, que não quica... quando eu chuto no travessão a bola meio que morre embaixo; o certo seria ela quicar e voltar na rede de cima... nada muito exagerado"; "um pouquinho mais de neon naquelas placas... dar uma caprichada na torcida".
+- **Quique no chão:** a grama devolve 55 a 78% da velocidade (antes 45 a 72%), menos quanto mais forte a pancada. Medido: solta de 2 m, a bola volta **0,97 m** (antes 0,66 m); no travessão a 90 km/h ela quica e sobe até o teto da rede (antes subia 0,72 m e morria embaixo). A rede segue igual (afunda 37 a 65 cm).
+- **Neon:** letras das placas, do muro e da faixa com halo, um pouco mais de brilho e um filete lima fino em cima das placas, do muro e embaixo da faixa.
+- **Torcida:** bonecos com ombros e luz de cima, camisas listradas do time, cachecóis (alguns erguidos), bonés e cabelos variados, celulares acesos (brilham à noite) e mais bandeiras; um pouco menos desfocada e menos cinza.
+
 ### 2026-12-21 · Sem batedor, goleiro de uniforme por nível e bola nova
 O dono: "a física da rede finalmente ficou boa... dá pra gente criar uma persona pra ele... botar uma roupinha... Eu gostei da versão só da bola... dá pra gente eliminar o jogador que chuta naquela versão do celular deitado... quero deixar a bola mais bonita... parece que ela tá pequena".
 - **Batedor removido** em pé e deitado: a bola sai na hora do chute. `?batedor=1` ainda mostra, só para teste.
