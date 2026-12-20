@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>Teste do batedor</title><style>body{margin:0;background:#000}</style>
+<!-- Os 5 chutes lado a lado, com a bola. Precisa do three.module.min.js e da pasta addons/ (veja o LEIA.md). #contato para no quadro do contato. -->
+<script type="importmap">{"imports":{"three":"../three.module.min.js","three/":"../"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const { GLTFLoader } = await import('../addons/loaders/GLTFLoader.js'), { MeshoptDecoder } = await import('../addons/libs/meshopt_decoder.module.js'), SK = await import('../addons/utils/SkeletonUtils.js');
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0x27333d); s.add(new THREE.HemisphereLight(0xffffff, 0x335533, 1.6)); const l = new THREE.DirectionalLight(0xffffff, 2.2); l.position.set(-6, 9, 7); l.castShadow = true; Object.assign(l.shadow.camera, { left: -12, right: 12, top: 8, bottom: -8 }); l.shadow.mapSize.set(2048, 2048); s.add(l);
+const ch = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x2f6a2c, roughness: 1 })); ch.rotation.x = -Math.PI / 2; ch.receiveShadow = true; s.add(ch);
+const c = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .1, 100); c.position.set(0, 2.6, 13); c.lookAt(0, .7, 0);
+const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('../assets/batedor.glb'), info = await (await fetch('../assets/batedor.json')).json();
+const grad = THREE.MathUtils.degToRad, nomes = Object.keys(info.clipes), av = [], resultado = {}; g.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } });
+nomes.forEach((n, i) => {
+  const C = info.clipes[n], suporte = new THREE.Group(); suporte.position.x = (i - 2) * 2.5; suporte.rotation.y = Math.PI; s.add(suporte); // +Z do clipe virado para o gol (-Z do jogo)
+  const b = SK.clone(g.scene); suporte.add(b); const m = new THREE.AnimationMixer(b), a = m.clipAction(g.animations.find(x => x.name === n)); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.play();
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(.11, 32, 16), new THREE.MeshStandardMaterial({ color: 0xffffff })); bola.position.set(suporte.position.x, .11, 0); bola.castShadow = true; s.add(bola); av.push({ m, C, bola, b, x: suporte.position.x });
+  // confere o arquivo final com o JSON: ponta do pé direito e partida, no mundo do jogo
+  const osso = k => { let o; b.traverse(q => { if (q.name.endsWith(k)) o = q; }); suporte.updateMatrixWorld(true); return o.getWorldPosition(new THREE.Vector3()); };
+  m.setTime(0); const h = osso('Hips'); m.setTime(C.contato_s); const pe = osso('RightFoot').lerp(osso('RightToeBase'), .6);
+  const dif = (p, e) => +Math.hypot(p.x - suporte.position.x - e.direita, -p.z - e.frente).toFixed(3); resultado[n] = { erro_partida_m: dif(h, C.partida), erro_pe_m: dif(pe, C.pe_chute), altura_pe: +pe.y.toFixed(3) };
+  const p0 = {}; let giro = 0; m.setTime(0); // idle no lugar indicado: o quadril tem que coincidir com o começo do chute
+  const id = SK.clone(g.scene), sp = new THREE.Group(); sp.position.set(suporte.position.x + C.idle_raiz.direita, 0, -C.idle_raiz.frente); sp.rotation.y = Math.PI - grad(C.idle_raiz.gira_graus); sp.add(id); s.add(sp); const mi = new THREE.AnimationMixer(id); mi.clipAction(g.animations.find(x => x.name === 'idle')).play(); mi.setTime(0); sp.updateMatrixWorld(true); let hi; id.traverse(q => { if (q.name.endsWith('LeftToeBase')) hi = q; }); let hc; b.traverse(q => { if (q.name.endsWith('LeftToeBase')) hc = q; }); suporte.updateMatrixWorld(true);
+  resultado[n].erro_idle_m = +hi.getWorldPosition(new THREE.Vector3()).distanceTo(hc.getWorldPosition(new THREE.Vector3())).toFixed(3); s.remove(sp);
+});
+const para = location.hash === '#contato', t0 = performance.now();
+const anda = () => { const t = ((performance.now() - t0) / 1000) % 4; for (const a of av) { const C = a.C, u = para ? C.contato_s : Math.min(t, C.duracao_s); a.m.setTime(u); const v = Math.max(0, u - C.contato_s) * 24, q = grad(C.bola_sai_graus); a.bola.position.set(a.x + Math.sin(q) * v, .11, -Math.cos(q) * v); } r.render(s, c); requestAnimationFrame(anda); };
+anda(); window.resultado = resultado; setTimeout(() => { window.pronto = true; }, 800);
+</script>
