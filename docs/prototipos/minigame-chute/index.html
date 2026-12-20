@@ -379,16 +379,22 @@ function nodeAt(x, y, z) {
   }
   return id;
 }
-function panel(nu, nv, f) {
+function panel(nu, nv, f, out) {
   const ids = [];
-  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) ids.push(nodeAt(...f(i / (nu - 1), j / (nv - 1))));
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+    const id = nodeAt(...f(i / (nu - 1), j / (nv - 1))); ids.push(id);
+    const o = NOUT[id] || (NOUT[id] = [0, 0, 0]); o[0] += out[0]; o[1] += out[1]; o[2] += out[2];
+  }
   PANELS.push({ nu, nv, ids });
 }
+const NOUT = [];
 const NU = Math.round(2 * PX / CELL) + 1, NV = Math.round(BY / CELL) + 1, ND = Math.round(GD / CELL) + 1;
-panel(NU, NV, (u, v) => [-PX + u * 2 * PX, v * BY, -GD]);  // fundo
-panel(NU, ND, (u, v) => [-PX + u * 2 * PX, BY, -v * GD]);   // teto
-panel(ND, NV, (u, v) => [-PX, v * BY, -u * GD]);            // lado esquerdo
-panel(ND, NV, (u, v) => [PX, v * BY, -u * GD]);             // lado direito
+panel(NU, NV, (u, v) => [-PX + u * 2 * PX, v * BY, -GD], [0, 0, -1]);  // fundo
+panel(NU, ND, (u, v) => [-PX + u * 2 * PX, BY, -v * GD], [0, 1, 0]);   // teto
+panel(ND, NV, (u, v) => [-PX, v * BY, -u * GD], [-1, 0, 0]);            // lado esquerdo
+panel(ND, NV, (u, v) => [PX, v * BY, -u * GD], [1, 0, 0]);             // lado direito
+const NO = new Float32Array(NOUT.length * 3); // lado de fora de cada nó (a bola de dentro só empurra para fora, e vice-versa)
+NOUT.forEach((o, i) => { const l = Math.hypot(...o) || 1; NO[i * 3] = o[0] / l; NO[i * 3 + 1] = o[1] / l; NO[i * 3 + 2] = o[2] / l; });
 const conSet = new Set();
 for (const P of PANELS) for (let j = 0; j < P.nv; j++) for (let i = 0; i < P.nu; i++) {
   const a = P.ids[j * P.nu + i];
@@ -435,7 +441,7 @@ function netDraw() {
   netGeo.attributes.position.needsUpdate = true; netGeo.computeVertexNormals();
 }
 function netReset() { net.pos.set(net.shape); net.prev.set(net.shape); net.lim.fill(0); net.awake = 0; netDraw(); }
-let NET_K = 1;
+let NET_K = 1, NET_MAX = 1.25;
 const NET_W = 1 / 0.02, NR2 = R + 0.02, TETHER = 1.3, NET_SUB = 2; // nó de 20 g; a rede anda a 180 quadros por segundo
 function netConstraints(iters) {
   const p = net.pos, inv = net.inv, c = net.cons, L = net.len, r = net.rest, pin = net.pin, n = inv.length;
@@ -447,7 +453,9 @@ function netConstraints(iters) {
       if (d <= L[j]) continue; // fio frouxo não empurra (rede de verdade dobra fácil)
       const wa = inv[a / 3], wb = inv[b / 3], w = wa + wb;
       if (!w) continue;
-      const s = NET_K * (d - L[j]) / (d * w); // NET_K < 1: o fio estica como elástico e volta
+      // o fio estica como elástico (NET_K < 1) até 25% a mais; daí não estica mais, para o quadrado da malha
+      // nunca abrir a ponto de a bola passar
+      const lm = L[j] * NET_MAX, s = d > lm ? (d - lm) / (d * w) + NET_K * (lm - L[j]) / (d * w) : NET_K * (d - L[j]) / (d * w);
       p[a] += dx * s * wa; p[a + 1] += dy * s * wa; p[a + 2] += dz * s * wa;
       p[b] -= dx * s * wb; p[b + 1] -= dy * s * wb; p[b + 2] -= dz * s * wb;
     }
@@ -469,7 +477,7 @@ function netConstraints(iters) {
   net.shape.set(p);
   NET_K = 0.09; // no jogo o fio é elástico: estufa fundo e volta
 })();
-function netStep(dt, ball, from) {
+function netStep(dt, ball, from, side = 0) {
   const p = net.pos, q = net.prev, inv = net.inv, n = inv.length;
   const near = ball && ball.p.z < 0.4 && ball.p.z > -GD - 1.2 && Math.abs(ball.p.x) < PX + 0.9 && ball.p.y < BY + 0.8;
   if (near) net.awake = 3; else if (net.awake <= 0) return false;
@@ -508,18 +516,21 @@ function netStep(dt, ball, from) {
       const dy = p[k + 1] - bp.y, dz = p[k + 2] - bp.z;
       if (dx * dx + dy * dy + dz * dz >= NR2 * NR2) continue;
       const wp = inv[i] && !net.lim[i] ? NET_W : 0;
-      let nx, ny, nz, o;
-      if (mv) { // o fio fica na frente da bola e é levado junto (não escorrega pelo lado e não deixa a bola passar)
-        const t = dx * ux + dy * uy + dz * uz, qx = dx - t * ux, qy = dy - t * uy, qz = dz - t * uz, q2 = qx * qx + qy * qy + qz * qz;
-        if (t < -0.09) continue; // fio que ficou um pouco atrás do centro ainda é trazido para a frente
-        o = Math.sqrt(Math.max(0, NR2 * NR2 - q2)) - t; nx = ux; ny = uy; nz = uz;
-      } else {
-        const d = Math.hypot(dx, dy, dz) || 1e-6; o = NR2 - d; nx = dx / d; ny = dy / d; nz = dz / d;
+      // empurra o fio para fora da bola (de raspão no teto ele sobe, e a bola desce); se o centro da bola já
+      // passou do fio, o fio é posto na frente dela, no sentido do movimento, para a bola não atravessar
+      const d = Math.hypot(dx, dy, dz) || 1e-6;
+      let nx = dx / d, ny = dy / d, nz = dz / d;
+      if (side) { // bola dentro do gol (side = 1) empurra o fio para fora; bola de fora (side = -1), para dentro
+        const ox2 = NO[k] * side, oy2 = NO[k + 1] * side, oz2 = NO[k + 2] * side, tc = nx * ox2 + ny * oy2 + nz * oz2;
+        if (tc < 0.5) { const k2 = 0.5 - tc; nx += ox2 * k2; ny += oy2 * k2; nz += oz2 * k2; const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl; }
+      } else if (mv) {
+        const tc = nx * ux + ny * uy + nz * uz;
+        if (tc < 0.25) { const k2 = 0.25 - tc; nx += ux * k2; ny += uy * k2; nz += uz * k2; const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl; }
       }
-      if (o <= 0) continue;
-      const f = o / (wbl + wp);
-      bp.x -= nx * f * wbl; bp.y -= ny * f * wbl; bp.z -= nz * f * wbl;
-      p[k] += nx * f * wp; p[k + 1] += ny * f * wp; p[k + 2] += nz * f * wp;
+      const gx = bp.x + nx * NR2 - p[k], gy2 = bp.y + ny * NR2 - p[k + 1], gz = bp.z + nz * NR2 - p[k + 2];
+      const sw = wp / (wbl + wp), sb = wbl / (wbl + wp);
+      p[k] += gx * sw; p[k + 1] += gy2 * sw; p[k + 2] += gz * sw;
+      bp.x -= gx * sb; bp.y -= gy2 * sb; bp.z -= gz * sb;
       touch = true;
     }
     ox += bp.x - bx0; oy += bp.y - by0; oz += bp.z - bz0;
@@ -764,11 +775,16 @@ function diveSpec0(tgt, L) {
   return { kind: 'dive', T, to: { x: hx, y: hy, th } };
 }
 function planKeeper() {
-  const L = lvl(st.ref), k = keeper, pr = predict(ball.p, ball.v, ball.w);
+  const L = lvl(st.ref), k = keeper;
+  let pr = predict(ball.p, ball.v, ball.w);
   k.plan = null;
   if (!pr) return;
+  // decide pelo lugar onde a bola cruza a linha do gol: a bola que cai (cavadinha, balão) passa alta na frente
+  // do goleiro mas entra no gol; antes ele só olhava
+  const line = simToPlane(ball.p, ball.v, ball.w, 0);
+  if (!line || Math.abs(line.P[0]) > HW + 0.5 || line.P[1] > GH + 0.4) return; // vai para fora: só olha
+  if (pr.P[1] > GH + 0.2) pr = { P: [line.P[0], Math.min(line.P[1], GH)], t: line.t };
   const [px, py] = pr.P;
-  if (Math.abs(px) > HW + 0.5 || py > GH + 0.4) return; // vai para fora: só olha
   let tgt = [px, py], earliest = L.react;
   if (st.mode === 'penalti' && pr.t < 0.85) {
     // pênalti: o goleiro escolhe um canto na hora do chute
@@ -1116,7 +1132,8 @@ const PREVIEW_POWER = 0.55;
 
 // onde bater na bola vira giro: de lado faz curva, em cima faz cair, embaixo faz subir
 function spinOf(cx, cy, p) { const k = 0.6 + 0.6 * p; return new V3(-cy * 42 * k, cx * 48 * k, 0); }
-const speedOf = p => 14 + p * 21; // 50 a 126 km/h
+// pênalti de 50 a 126 km/h; na falta o mais fraco já é um chute colocado (72 km/h), sem balão por cima da barreira
+const speedOf = p => st.mode === 'falta' ? 20 + p * 15 : 14 + p * 21;
 function launchVel(v, yaw, pitch) { return new V3(Math.sin(yaw) * Math.cos(pitch) * v, Math.sin(pitch) * v, -Math.cos(yaw) * Math.cos(pitch) * v); }
 function simToPlane(p0, v0, w, zPlane, store) {
   const s = { p: p0.clone(), v: v0.clone(), w: w.clone(), t: 0, knuck: null };
@@ -1284,7 +1301,7 @@ function sim(dt) {
       if (ball.p.z < -5 + R && ball.v.z < 0) { ball.p.z = -5 + R; ball.v.z *= -0.4; }
     }
     const pre = ball.p.clone();
-    const touch = netStep(dt, ball.caught ? null : ball, ballFrom);
+    const touch = netStep(dt, ball.caught ? null : ball, ballFrom, flags.mouth === true ? 1 : flags.mouth === false ? -1 : 0);
     if (touch) {
       const sp0 = ball.v.length();
       ball.v.addScaledVector(ball.p.clone().sub(pre), 1 / dt);
@@ -1297,6 +1314,7 @@ function sim(dt) {
       if (p.z < zl) { p.z = zl; if (v.z < 0) v.z *= -0.1; }
       if (Math.abs(p.x) > xl) { p.x = Math.sign(p.x) * xl; v.x *= -0.1; }
       if (p.y > yl) { p.y = yl; if (v.y > 0) v.y = 0; }
+      if (v.z > 3) v.z = 3; // a rede devolve a bola devagar, sem cuspir longe
     }
     if (!flags.gol && !ball.caught && flags.mouth && ball.p.z < -R && Math.abs(ball.p.x) < HW && ball.p.y < GH) {
       flags.gol = true; st.gols++; paintScore();

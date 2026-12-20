@@ -2,6 +2,12 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Bola alta furando o teto, falta fraca em balão e goleiro parado
+- **Teto da rede:** o dono viu "quando o chute vai na parte de cima do gol, dentro do gol, parece que fura a rede e passa a bola por cima". Causa: o teto caía até a altura da bola e o fio elástico deixava o quadrado abrir. Agora cada fio estica no máximo 25% (até aí é elástico), e a rede tem lado de dentro e de fora: a bola que entrou pelo gol só empurra a rede para fora. Em 90 gols altos de teste, nenhum furou. A rede devolve a bola devagar (no máximo 3 m/s).
+- **Falta fraca:** "quando eu bato bem fraquinho ele chuta a bola pra cima... eu queria que fosse um chute mais colocado". Na falta a força vai de 72 a 126 km/h (antes começava em 50 km/h e precisava de balão para passar a barreira). A altura máxima média do chute fraco ficou em ~3,2 m.
+- **Goleiro na bola que cai:** ele decidia pelo ponto onde a bola passava na frente dele; a bola que passa alta ali e cai no gol ele "só olhava". Agora decide pelo ponto em que ela cruza a linha do gol.
+- O dono ainda acha "a física da bola estranha"; falta saber o quê.
+
 ### 2026-12-20 · Rede mais elástica
 O dono achou a rede "um pouco dura quando bate a bola nela" e pediu "uma rede mais flexível, com tecido mais elástico". Agora o fio estica como elástico (cada passo corrige só 9% do esticão, `NET_K = 0.09`; o formato de repouso é calculado com o fio firme) e a rede pode afundar até 1,3 m. Nos testes, um chute forte estufa a rede de 0,6 a 0,75 m (antes 0,3 m) e todos os gols ficam dentro dela.
 
