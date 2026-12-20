@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Nome "Cancha Arcade", botão com nome no cabeçalho e slide na Home
+O dono temia que um ícone "Jogar" confundisse com a partida real ("ele tá entrando num app de futebol real, não de minigame... queria essa opção bem identificada"). Aprovado: o minigame se chama **Cancha Arcade** ("já deixa bem indicado o que é"). No cabeçalho, botão pequeno com ícone de gol com bola **e a palavra "Arcade" escrita**, nunca "Jogar"; bolinha enquanto houver runs no dia; balão uma vez só na primeira vez ("Novo: Cancha Arcade, um minigame de pênalti e falta..."). Na página: título "Cancha Arcade", linha "Minigame de pênalti e falta", botões "Começar run de pênalti" e "Começar run de falta". **Slide no `NewsSlider` da Home** anunciando o Cancha Arcade. O dono: "a ideia do cabeçalho dá pra gente seguir pra ver como é que fica; qualquer coisa depois a gente muda". Prévia no celular antes de implementar.
+
 ### 2026-12-20 · Minigame no app: discreto, fora da barra de baixo (direção, falta a prévia)
 O dono não quer o minigame em destaque: "a premissa do app é o futebol real... o minigame é só um adicional... queria que ficasse num cantinho, separado, mas que aparecesse pra todo mundo, fácil de identificar". Recusou o botão "Jogar" no meio da barra (ver `recusados.md`). Direção proposta: ícone pequeno de bola no cabeçalho, ao lado do selo de nível, com uma bolinha enquanto houver runs no dia; leva à página do minigame (Run de Pênalti, Run de Falta, objetivo da semana, ranking da pelada; jogo em tela cheia). A barra de baixo não muda. Linha "Jogue o minigame de chute" em "Como ganhar CanchaCoins" na Loja. Prévia no celular antes de implementar, quando o minigame for para o app.
 

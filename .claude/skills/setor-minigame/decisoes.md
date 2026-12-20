@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · O minigame se chama Cancha Arcade
+Nome aprovado pelo dono para o minigame no app. Entrada: botão "Arcade" no cabeçalho e slide na Home (detalhes em `setor-interface/decisoes.md`).
+
 ### 2026-12-20 · Runs separadas de pênalti e de falta; épica por semana e lendária por mês por garantia
 O dono quer "tirar pelo menos uma épica por semana e uma lendária no mês... de certeza", e aprovou ("acho que dá pra gente fazer assim"):
 - **Duas runs separadas,** Run de Pênalti e Run de Falta, cada uma com 3 vidas e dificuldade própria (pênalti: goleiro adivinha mais, reage mais rápido; falta: goleiro, distância, ângulo e barreira). **3 runs de cada por dia** valendo prêmio, treino livre à vontade. Dois recordes e dois rankings semanais na pelada ("Rei do Pênalti" e "Rei da Falta").
