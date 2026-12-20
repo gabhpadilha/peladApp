@@ -2,7 +2,13 @@
 
 Prompt para colar numa sessão nova do Claude Code **no PC do dono**, aberta na pasta do projeto, onde o Blender e o Mixamo funcionam. A sessão roda sozinha a noite toda: o dono vai estar dormindo e não vai responder perguntas.
 
-**Antes de colar:** abra a sessão num modo que não pare para pedir permissão de cada comando (ex.: `claude --permission-mode acceptEdits` mais as permissões de Bash do Blender e do Python liberadas, ou o modo automático), senão ela trava na primeira pergunta e nada fica pronto. Deixe o PC ligado, sem suspender.
+**Antes de colar:** abra a sessão já no modo que não pede permissão, na pasta do projeto:
+
+```
+cd ~/projetoFut/peladApp && git fetch origin claude/trusting-wright-r10vh5 && claude --dangerously-skip-permissions
+```
+
+O texto do prompt não libera nada sozinho: se a sessão for aberta no modo normal, ela para no primeiro comando e a noite se perde. Deixe o PC ligado, sem suspender e sem bloquear a tela por senha se o Mixamo precisar do navegador.
 
 ---
 
@@ -23,8 +29,15 @@ Você é a sessão da madrugada do **setor Minigame** do Cancha Club. Carregue a
 - Os arquivos brutos (FBX, `.blend` grandes, renders de teste) ficam em `docs/prototipos/minigame-chute/blender/bruto/`, que **não** vai para o Git (ponha no `.gitignore`). Vão para o Git só os scripts (`blender/*.py`), os `.glb`/texturas finais (`assets/`), prévias pequenas (`blender/previas/*.webp`, até 300 KB cada) e o relatório.
 - Mude o jogo (`index.html`) só se a tarefa disser. As outras tarefas entregam arquivos para a sessão do dia encaixar.
 
-### Em paralelo
-As tarefas são independentes. Rode as pesadas como processos separados do Blender em segundo plano (um por tarefa, no máximo 3 ao mesmo tempo para não travar o PC), com log em `blender/bruto/logs/<tarefa>.log`. Enquanto renderizam, adiante as outras. Se uma tarefa falhar duas vezes do mesmo jeito, anote o erro no relatório e passe para a próxima.
+### Sem pedir autorização, e em paralelo
+O dono autorizou rodar tudo sem pedir nada: todos os scripts, renders, downloads do Mixamo e commits na sua branch. Se um comando for recusado, tente outro caminho; se não houver, anote no relatório e siga para a próxima tarefa. Nunca fique parado esperando resposta.
+
+Como dividir (escolha da sessão do dia, para ir mais rápido sem travar o PC):
+- **Três subagentes, um por tarefa** (T1 rede, T2 batedor, T3 gramado), rodando ao mesmo tempo. Cada um escreve os próprios scripts, roda o Blender em segundo plano (`blender -b -P ...`, log em `blender/bruto/logs/<tarefa>.log`) e devolve um resumo. Você, a sessão principal, só coordena, confere as prévias, commita e escreve o relatório.
+- **No máximo 3 Blenders ao mesmo tempo.** Simulação de tecido e render são pesados; mais que isso deixa tudo mais lento.
+- **O Mixamo é um só** (um navegador, uma conta): só o subagente do T2 usa. Baixe todos os clipes de uma vez no começo e depois trabalhe com os arquivos.
+- **Ordem de prioridade se o tempo apertar:** T2 batedor, T1 rede, T3 gramado.
+- Se uma tarefa falhar duas vezes do mesmo jeito, anote o erro e siga.
 
 ### Tarefas
 
