@@ -413,7 +413,7 @@ const net = {
 };
 for (let c = 0; c < net.len.length; c++) {
   const a = net.cons[2 * c] * 3, b = net.cons[2 * c + 1] * 3, p = net.pos;
-  net.len[c] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) * 1.16; // 16% de folga: rede folgada, que embrulha a bola como tecido
+  net.len[c] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) * 0.995; // tracionada como nas redes de estádio: em repouso é uma caixa reta, sem barriga no teto
 }
 // desenho: cada painel tem os próprios vértices (para a textura da malha não emendar torto) e copia a posição do nó
 const netRV = [], netUV = [], netIdx = [];
@@ -443,8 +443,8 @@ function netDraw() {
   netGeo.attributes.position.needsUpdate = true; netGeo.computeVertexNormals();
 }
 function netReset() { net.pos.set(net.shape); net.prev.set(net.shape); net.lim.fill(0); net.awake = 0; netDraw(); }
-let NET_K = 1, NET_MAX = 1.25;
-const NET_W = 1 / 0.012, NR2 = R + 0.02, TETHER = 1.9, NET_SUB = 2; // nó de 20 g; a rede anda a 180 quadros por segundo
+let NET_K = 1, NET_MAX = 1.25, NET_SPRING = 0.01;
+const NET_W = 1 / 0.012, NR2 = R + 0.02, TETHER = 1.0, NET_SUB = 2; // nó de 20 g; a rede anda a 180 quadros por segundo
 function netConstraints(iters) {
   const p = net.pos, inv = net.inv, c = net.cons, L = net.len, r = net.rest, pin = net.pin, n = inv.length;
   for (let it = 0; it < iters; it++) {
@@ -476,6 +476,8 @@ function netConstraints(iters) {
     for (let i = 0; i < inv.length; i++) { if (!inv[i]) continue; const k = i * 3; for (let a = 0; a < 3; a++) { const x = p[k + a], v = (x - q[k + a]) * 0.9; q[k + a] = x; p[k + a] = x + v; } p[k + 1] += gy; }
     netConstraints(4);
   }
+  // forma de repouso: a caixa reta (como rede de estádio tracionada); só a borda de baixo fica onde o peso deixou
+  for (let i = 0; i < inv.length; i++) { const k = i * 3; if (net.rest[k + 1] > 0.05) for (let a = 0; a < 3; a++) p[k + a] = q[k + a] = net.rest[k + a]; }
   net.shape.set(p);
   NET_K = 0.35; // no jogo o fio é elástico: estufa fundo e volta
 })();
@@ -494,7 +496,9 @@ function netStep(dt, ball, from, side = 0) {
       p[k + 1] += gy;
     }
     netConstraints(3);
-    const s = net.shape; // a rede não vai além de TETHER da posição de repouso (segura a bola dentro)
+    const s = net.shape;
+    // mola de cada nó para a forma reta: segura o teto sem barriga e faz a rede voltar balançando depois do impacto
+    for (let i = 0; i < n; i++) { if (inv[i] && net.pin[i] === 1) { const k = i * 3; for (let a = 0; a < 3; a++) p[k + a] += (s[k + a] - p[k + a]) * NET_SPRING; } } // a rede não vai além de TETHER da posição de repouso (segura a bola dentro)
     for (let i = 0; i < n; i++) {
       if (!inv[i]) continue;
       const k = i * 3, dx = p[k] - s[k], dy = p[k + 1] - s[k + 1], dz = p[k + 2] - s[k + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -1336,12 +1340,12 @@ function sim(dt) {
       ball.v.addScaledVector(ball.p.clone().sub(pre), 1 / dt);
       if (ball.v.length() > sp0) ball.v.setLength(sp0); // a rede freia ou desvia a bola, nunca acelera (senão ela 'escapa' pelo canto)
       // atrito com a malha: a bola presa na rede vai junto com o movimento dela (desce quando a rede desce)
-      ball.v.lerp(net.cv, Math.min(1, 18 * dt));
+      ball.v.lerp(net.cv, Math.min(1, 10 * dt));
       ball.w.multiplyScalar(1 - 6 * dt);
       if (!flags.netSnd) { flags.netSnd = true; sfx.net(); }
     }
     if (flags.gol && !ball.caught) { // a bola não sai da rede depois do gol
-      const p = ball.p, v = ball.v, zl = -(GD + 1.5), xl = PX + 0.9, yl = BY + 0.3;
+      const p = ball.p, v = ball.v, zl = -(GD + 0.85), xl = PX + 0.7, yl = BY + 0.25; // até onde a rede estufa (TETHER)
       if (p.z < zl) { p.z = zl; if (v.z < 0) v.z *= -0.1; }
       if (Math.abs(p.x) > xl) { p.x = Math.sign(p.x) * xl; v.x *= -0.1; }
       if (p.y > yl) { p.y = yl; if (v.y > 0) v.y = 0; }
