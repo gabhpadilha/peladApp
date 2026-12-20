@@ -435,7 +435,8 @@ function netDraw() {
   netGeo.attributes.position.needsUpdate = true; netGeo.computeVertexNormals();
 }
 function netReset() { net.pos.set(net.shape); net.prev.set(net.shape); net.lim.fill(0); net.awake = 0; netDraw(); }
-const NET_W = 1 / 0.02, NR2 = R + 0.02, TETHER = 0.8, NET_SUB = 2; // nó de 20 g; a rede anda a 180 quadros por segundo
+let NET_K = 1;
+const NET_W = 1 / 0.02, NR2 = R + 0.02, TETHER = 1.3, NET_SUB = 2; // nó de 20 g; a rede anda a 180 quadros por segundo
 function netConstraints(iters) {
   const p = net.pos, inv = net.inv, c = net.cons, L = net.len, r = net.rest, pin = net.pin, n = inv.length;
   for (let it = 0; it < iters; it++) {
@@ -446,7 +447,7 @@ function netConstraints(iters) {
       if (d <= L[j]) continue; // fio frouxo não empurra (rede de verdade dobra fácil)
       const wa = inv[a / 3], wb = inv[b / 3], w = wa + wb;
       if (!w) continue;
-      const s = (d - L[j]) / (d * w);
+      const s = NET_K * (d - L[j]) / (d * w); // NET_K < 1: o fio estica como elástico e volta
       p[a] += dx * s * wa; p[a + 1] += dy * s * wa; p[a + 2] += dz * s * wa;
       p[b] -= dx * s * wb; p[b + 1] -= dy * s * wb; p[b + 2] -= dz * s * wb;
     }
@@ -466,6 +467,7 @@ function netConstraints(iters) {
     netConstraints(4);
   }
   net.shape.set(p);
+  NET_K = 0.09; // no jogo o fio é elástico: estufa fundo e volta
 })();
 function netStep(dt, ball, from) {
   const p = net.pos, q = net.prev, inv = net.inv, n = inv.length;
@@ -1291,7 +1293,7 @@ function sim(dt) {
       if (!flags.netSnd) { flags.netSnd = true; sfx.net(); }
     }
     if (flags.gol && !ball.caught) { // a bola não sai da rede depois do gol
-      const p = ball.p, v = ball.v, zl = -(GD + 0.45), xl = PX + 0.12, yl = BY + 0.3;
+      const p = ball.p, v = ball.v, zl = -(GD + 1.0), xl = PX + 0.25, yl = BY + 0.3;
       if (p.z < zl) { p.z = zl; if (v.z < 0) v.z *= -0.1; }
       if (Math.abs(p.x) > xl) { p.x = Math.sign(p.x) * xl; v.x *= -0.1; }
       if (p.y > yl) { p.y = yl; if (v.y > 0) v.y = 0; }

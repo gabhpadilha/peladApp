@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Rede mais elástica
+O dono achou a rede "um pouco dura quando bate a bola nela" e pediu "uma rede mais flexível, com tecido mais elástico". Agora o fio estica como elástico (cada passo corrige só 9% do esticão, `NET_K = 0.09`; o formato de repouso é calculado com o fio firme) e a rede pode afundar até 1,3 m. Nos testes, um chute forte estufa a rede de 0,6 a 0,75 m (antes 0,3 m) e todos os gols ficam dentro dela.
+
 ### 2026-12-19 · Rede de estádio de Copa, física da bola medida e gol só dentro do retângulo
 - **Gol:** o dono viu chute para fora contando como gol ("o gol tem que ser a bola entrando dentro do retângulo"). Causa: valia qualquer bola atrás da linha dentro da largura e da altura do gol (a que passava por cima e quicava atrás virava gol). Agora só vale se a bola cruzar a linha entre as traves e abaixo do travessão.
 - **Goleiro no ar:** a altura extra do mergulho ficava para sempre; agora sobe até a defesa e cai com a gravidade.
