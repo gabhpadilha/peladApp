@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Rede folgada como tecido (referência: vídeo de mod de rede de console)
+O dono mandou um vídeo gravado da TV com um mod de rede para jogo de console ("queria algo igual, a sensação de que a bola tá indo num tecido"). O que se vê nos quadros: rede bem folgada que embrulha a bola como uma meia (ponta no lugar da bola), sem estaca no chão (pende como cortina e balança para fora) e balanço longo depois do gol. Feito: 16% de folga no fio (antes 7%), rede solta embaixo (presa só nas traves, no travessão, nos postes de trás e na corda de cima do fundo), menos amortecida e mais tempo de cena depois do gol (3,4 s). Num chute forte a rede estufa até 1 m; os gols continuam dentro dela.
+
 ### 2026-12-20 · Rede com fluidez de mod de console e bola descendo com a rede
 O dono mandou um vídeo de um mod de rede de jogo de console (YouTube; o Claude não consegue abrir vídeo, e o YouTube é bloqueado neste ambiente) e pediu "essa fluidez no movimento da rede" e a bola "batendo na rede e descendo junto com o movimento da rede". Feito: atrito entre bola e malha (a bola presa vai junto com a velocidade dos fios), rede menos amortecida (a onda corre pela malha), fio um pouco mais firme (`NET_K = 0.2`) e nó mais leve (12 g). No teste, a bola fica presa uns 0,4 s e desce com a rede. Depois do gol a cena dura 2,8 s (antes 1,9) para dar tempo de ver.
 

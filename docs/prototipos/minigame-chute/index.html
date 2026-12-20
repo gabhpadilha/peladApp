@@ -374,8 +374,10 @@ function nodeAt(x, y, z) {
   let id = NODE.get(k);
   if (id === undefined) {
     id = NP.length / 3; NODE.set(k, id); NP.push(x, y, z);
-    const front = z > -0.01, ground = y < 0.01, corner = Math.abs(Math.abs(x) - PX) < 0.01 && z < -GD + 0.01, backTop = y > BY - 0.01 && z < -GD + 0.01;
-    NPIN.push(front || ground || corner ? 0 : backTop ? 2 : 1); // 0 preso, 1 solto, 2 preso pela corda (cede um pouco)
+    const front = z > -0.01, corner = Math.abs(Math.abs(x) - PX) < 0.01 && z < -GD + 0.01, backTop = y > BY - 0.01 && z < -GD + 0.01;
+    // como nas redes de estádio de verdade: presa nas traves, no travessão e nos postes de trás; embaixo ela só
+    // encosta na grama (pende como cortina e balança para fora)
+    NPIN.push(front || corner ? 0 : backTop ? 2 : 1); // 0 preso, 1 solto, 2 preso pela corda (cede um pouco)
   }
   return id;
 }
@@ -411,7 +413,7 @@ const net = {
 };
 for (let c = 0; c < net.len.length; c++) {
   const a = net.cons[2 * c] * 3, b = net.cons[2 * c + 1] * 3, p = net.pos;
-  net.len[c] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) * 1.07; // 7% de folga: a rede cai um pouco e estufa bem com o chute
+  net.len[c] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) * 1.16; // 16% de folga: rede folgada, que embrulha a bola como tecido
 }
 // desenho: cada painel tem os próprios vértices (para a textura da malha não emendar torto) e copia a posição do nó
 const netRV = [], netUV = [], netIdx = [];
@@ -442,7 +444,7 @@ function netDraw() {
 }
 function netReset() { net.pos.set(net.shape); net.prev.set(net.shape); net.lim.fill(0); net.awake = 0; netDraw(); }
 let NET_K = 1, NET_MAX = 1.25;
-const NET_W = 1 / 0.012, NR2 = R + 0.02, TETHER = 1.3, NET_SUB = 2; // nó de 20 g; a rede anda a 180 quadros por segundo
+const NET_W = 1 / 0.012, NR2 = R + 0.02, TETHER = 1.9, NET_SUB = 2; // nó de 20 g; a rede anda a 180 quadros por segundo
 function netConstraints(iters) {
   const p = net.pos, inv = net.inv, c = net.cons, L = net.len, r = net.rest, pin = net.pin, n = inv.length;
   for (let it = 0; it < iters; it++) {
@@ -475,12 +477,12 @@ function netConstraints(iters) {
     netConstraints(4);
   }
   net.shape.set(p);
-  NET_K = 0.2; // no jogo o fio é elástico: estufa fundo e volta
+  NET_K = 0.35; // no jogo o fio é elástico: estufa fundo e volta
 })();
 function netStep(dt, ball, from, side = 0) {
   const p = net.pos, q = net.prev, inv = net.inv, n = inv.length;
   const near = ball && ball.p.z < 0.4 && ball.p.z > -GD - 1.2 && Math.abs(ball.p.x) < PX + 0.9 && ball.p.y < BY + 0.8;
-  if (near) net.awake = 3; else if (net.awake <= 0) return false;
+  if (near) net.awake = 5; else if (net.awake <= 0) return false;
   // a rede se move a cada NET_SUB passos; a colisão com a bola é conferida em todo passo
   if (++net.tick % NET_SUB === 0) {
     const h = dt * NET_SUB, gy = -G * h * h;
@@ -488,7 +490,7 @@ function netStep(dt, ball, from, side = 0) {
     for (let i = 0; i < n; i++) {
       if (!inv[i]) continue;
       const k = i * 3;
-      for (let a = 0; a < 3; a++) { const x = p[k + a], v = (x - q[k + a]) * 0.996; q[k + a] = x; p[k + a] = x + v; }
+      for (let a = 0; a < 3; a++) { const x = p[k + a], v = (x - q[k + a]) * 0.998; q[k + a] = x; p[k + a] = x + v; }
       p[k + 1] += gy;
     }
     netConstraints(3);
@@ -1260,7 +1262,7 @@ function showMsg(t, sub, cls) {
 }
 function finish() {
   if (resultShown) return;
-  resultShown = true; endT = flags.gol ? 2.8 : 1.9; // no gol, dá tempo de ver a bola descer com a rede
+  resultShown = true; endT = flags.gol ? 3.4 : 1.9; // no gol, dá tempo de ver a bola descer com a rede
   if (flags.gol) return;
   if (ball.caught) { showMsg('ENCAIXOU', 'O goleiro segurou firme'); return; }
   if (flags.keeper) { showMsg('DEFESA!', 'O goleiro espalmou'); sfx.crowd(false); return; }
@@ -1315,7 +1317,7 @@ function sim(dt) {
       if (!flags.netSnd) { flags.netSnd = true; sfx.net(); }
     }
     if (flags.gol && !ball.caught) { // a bola não sai da rede depois do gol
-      const p = ball.p, v = ball.v, zl = -(GD + 1.0), xl = PX + 0.25, yl = BY + 0.3;
+      const p = ball.p, v = ball.v, zl = -(GD + 1.5), xl = PX + 0.9, yl = BY + 0.3;
       if (p.z < zl) { p.z = zl; if (v.z < 0) v.z *= -0.1; }
       if (Math.abs(p.x) > xl) { p.x = Math.sign(p.x) * xl; v.x *= -0.1; }
       if (p.y > yl) { p.y = yl; if (v.y > 0) v.y = 0; }

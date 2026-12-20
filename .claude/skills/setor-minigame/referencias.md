@@ -18,3 +18,4 @@ Câmera de transmissão atrás da bola, com o batedor parado à esquerda; o gol 
 - Quique com atrito: https://etheses.whiterose.ac.uk/14607/1/576971.pdf
 - Rede de estádio: malha quadrada de 120 mm, fio de 4 a 5 mm, presa em postes atrás do gol (fichas de fabricantes de redes "World Cup").
 - Ideia do dono: vídeos em câmera lenta de gols de Copa para acertar o balanço da rede (o Claude não assiste vídeo; o dono pode mandar prints ou trechos).
+- Vídeo do dono (2026-12-20, gravado da TV): comparação "rede original" x mod de rede para jogo de console. A rede do mod é folgada, embrulha a bola como tecido, pende solta embaixo e balança por segundos depois do gol. Usado só como referência de movimento, sem copiar visual de jogo.
