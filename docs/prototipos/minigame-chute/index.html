@@ -284,7 +284,7 @@ boardTex.wrapS = THREE.RepeatWrapping; boardTex.repeat.x = 2;
 const boardRot = { t: 0 };
 function boardStep(dt) { // a cada 6 s, cada placa passa para a próxima arte (Cancha Club <-> evento)
   boardRot.t += dt;
-  if (boardRot.t > 6) { boardRot.t = 0; boardTex.offset.x = (boardTex.offset.x + 1 / BOARD_SLOTS) % 1; }
+  if (boardRot.t > 6) { boardRot.t = 0; boardTex.offset.x = (boardTex.offset.x + 1 / BOARD_SLOTS) % 1; ribbonTex.offset.x = (ribbonTex.offset.x + 0.5) % 1; }
 }
 const boards = new THREE.Mesh(new THREE.BoxGeometry(64, 0.9, 0.12), [MATB(0x15191b), MATB(0x15191b), MATB(0x15191b), MATB(0x15191b),
   new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: boardTex, emissiveIntensity: 1.25, roughness: 0.6 }), MATB(0x15191b)]);
@@ -393,12 +393,13 @@ const rail = new THREE.Mesh(new THREE.BoxGeometry(128, 0.05, 0.05), darkSteel); 
 const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.04, 0.95, 0.04), darkSteel, 129);
 for (let i = 0; i <= 128; i++) { posts.setMatrixAt(i, new THREE.Matrix4().makeTranslation(-64 + i, 1.78, -9.6)); } scene.add(posts);
 // faixa de LED entre os anéis e o anel de cima
-const ribbonTex = canvasTex(2048, 64, (g, w, h) => {
-  g.fillStyle = '#0b120e'; g.fillRect(0, 0, w, h);
-  g.font = 'italic 800 46px "Barlow Condensed", sans-serif'; g.textBaseline = 'middle';
-  for (let x = 0, i = 0; x < w; x += 512, i++) { g.fillStyle = g.shadowColor = i % 2 ? '#c8f24a' : '#f2f6ef'; g.shadowBlur = 10; g.fillText(i % 2 ? 'TEMPORADA 2026' : 'CANCHA CLUB', x + 120, h / 2 + 2); }
+// mesmo padrão das placas de baixo: Cancha Club e o evento do mês, 16 m cada, trocando junto com elas
+const ribbonTex = canvasTex(4096, 256, (g, w, h) => {
+  g.setTransform(2, 0, 0, 2, 0, 0); const sw = w / 4, hh = h / 2;
+  for (let i = 0; i < 2; i++) { (i ? drawSlotEvento : drawSlotCancha)(g, i * sw, sw, hh); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(i * sw, 0, 3, hh); }
+  g.fillStyle = 'rgba(0,0,0,.12)'; for (let y = 0; y < hh; y += 3) g.fillRect(0, y, w, 0.6);
 });
-TEXT_TEXS.push(ribbonTex); ribbonTex.wrapS = THREE.RepeatWrapping; ribbonTex.repeat.x = 4;
+TEXT_TEXS.push(ribbonTex); ribbonTex.wrapS = THREE.RepeatWrapping; ribbonTex.repeat.x = 4; ribbonTex.offset.x = 0.25; // uma placa inteira no meio da tela
 const fascia = new THREE.Mesh(new THREE.PlaneGeometry(128, 2.2), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: ribbonTex, emissiveIntensity: 1.25 }));
 fascia.position.set(0, ly + 1.3, lz + 0.4); scene.add(fascia);
 const [uy, uz] = tier(ly + 2.4, lz, 0.64, 17, 32, -64, 4);        // anel de cima

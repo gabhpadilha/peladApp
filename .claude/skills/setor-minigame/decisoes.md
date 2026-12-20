@@ -5,6 +5,7 @@ A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o 
 ### 2026-12-21 · Placas do estádio: Cancha Club e o evento do mês, feitas em código
 O dono: "das placas de publicidade dá pra você mesmo fazer... o Cancha Club a gente coloca logo e o nome do Cancha Club ali na placa, que vai ser o principal... intercalando com o evento do mês, que é o Destino... não precisa do Gemini". O goleiro, a bola e a barreira personalizados virão de artes do Gemini que o dono vai mandar (uniforme como peças soltas aplicadas no boneco atual; bola como um gomo repetido nos 6).
 - Placas atrás do gol: **Cancha Club** (marca "Quadra vazada" em lima e o nome em neon) intercalada com o **evento do mês** (Destino: verde-esmeralda `#34d399`, runas como na capa dos pacotes, "EVENTO DE DEZEMBRO"). A cada 6 s cada placa passa para a próxima arte, como LED de estádio.
+- A faixa de LED de cima (entre os anéis da arquibancada) segue o mesmo padrão, no lugar do antigo "CANCHA CLUB / TEMPORADA 2026": o dono pediu porque o celular em pé, o jeito mais usado, mostra essa faixa bem no alto da tela. Uma placa inteira fica no meio da tela e troca junto com as de baixo.
 - O evento fica numa linha só (`EVENTO` no `index.html`): trocar o nome, a frase e a cor no mês seguinte.
 
 ### 2026-12-21 · Bola quica como de campo, placas com mais neon e torcida caprichada
