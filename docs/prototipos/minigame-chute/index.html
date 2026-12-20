@@ -407,7 +407,7 @@ for (const P of PANELS) for (let j = 0; j < P.nv; j++) for (let i = 0; i < P.nu;
 const net = {
   pos: new Float32Array(NP), prev: new Float32Array(NP), rest: new Float32Array(NP), shape: new Float32Array(NP),
   pin: new Uint8Array(NPIN), inv: new Float32Array(NPIN.map(v => v ? 1 : 0)), lim: new Uint8Array(NPIN.length),
-  cons: new Uint32Array(NC), len: new Float32Array(NC.length / 2), awake: 0, tick: 0,
+  cons: new Uint32Array(NC), len: new Float32Array(NC.length / 2), awake: 0, tick: 0, cv: new V3(),
 };
 for (let c = 0; c < net.len.length; c++) {
   const a = net.cons[2 * c] * 3, b = net.cons[2 * c + 1] * 3, p = net.pos;
@@ -442,7 +442,7 @@ function netDraw() {
 }
 function netReset() { net.pos.set(net.shape); net.prev.set(net.shape); net.lim.fill(0); net.awake = 0; netDraw(); }
 let NET_K = 1, NET_MAX = 1.25;
-const NET_W = 1 / 0.02, NR2 = R + 0.02, TETHER = 1.3, NET_SUB = 2; // nó de 20 g; a rede anda a 180 quadros por segundo
+const NET_W = 1 / 0.012, NR2 = R + 0.02, TETHER = 1.3, NET_SUB = 2; // nó de 20 g; a rede anda a 180 quadros por segundo
 function netConstraints(iters) {
   const p = net.pos, inv = net.inv, c = net.cons, L = net.len, r = net.rest, pin = net.pin, n = inv.length;
   for (let it = 0; it < iters; it++) {
@@ -475,7 +475,7 @@ function netConstraints(iters) {
     netConstraints(4);
   }
   net.shape.set(p);
-  NET_K = 0.09; // no jogo o fio é elástico: estufa fundo e volta
+  NET_K = 0.2; // no jogo o fio é elástico: estufa fundo e volta
 })();
 function netStep(dt, ball, from, side = 0) {
   const p = net.pos, q = net.prev, inv = net.inv, n = inv.length;
@@ -488,7 +488,7 @@ function netStep(dt, ball, from, side = 0) {
     for (let i = 0; i < n; i++) {
       if (!inv[i]) continue;
       const k = i * 3;
-      for (let a = 0; a < 3; a++) { const x = p[k + a], v = (x - q[k + a]) * 0.992; q[k + a] = x; p[k + a] = x + v; }
+      for (let a = 0; a < 3; a++) { const x = p[k + a], v = (x - q[k + a]) * 0.996; q[k + a] = x; p[k + a] = x + v; }
       p[k + 1] += gy;
     }
     netConstraints(3);
@@ -505,6 +505,7 @@ function netStep(dt, ball, from, side = 0) {
   const bp = ball.p, wbl = 1 / M, sx = from ? from.x : bp.x, sy = from ? from.y : bp.y, sz = from ? from.z : bp.z;
   const ex = bp.x, ey = bp.y, ez = bp.z, m = Math.max(1, Math.ceil(Math.hypot(ex - sx, ey - sy, ez - sz) / 0.02));
   let ox = 0, oy = 0, oz = 0;
+  let cvx = 0, cvy = 0, cvz = 0, cn = 0;
   const ml = Math.hypot(ex - sx, ey - sy, ez - sz), mv = ml > 0.004, ux = mv ? (ex - sx) / ml : 0, uy = mv ? (ey - sy) / ml : 0, uz = mv ? (ez - sz) / ml : 0;
   for (let st = 1; st <= m; st++) {
     const u = st / m;
@@ -532,9 +533,11 @@ function netStep(dt, ball, from, side = 0) {
       p[k] += gx * sw; p[k + 1] += gy2 * sw; p[k + 2] += gz * sw;
       bp.x -= gx * sb; bp.y -= gy2 * sb; bp.z -= gz * sb;
       touch = true;
+      const hv = 1 / (dt * NET_SUB); cvx += (p[k] - q[k]) * hv; cvy += (p[k + 1] - q[k + 1]) * hv; cvz += (p[k + 2] - q[k + 2]) * hv; cn++;
     }
     ox += bp.x - bx0; oy += bp.y - by0; oz += bp.z - bz0;
   }
+  if (cn) net.cv.set(cvx / cn, cvy / cn, cvz / cn); else net.cv.set(0, 0, 0);
   return touch;
 }
 
@@ -1257,7 +1260,7 @@ function showMsg(t, sub, cls) {
 }
 function finish() {
   if (resultShown) return;
-  resultShown = true; endT = 1.9;
+  resultShown = true; endT = flags.gol ? 2.8 : 1.9; // no gol, dá tempo de ver a bola descer com a rede
   if (flags.gol) return;
   if (ball.caught) { showMsg('ENCAIXOU', 'O goleiro segurou firme'); return; }
   if (flags.keeper) { showMsg('DEFESA!', 'O goleiro espalmou'); sfx.crowd(false); return; }
@@ -1306,7 +1309,9 @@ function sim(dt) {
       const sp0 = ball.v.length();
       ball.v.addScaledVector(ball.p.clone().sub(pre), 1 / dt);
       if (ball.v.length() > sp0) ball.v.setLength(sp0); // a rede freia ou desvia a bola, nunca acelera (senão ela 'escapa' pelo canto)
-      ball.v.multiplyScalar(1 - 7 * dt); // a rede amortece a bola
+      // atrito com a malha: a bola presa na rede vai junto com o movimento dela (desce quando a rede desce)
+      ball.v.lerp(net.cv, Math.min(1, 18 * dt));
+      ball.w.multiplyScalar(1 - 6 * dt);
       if (!flags.netSnd) { flags.netSnd = true; sfx.net(); }
     }
     if (flags.gol && !ball.caught) { // a bola não sai da rede depois do gol

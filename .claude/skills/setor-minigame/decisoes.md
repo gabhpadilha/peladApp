@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Rede com fluidez de mod de console e bola descendo com a rede
+O dono mandou um vídeo de um mod de rede de jogo de console (YouTube; o Claude não consegue abrir vídeo, e o YouTube é bloqueado neste ambiente) e pediu "essa fluidez no movimento da rede" e a bola "batendo na rede e descendo junto com o movimento da rede". Feito: atrito entre bola e malha (a bola presa vai junto com a velocidade dos fios), rede menos amortecida (a onda corre pela malha), fio um pouco mais firme (`NET_K = 0.2`) e nó mais leve (12 g). No teste, a bola fica presa uns 0,4 s e desce com a rede. Depois do gol a cena dura 2,8 s (antes 1,9) para dar tempo de ver.
+
 ### 2026-12-20 · Bola alta furando o teto, falta fraca em balão e goleiro parado
 - **Teto da rede:** o dono viu "quando o chute vai na parte de cima do gol, dentro do gol, parece que fura a rede e passa a bola por cima". Causa: o teto caía até a altura da bola e o fio elástico deixava o quadrado abrir. Agora cada fio estica no máximo 25% (até aí é elástico), e a rede tem lado de dentro e de fora: a bola que entrou pelo gol só empurra a rede para fora. Em 90 gols altos de teste, nenhum furou. A rede devolve a bola devagar (no máximo 3 m/s).
 - **Falta fraca:** "quando eu bato bem fraquinho ele chuta a bola pra cima... eu queria que fosse um chute mais colocado". Na falta a força vai de 72 a 126 km/h (antes começava em 50 km/h e precisava de balão para passar a barreira). A altura máxima média do chute fraco ficou em ~3,2 m.
