@@ -1391,7 +1391,7 @@ function camTarget(snap) {
       pitch = Math.atan2(H - R, D) - 0.55 * camera.fov * Math.PI / 360; fkFov = 0;
     }
     at = pos.clone().addScaledVector(dir, 10 * Math.cos(pitch)); at.y -= 10 * Math.sin(pitch);
-    if (phase === 'flight' || phase === 'done') at.lerp(ball.p, flags.gol ? 0.35 : 0.25);
+    if (phase === 'flight' || phase === 'done') at.lerp(ball.p, flags.gol ? 0.85 : 0.25); // no gol, mira na bola dentro da rede
   }
   if (snap) { camPos.copy(pos); look.copy(at); camera.fov = fkFov ? clamp(fkFov, 26, baseFov) : baseFov; camera.updateProjectionMatrix(); }
   return [pos, at];
@@ -1399,7 +1399,8 @@ function camTarget(snap) {
 function camUpdate(dt) {
   const [pos, at] = camTarget(false), k = 1 - Math.exp(-dt * (flags.gol ? 3 : 2.2));
   camPos.lerp(pos, k); look.lerp(at, 1 - Math.exp(-dt * 6));
-  const fv = !fkFov ? baseFov : clamp(fkFov, 26, baseFov);
+  // no gol, zoom na rede (sem câmera lenta): o quadro fecha até a bola e a rede encherem a tela
+  const fv = flags.gol ? Math.max(9, (fkFov ? clamp(fkFov, 26, baseFov) : baseFov) * 0.38) : !fkFov ? baseFov : clamp(fkFov, 26, baseFov);
   if (Math.abs(camera.fov - fv) > 0.01) { camera.fov += (fv - camera.fov) * (1 - Math.exp(-dt * 3)); camera.updateProjectionMatrix(); }
   camera.position.copy(camPos); camera.lookAt(look);
 }
