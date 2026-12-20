@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Minigame: épica por semana e lendária por mês por garantia (substitui o teto de 15 CC)
+O dono: "um jogador que vai todas as partidas não conseguiu tirar uma lendária até agora, nem épica desse evento... queria ter a condição de tirar pelo menos uma épica por semana e uma lendária no mês". Conta mostrada a ele: hoje um jogador assíduo ganha ~780 CC por mês (4 rodadas × 40, gols, login 20 × 30), menos que um pacote Craque (1.000 CC, épica 17%, lendária 5%). Aprovado: a certeza vem de garantia, não de mais moeda. O minigame dá **+1 de Garra por dia jogado** (a Garra cheia, 50, dá o Pacote Lendário) e um **objetivo semanal** dá um **pacote com épica garantida** (tipo novo de pacote). CanchaCoins do minigame escalonadas pela pontuação, teto de ~30 CC por dia (antes 15; o dono achou pouco perto dos 20 do login). Faixas e prêmio do ranking semanal a calibrar. Nada no código nem no banco ainda.
+
 ### 2026-12-20 · Minigame de chute: CanchaCoins escalonadas pela pontuação (teto 15 CC/dia)
 O dono aprovou para o minigame (setor Minigame): 3 runs que valem prêmio por dia, CanchaCoins **escalonadas pela pontuação** de cada run ("quanto maior a pontuação, maior a quantidade de CanchaCoins") com teto de **15 CC por dia**, abaixo do bônus diário (20) e da rodada (40), e ranking só dentro da pelada. Faixas por run e prêmio do ranking semanal ainda em proposta, esperando o ok. Nada no código ainda: o minigame é um protótipo fora do app.
 

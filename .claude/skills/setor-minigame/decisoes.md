@@ -2,6 +2,13 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Runs separadas de pênalti e de falta; épica por semana e lendária por mês por garantia
+O dono quer "tirar pelo menos uma épica por semana e uma lendária no mês... de certeza", e aprovou ("acho que dá pra gente fazer assim"):
+- **Duas runs separadas,** Run de Pênalti e Run de Falta, cada uma com 3 vidas e dificuldade própria (pênalti: goleiro adivinha mais, reage mais rápido; falta: goleiro, distância, ângulo e barreira). **3 runs de cada por dia** valendo prêmio, treino livre à vontade. Dois recordes e dois rankings semanais na pelada ("Rei do Pênalti" e "Rei da Falta").
+- **Certeza vem de garantia, não de moeda:** cada dia em que o jogador joga as runs dá +1 de Garra (a barra de 50 que dá o Pacote Lendário; ativo enche uma vez por mês), e um **objetivo semanal do minigame** (ex.: jogar em 5 dias da semana) dá um pacote com **uma épica garantida**. CanchaCoins por pontuação continuam, num teto de ~30 CC por dia (faixas a calibrar).
+- Tudo isso mexe no banco de produção (pacote novo, Garra do minigame, objetivo semanal): fica para quando o minigame entrar no app, com a Engenharia e o SQL antes.
+- No app, o minigame terá um lugar próprio na navegação, com o jogar e o ranking dentro, para "não ficar poluindo" o resto (setor Interface).
+
 ### 2026-12-20 · Modo oficial: run de fliperama com 3 vidas, ranking da pelada e pontuação à prova de trapaça
 O dono aprovou: "gostei da ideia das 3 vidas... essa pode ser oficial nossa". Regras:
 - **Run:** 3 vidas, cobranças alternando pênalti e falta; gol soma pontos, erro tira uma vida. A dificuldade sobe sozinha dentro da run (goleiro, distância e barreira), igual para todo mundo; não há fácil/médio/difícil.
