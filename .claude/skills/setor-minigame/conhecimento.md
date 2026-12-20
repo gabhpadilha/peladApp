@@ -4,6 +4,7 @@ Estado do minigame em 2026-12-19. Corrija aqui quando uma decisão mudar algo.
 
 ## O que é
 Um jogo 3D de pênalti e falta no navegador do celular (Three.js r170, uma página só, sem build), para dar motivo de abrir o app nos dias sem jogo, como no fim de ano. Protótipo em `docs/prototipos/minigame-chute/index.html`, com prévia num link do Claude (artifact "Protótipo de chute"). Ainda não está no app.
+- **Formato combinado (dono, 2026-12-20):** 5 pênaltis e 5 faltas por dia por usuário; quanto mais gols, maior a recompensa. Foco do polimento: a cobrança em si (mecânica, animação do batedor, rede, física da bola, gramado). Nada de replay, câmera lenta ou cena especial depois do gol.
 
 ## Medidas (futebol de campo)
 Gol de 7,32 × 2,44 m com fundo de 1,6 m, trave de 12 cm, bola de 11 cm de raio e 430 g. Pênalti a 11 m. Falta de 18 a 24 m, barreira de 4 jogadores a 9,15 m cobrindo o canto mais perto.
@@ -21,7 +22,7 @@ Gol de 7,32 × 2,44 m com fundo de 1,6 m, trave de 12 cm, bola de 11 cm de raio 
 
 ## Estádio, câmera e batedor (desde 2026-12-19)
 - Estádio procedural, sem arquivos: dois anéis de torcida (textura desenhada no canvas, com gente sentada e em pé, escadas e bandeiras), faixa de LED entre os anéis, cobertura com refletores, muro com faixas, placas de LED atrás do gol (a 5 m, a bola bate nelas), fotógrafos e seguranças. A torcida pula no gol.
-- Câmera de transmissão: atrás da bola, batedor à esquerda, bola no terço de baixo. Em pé: 7,4 m atrás e 2,7 m de altura; deitado: 9 m atrás, mais fechada, e mostra mais o estádio.
+- Câmera de transmissão: atrás da bola, batedor à esquerda, bola no terço de baixo. **Na falta (desde 2026-12-20):** atrás e um pouco à direita do batedor, com zoom que enquadra a bola embaixo e o gol inteiro em cima. **No gol** a mesma câmera segue a bola até a rede (sem replay nem câmera lenta, desde 2026-12-20). Em pé: 7,4 m atrás e 2,7 m de altura; deitado: 9 m atrás, mais fechada, e mostra mais o estádio.
 - Batedor (destro, vem pela esquerda da bola): corre 0,62 s depois do toque no perfeito e a bola só sai quando o pé encosta nela. O corpo ainda é o boneco de cápsulas; o realista virá de um modelo com esqueleto (Mixamo).
 - Com a câmera mais longe, o mesmo gesto vai mais longe no gol: o dedo ficou mais sensível.
 

@@ -1290,7 +1290,7 @@ function showMsg(t, sub, cls) {
 }
 function finish() {
   if (resultShown) return;
-  resultShown = true; endT = flags.gol ? 3.4 : 1.9; // no gol, dá tempo de ver a bola descer com a rede
+  resultShown = true; endT = flags.gol ? 2.4 : 1.9; // no gol, dá tempo de ver a bola descer com a rede
   if (flags.gol) return;
   if (ball.caught) { showMsg('ENCAIXOU', 'O goleiro segurou firme'); return; }
   if (flags.keeper) { showMsg('DEFESA!', 'O goleiro espalmou'); sfx.crowd(false); return; }
@@ -1353,7 +1353,6 @@ function sim(dt) {
     }
     if (!flags.gol && !ball.caught && flags.mouth && ball.p.z < -R && Math.abs(ball.p.x) < HW && ball.p.y < GH) {
       flags.gol = true; st.gols++; paintScore();
-      timeScale = 0.28; slowT = 1.3;
       showMsg('GOL!', flags.post ? 'Bateu na trave e entrou!' : flags.keeper ? 'Passou pelo goleiro!' : '', 'gol');
       sfx.crowd(true); crowdFx.t = 2.6;
     }
@@ -1368,7 +1367,7 @@ let fkFov = 0, baseFov = 50;
 function camTarget(snap) {
   const toBall = new V3(kickPos.x, 0, kickPos.z).normalize();
   let pos, at;
-  if (!flags.gol) {
+  { // sem replay nem troca de câmera no gol (minigame curto): a mesma câmera acompanha a bola até a rede
     const fk = st.mode === 'falta', tall = camera.aspect < 1;
     let D, H, dir, pitch;
     if (fk) { // falta: câmera baixa e perto, fechada no gol (como nos jogos de console); a bola embaixo, o travessão em cima
@@ -1392,18 +1391,15 @@ function camTarget(snap) {
       pitch = Math.atan2(H - R, D) - 0.55 * camera.fov * Math.PI / 360; fkFov = 0;
     }
     at = pos.clone().addScaledVector(dir, 10 * Math.cos(pitch)); at.y -= 10 * Math.sin(pitch);
-    if (phase === 'flight') at.lerp(ball.p, 0.25);
-  } else {
-    const sd = Math.sign(ball.p.x || 1); // ângulo de replay, perto da trave
-    pos = new V3(sd * 5.2, 1.1, 3.6); at = ball.p.clone();
+    if (phase === 'flight' || phase === 'done') at.lerp(ball.p, flags.gol ? 0.35 : 0.25);
   }
-  if (snap) { camPos.copy(pos); look.copy(at); camera.fov = fkFov && !flags.gol ? clamp(fkFov, 26, baseFov) : baseFov; camera.updateProjectionMatrix(); }
+  if (snap) { camPos.copy(pos); look.copy(at); camera.fov = fkFov ? clamp(fkFov, 26, baseFov) : baseFov; camera.updateProjectionMatrix(); }
   return [pos, at];
 }
 function camUpdate(dt) {
   const [pos, at] = camTarget(false), k = 1 - Math.exp(-dt * (flags.gol ? 3 : 2.2));
   camPos.lerp(pos, k); look.lerp(at, 1 - Math.exp(-dt * 6));
-  const fv = flags.gol || !fkFov ? baseFov : clamp(fkFov, 26, baseFov);
+  const fv = !fkFov ? baseFov : clamp(fkFov, 26, baseFov);
   if (Math.abs(camera.fov - fv) > 0.01) { camera.fov += (fv - camera.fov) * (1 - Math.exp(-dt * 3)); camera.updateProjectionMatrix(); }
   camera.position.copy(camPos); camera.lookAt(look);
 }

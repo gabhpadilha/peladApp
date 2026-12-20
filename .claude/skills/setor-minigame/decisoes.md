@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Sem replay nem câmera lenta; 5 pênaltis e 5 faltas por dia
+O dono: "nem quero replay na real... até aquela câmera lenta na hora que a bola bate na rede, acho que nem precisa... quero que seja um minigame". O plano é dar 5 pênaltis e 5 faltas por dia por usuário, com recompensa maior para quem faz mais gols. O foco é deixar satisfatória a cobrança: animação do batedor, rede, física da bola e gramado. Feito: tirada a câmera lenta do gol e a troca para o ângulo de replay; a mesma câmera segue a bola até a rede e a próxima cobrança vem em 2,4 s (antes 3,4 s).
+
 ### 2026-12-20 · Rede reta mas solta (meio-termo) e pergunta sobre o Blender
 O dono achou a rede tracionada dura demais: "simplesmente ela não se mexe, parece uma caixa quadrada". Meio-termo: a forma de repouso continua a caixa reta, mas com 4% de folga no fio, mola mais fraca (`NET_SPRING = 0.0025`), fio mais elástico no jogo (`NET_K = 0.2`) e a rede pesando 30% (é leve e tracionada). Teto cai ~4 cm parado; chute forte afunda até 60 cm, com ~5 m² de malha se mexendo; 0 de 123 gols atravessou. O dono perguntou se dá para usar o Blender (como na cortina da premiação) para chegar no fotorrealismo; resposta e opções na conversa de 2026-12-20.
 
