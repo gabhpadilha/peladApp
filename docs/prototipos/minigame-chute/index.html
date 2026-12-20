@@ -413,7 +413,7 @@ const net = {
 };
 for (let c = 0; c < net.len.length; c++) {
   const a = net.cons[2 * c] * 3, b = net.cons[2 * c + 1] * 3, p = net.pos;
-  net.len[c] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) * 0.995; // tracionada como nas redes de estádio: em repouso é uma caixa reta, sem barriga no teto
+  net.len[c] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) * 1.04; // 4% de folga: a mola segura a forma reta, a folga deixa a bola afundar a rede
 }
 // desenho: cada painel tem os próprios vértices (para a textura da malha não emendar torto) e copia a posição do nó
 const netRV = [], netUV = [], netIdx = [];
@@ -443,7 +443,7 @@ function netDraw() {
   netGeo.attributes.position.needsUpdate = true; netGeo.computeVertexNormals();
 }
 function netReset() { net.pos.set(net.shape); net.prev.set(net.shape); net.lim.fill(0); net.awake = 0; netDraw(); }
-let NET_K = 1, NET_MAX = 1.25, NET_SPRING = 0.01;
+let NET_K = 1, NET_MAX = 1.25, NET_SPRING = 0.0025;
 const NET_W = 1 / 0.012, NR2 = R + 0.02, TETHER = 1.0, NET_SUB = 2; // nó de 20 g; a rede anda a 180 quadros por segundo
 function netConstraints(iters) {
   const p = net.pos, inv = net.inv, c = net.cons, L = net.len, r = net.rest, pin = net.pin, n = inv.length;
@@ -479,7 +479,7 @@ function netConstraints(iters) {
   // forma de repouso: a caixa reta (como rede de estádio tracionada); só a borda de baixo fica onde o peso deixou
   for (let i = 0; i < inv.length; i++) { const k = i * 3; if (net.rest[k + 1] > 0.05) for (let a = 0; a < 3; a++) p[k + a] = q[k + a] = net.rest[k + a]; }
   net.shape.set(p);
-  NET_K = 0.35; // no jogo o fio é elástico: estufa fundo e volta
+  NET_K = 0.2; // no jogo o fio é elástico: estufa fundo e volta
 })();
 function netStep(dt, ball, from, side = 0) {
   const p = net.pos, q = net.prev, inv = net.inv, n = inv.length;
@@ -487,7 +487,7 @@ function netStep(dt, ball, from, side = 0) {
   if (near) net.awake = 5; else if (net.awake <= 0) return false;
   // a rede se move a cada NET_SUB passos; a colisão com a bola é conferida em todo passo
   if (++net.tick % NET_SUB === 0) {
-    const h = dt * NET_SUB, gy = -G * h * h;
+    const h = dt * NET_SUB, gy = -0.3 * G * h * h; // rede leve e tracionada: o peso quase não a deforma
     net.awake -= h;
     for (let i = 0; i < n; i++) {
       if (!inv[i]) continue;

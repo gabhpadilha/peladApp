@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Rede reta mas solta (meio-termo) e pergunta sobre o Blender
+O dono achou a rede tracionada dura demais: "simplesmente ela não se mexe, parece uma caixa quadrada". Meio-termo: a forma de repouso continua a caixa reta, mas com 4% de folga no fio, mola mais fraca (`NET_SPRING = 0.0025`), fio mais elástico no jogo (`NET_K = 0.2`) e a rede pesando 30% (é leve e tracionada). Teto cai ~4 cm parado; chute forte afunda até 60 cm, com ~5 m² de malha se mexendo; 0 de 123 gols atravessou. O dono perguntou se dá para usar o Blender (como na cortina da premiação) para chegar no fotorrealismo; resposta e opções na conversa de 2026-12-20.
+
 ### 2026-12-20 · Rede reta e elástica (substitui a "rede folgada como tecido")
 O dono não gostou da barriga no teto da rede, perto do travessão: "a bola bate ali, ela meio que morre na rede... queria uma rede mais elástica e mais retinha... mais quadrada", com base nos vídeos de console. Nos quadros dos vídeos, a rede parada é uma caixa reta (teto plano, fundo reto) e só a região do impacto estufa. Feito: fio levemente tracionado (0,5% mais curto que o vão, antes 16% de folga) e uma mola leve em cada nó que puxa de volta para a caixa reta (`NET_SPRING = 0.01`): parada, o teto cai 0 cm (antes 15 a 21 cm); batida, estufa até ~50 cm e volta balançando. Menos atrito entre bola e malha (a bola não "morre": bate, a rede devolve e ela cai). Fio estica no máximo 25% (com 40% a diagonal do quadrado deixava a bola passar). A rede estufa no máximo 1 m, e depois do gol a bola não passa desse limite. Em 123 gols de teste (inclusive força máxima nos cantos de cima e chutes rasteiros), nenhum atravessou a rede; a versão anterior deixava passar alguns por baixo.
 
