@@ -15,22 +15,28 @@
 // - Nós em cada cruzamento e sombra da rede projetada no gramado pela luz principal.
 export function createNet(THREE, o) {
   const { PX, BY, GD, R, scene } = o;
-  const CELL = 0.24, NODE_M = 0.012, BALL_M = 0.43, THR = 0.0028; // a física usa nó a cada 24 cm (4 nós de 3 g); o desenho, a malha de 12 cm
+  const CELL = 0.24, BALL_M = 0.43, THR = 0.0028; // a física usa nó a cada 24 cm (4 nós de 3 g); o desenho, a malha de 12 cm
   const P = Object.assign({
-    k: 2500,        // N/m de cada fio da física (24 cm)
-    pre: 0.015,     // quanto a malha é menor que o vão (tração)
+    k: 4000,        // N/m de cada fio da física (24 cm)
+    pre: 0.006,     // quanto a malha é menor que o vão (tração)
     maxS: 1.3,      // esticada máxima do fio
-    rope: 1600,     // corda de cima do fundo (N/m por nó)
+    rope: 1600,     // corda de cima do fundo (N/m por nó), na direção em que ela não cede
     tie: 2500,      // amarras dos cantos de trás
     peg: 8000,      // corda de baixo, estaqueada
-    air: 0.8,       // amortecimento do ar (1/s)
+    give: 60,      // N/m por nó na direção em que as cordas da borda cedem (para fora do gol): é a cama elástica
+    pgive: 300,     // o mesmo para a corda de baixo
+    cap: 0.6,         // quanto a borda pode ceder (m) antes de a corda acabar
+    air: 0.25,       // amortecimento do ar (1/s)
     mu: 0.1,        // atrito bola-rede
-    damp: 1,        // amortecimento do fio (N·s/m)
-    vsep: 0.5,      // folga de velocidade com que a bola descola da malha (m/s)
-    ret: 0.6,       // parte da velocidade da malha que volta para a bola quando a rede devolve
+    damp: 0.15,        // amortecimento do fio (N·s/m)
+    vsep: 0.3,      // folga de velocidade com que a bola descola da malha (m/s)
+    ret: 0.85,       // parte da velocidade da malha que volta para a bola quando a rede devolve
+    mass: 0.012,    // massa de cada nó da física (kg); leve = o tranco se espalha rápido pela rede toda
+    bend: 0,        // rigidez de tecido (N/m): a malha não enruga em dobrinhas, faz barriga lisa
     vmax: 18,       // velocidade máxima de um nó (m/s)
     sub: 4,         // passinhos por passo do jogo
   }, o.params || {});
+  const NODE_M = P.mass;
 
   // ---------- malha ----------
   const NODE = new Map(), pos0 = [], kind = [], PANELS = [];
@@ -76,6 +82,14 @@ export function createNet(THREE, o) {
       seen.add(key); cons.push(a, b);
     }
   }
+  // dobra: liga nós a dois quadrados de distância, empurra e puxa de leve (o tecido resiste a enrugar)
+  const bends = [];
+  for (const pn of PANELS) for (let j = 0; j < pn.nv; j++) for (let i = 0; i < pn.nu; i++) {
+    if (i + 2 < pn.nu) bends.push(pn.ids[j * pn.nu + i], pn.ids[j * pn.nu + i + 2]);
+    if (j + 2 < pn.nv) bends.push(pn.ids[j * pn.nu + i], pn.ids[(j + 2) * pn.nu + i]);
+  }
+  const NB = bends.length / 2, BC = new Uint32Array(bends), BL = new Float32Array(NB);
+  for (let c = 0; c < NB; c++) { const a = BC[2 * c] * 3, b = BC[2 * c + 1] * 3; BL[c] = Math.hypot(pos0[b] - pos0[a], pos0[b + 1] - pos0[a + 1], pos0[b + 2] - pos0[a + 2]) * (1 - P.pre); }
   const NCON = cons.length / 2, C = new Uint32Array(cons), L = new Float32Array(NCON);
   for (let c = 0; c < NCON; c++) {
     const a = C[2 * c] * 3, b = C[2 * c + 1] * 3;
@@ -92,10 +106,16 @@ export function createNet(THREE, o) {
 
   const pos = new Float32Array(pos0), prev = new Float32Array(pos0), rest = new Float32Array(pos0), shape = new Float32Array(N * 3);
   const inv = new Float32Array(N), anc = new Float32Array(N); // 1/massa e flexibilidade da amarra (0 = sem amarra)
+  const ancA = new Float32Array(N * 3); // flexibilidade da amarra em x, y, z: a borda cede para fora do gol e segura no resto
   for (let i = 0; i < N; i++) {
-    const t = kind[i];
+    const t = kind[i], x = pos0[i * 3], z = pos0[i * 3 + 2];
     inv[i] = t === 1 ? 0 : 1 / NODE_M;
     anc[i] = t === 2 ? 1 / P.rope : t === 3 ? 1 / P.tie : t === 4 ? 1 / P.peg : 0;
+    const hard = anc[i], soft = t === 4 ? 1 / P.pgive : 1 / P.give;
+    const backN = z < -GD + 0.01, sideN = Math.abs(Math.abs(x) - PX) < 0.01;
+    ancA[i * 3] = t === 3 || (t === 4 && sideN && !backN) ? Math.max(hard, soft) : hard;
+    ancA[i * 3 + 1] = hard;
+    ancA[i * 3 + 2] = (t === 2 || t === 3 || (t === 4 && backN)) ? Math.max(hard, soft) : hard;
   }
   const lam = new Float32Array(NCON);
 
@@ -112,10 +132,23 @@ export function createNet(THREE, o) {
       const dx = pos[b] - pos[a], dy = pos[b + 1] - pos[a + 1], dz = pos[b + 2] - pos[a + 2];
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz), l = L[c];
       if (d <= l) continue; // fio frouxo não empurra
-      // amortecimento do fio (o nó e a malha perdem energia ao esticar): a bola não volta como de cama elástica
+      // amortecimento do fio (pouco: a rede vai e volta algumas vezes, como cama elástica)
       const ext = (dx * ((pos[b] - prev[b]) - (pos[a] - prev[a])) + dy * ((pos[b + 1] - prev[b + 1]) - (pos[a + 1] - prev[a + 1])) + dz * ((pos[b + 2] - prev[b + 2]) - (pos[a + 2] - prev[a + 2]))) / d;
       let s = (d - l + gam * ext) / (d * ((1 + gam) * w + at));
       if (d > l * maxS) s = Math.max(s, (d - l * maxS) / (d * w)); // passou do limite: trava
+      pos[a] += dx * s * wa; pos[a + 1] += dy * s * wa; pos[a + 2] += dz * s * wa;
+      pos[b] -= dx * s * wb; pos[b + 1] -= dy * s * wb; pos[b + 2] -= dz * s * wb;
+    }
+  }
+  function solveBend(h) {
+    if (!P.bend) return;
+    const at = 1 / (P.bend * h * h);
+    for (let c = 0; c < NB; c++) {
+      const a = BC[2 * c] * 3, b = BC[2 * c + 1] * 3, wa = inv[a / 3], wb = inv[b / 3], w = wa + wb;
+      if (!w) continue;
+      const dx = pos[b] - pos[a], dy = pos[b + 1] - pos[a + 1], dz = pos[b + 2] - pos[a + 2];
+      const d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d < 1e-6) continue;
+      const s = (d - BL[c]) / (d * (w + at));
       pos[a] += dx * s * wa; pos[a + 1] += dy * s * wa; pos[a + 2] += dz * s * wa;
       pos[b] -= dx * s * wb; pos[b + 1] -= dy * s * wb; pos[b + 2] -= dz * s * wb;
     }
@@ -124,9 +157,15 @@ export function createNet(THREE, o) {
   for (let i = 0; i < N; i++) { if (anc[i]) ANC.push(i); if (inv[i] && pos0[i * 3 + 1] < 0.5) LOW.push(i); }
   function solveAnchors(h) {
     const ih2 = 1 / (h * h);
+    const cap = P.cap;
     for (const i of ANC) {
-      const k3 = i * 3, f = inv[i] / (inv[i] + anc[i] * ih2);
-      pos[k3] += (rest[k3] - pos[k3]) * f; pos[k3 + 1] += (rest[k3 + 1] - pos[k3 + 1]) * f; pos[k3 + 2] += (rest[k3 + 2] - pos[k3 + 2]) * f;
+      const k3 = i * 3, w = inv[i];
+      for (let a = 0; a < 3; a++) {
+        let d = pos[k3 + a] - rest[k3 + a];
+        d -= d * w / (w + ancA[k3 + a] * ih2);
+        if (d > cap) d = cap; else if (d < -cap) d = -cap; // a corda acabou
+        pos[k3 + a] = rest[k3 + a] + d;
+      }
     }
     for (const i of LOW) if (pos[i * 3 + 1] < 0.004) pos[i * 3 + 1] = 0.004; // chão
   }
@@ -256,6 +295,7 @@ export function createNet(THREE, o) {
       }
       if (near) { bcp.x = bc.x; bcp.y = bc.y; bcp.z = bc.z; bc.x += vbx * h; bc.y += vby * h; bc.z += vbz * h; }
       solveThreads(h);
+      solveBend(h);
       solveAnchors(h);
       if (near) solveBall(h);
       if (near) {
@@ -296,23 +336,26 @@ export function createNet(THREE, o) {
         pos[k3] = x + (x - prev[k3]) * damp; pos[k3 + 1] = y + (y - prev[k3 + 1]) * damp + gy; pos[k3 + 2] = z + (z - prev[k3 + 2]) * damp;
         prev[k3] = x; prev[k3 + 1] = y; prev[k3 + 2] = z;
       }
-      solveThreads(h); solveThreads(h); solveAnchors(h);
+      solveThreads(h); solveThreads(h); solveBend(h); solveAnchors(h);
     }
     shape.set(pos); prev.set(pos);
   })();
   net.reset = () => { pos.set(shape); prev.set(shape); net.awake = 0; net.dirty = true; };
 
   // ---------- desenho ----------
-  // malha do desenho: cada quadrado da física (24 cm) vira 4 de 12 cm; os nós do meio seguem os 4 cantos
+  // malha do desenho: cada quadrado da física (24 cm) vira 4 de 12 cm; os nós do meio seguem uma curva suave
+  // (Catmull-Rom pelos 16 nós em volta), então a barriga da rede sai lisa, sem quina a cada 24 cm
   const VNODE = new Map(), vi = [], vw = [], vkind = [], vcons = [], vseen = new Set();
   function vnodeAt(pn, I, J) { // I, J contados em meias células
     const nu = pn.nu, nv = pn.nv, x = pn.f(I / (2 * (nu - 1)), J / (2 * (nv - 1))), key = keyOf(...x);
     let id = VNODE.get(key);
     if (id !== undefined) return id;
     id = vkind.length; VNODE.set(key, id); vkind.push(classify(...x));
-    const i0 = I >> 1, j0 = J >> 1, fi = (I & 1) / 2, fj = (J & 1) / 2, i1 = Math.min(i0 + 1, nu - 1), j1 = Math.min(j0 + 1, nv - 1);
-    vi.push(pn.ids[j0 * nu + i0], pn.ids[j0 * nu + i1], pn.ids[j1 * nu + i0], pn.ids[j1 * nu + i1]);
-    vw.push((1 - fi) * (1 - fj), fi * (1 - fj), (1 - fi) * fj, fi * fj);
+    const i0 = I >> 1, j0 = J >> 1, CR = [-1 / 16, 9 / 16, 9 / 16, -1 / 16], ONE = [0, 1, 0, 0];
+    const wi = I & 1 ? CR : ONE, wj = J & 1 ? CR : ONE, cl = (v, n) => Math.max(0, Math.min(n - 1, v));
+    for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) {
+      vi.push(pn.ids[cl(j0 - 1 + b, nv) * nu + cl(i0 - 1 + a, nu)]); vw.push(wi[a] * wj[b]);
+    }
     return id;
   }
   for (const pn of PANELS) {
@@ -449,7 +492,7 @@ export function createNet(THREE, o) {
     if (!net.dirty) return;
     for (let v = 0; v < VN; v++) {
       let x = 0, y = 0, z = 0;
-      for (let k = 0; k < 4; k++) { const w = VW[v * 4 + k]; if (!w) continue; const p = VI[v * 4 + k] * 3; x += pos[p] * w; y += pos[p + 1] * w; z += pos[p + 2] * w; }
+      for (let k = 0; k < 16; k++) { const w = VW[v * 16 + k]; if (!w) continue; const p = VI[v * 16 + k] * 3; x += pos[p] * w; y += pos[p + 1] * w; z += pos[p + 2] * w; }
       tdata[v * 4] = x; tdata[v * 4 + 1] = y; tdata[v * 4 + 2] = z;
     }
     posTex.needsUpdate = true; net.dirty = false;

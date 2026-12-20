@@ -1210,6 +1210,7 @@ function sim(dt) {
     if (flags.gol && !ball.caught) { // no chão, a bola morre perto da linha em vez de rolar para o campo
       const p = ball.p, v = ball.v;
       if (p.z > -0.6 && v.z > 0 && p.y < R + 0.05) v.z *= Math.max(0, 1 - 5 * dt);
+      if (p.z > -R - 0.04 && v.z > 0) { p.z = -R - 0.04; v.z = 0; } // depois do gol a bola não sai de volta pela linha
     }
     if (!flags.gol && !ball.caught && flags.mouth && ball.p.z < -R && Math.abs(ball.p.x) < HW && ball.p.y < GH) {
       flags.gol = true; st.gols++; paintScore();
@@ -1252,15 +1253,21 @@ function camTarget(snap) {
     }
     at = pos.clone().addScaledVector(dir, 10 * Math.cos(pitch)); at.y -= 10 * Math.sin(pitch);
     if (phase === 'flight' || phase === 'done') at.lerp(ball.p, flags.gol ? 0.85 : 0.25); // no gol, mira na bola dentro da rede
+    if (flags.gol) { // no gol a câmera desliza para um canto de 3/4, de onde dá para ver a rede estufar e voltar (de frente, ela só parece uma grade)
+      // alta e de lado: o fundo da rede aparece contra a grama (contra as placas, a malha some)
+      const s = ball.p.x >= 0 ? -1 : 1;
+      pos = new V3(s * 3.4 + ball.p.x * 0.4, 4.3, 3.4);
+      at = new V3(ball.p.x * 0.75, 0.5, -1.7);
+    }
   }
   if (snap) { camPos.copy(pos); look.copy(at); camera.fov = fkFov ? clamp(fkFov, 26, baseFov) : baseFov; camera.updateProjectionMatrix(); }
   return [pos, at];
 }
 function camUpdate(dt) {
-  const [pos, at] = camTarget(false), k = 1 - Math.exp(-dt * (flags.gol ? 3 : 2.2));
-  camPos.lerp(pos, k); look.lerp(at, 1 - Math.exp(-dt * 6));
+  const [pos, at] = camTarget(false), k = 1 - Math.exp(-dt * (flags.gol ? 5.5 : 2.2));
+  camPos.lerp(pos, k); look.lerp(at, 1 - Math.exp(-dt * (flags.gol ? 5.5 : 6)));
   // no gol, zoom na rede (sem câmera lenta): o quadro fecha até a bola e a rede encherem a tela
-  const fv = flags.gol ? Math.max(9, (fkFov ? clamp(fkFov, 26, baseFov) : baseFov) * 0.38) : !fkFov ? baseFov : clamp(fkFov, 26, baseFov);
+  const fv = flags.gol ? Math.min(baseFov, 50) : !fkFov ? baseFov : clamp(fkFov, 26, baseFov);
   if (Math.abs(camera.fov - fv) > 0.01) { camera.fov += (fv - camera.fov) * (1 - Math.exp(-dt * 3)); camera.updateProjectionMatrix(); }
   camera.position.copy(camPos); camera.lookAt(look);
 }
@@ -1355,7 +1362,8 @@ function paintScore() { $('gols').textContent = st.gols; $('chutes').textContent
 // ---------- Laço ----------
 let last = performance.now(), acc = 0;
 function frame(now) {
-  const real = Math.min(0.05, (now - last) / 1000); last = now;
+  let real = Math.min(0.05, (now - last) / 1000); last = now;
+  if (window.__rec) { real = window.__rec.n > 0 ? 1 / 30 : 0; if (real) { window.__rec.n--; window.__rec.f++; } } // só para os testes: grava quadro a quadro a 30 por segundo
   if (slowT > 0) { slowT -= real; if (slowT <= 0) timeScale = 1; }
   if (phase === 'power') { powT += real; $('powf').style.width = tri(powT / 0.8) * 100 + '%'; }
   if (phase === 'perfect') { perfT += real; $('cur').style.left = tri(perfT * perfSpeed(power)) * 100 + '%'; }
