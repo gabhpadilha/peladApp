@@ -172,8 +172,12 @@ function canvasTex(w, h, draw, srgb = true) {
   const t = new THREE.CanvasTexture(c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = maxAniso;
+  t.userData.redraw = () => { draw(c.getContext('2d'), w, h); t.needsUpdate = true; };
   return t;
 }
+// texturas com texto: desenhadas de novo quando a fonte Barlow Condensed terminar de carregar (antes saía na fonte reserva)
+const TEXT_TEXS = [];
+document.fonts?.load('italic 800 80px "Barlow Condensed"').then(() => TEXT_TEXS.forEach(t => t.userData.redraw())).catch(() => {});
 
 // noite de estádio: céu quase preto com o brilho dos refletores no horizonte
 scene.background = canvasTex(4, 256, (g, w, h) => {
@@ -224,23 +228,64 @@ outer.rotation.x = -Math.PI / 2; outer.position.y = -0.01; scene.add(outer);
 const track = new THREE.Mesh(new THREE.PlaneGeometry(110, 4.2), new THREE.MeshStandardMaterial({ color: 0x3c4a44, roughness: 1 }));
 track.rotation.x = -Math.PI / 2; track.position.set(0, 0.005, -7.5); scene.add(track);
 
-// placas de LED atrás do gol (marcas inventadas)
-const ADS = [ // à noite: fundo apagado e só as letras acesas (o fundo atrás da rede fica escuro)
-  ['#07090a', '#c8f24a', 'CANCHA CLUB'], ['#07090a', '#e9efe6', 'CanchaCoins'], ['#07090a', '#c8f24a', 'RAÇA E RESENHA'],
-  ['#07090a', '#8fb0ff', 'VESTIÁRIO 10'], ['#07090a', '#e9efe6', 'CANCHA CLUB'], ['#07090a', '#ff9a4a', 'RESENHA FC'],
-];
+// placas de LED atrás do gol: Cancha Club (destaque) intercalado com o evento do mês; trocam a cada 6 s como placa de estádio
+// evento do mês: troque aqui quando mudar (dezembro de 2026: Destino, verde-esmeralda e runas, como a capa dos pacotes)
+const EVENTO = { nome: 'DESTINO', sub: 'EVENTO DE DEZEMBRO', cor: '#34d399', runas: true };
+const LIMA = '#b4f24e', GIZ = '#f2f6f3';
+// a marca "Quadra vazada" (components/brand-logo.tsx): a carta cheia com as linhas da quadra recortadas e o círculo virando o "c"
+const MARK_CARD = new Path2D('M16,5.18 Q50,0 84,5.18 Q88,13.32 100,12.58 L100,124.32 Q100,130.24 94,133.2 L56,145.78 Q50,148 44,145.78 L6,133.2 Q0,130.24 0,124.32 L0,12.58 Q12,13.32 16,5.18 Z');
+const MARK_CUTS = new Path2D('M314.03 212.86A70 70 0 1 0 314.03 291.14 M120 252L186 252 M206 60V112H306V60 M206 452V392H306V452');
+function drawMark(g, x, y, h, color) {
+  const k = h / 386, c = document.createElement('canvas'); c.width = Math.ceil(264 * k) + 2; c.height = Math.ceil(h) + 2;
+  const m = c.getContext('2d'); m.scale(k, k); m.translate(-124, -63);
+  m.save(); m.translate(128.5, 67); m.scale(2.55, 2.55); m.fillStyle = color; m.fill(MARK_CARD); m.restore();
+  m.globalCompositeOperation = 'destination-out'; m.lineWidth = 16; m.stroke(MARK_CUTS);
+  m.beginPath(); m.arc(256, 252, 16, 0, 7); m.fill();
+  g.save(); g.shadowColor = color; g.shadowBlur = 18; g.drawImage(c, x, y); g.restore();
+  return 264 * k;
+}
+const RUNAS = ['M3 0V16M3 3L8 6.5M3 8L8 11.5', 'M5 0V16M5 4L0 7M5 4L10 7', 'M3 0V16M7 0V16M3 5L7 9', 'M3 0V16M3 2L7 4.5L3 7', 'M5 0V16M1 6L9 10M9 6L1 10', 'M3 0V16M3 9L8 5.5M3 13L8 9.5'].map(d => new Path2D(d));
+function neonText(g, t, x, y, font, color, blur = 16) { g.font = font; g.fillStyle = g.shadowColor = color; g.shadowBlur = blur; g.fillText(t, x, y); g.shadowBlur = 0; }
+function drawSlotCancha(g, x0, sw, h) {
+  g.fillStyle = '#07090a'; g.fillRect(x0, 0, sw, h);
+  g.font = 'italic 800 86px "Barlow Condensed", sans-serif';
+  const wC = g.measureText('CANCHA ').width, wT = wC + g.measureText('CLUB').width, mh = 92, mw = 264 * mh / 386, gap = 26;
+  const x = x0 + (sw - (mw + gap + wT)) / 2;
+  drawMark(g, x, (h - mh) / 2, mh, LIMA);
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  neonText(g, 'CANCHA ', x + mw + gap, h / 2 + 4, g.font, GIZ, 12);
+  neonText(g, 'CLUB', x + mw + gap + wC, h / 2 + 4, 'italic 800 86px "Barlow Condensed", sans-serif', LIMA, 18);
+}
+function drawSlotEvento(g, x0, sw, h) {
+  const gr = g.createLinearGradient(x0, 0, x0 + sw, 0); gr.addColorStop(0, '#06100c'); gr.addColorStop(0.5, '#0a1a14'); gr.addColorStop(1, '#06100c');
+  g.fillStyle = gr; g.fillRect(x0, 0, sw, h);
+  if (EVENTO.runas) { // runas soltas dos dois lados, apagadinhas
+    g.save(); g.strokeStyle = g.shadowColor = EVENTO.cor; g.shadowBlur = 8; g.lineWidth = 1.4; g.lineCap = g.lineJoin = 'round';
+    [[0.2, 0.45, -8], [0.27, 0.6, 10], [0.73, 0.6, -6], [0.8, 0.45, 8]].forEach(([u, a, r], i) => {
+      g.save(); g.globalAlpha = a; g.translate(x0 + sw * u, h / 2); g.rotate(r * Math.PI / 180); g.scale(4.6, 4.6); g.translate(-5, -8); g.stroke(RUNAS[i % RUNAS.length]); g.restore();
+    });
+    g.restore();
+  }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  neonText(g, EVENTO.nome, x0 + sw / 2, h * 0.42, 'italic 800 90px "Barlow Condensed", sans-serif', EVENTO.cor, 20);
+  g.globalAlpha = 0.85; neonText(g, EVENTO.sub, x0 + sw / 2, h * 0.86, '700 24px "Barlow Condensed", sans-serif', GIZ, 6); g.globalAlpha = 1;
+}
+const BOARD_SLOTS = 4; // 32 m por textura (repete 2x nos 64 m): 8 m por placa
 const boardTex = canvasTex(4096, 128, (g, w, h) => {
-  const sw = w / ADS.length;
-  g.textBaseline = 'middle'; g.textAlign = 'center';
-  ADS.forEach(([bg, fg, t], i) => {
-    g.fillStyle = bg; g.fillRect(i * sw, 0, sw, h);
-    g.fillStyle = fg; g.font = `italic 800 ${t.length > 12 ? 70 : 84}px "Barlow Condensed", sans-serif`;
-    g.shadowColor = fg; g.shadowBlur = 16; g.fillText(t, i * sw + sw / 2, h / 2 + 4); g.shadowBlur = 0; // halo de neon
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(i * sw, 0, 3, h);
-  });
+  const sw = w / BOARD_SLOTS;
+  for (let i = 0; i < BOARD_SLOTS; i++) {
+    (i % 2 ? drawSlotEvento : drawSlotCancha)(g, i * sw, sw, h);
+    g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(i * sw, 0, 4, h); // emenda entre placas
+  }
   g.fillStyle = 'rgba(0,0,0,.12)'; for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 1); // linhas do LED
 });
+TEXT_TEXS.push(boardTex);
 boardTex.wrapS = THREE.RepeatWrapping; boardTex.repeat.x = 2;
+const boardRot = { t: 0 };
+function boardStep(dt) { // a cada 6 s, cada placa passa para a próxima arte (Cancha Club <-> evento)
+  boardRot.t += dt;
+  if (boardRot.t > 6) { boardRot.t = 0; boardTex.offset.x = (boardTex.offset.x + 1 / BOARD_SLOTS) % 1; }
+}
 const boards = new THREE.Mesh(new THREE.BoxGeometry(64, 0.9, 0.12), [MATB(0x15191b), MATB(0x15191b), MATB(0x15191b), MATB(0x15191b),
   new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: boardTex, emissiveIntensity: 1.25, roughness: 0.6 }), MATB(0x15191b)]);
 boards.position.set(0, 0.45, -5.06); scene.add(boards);
@@ -340,7 +385,7 @@ const bannerTex = canvasTex(2048, 96, (g, w, h) => {
     x += bw + 40 + Math.random() * 120;
   }
 });
-bannerTex.wrapS = THREE.RepeatWrapping; bannerTex.repeat.x = 3;
+TEXT_TEXS.push(bannerTex); bannerTex.wrapS = THREE.RepeatWrapping; bannerTex.repeat.x = 3;
 const wallFront = new THREE.Mesh(new THREE.PlaneGeometry(128, 1.3), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: bannerTex, emissiveIntensity: 1.0, roughness: 0.9 }));
 wallFront.position.set(0, 0.65, -9.6); scene.add(wallFront);
 // grade em cima do muro
@@ -353,7 +398,7 @@ const ribbonTex = canvasTex(2048, 64, (g, w, h) => {
   g.font = 'italic 800 46px "Barlow Condensed", sans-serif'; g.textBaseline = 'middle';
   for (let x = 0, i = 0; x < w; x += 512, i++) { g.fillStyle = g.shadowColor = i % 2 ? '#c8f24a' : '#f2f6ef'; g.shadowBlur = 10; g.fillText(i % 2 ? 'TEMPORADA 2026' : 'CANCHA CLUB', x + 120, h / 2 + 2); }
 });
-ribbonTex.wrapS = THREE.RepeatWrapping; ribbonTex.repeat.x = 4;
+TEXT_TEXS.push(ribbonTex); ribbonTex.wrapS = THREE.RepeatWrapping; ribbonTex.repeat.x = 4;
 const fascia = new THREE.Mesh(new THREE.PlaneGeometry(128, 2.2), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: ribbonTex, emissiveIntensity: 1.25 }));
 fascia.position.set(0, ly + 1.3, lz + 0.4); scene.add(fascia);
 const [uy, uz] = tier(ly + 2.4, lz, 0.64, 17, 32, -64, 4);        // anel de cima
@@ -1701,7 +1746,7 @@ function frame(now) {
   netDraw();
   camUpdate(real);
   if (window.__cam) { camera.position.fromArray(window.__cam.p); camera.fov = window.__cam.fov || camera.fov; camera.updateProjectionMatrix(); camera.lookAt(...window.__cam.t); } // só para os testes
-  ledStep(real); trailStep(real); tuftStep(real); trailDraw();
+  ledStep(real); boardStep(real); trailStep(real); tuftStep(real); trailDraw();
   if (composer && DBG.bloom > 0) composer.render(); else renderer.render(scene, camera);
   qualityStep(real);
   requestAnimationFrame(frame);
@@ -1754,7 +1799,7 @@ if (DEBUG) {
 }
 
 // ganchos para testes automáticos
-window.__proto = { ballMesh, net, netStep, st, ball, keeper, aim, flags: () => flags, phase: () => phase, resetShot, lvl, sim, DT, kick, setContact, kRig, bRig, kicker, startRun, camera, GL, CLIP, gAv, kAv, gk, KB: () => KB, kickAv, BP, NETP };
+window.__proto = { ballMesh, boardTex, boardRot, net, netStep, st, ball, keeper, aim, flags: () => flags, phase: () => phase, resetShot, lvl, sim, DT, kick, setContact, kRig, bRig, kicker, startRun, camera, GL, CLIP, gAv, kAv, gk, KB: () => KB, kickAv, BP, NETP };
 }
 </script>
 </body>
