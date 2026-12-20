@@ -14,7 +14,7 @@ export function PostEffects() {
   const isHigh = quality === "high";
   return (
     <EffectComposer key={quality} multisampling={isHigh ? 4 : 2} frameBufferType={HalfFloatType}>
-      {isHigh ? <DepthOfField target={[0, 1, 0]} worldFocusRange={26} bokehScale={1.6} resolutionScale={0.5} /> : <></>}
+      {isHigh ? <DepthOfField target={[0, 1, 6]} worldFocusRange={36} bokehScale={1.6} resolutionScale={0.5} /> : <></>}
       <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={bloom} radius={0.62} />
       <Vignette offset={0.28} darkness={0.55} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />

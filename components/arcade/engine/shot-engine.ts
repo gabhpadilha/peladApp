@@ -78,6 +78,8 @@ const FRAME: Capsule[] = [
 ];
 const FREEKICK_SPOTS: [number, number][] = [[-5.5, 21], [4.5, 19.5], [0.8, 24], [-9, 18.5], [7.5, 23]];
 const BOARD_Z = -5;
+/** Toque logo depois de a barra aparecer é o dedo do gesto, não uma escolha. */
+const TAP_GUARD = 0.3;
 const newFlags = (): ShotFlags => ({
   isInsideMouth: null,
   isGoal: false,
@@ -189,6 +191,7 @@ export class ShotEngine {
 
   /** Toque na tela, no modo de barras. */
   tap(): void {
+    if (this.barClock < TAP_GUARD) return;
     if (this.phase === "power") {
       this.pending = { power: this.powerCursor, miss: 0 };
       this.accuracyZone = 0.26 - 0.18 * this.powerCursor;

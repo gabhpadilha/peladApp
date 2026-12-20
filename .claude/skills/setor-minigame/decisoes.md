@@ -2,6 +2,17 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Minigame refeito em React Three Fiber, à noite, com rede "cama elástica" (branch `claude/minigame-arcade-r3f`)
+O dono mandou um documento pedindo para "refatorar e polir ao máximo" e autorizou tudo de uma vez ("pode fazer tudo sem me perguntar nada, eu quero o resultado final já"). Código em `components/arcade/`, assets em `public/arcade-assets/`, prévia pública em `/auth/previa/minigame` (`?debug=1` abre os ajustes, `?q=low|medium|high` fixa a qualidade). O protótipo em `docs/prototipos/` ficou como estava.
+- **Rede** (`net/net-solver.ts`): o miolo do fundo fica solto e vai e volta 3 vezes. A 96 km/h afunda 64 a 76 cm e a bola volta a ~4,5 m/s (16 a 17%). 0 de 240 chutes diretos e 0 de 306 gols jogados atravessaram. Medir: `npx tsx scripts/arcade/medir-rede.ts`.
+- **Câmera do gol:** avança durante o voo e chega de 3/4; de frente o bolso não aparecia.
+- **Chute:** por padrão a velocidade do dedo dá a força, e gesto tremido ou rápido demais erra. A barra de força e a do perfeito (decisão de 2026-12-19) continuam em Opções → "Gesto e barras". **O dono ainda vai escolher qual fica.** A guia pontilhada mostra só os primeiros 45% do caminho, sem ponto no gol (mira foi recusada).
+- **Bonecos:** manequins sem rosto, feitos no código sobre o esqueleto do Mixamo. Goleiro 55 prata, 75 verde-limão, 92 obsidiana e dourado.
+- **Câmera lenta:** desligada por padrão (recusada em 2026-12-20); fica em Opções.
+- **Fora de propósito:** `rapier` e `three-mesh-bvh` (a colisão própria cobre e a regra do jogo, `engine/shot-engine.ts`, roda sem Three.js, o que serve para o servidor conferir depois) e `wawa-vfx` (troca por `wawa-vfx-vanilla`, do mesmo autor, que não leva o painel `leva` para a produção).
+- **Equilíbrio medido** (130 chutes por caso, mira aleatória sem erro): pênalti 77% de gol contra o 55, 72% contra o 75 e 68% contra o 92; falta contra o 75, 18% de gol e 49% na barreira.
+- **Falta conferir:** quadros por segundo num celular de verdade, o som e o iPhone.
+
 ### 2026-12-20 · Rede refeita do zero: tecido simulado fio a fio (`rede.js`)
 O dono: "A rede ficou ridícula ainda... a bola tá até passando pela rede... Faz com three.js aí mesmo e tenta colocar mais fotorrealismo, textura de tecido... que capte o movimento da rede, que respeite a física da bola."
 - **Física:** módulo novo `rede.js`, tecido XPBD com nó a cada 24 cm (desenho a cada 12 cm, interpolado). Fios só puxam (não empurram), 1,5% mais curtos que o vão (rede esticada), com gravidade de verdade; corda de cima, amarras das laterais e estacas do chão são molas firmes. A **bola entra no mesmo cálculo** (0,43 kg) e bate nos **triângulos** do tecido, não só nos nós, por isso não passa mais entre os fios; ela empurra a rede e a rede empurra de volta, sem estilingue (a volta é limitada).

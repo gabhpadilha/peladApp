@@ -2,6 +2,8 @@
 
 Estado do minigame em 2026-12-19. Corrija aqui quando uma decisão mudar algo.
 
+**Desde 2026-12-20 existe a versão em React Three Fiber** (`components/arcade/`, prévia em `/auth/previa/minigame`), ainda só na branch `claude/minigame-arcade-r3f`: veja a decisão dessa data. O que está abaixo descreve o protótipo em HTML.
+
 ## O que é
 Um jogo 3D de pênalti e falta no navegador do celular (Three.js r170, uma página só, sem build), para dar motivo de abrir o app nos dias sem jogo, como no fim de ano. Protótipo em `docs/prototipos/minigame-chute/index.html`, com prévia num link do Claude (artifact "Protótipo de chute"). Ainda não está no app.
 - **Formato combinado (dono, 2026-12-20):** 5 pênaltis e 5 faltas por dia por usuário; quanto mais gols, maior a recompensa. Foco do polimento: a cobrança em si (mecânica, animação do batedor, rede, física da bola, gramado). Nada de replay, câmera lenta ou cena especial depois do gol.

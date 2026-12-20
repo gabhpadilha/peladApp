@@ -28,8 +28,8 @@ interface SwipeHandlers {
 }
 
 /** Alturas de tela por segundo: gesto lento e gesto no limite. Passou do limite, a bola escapa. */
-const SLOW_SWIPE = 0.5;
-const FAST_SWIPE = 3.4;
+const SLOW_SWIPE = 0.35;
+const FAST_SWIPE = 2.3;
 const MIN_LENGTH = 50;
 
 /** Dedo ou mouse: transforma o caminho do gesto em direção, força, curva e erro. Um dedo por vez. */
@@ -128,7 +128,7 @@ export function readSwipe(points: readonly SwipePoint[], screenHeight: number): 
   const seconds = Math.max(0.016, (last.time - recent.time) / 1000);
   const speed = Math.hypot(last.x - recent.x, last.y - recent.y) / seconds / Math.max(1, screenHeight);
   const power = clamp((speed - SLOW_SWIPE) / (FAST_SWIPE - SLOW_SWIPE), 0, 1);
-  const rush = clamp((speed - FAST_SWIPE * 1.15) / FAST_SWIPE, 0, 0.6);
+  const rush = clamp((speed - FAST_SWIPE * 1.3) / FAST_SWIPE, 0, 0.6);
   const tremor = clamp((wobble - 0.03) * 8, 0, 0.6);
   const side = Math.sign(dx || bow) || 1;
   return { dx, dy, curve, power, miss: clamp(rush + tremor, 0, 1) * side };
