@@ -87,6 +87,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { materialGramado } from './blender/gramado-three.js';
 {
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3;
@@ -131,6 +132,18 @@ for (const url of GLB_URLS) {
   if (GL) break;
 }
 if (!GL) console.warn('jogador.glb não carregou; uso os bonecos de cápsulas');
+// chutes do batedor feitos no Blender (assets/batedor.glb, mesmo esqueleto do jogador.glb): um por canto e dois de falta
+let KB = null;
+if (GL) {
+  let kb = null; // na pasta fica em assets/; no link de teste, como anexo (/_blob/...)
+  for (const url of ['./assets/batedor.glb', '/_blob/5f17c3fc033aaf0d66b0321f1640418e']) {
+    kb = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url).catch(() => null);
+    if (kb) break;
+  }
+  const meta = kb && await fetch('./assets/batedor.json').then(r => r.json()).catch(() => null);
+  if (kb && meta) { for (const a of kb.animations) if (a.name !== 'idle') GL.animations.push(a); KB = meta.clipes; }
+  else console.warn('batedor.glb não carregou; uso o chute antigo');
+}
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
 
 function canvasTex(w, h, draw, srgb = true) {
@@ -164,25 +177,14 @@ rim.position.set(-8, 9, -10); scene.add(rim);
 
 // gramado: faixas de corte nos dois sentidos, desgaste na marca do pênalti e na pequena área
 const FW = 64, FZ0 = -10; // x de -32 a 32, z de -10 a 54
-const fieldMap = canvasTex(2048, 2048, (g, S) => {
+// grama feita no Blender (assets/gramado/): folhas, faixas de corte e desgaste no material; as linhas num plano por cima
+const field = new THREE.Mesh(new THREE.PlaneGeometry(FW, FW), materialGramado(THREE, { base: './assets/gramado/', lado: FW, aniso: Math.min(8, renderer.capabilities.getMaxAnisotropy()) }));
+field.rotation.x = -Math.PI / 2; field.position.set(0, 0, FZ0 + FW / 2); field.receiveShadow = true; scene.add(field);
+const linesMap = canvasTex(2048, 2048, (g, S) => {
   const k = S / FW;
   const P = (x, z) => [(x + FW / 2) * k, (z - FZ0) * k];
-  for (let i = 0; i < FW / 5.5 + 1; i++) { g.fillStyle = i % 2 ? '#3c8b3b' : '#337c33'; g.fillRect(0, (i * 5.5 + 2) * k, S, 5.5 * k); }
-  g.fillStyle = '#2e6f30'; g.fillRect(0, 0, S, 2 * k); // atrás do gol, fora do campo
-  for (let i = 0; i < FW / 6; i++) if (i % 2) { g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(i * 6 * k, 0, 6 * k, S); }
-  const img = g.getImageData(0, 0, S, S), d = img.data;
-  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 26; d[i] += n * 0.8; d[i + 1] += n; d[i + 2] += n * 0.5; }
-  g.putImageData(img, 0, 0);
-  const wear = (x, z, rx, rz, n, a) => { // terra aparecendo onde se pisa muito
-    for (let i = 0; i < n; i++) {
-      const px = x + gauss() * rx, pz = z + gauss() * rz, r = (0.06 + Math.random() * 0.22) * k;
-      g.fillStyle = `rgba(${120 + Math.random() * 30},${100 + Math.random() * 25},${60 + Math.random() * 20},${a * Math.random()})`;
-      g.beginPath(); g.ellipse(...P(px, pz), r, r * (0.5 + Math.random() * 0.6), Math.random() * 3, 0, 7); g.fill();
-    }
-  };
-  wear(-0.4, 11.9, 0.45, 0.9, 140, 0.22); // corrida do batedor
-  wear(0, 0.9, 1.8, 0.55, 220, 0.2);    // onde o goleiro pisa
-  g.strokeStyle = 'rgba(255,255,255,.92)'; g.fillStyle = 'rgba(255,255,255,.92)'; g.lineWidth = 0.12 * k;
+  g.clearRect(0, 0, S, S);
+  g.strokeStyle = 'rgba(255,255,255,.9)'; g.fillStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 0.12 * k;
   const rect = (x0, z0, x1, z1) => { g.beginPath(); g.moveTo(...P(x0, z0)); g.lineTo(...P(x0, z1)); g.lineTo(...P(x1, z1)); g.lineTo(...P(x1, z0)); g.stroke(); };
   g.beginPath(); g.moveTo(...P(-FW / 2, 0)); g.lineTo(...P(FW / 2, 0)); g.stroke();
   rect(-20.16, 0, 20.16, 16.5);                       // grande área
@@ -191,8 +193,8 @@ const fieldMap = canvasTex(2048, 2048, (g, S) => {
   g.beginPath(); g.arc(...P(0, 11), 9.15 * k, Math.PI / 2 - a, Math.PI / 2 + a); g.stroke();
   g.beginPath(); g.arc(...P(0, 11), 0.15 * k, 0, 7); g.fill();
 });
-const field = new THREE.Mesh(new THREE.PlaneGeometry(FW, FW), new THREE.MeshStandardMaterial({ map: fieldMap, roughness: 0.95 }));
-field.rotation.x = -Math.PI / 2; field.position.set(0, 0, FZ0 + FW / 2); field.receiveShadow = true; scene.add(field);
+const lines = new THREE.Mesh(new THREE.PlaneGeometry(FW, FW), new THREE.MeshStandardMaterial({ map: linesMap, transparent: true, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+lines.rotation.x = -Math.PI / 2; lines.position.set(0, 0.002, FZ0 + FW / 2); lines.receiveShadow = true; scene.add(lines);
 const outer = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x2d6a2f, roughness: 1 }));
 outer.rotation.x = -Math.PI / 2; outer.position.y = -0.01; scene.add(outer);
 const track = new THREE.Mesh(new THREE.PlaneGeometry(110, 4.2), new THREE.MeshStandardMaterial({ color: 0x3c4a44, roughness: 1 }));
@@ -406,6 +408,10 @@ for (const P of PANELS) for (let j = 0; j < P.nv; j++) for (let i = 0; i < P.nu;
     if (a !== b && !conSet.has(k)) { conSet.add(k); NC.push(a, b); }
   }
 }
+// ajuste da rede (para testar: ?rede={"k":0.35} na URL)
+// fio 2% mais curto (caixa reta, sem barriga), nó de 5 g (a onda corre rápido) e fio mais firme: valores do gabarito do Blender
+const NETP = Object.assign({ slack: 0.98, k: 0.5, w: 1 / 0.005, damp: 0.998, spring: 0.0025, tether: 1.0 },
+  (() => { try { return JSON.parse(new URLSearchParams(location.search).get('rede') || '{}'); } catch { return {}; } })());
 const net = {
   pos: new Float32Array(NP), prev: new Float32Array(NP), rest: new Float32Array(NP), shape: new Float32Array(NP),
   pin: new Uint8Array(NPIN), inv: new Float32Array(NPIN.map(v => v ? 1 : 0)), lim: new Uint8Array(NPIN.length),
@@ -413,7 +419,7 @@ const net = {
 };
 for (let c = 0; c < net.len.length; c++) {
   const a = net.cons[2 * c] * 3, b = net.cons[2 * c + 1] * 3, p = net.pos;
-  net.len[c] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) * 1.04; // 4% de folga: a mola segura a forma reta, a folga deixa a bola afundar a rede
+  net.len[c] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) * NETP.slack; // fio um pouco mais curto que o vão: tracionado, fica reto
 }
 // desenho: cada painel tem os próprios vértices (para a textura da malha não emendar torto) e copia a posição do nó
 const netRV = [], netUV = [], netIdx = [];
@@ -443,8 +449,8 @@ function netDraw() {
   netGeo.attributes.position.needsUpdate = true; netGeo.computeVertexNormals();
 }
 function netReset() { net.pos.set(net.shape); net.prev.set(net.shape); net.lim.fill(0); net.awake = 0; netDraw(); }
-let NET_K = 1, NET_MAX = 1.25, NET_SPRING = 0.0025;
-const NET_W = 1 / 0.012, NR2 = R + 0.02, TETHER = 1.0, NET_SUB = 2; // nó de 20 g; a rede anda a 180 quadros por segundo
+let NET_K = 1, NET_MAX = 1.25, NET_SPRING = NETP.spring;
+const NET_W = NETP.w, NR2 = R + 0.02, TETHER = NETP.tether, NET_SUB = 2; // a rede anda a 180 quadros por segundo
 function netConstraints(iters) {
   const p = net.pos, inv = net.inv, c = net.cons, L = net.len, r = net.rest, pin = net.pin, n = inv.length;
   for (let it = 0; it < iters; it++) {
@@ -479,7 +485,7 @@ function netConstraints(iters) {
   // forma de repouso: a caixa reta (como rede de estádio tracionada); só a borda de baixo fica onde o peso deixou
   for (let i = 0; i < inv.length; i++) { const k = i * 3; if (net.rest[k + 1] > 0.05) for (let a = 0; a < 3; a++) p[k + a] = q[k + a] = net.rest[k + a]; }
   net.shape.set(p);
-  NET_K = 0.2; // no jogo o fio é elástico: estufa fundo e volta
+  NET_K = NETP.k; // no jogo o fio é elástico: estufa fundo e volta
 })();
 function netStep(dt, ball, from, side = 0) {
   const p = net.pos, q = net.prev, inv = net.inv, n = inv.length;
@@ -492,7 +498,7 @@ function netStep(dt, ball, from, side = 0) {
     for (let i = 0; i < n; i++) {
       if (!inv[i]) continue;
       const k = i * 3;
-      for (let a = 0; a < 3; a++) { const x = p[k + a], v = (x - q[k + a]) * 0.998; q[k + a] = x; p[k + a] = x + v; }
+      for (let a = 0; a < 3; a++) { const x = p[k + a], v = (x - q[k + a]) * NETP.damp; q[k + a] = x; p[k + a] = x + v; }
       p[k + 1] += gy;
     }
     netConstraints(3);
@@ -1031,8 +1037,32 @@ if (GL) {
 // batedor: posiciona o movimento do Mixamo para o pé direito encostar na bola
 const kAv = GL ? makeAvatar() : null;
 const KICK_TS = 1.1; // um pouco mais rápido que o original
-const kickAv = { yaw: 0, pos: new V3(), idlePos: new V3(), pending: null, contactAt: 0, t: 0, mode: 'idle' };
+const kickAv = { clip: null, tPos: null, tYaw: 0, yaw: 0, pos: new V3(), idlePos: new V3(), pending: null, contactAt: 0, t: 0, mode: 'idle' };
+// com o batedor do Blender: a bola fica na origem do clipe e o +Z dele aponta para o meio do gol
+const KB_TS = 1.2; // os clipes têm 3 a 5 passos; um pouco mais rápidos para não demorar
+function kbClip() {
+  if (st.mode === 'falta') return Math.abs(aim.cx) < 0.2 && aim.cy <= 0 ? 'fk_power' : 'fk_curl';
+  return aim.x < -1.1 ? 'pen_left' : aim.x > 1.1 ? 'pen_right' : 'pen_center_power';
+}
+function kbBaseYaw() { return Math.atan2(-ball.p.x, -ball.p.z); }
+// onde o batedor espera parado (idle) para começar o clipe escolhido: "direita" é o -X do clipe
+function kbIdleTarget(name) {
+  const r = KB[name].idle_raiz, yaw = kbBaseYaw();
+  const off = new V3(-r.direita, 0, r.frente).applyAxisAngle(new V3(0, 1, 0), yaw);
+  return { pos: ball.p.clone().setY(0).add(off), yaw: yaw - r.gira_graus * Math.PI / 180 };
+}
+function kbPlace(snap) {
+  kickAv.clip = kbClip();
+  const tg = kbIdleTarget(kickAv.clip);
+  kickAv.tPos = tg.pos; kickAv.tYaw = tg.yaw;
+  if (snap) { kAv.holder.position.copy(tg.pos); kAv.holder.rotation.set(0, tg.yaw, 0); }
+}
 function kickAvPlace() {
+  if (KB) {
+    kickAv.mode = 'idle'; kickAv.pending = null; kbPlace(true);
+    play(kAv, 'idle', { fade: 0, at: Math.random() * 3 });
+    return;
+  }
   const K = CLIP.kick, d = new V3(0, 0, 0).sub(ball.p).setY(0).normalize(); // sempre de frente para o meio do gol
   kickAv.yaw = Math.atan2(d.x, d.z) - Math.atan2(K.fwd.x, K.fwd.z);
   const toe = K.toeC.clone().setY(0).applyAxisAngle(new V3(0, 1, 0), kickAv.yaw);
@@ -1045,6 +1075,14 @@ function kickAvPlace() {
   play(kAv, 'idle', { fade: 0, at: Math.random() * 3 });
 }
 function kickAvRun(p, u) {
+  if (KB) {
+    const name = kbClip(), c = KB[name];
+    kAv.holder.position.copy(ball.p).setY(0); kAv.holder.rotation.set(0, kbBaseYaw(), 0);
+    play(kAv, name, { fade: 0.12, once: true, ts: KB_TS });
+    kickAv.clip = name; kickAv.pending = { p, u }; kickAv.t = 0; kickAv.contactAt = c.contato_s / KB_TS; kickAv.mode = 'run';
+    phase = 'run'; setPhaseUI();
+    return;
+  }
   const K = CLIP.kick;
   kAv.holder.position.copy(kickAv.pos);
   play(kAv, 'kick', { fade: 0.15, once: true, ts: KICK_TS, at: K.tS });
@@ -1053,6 +1091,12 @@ function kickAvRun(p, u) {
 }
 function kickAvStep(dt) {
   kickAv.t += dt;
+  if (KB && kickAv.mode === 'idle' && kickAv.tPos) { // ajeita a posição quando o canto muda (só antes da corrida)
+    const k = 1 - Math.exp(-5 * dt), h = kAv.holder;
+    h.position.lerp(kickAv.tPos, k);
+    let dy = kickAv.tYaw - h.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    h.rotation.y += dy * k;
+  }
   if (kickAv.mode === 'run' && kickAv.t >= kickAv.contactAt) {
     const pd = kickAv.pending; kickAv.pending = null; kickAv.mode = 'after'; kick(pd.p, pd.u);
   }
@@ -1350,6 +1394,7 @@ function sim(dt) {
       if (Math.abs(p.x) > xl) { p.x = Math.sign(p.x) * xl; v.x *= -0.1; }
       if (p.y > yl) { p.y = yl; if (v.y > 0) v.y = 0; }
       if (v.z > 3) v.z = 3; // a rede devolve a bola devagar, sem cuspir longe
+      if (p.z > -0.6 && v.z > 0 && p.y < R + 0.05) v.z *= Math.max(0, 1 - 5 * dt); // no chão, a bola morre perto da linha em vez de rolar para o campo
     }
     if (!flags.gol && !ball.caught && flags.mouth && ball.p.z < -R && Math.abs(ball.p.x) < HW && ball.p.y < GH) {
       flags.gol = true; st.gols++; paintScore();
@@ -1448,6 +1493,7 @@ canvas.addEventListener('pointerup', e => {
   const t = -o.z / v.z;
   aim.x = clamp(o.x + v.x * t, -HW - 3, HW + 3); aim.y = clamp(o.y + v.y * t, 0.05, GH + 3);
   ring.position.set(aim.x, aim.y, 0.03); ring.visible = true; // só mostra onde ficou, não dá para corrigir
+  if (GL && KB && kickAv.mode === 'idle') kbPlace(false); // o batedor se ajeita para o canto escolhido
   phase = 'power'; powT = 0; setPhaseUI();
 });
 canvas.addEventListener('pointercancel', () => { swipe = null; });
@@ -1542,7 +1588,7 @@ window.claude?.hot?.snapshot(() => ({ ...st }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 
 // ganchos para testes automáticos
-window.__proto = { net, netStep, st, ball, keeper, aim, flags: () => flags, phase: () => phase, resetShot, lvl, sim, DT, kick, setContact, kRig, bRig, kicker, startRun, camera, GL, CLIP, gAv, kAv, gk };
+window.__proto = { net, netStep, st, ball, keeper, aim, flags: () => flags, phase: () => phase, resetShot, lvl, sim, DT, kick, setContact, kRig, bRig, kicker, startRun, camera, GL, CLIP, gAv, kAv, gk, KB: () => KB, kickAv, BP, NETP };
 }
 </script>
 </body>
