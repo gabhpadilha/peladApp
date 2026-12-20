@@ -1,6 +1,12 @@
 # Decisões · Minigame
 
-A mais nova em cima. Formato: `### 2026-12-21 · Cancha Arcade entra no app: versão atual, tudo junto, runs de 3 vidas
+A mais nova em cima. Formato: `### 2026-12-20 · Mais moedas e goleiro com skill gap (migration pronta, não aplicada)
+O dono: "a recompensa tá muito baixa... daria pra gente liberar mais moedas... umas 150"; "nas cobranças de falta... se eu chutar no canto do goleiro, ele quase nunca defende"; "o que a gente tem que focar é para ter o skill gap... se acertar um chute forte e perfeito, o goleiro não consegue pegar... meia força e perfeito, já fica mais fácil pro goleiro defender... forte e não acertar no perfeito... mais chances". E: "não pode existir trapaça nem se for por uma cancha coin".
+- **Moedas ×5** (aprovado: "sim"): 1–2 gols → 5, 3–4 → 10, 5–7 → 15, 8–11 → 20, 12+ → 25; máx. 25 por run e 150 por dia.
+- **Goleiro novo** (`arcade_save_chance`, migration `20261222120000_arcade_skill_gap.sql`): força (forte ≥ 0,8, meia 0,55–0,8) e perfeito contam separados, e sem perfeito pesa o quanto errou a faixa (`p_miss`). Chance de defesa no canto, do 1º ao 8º gol: forte e perfeito 2–3%, meia força e perfeito 22–36%, forte sem perfeito 24–36% (e ainda desvia no celular). Na falta, o celular manda o lado da bola (`p_ball_x`): no canto do goleiro ele adivinha muito mais e o rasteiro é quase sempre defendido (≥ 85%); por cima ou pelo lado da barreira, forte e perfeito quase sempre entra. Teste `arcade.mjs` com a parte 10 (56/56).
+- **Pendente:** ok do dono para aplicar; plano anti-trapaça (hoje o celular ainda manda a mira, a força e o perfeito, e quem mexer no código pode mandar sempre o chute ideal).
+
+### 2026-12-21 · Cancha Arcade entra no app: versão atual, tudo junto, runs de 3 vidas
 O dono pediu para colocar o minigame no app ("podemos já colocar em prática no app"). Decidiu: entra **esta versão** (three.js, com tudo polido em 2026-12-21), em tela cheia; a versão React Three Fiber (`claude/minigame-arcade-r3f`) fica para depois. Lançamento **tudo junto**: moedas, limite de runs no servidor, servidor decidindo cada chute, ranking e objetivo da semana. Na prévia, o dono corrigiu o modo de jogo: "não ia ser aqueles 5 chutes... a gente ia fazer 3 rodadas e ia ter recorde com pontuação" (vale a decisão das runs de 3 vidas, 3 por dia de cada; o `conhecimento.md` estava com o formato velho e foi corrigido). Prévia em `app/auth/previa/arcade` (temporária). Capas em `public/arcade/`.
 
 ### 2026-12-21 · Cancha Arcade no app: banco aplicado, jogo ligado ao servidor

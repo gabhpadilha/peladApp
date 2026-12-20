@@ -89,9 +89,9 @@ const runRow = async (id) => (await q("select * from public.arcade_runs where id
   const extra = await q("select * from public.arcade_runs where member_id = $1 and not counts", [A.ids[2]]);
   check(S, "as outras são treino, sem moeda", extra.length === 4 && extra.every((r) => r.coins === 0));
   const coins = await q("select sum(coins)::int as c, max(coins)::int as m from public.arcade_runs where member_id = $1", [A.ids[2]]);
-  check(S, "no máximo 5 por run e 30 por dia", coins[0].m <= 5 && coins[0].c <= 30, JSON.stringify(coins[0]));
+  check(S, "no máximo 25 por run e 150 por dia", coins[0].m <= 25 && coins[0].c <= 150, JSON.stringify(coins[0]));
   const bands = await q("select public.arcade_run_coins(0) a, public.arcade_run_coins(2) b, public.arcade_run_coins(4) c, public.arcade_run_coins(7) d, public.arcade_run_coins(11) e, public.arcade_run_coins(99) f");
-  check(S, "faixas 0/1/2/3/4/5", JSON.stringify(Object.values(bands[0])) === "[0,1,2,3,4,5]");
+  check(S, "faixas 0/5/10/15/20/25", JSON.stringify(Object.values(bands[0])) === "[0,5,10,15,20,25]");
   const summary = (await tryAs(A.users[2], "select * from public.get_my_arcade($1)", [A.group])).rows[0];
   check(S, "resumo: nenhuma run restante hoje", summary.penalty_runs_left === 0 && summary.free_kick_runs_left === 0);
   check(S, "resumo: moedas de hoje batem", summary.coins_today === coins[0].c && summary.coins_total === coins[0].c);
@@ -179,6 +179,33 @@ const runRow = async (id) => (await q("select * from public.arcade_runs where id
   const S = "8 dias de Garra";
   const r = await tryAs(A.users[0], "select public.get_my_arcade_days($1) as d", [A.group]);
   check(S, "conta os dias com run que vale", r.ok && r.rows[0].d >= 5, JSON.stringify(r.rows?.[0]));
+}
+
+{
+  // Migration 20261222120000: força e perfeito contam separados, e na falta o canto do goleiro é bem mais defendido.
+  const S = "10 skill gap do goleiro";
+  // chance de defesa = palpite × defesa se acertou o canto + (1 − palpite) × defesa se errou
+  const save = async (kind, phase, x, y, power, perfect, miss, ballX) => {
+    const c = (await q("select * from public.arcade_save_chance($1,$2,$3,$4,$5,$6,$7,$8)", [kind, phase, x, y, power, perfect, miss, ballX]))[0];
+    return c.guess * c.save_guessed + (1 - c.guess) * c.save_missed;
+  };
+  const rows = [];
+  for (const phase of [1, 8]) {
+    const pen = (power, perfect, miss = 0) => save("penalti", phase, 3.0, 0.4, power, perfect, miss, null);
+    const strongPerfect = await pen(0.95, true), midPerfect = await pen(0.65, true), strongBad = await pen(0.95, false, 0.6);
+    rows.push({ phase, strongPerfect, midPerfect, strongBad });
+    check(S, `pênalti ${phase}º gol: forte e perfeito no canto quase sempre entra`, strongPerfect <= 0.05, strongPerfect.toFixed(2));
+    check(S, `pênalti ${phase}º gol: meia força e perfeito é mais defendido`, midPerfect >= strongPerfect + 0.15, midPerfect.toFixed(2));
+    check(S, `pênalti ${phase}º gol: forte sem perfeito é mais defendido`, strongBad >= strongPerfect + 0.15, strongBad.toFixed(2));
+    // falta com a bola à direita (x = 5): o goleiro fica à esquerda (x < 0), a barreira cobre a direita
+    const lowKeeper = await save("falta", phase, -3.0, 0.3, 0.7, false, 0.4, 5);
+    const lowKeeperStrongPerfect = await save("falta", phase, -3.0, 0.3, 0.95, true, 0, 5);
+    const overWall = await save("falta", phase, 3.0, 2.0, 0.9, true, 0, 5);
+    check(S, `falta ${phase}º gol: rasteiro no canto do goleiro quase sempre é defendido`, lowKeeper >= 0.85, lowKeeper.toFixed(2));
+    check(S, `falta ${phase}º gol: forte e perfeito no canto do goleiro ainda pode entrar`, lowKeeperStrongPerfect <= 0.35, lowKeeperStrongPerfect.toFixed(2));
+    check(S, `falta ${phase}º gol: por cima da barreira, forte e perfeito, quase sempre entra`, overWall <= 0.06, overWall.toFixed(2));
+  }
+  console.log("   chances de defesa:", JSON.stringify(rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, +v.toFixed(2)])))));
 }
 
 const failed = results.filter((r) => !r.ok);

@@ -52,7 +52,7 @@ export const COIN_RULES = [
   { label: "Time do Mês", value: `+${COINS_BEST_PLAYER}` },
   { label: "Outros prêmios positivos", value: `+${COINS_OTHER_POSITIVE_AWARD}` },
   { label: "Subir de nível", value: `+${COINS_PER_LEVEL}` },
-  { label: "Cancha Arcade (por run, pelos gols)", value: "até +5 · 30 por dia" },
+  { label: "Cancha Arcade (por run, pelos gols)", value: "até +25 · 150 por dia" },
 ] as const;
 
 export const XP_RULES = [

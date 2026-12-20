@@ -34,6 +34,8 @@ const kickSchema = z.object({
   y: z.number().finite(),
   power: z.number().min(0).max(1),
   perfect: z.boolean(),
+  miss: z.number().min(0).max(1),
+  ballX: z.number().min(-20).max(20),
   curve: z.number().min(-1.5).max(1.5),
   claim: z.enum(["alvo", "fora", "trave", "barreira"]),
 });
@@ -44,7 +46,7 @@ export type KickResult = { success: true; result: ArcadeKickResult } | { success
 const OUTCOMES = new Set<string>(["gol", "defesa", "fora", "trave", "barreira"]);
 
 /**
- * Uma cobrança. O celular manda só a mira, a força e o "perfeito"; quem decide gol ou defesa, os pontos, as vidas e as moedas é o
+ * Uma cobrança. O celular manda só a mira, a força, o "perfeito" (e o quanto errou a faixa) e o lado da bola; quem decide gol ou defesa, os pontos, as vidas e as moedas é o
  * banco (`arcade_kick`), para ninguém mexer no placar.
  */
 export async function arcadeKick(input: ArcadeKickInput): Promise<KickResult> {
@@ -61,6 +63,8 @@ export async function arcadeKick(input: ArcadeKickInput): Promise<KickResult> {
     p_perfect: kick.perfect,
     p_curve: Math.max(-1, Math.min(1, kick.curve)),
     p_claim: kick.claim,
+    p_miss: kick.miss,
+    p_ball_x: kick.ballX,
   });
   const row = data?.[0];
   if (error || !row || !OUTCOMES.has(row.outcome)) {

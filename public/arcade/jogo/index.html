@@ -1988,7 +1988,7 @@ function appSend(p, u) {
   if (line) { x = line.P[0]; y = line.P[1]; } else if (claim === 'alvo') claim = 'fora';
   if (claim === 'alvo' && (Math.abs(x) > HW + R || y > GH + R)) claim = 'fora';
   app.seq++;
-  appPost({ type: 'arcade:kick', seq: app.seq, x, y, power: p, perfect: k.m === 0, curve: aim.cx, claim });
+  appPost({ type: 'arcade:kick', seq: app.seq, x, y, power: p, perfect: k.m === 0, miss: k.m, ballX: ball.p.x, curve: aim.cx, claim });
   return true;
 }
 function appPlanKeeper() {

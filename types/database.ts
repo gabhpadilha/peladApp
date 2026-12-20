@@ -1111,8 +1111,10 @@ export type Database = {
     Functions: {
       arcade_kick: {
         Args: {
+          p_ball_x?: number
           p_claim: string
           p_curve: number
+          p_miss?: number
           p_perfect: boolean
           p_power: number
           p_run: string

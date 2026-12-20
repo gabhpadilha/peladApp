@@ -56,7 +56,7 @@ export function ArcadePlayer({ kind }: { kind: ArcadeKind }) {
       } else if (message.type === "arcade:kick") {
         const runId = runIdRef.current;
         if (!runId) return;
-        const kick = { seq: message.seq, x: message.x, y: message.y, power: message.power, perfect: message.perfect, curve: message.curve, claim: message.claim };
+        const kick = { seq: message.seq, x: message.x, y: message.y, power: message.power, perfect: message.perfect, miss: message.miss, ballX: message.ballX, curve: message.curve, claim: message.claim };
         const answer = await arcadeKick({ ...kick, runId });
         if (answer.success) post({ type: "arcade:result", seq: kick.seq, result: answer.result });
         else {

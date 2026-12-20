@@ -1,6 +1,9 @@
 # Decisões · Economia do jogo
 
-A mais nova em cima. Formato: `### 2026-12-20 · Cancha Arcade: objetivo semanal de 5 dias e prêmios do ranking aprovados
+A mais nova em cima. Formato: `### 2026-12-20 · Arcade paga até 150 CC por dia; o dono prefere moeda a garantia
+O dono aprovou o Arcade a até **25 CC por run e 150 por dia** (antes 5 e 30; detalhes em `setor-minigame/decisoes.md`, migration ainda não aplicada). E corrigiu a direção de 2026-12 ("a certeza vem de garantia"): "é legal esse farming de cancha coins... pra você ficar abrindo pacotinho e tendo a esperança... a garantia tira um pouco da emoção"; "mais opções de pack pra abrir... de poder movimentar o mercado". Quer também **mais CC nas partidas reais**: "um player ativo que jogou todas as partidas possíveis desse mês... não consegui tirar uma skin épica... pelo menos uma vez por semana tirar uma épica, uma vez por mês tirar uma lendária". Números das partidas reais em proposta, esperando o ok.
+
+### 2026-12-20 · Cancha Arcade: objetivo semanal de 5 dias e prêmios do ranking aprovados
 O dono aprovou a prévia ("pode ser 5 dias e esses prêmios"): o objetivo semanal é **jogar em 5 dias da semana**, e dá o pacote com épica garantida. Ranking semanal de cada run: **1º lugar Pacote Destaque + insígnia**, **2º e 3º Pacote Pelada**, e todo mundo ganha CC pela pontuação. Ainda em aberto: mostrar ou não "até 30 CC/dia" no slide, e as faixas de CC.
 
 ### 2026-12-21 · Cancha Arcade: 30 CC por dia, faixas por gols e prêmios do ranking
