@@ -2,6 +2,14 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Gramado com fios de grama em pé
+O dono: "o gráfico do gramado tá meio ruim... parece que é um piso verde, que não tem textura de grama... queria que fosse mais realista, numa resolução maior".
+- **O que deixava chapado:** o reflexo das luzes de trás do gol cobria o campo de um cinza-azulado. O chão agora quase não reflete (`MeshPhysicalMaterial`, `specularIntensity` 0,22) e ficou verde de verdade.
+- **Fios em pé:** 8 camadas finas de 3 cm por cima do chão (`gramaFios` em `blender/gramado-three.js`), num pedaço de 40 m que segue a câmera. Cada célula de 1,6 cm tem um fio que afina até a ponta, com o pé na sombra e um balanço leve.
+- Os fios ficam baixos onde a grama está gasta (marca do pênalti) e ficam brancos em cima das linhas.
+- **Sem serrilhado nem faixa escura:** os fios somem sozinhos quando ficam menores que uns 2 pixels na tela (longe ou de lado).
+- **Peso:** desligados na qualidade baixa; a qualidade adaptável desce sozinha se o celular não der conta.
+
 ### 2026-12-21 · Placas do estádio: Cancha Club e o evento do mês, feitas em código
 O dono: "das placas de publicidade dá pra você mesmo fazer... o Cancha Club a gente coloca logo e o nome do Cancha Club ali na placa, que vai ser o principal... intercalando com o evento do mês, que é o Destino... não precisa do Gemini". O goleiro, a bola e a barreira personalizados virão de artes do Gemini que o dono vai mandar (uniforme como peças soltas aplicadas no boneco atual; bola como um gomo repetido nos 6).
 - Placas atrás do gol: **Cancha Club** (marca "Quadra vazada" em lima e o nome em neon) intercalada com o **evento do mês** (Destino: verde-esmeralda `#34d399`, runas como na capa dos pacotes, "EVENTO DE DEZEMBRO"). A cada 6 s cada placa passa para a próxima arte, como LED de estádio.

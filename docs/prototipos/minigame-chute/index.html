@@ -97,7 +97,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { materialGramado } from './blender/gramado-three.js';
+import { materialGramado, gramaFios } from './blender/gramado-three.js';
 import { createNet } from './rede.js';
 {
 const $ = id => document.getElementById(id);
@@ -223,6 +223,10 @@ const linesMap = canvasTex(2048, 2048, (g, S) => {
 // tinta um pouco abaixo do branco puro: à noite, com o brilho, as linhas e a marca do pênalti estouravam
 const lines = new THREE.Mesh(new THREE.PlaneGeometry(FW, FW), new THREE.MeshStandardMaterial({ map: linesMap, color: 0xb9beb5, transparent: true, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
 lines.rotation.x = -Math.PI / 2; lines.position.set(0, 0.002, FZ0 + FW / 2); lines.receiveShadow = true; scene.add(lines);
+// fios de grama em pé perto da câmera (camadas finas por cima do chão): dão volume e textura de gramado de verdade.
+// Seguem a câmera; longe dela fica só o chão. Na qualidade baixa somem.
+const fios = gramaFios(THREE, { base: './assets/gramado/', lado: FW, aniso: Math.min(8, renderer.capabilities.getMaxAnisotropy()), camadas: 8, altura: 0.03, tam: 40, ate: 22, linhas: linesMap, linhasLado: FW, linhasZ0: FZ0, linhasCor: 0xb9beb5 });
+scene.add(fios);
 const outer = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x2d6a2f, roughness: 1 }));
 outer.rotation.x = -Math.PI / 2; outer.position.y = -0.01; scene.add(outer);
 const track = new THREE.Mesh(new THREE.PlaneGeometry(110, 4.2), new THREE.MeshStandardMaterial({ color: 0x3c4a44, roughness: 1 }));
@@ -1747,7 +1751,7 @@ function frame(now) {
   netDraw();
   camUpdate(real);
   if (window.__cam) { camera.position.fromArray(window.__cam.p); camera.fov = window.__cam.fov || camera.fov; camera.updateProjectionMatrix(); camera.lookAt(...window.__cam.t); } // só para os testes
-  ledStep(real); boardStep(real); trailStep(real); tuftStep(real); trailDraw();
+  fios.visible = Q.name !== 'low' && !window.__semFios; fios.userData.seguir(camera, real); ledStep(real); boardStep(real); trailStep(real); tuftStep(real); trailDraw();
   if (composer && DBG.bloom > 0) composer.render(); else renderer.render(scene, camera);
   qualityStep(real);
   requestAnimationFrame(frame);
