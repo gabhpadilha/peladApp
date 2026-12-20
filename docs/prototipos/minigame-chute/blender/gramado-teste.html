@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Teste do gramado</title><style>body{margin:0;background:#000}</style>
+<!-- Abra pela pasta minigame-chute servida (npx serve), com o three.module.min.js ao lado do index.html (veja o LEIA.md). -->
+<script type="importmap">{"imports":{"three":"../three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { materialGramado } from './gramado-three.js';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x060b14); s.add(new THREE.HemisphereLight(0xcfe0ff, 0x24361f, 1.1));
+for (const [x, z] of [[-25, -12], [25, -12], [-25, 30], [25, 30]]) { const l = new THREE.DirectionalLight(0xf4f8ff, 0.9); l.position.set(x, 26, z); s.add(l); }
+const campo = new THREE.Mesh(new THREE.PlaneGeometry(64, 64), materialGramado(THREE, { base: '../assets/gramado/' })); campo.rotation.x = -Math.PI / 2; campo.position.z = 22; s.add(campo);
+const bola = new THREE.Mesh(new THREE.SphereGeometry(.11, 40, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .4 })); bola.position.set(0, .11, 11); s.add(bola);
+const br = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .4 });
+for (const x of [-3.72, 3.72]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.5), br); p.position.set(x, 1.25, 0); s.add(p); }
+const t = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 7.56), br); t.rotation.z = Math.PI / 2; t.position.set(0, 2.5, 0); s.add(t);
+const c = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, .1, 200); c.position.set(.4, 2.7, 18.4); c.lookAt(0, .9, 0); if (location.hash === '#perto') { c.position.set(.6, 1.0, 13.2); c.lookAt(0, 0, 10.5); }
+THREE.DefaultLoadingManager.onLoad = () => { r.render(s, c); r.render(s, c); window.pronto = true; };
+</script>
