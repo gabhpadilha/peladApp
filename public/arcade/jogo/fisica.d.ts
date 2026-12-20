@@ -17,6 +17,8 @@ export type PlannedShot = {
   claim: ArcadeClaim;
   x: number;
   y: number;
+  /** segundos até a bola cruzar a linha do gol (null se não chega) */
+  t: number | null;
 };
 
 export const HW: number;

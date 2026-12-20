@@ -118,6 +118,8 @@ export async function arcadeKick(input: ArcadeKickInput): Promise<KickResult> {
     p_claim: shot.claim,
     p_t_pow: kick.tPow,
     p_t_perf: kick.tPerf,
+    // quanto a bola leva até a linha: o goleiro do banco defende se chegar antes (fora do alvo não importa)
+    p_t_ball: Math.min(3, Math.max(0.2, shot.t ?? 1)),
   });
   const row = data?.[0];
   if (error || !row || !OUTCOMES.has(row.outcome)) {

@@ -33,6 +33,7 @@ Gol de 7,32 × 2,44 m com fundo de 1,6 m, trave de 12 cm, bola de 11 cm de raio 
 - Pênalti: escolhe um canto na hora do chute. Bola lenta (mais de 0,85 s até ele): reage à bola de verdade.
 - Falta: reage depois do tempo de reação e lê só parte da curva da bola.
 - Níveis 55, 75 e 92: chance de acertar o canto, tempo de reação, velocidade do mergulho, altura do pulo e até que velocidade encaixa.
+- **No app (desde 2026-12-20, 3.63.0) quem decide é o banco, por tempo** (`arcade_save_chance`): o goleiro defende se reage e mergulha até onde a bola cruza antes de ela chegar (tempo de voo da física do servidor). Reação no pênalti 0,13 → 0,08 s (1º → 8º gol); na falta 0,25 → 0,19 s, + 0,08 s pelo lado da barreira e + 0,025 s por metro além de 20 m. Chute mal batido é lido antes (bom −0,10, normal −0,14, ruim −0,22 s). Mergulho a 4,6 m/s depois de 0,9 m de alcance; bola a até 0,45 m do corpo bate nele. Na falta ele fica a 0,5 m do meio, no lado aberto. Sorte só numa faixa de ±0,03 s. Errar a barra desvia a bola 2,5× mais que antes (na falta, 0,55× disso). As poses acima são só animação.
 
 ## Números de equilíbrio medidos (2ª versão, mira no gol)
 Pênalti com perfeito: cerca de 75% de gols em qualquer nível. Bola fraca no canto contra o 92: metade defendida. Falta com perfeito: cerca de 40% de gols, 50% na barreira (mira aleatória). O dono achou fácil demais, porque escolher o ponto do gol tira a dificuldade (veja `decisoes.md`).

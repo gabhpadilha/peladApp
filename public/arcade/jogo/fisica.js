@@ -177,18 +177,20 @@ export function planShot({ mode, spot, aim, p, u, noise = [0, 0] }) {
   const { e, m, grade } = gradeOf(p, u);
   const vel = speedOf(mode, p) * (1 - m * 0.12), { w: spin, sol, dip } = fkSpin(ballPos, aim, pts, p, vel);
   const knuck = aim.cx === 0 && aim.cy === 0 && !dip && p > 0.7; // no meio e forte: chapada
-  // errou a faixa: cedo puxa para a esquerda, tarde empurra para a direita e para cima
-  const yaw = sol.yaw + Math.sign(e) * m * 0.2 + noise[0] * 0.003;
-  const pitch = sol.pitch + m * (e > 0 ? 0.1 : -0.04) + noise[1] * 0.003;
+  // errou a faixa: cedo puxa para a esquerda, tarde empurra para a direita e para cima. Na falta (o dobro da distância)
+  // o ângulo de erro é menor, para errar a barra custar mais ou menos os mesmos metros no gol nos dois modos.
+  const dev = mode === 'falta' ? 0.55 : 1;
+  const yaw = sol.yaw + Math.sign(e) * m * 0.5 * dev + noise[0] * 0.003;
+  const pitch = sol.pitch + m * (e > 0 ? 0.28 : -0.1) * dev + noise[1] * 0.003;
   const v0 = launchVel(vel, yaw, pitch);
-  let claim = 'alvo', x = 9, y = 9;
+  let claim = 'alvo', x = 9, y = 9, t = null;
   if (pts && !wallClear(ballPos, v0, spin, pts)) claim = 'barreira';
   const line = simToPlane(ballPos, v0, spin, 0);
-  if (line) { x = line.P[0]; y = line.P[1]; } else if (claim === 'alvo') claim = 'fora';
+  if (line) { x = line.P[0]; y = line.P[1]; t = line.t; } else if (claim === 'alvo') claim = 'fora';
   if (claim === 'alvo' && (Math.abs(x) > HW + R || y > GH + R)) claim = 'fora';
   return {
     e, m, grade, vel, dip, knuck, yaw, pitch,
     spin: [spin.x, spin.y, spin.z], ball: [ballPos.x, ballPos.y, ballPos.z],
-    claim, x, y,
+    claim, x, y, t,
   };
 }

@@ -1118,6 +1118,7 @@ export type Database = {
           p_power: number
           p_run: string
           p_seq: number
+          p_t_ball: number
           p_t_perf: number
           p_t_pow: number
           p_x: number

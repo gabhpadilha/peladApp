@@ -2,6 +2,43 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Goleiro por tempo, não por sorteio: máximo de skill gap (no ar, 3.63.0)
+O dono: "ainda tá muito bufado o chute no canto do goleiro na falta"; "eu quero o máximo de skill gap possível, menos de sorte"; e pediu para pesquisar a física fora.
+- **Pesquisa:**
+  - No pênalti a bola chega em ~0,5 s e o goleiro precisa de ~0,6 s para chegar ao canto (Springer, Ger J Exerc Sport Res 2018, doi 10.1007/s12662-018-0506-3).
+  - No meio do gol a defesa não depende da velocidade nem da reação; nos cantos depende das duas (Tambusso et al., "Taking the goalkeeper's side").
+  - O goleiro pega mais na meia altura que no alto ou no rasteiro (PMC7056909).
+  - A barreira tapa a visão, o goleiro demora a sair e defende menos, sobretudo chutes rápidos (PLOS ONE 2020, doi 10.1371/journal.pone.0243287).
+- **Antes:** dois sorteios (adivinhou o lado? defendeu?). Nas cobranças dele, uma falta com 18% de força entrou com 42% de chance.
+- **Agora:**
+  - A defesa é uma corrida de tempo: o voo da bola (`fisica.js`, `planShot().t`) contra a reação mais o mergulho do goleiro. A sorte fica numa faixa de ±0,03 s; 0,2 s de diferença vira de 4% para 97%.
+  - A nota da barra muda a leitura do goleiro e o desvio do chute. O desvio é 2,5× maior no pênalti e cerca de 1,4× na falta, então mirar no ângulo sem o perfeito sai ou bate na trave.
+- **Números** (chance de gol, do 1º ao 8º gol, se a bola vai no alvo):
+
+  | Pênalti | Chance de gol |
+  |---|---|
+  | Perfeito e forte, no ângulo | 100% |
+  | Perfeito e forte, no canto a meia altura | 97 → 87% |
+  | Perfeito com meia força, no canto | 31 → 8% |
+  | Bom e forte, no canto | 55 → 31% |
+  | Normal e forte, no canto | 31% |
+  | No meio | 0% |
+  | Chute fraco | quase 0% |
+
+  | Falta do local 1 | Chance de gol |
+  |---|---|
+  | Rasteiro no canto do goleiro, até perfeito e forte | 7 → 1% |
+  | Ângulo dele, perfeito e forte | 83 → 39% (local de 24 m: 66 → 21%) |
+  | Ângulo dele, bom | 0–45% (muitas vezes sai) |
+  | Por cima da barreira, perfeito e forte | ~100% |
+- **Mudou:**
+  - Migration `20261223120000_arcade_keeper_timing.sql`, aplicada em produção pela API em 2026-12-20, com ensaio e rollback antes. Ela traz `arcade_save_chance` nova, `arcade_keeper_home`, `arcade_spot_dist`, o `arcade_kick` com `p_t_ball` e a coluna `arcade_kicks.t_ball`.
+  - `fisica.js` devolve `t` e tem o desvio novo.
+  - A Server Action manda o tempo de voo.
+  - No jogo, o goleiro da falta fica a 0,5 m do meio.
+  - Teste `arcade.mjs` parte 10 refeito (70/70).
+  - Calibração em `cal/sim.mjs`, no scratchpad da sessão (não versionado).
+
 ### 2026-12-20 · Tela preta no iPhone: o jogo descarrega ao sair e se recarrega se perder o WebGL (no ar, 3.62.1)
 O dono: "Tela do jogo não tá aparecendo, fica tela preta só" (print do iPhone). A lógica seguiu rodando: a run das 20:22 foi jogada às cegas (7 cobranças gravadas). No WebKit do Playwright, nas qualidades baixa e média, o jogo abre normal.
 - **Causa provável:** o Next deixa a tela anterior montada e escondida (`<Activity mode="hidden">`) e, com ela, o iframe do jogo anterior e o seu WebGL. O Safari do iPhone fica sem memória de vídeo e tira o contexto do jogo novo.

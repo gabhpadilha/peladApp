@@ -24,13 +24,13 @@ const start = async (user, group, kind) => {
 };
 const unthrottle = (run) => db.query("update public.arcade_runs set last_kick_at = now() - interval '5 seconds', ready_at = now() - interval '5 seconds' where id = $1", [run]);
 // arcade_kick só aceita a chave secreta: o servidor do app chama com o membro que conferiu no login.
-const KICK_SQL = "select * from public.arcade_kick($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)";
+const KICK_SQL = "select * from public.arcade_kick($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)";
 const asService = async (sql, params) => {
   try { return { ok: true, rows: (await db.query(sql, params)).rows }; } catch (err) { return { ok: false, error: String(err.message ?? err) }; }
 };
-const kick = async (user, run, seq, { x = 0, y = 1, power = 0.5, perfect = false, grade, curve = 0, claim = "alvo", tPow = 0.5, tPerf = 0.5, member } = {}) => {
+const kick = async (user, run, seq, { x = 0, y = 1, power = 0.5, perfect = false, grade, curve = 0, claim = "alvo", tPow = 0.5, tPerf = 0.5, tBall = 0.35, member } = {}) => {
   await unthrottle(run);
-  return asService(KICK_SQL, [member ?? memberOf.get(user), run, seq, x, y, power, grade ?? (perfect ? "perfeito" : "ruim"), curve, claim, tPow, tPerf]);
+  return asService(KICK_SQL, [member ?? memberOf.get(user), run, seq, x, y, power, grade ?? (perfect ? "perfeito" : "ruim"), curve, claim, tPow, tPerf, tBall]);
 };
 const runRow = async (id) => (await q("select * from public.arcade_runs where id = $1", [id]))[0];
 
@@ -40,12 +40,12 @@ const runRow = async (id) => (await q("select * from public.arcade_runs where id
   check(S, "primeira run vale, 3 restantes", r.counts === true && r.runs_left === 3);
   const k = await kick(A.users[0], r.run_id, 1, { claim: "fora" });
   check(S, "chute fora tira uma vida", k.ok && k.rows[0].outcome === "fora" && k.rows[0].lives === 2 && k.rows[0].kick_points === 0);
-  const fast = await asService(KICK_SQL, [A.ids[0], r.run_id, 2, 0, 1, 0.5, "ruim", 0, "alvo", 0, 0]);
+  const fast = await asService(KICK_SQL, [A.ids[0], r.run_id, 2, 0, 1, 0.5, "ruim", 0, "alvo", 0, 0, 0.5]);
   check(S, "chute em menos de 1,5 s é recusado", !fast.ok && /too fast/.test(fast.error));
   await db.query("update public.arcade_runs set last_kick_at = now() - interval '5 seconds', ready_at = now() - interval '1 second' where id = $1", [r.run_id]);
-  const slowTaps = await asService(KICK_SQL, [A.ids[0], r.run_id, 2, 0, 1, 0.5, "ruim", 0, "alvo", 0.8, 0.9]);
+  const slowTaps = await asService(KICK_SQL, [A.ids[0], r.run_id, 2, 0, 1, 0.5, "ruim", 0, "alvo", 0.8, 0.9, 0.5]);
   check(S, "toques mais longos que o tempo que passou são recusados", !slowTaps.ok && /too fast/.test(slowTaps.error));
-  const direct = await tryAs(A.users[0], KICK_SQL, [A.ids[0], r.run_id, 2, 3, 1, 1, "perfeito", 0, "alvo", 0, 0]);
+  const direct = await tryAs(A.users[0], KICK_SQL, [A.ids[0], r.run_id, 2, 3, 1, 1, "perfeito", 0, "alvo", 0, 0, 0.35]);
   check(S, "o celular não chama arcade_kick direto", !direct.ok);
   const order = await kick(A.users[0], r.run_id, 5);
   check(S, "fora de ordem é recusado", !order.ok && /out of order/.test(order.error));
@@ -195,45 +195,46 @@ const runRow = async (id) => (await q("select * from public.arcade_runs where id
 }
 
 {
-  // Migration 20261222120000: a defesa sai da nota da barra, da força e de onde a bola passa.
+  // Migration 20261223120000: o goleiro defende se chegar antes da bola (tempo de voo da física do servidor).
   const S = "10 skill gap do goleiro";
-  // chance de defesa = vai para o lado certo × defende + (1 − foi) × defende mesmo assim
-  const save = async (kind, phase, x, y, power, grade, ballX = null) => {
-    const c = (await q("select * from public.arcade_save_chance($1,$2,$3,$4,$5,$6,$7)", [kind, phase, x, y, power, grade, ballX]))[0];
-    return c.guess * c.save_guessed + (1 - c.guess) * c.save_missed;
-  };
+  const save = async (kind, phase, x, y, t, grade, spot = null) =>
+    (await q("select public.arcade_save_chance($1,$2,$3,$4,$5,$6,$7) as s", [kind, phase, x, y, t, grade, spot]))[0].s;
   const pct = (v) => Math.round(v * 100);
+  // tempos de voo da física (fisica.js) para cada força: pênalti 100% ≈ 0,35 s, 55% ≈ 0,48 s, 30% ≈ 0,61 s
   const table = [];
   for (const grade of ["perfeito", "bom", "normal", "ruim"]) {
     const row = { nota: grade };
-    for (const [label, power] of [["forte", 0.95], ["meia", 0.65]]) {
-      const lo = await save("penalti", 1, 3.2, 2.1, power, grade), hi = await save("penalti", 8, 3.2, 2.1, power, grade);
-      row[`ângulo ${label}`] = `${pct(lo)}–${pct(hi)}%`;
+    for (const [label, x, y] of [["ângulo", 3.1, 2.1], ["canto meia altura", 2.4, 1.0], ["meio", 0.2, 1.0]]) {
+      row[`${label} forte`] = `${pct(1 - await save("penalti", 1, x, y, 0.35, grade))}–${pct(1 - await save("penalti", 8, x, y, 0.35, grade))}% gol`;
     }
-    row["meia altura (x 1,8)"] = `${pct(await save("penalti", 1, 1.8, 1.0, 0.95, grade))}–${pct(await save("penalti", 8, 1.8, 1.0, 0.95, grade))}%`;
-    row["no meio, forte"] = `${pct(await save("penalti", 4, 0.2, 1.0, 0.95, grade))}%`;
+    row["canto, meia força"] = `${pct(1 - await save("penalti", 1, 2.4, 1.0, 0.48, grade))}–${pct(1 - await save("penalti", 8, 2.4, 1.0, 0.48, grade))}% gol`;
     table.push(row);
   }
   console.table(table);
   for (const phase of [1, 8]) {
-    const angle = (power, grade) => save("penalti", phase, 3.2, 2.1, power, grade);
-    const pf = await angle(0.95, "perfeito"), pm = await angle(0.65, "perfeito"), bf = await angle(0.95, "bom"), nf = await angle(0.95, "normal"), rf = await angle(0.95, "ruim");
-    check(S, `pênalti ${phase}º gol: forte e perfeito no ângulo quase sempre entra`, pf <= 0.06, pct(pf) + "%");
-    check(S, `pênalti ${phase}º gol: meia força e perfeito ainda é difícil`, pm <= 0.2 && pm > pf, pct(pm) + "%");
-    check(S, `pênalti ${phase}º gol: perfeito < bom < normal < ruim`, pf < bf && bf < nf && nf < rf, [pf, bf, nf, rf].map(pct).join(" < "));
-    const middle = await save("penalti", phase, 0.2, 1.0, 0.95, "perfeito"), half = await save("penalti", phase, 1.8, 1.0, 0.95, "perfeito");
-    check(S, `pênalti ${phase}º gol: no meio, o goleiro parado pega até o perfeito`, middle >= 0.75, pct(middle) + "%");
-    check(S, `pênalti ${phase}º gol: quanto mais no canto, mais difícil`, middle > half && half > pf, [middle, half, pf].map(pct).join(" > "));
-    // falta com a bola à direita (x = 4,5): o goleiro fica à esquerda (x < 0), a barreira cobre a direita
-    const lowKeeper = await save("falta", phase, -3.0, 0.3, 0.7, "bom", 4.5);
-    const keeperAngle = await save("falta", phase, -3.2, 2.1, 0.95, "perfeito", 4.5);
-    const keeperAngleBad = await save("falta", phase, -3.2, 2.1, 0.95, "normal", 4.5);
-    const overWall = await save("falta", phase, 3.0, 2.0, 0.9, "perfeito", 4.5);
-    check(S, `falta ${phase}º gol: rasteiro no canto do goleiro quase sempre é defendido`, lowKeeper >= 0.85, pct(lowKeeper) + "%");
-    check(S, `falta ${phase}º gol: no ângulo dele, forte e perfeito costuma entrar`, keeperAngle <= 0.25, pct(keeperAngle) + "%");
+    const corner = (t, grade) => save("penalti", phase, 2.4, 1.0, t, grade);
+    const pf = await corner(0.35, "perfeito"), pm = await corner(0.48, "perfeito"), weak = await corner(0.61, "perfeito");
+    const bf = await corner(0.35, "bom"), nf = await corner(0.35, "normal"), rf = await corner(0.35, "ruim");
+    const angle = await save("penalti", phase, 3.1, 2.1, 0.36, "perfeito"), middle = await save("penalti", phase, 0.2, 1.0, 0.34, "perfeito");
+    check(S, `pênalti ${phase}º gol: forte e perfeito no ângulo entra`, angle <= 0.02, pct(angle) + "%");
+    check(S, `pênalti ${phase}º gol: forte e perfeito no canto quase sempre entra`, pf <= 0.15, pct(pf) + "%");
+    check(S, `pênalti ${phase}º gol: meia força no canto é bem mais defendido`, pm >= pf + 0.4, pct(pm) + "%");
+    check(S, `pênalti ${phase}º gol: chute fraco no canto é defendido`, weak >= 0.9, pct(weak) + "%");
+    check(S, `pênalti ${phase}º gol: perfeito < bom ≤ normal ≤ ruim`, pf < bf && bf <= nf && nf <= rf, [pf, bf, nf, rf].map(pct).join(" < "));
+    check(S, `pênalti ${phase}º gol: forte no meio, o goleiro pega`, middle >= 0.95, pct(middle) + "%");
+    // falta do local 1 (bola em x = 4,5, a 20 m): o goleiro fica a 0,5 m à esquerda, a barreira cobre a direita
+    const lowKeeper = await save("falta", phase, -3.0, 0.25, 0.67, "perfeito", 1);
+    const keeperAngle = await save("falta", phase, -3.1, 2.15, 0.69, "perfeito", 1);
+    const keeperAngleBad = await save("falta", phase, -3.1, 2.15, 0.69, "bom", 1);
+    const overWall = await save("falta", phase, 3.0, 2.1, 0.82, "perfeito", 2);
+    check(S, `falta ${phase}º gol: rasteiro no canto do goleiro, até forte e perfeito, é defendido`, lowKeeper >= 0.9, pct(lowKeeper) + "%");
+    check(S, `falta ${phase}º gol: no ângulo dele, forte e perfeito pode entrar`, keeperAngle <= (phase === 1 ? 0.25 : 0.7), pct(keeperAngle) + "%");
     check(S, `falta ${phase}º gol: no ângulo dele sem perfeito, ele pega bem mais`, keeperAngleBad >= keeperAngle + 0.25, pct(keeperAngleBad) + "%");
-    check(S, `falta ${phase}º gol: por cima da barreira, forte e perfeito quase sempre entra`, overWall <= 0.06, pct(overWall) + "%");
+    check(S, `falta ${phase}º gol: por cima da barreira, forte e perfeito entra`, overWall <= 0.05, pct(overWall) + "%");
   }
+  // pouca sorte: 0,1 s a mais ou a menos de voo vira quase certeza
+  const early = await save("penalti", 1, 2.4, 1.0, 0.36, "perfeito"), late = await save("penalti", 1, 2.4, 1.0, 0.56, "perfeito");
+  check(S, "o resultado depende do chute, não do dado", early <= 0.15 && late >= 0.95, `${pct(early)}% e ${pct(late)}%`);
 }
 
 {

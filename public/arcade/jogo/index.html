@@ -1567,7 +1567,7 @@ function resetShot() {
     // barreira de 4 a 9,15 m, cobrindo o canto mais perto
     barrier.pts = F.barrierFor(ball.p);
     barrier.on = true;
-    keeper.home = -sx * 0.9;
+    keeper.home = -sx * 0.5; // o servidor usa a mesma posição (arcade_keeper_home)
     aim.x = -sx * 2.6; aim.y = 1.9; setContact(sx * 0.55, 0);
   }
   keeper.x = keeper.home;
