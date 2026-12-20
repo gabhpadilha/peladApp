@@ -44,6 +44,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 [hidden]{display:none!important}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#07110c;font:700 28px 'Barlow Condensed',sans-serif;color:var(--lime)}
 @media (prefers-reduced-motion:reduce){#msg,#grade{transition:none}}
+#dbg{position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 104px);z-index:9;font:12px Geist,sans-serif;color:var(--ink);pointer-events:auto}
+#dbg>button{all:unset;cursor:pointer;background:var(--panel);border-radius:9px;padding:6px 10px;font-weight:600}
+#dbg .box{margin-top:6px;background:rgba(5,10,8,.88);border-radius:10px;padding:8px 10px;width:230px;max-height:60vh;overflow:auto}
+#dbg label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:6px 0}
+#dbg input[type=range]{grid-column:1/3;width:100%;accent-color:var(--lime)}
+#dbg h4{margin:8px 0 2px;font:700 13px 'Barlow Condensed',sans-serif;color:var(--lime);letter-spacing:.04em}
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.min.js","three/addons/":"./addons/"}}</script>
 </head>
@@ -112,6 +118,9 @@ const lvl = ref => ({
 });
 
 const st = { mode: 'penalti', ref: 75, gols: 0, chutes: 0, rastro: true };
+// ajustes ao vivo (?debug=1): tremidinha, batedor, qualidade
+const DEBUG = new URLSearchParams(location.search).has('debug');
+const DBG = { shake: 1 };
 
 // ---------- Cena ----------
 const canvas = $('c');
@@ -503,7 +512,8 @@ function tone(f0, f1, dur, vol, type = 'sine') {
 const sfx = {
   kick: p => { tone(150, 45, 0.16, 0.5 + p * 0.4); noise(0.05, 2500, 1, 0.3); },
   post: () => { tone(1150, 1100, 0.7, 0.18, 'triangle'); tone(1730, 1700, 0.5, 0.1, 'triangle'); },
-  net: () => noise(0.45, 900, 0.6, 0.35, 0.02),
+  // rede: estalo curto do fio, baque grave da bola na malha e o chiado da rede estufando (tudo cresce com a velocidade)
+  net: (v = 20) => { const k = clamp(v / 26, 0.35, 1.2); noise(0.05, 3200, 1.2, 0.32 * k, 0.002); tone(95, 48, 0.22, 0.45 * k); noise(0.7, 1100, 0.5, 0.38 * k, 0.015); },
   save: () => { tone(110, 60, 0.12, 0.5); noise(0.08, 600, 1, 0.3); },
   crowd: big => noise(big ? 2.6 : 1.2, 700, 0.4, big ? 0.5 : 0.2, big ? 0.25 : 0.1),
 };
@@ -1187,7 +1197,7 @@ function sim(dt) {
       if (bounce > 2 && ball.p.z > 0) noise(0.06, 300, 1, Math.min(0.3, bounce / 20));
       for (const sg of [[-PX, 0, 0, -PX, BY, 0], [PX, 0, 0, PX, BY, 0], [-PX, BY, 0, PX, BY, 0]]) {
         const hit = capHit(...sg, PR, 0.7);
-        if (hit > 0.5 && !flags.postSnd) { flags.post = true; flags.postSnd = true; sfx.post(); }
+        if (hit > 0.5 && !flags.postSnd) { flags.post = true; flags.postSnd = true; sfx.post(); shakeCam(clamp(hit / 25, 0.3, 1) * 0.04, 0.06); }
         else if (hit < 0) flags.postSnd = false;
       }
       if (barrier.on) for (const b of barrier.pts) if (capHit(b.x, 0.2 + barrier.jump, b.z, b.x, 1.7 + barrier.jump, b.z, 0.21, 0.3) > 0.5) flags.barrier = true;
@@ -1205,7 +1215,7 @@ function sim(dt) {
     const touch = netStep(dt, ball.caught ? null : ball, ballFrom, flags.mouth === true ? 1 : flags.mouth === false ? -1 : 0);
     if (touch) { // a rede já mexeu na posição e na velocidade da bola (mesmo solver)
       ball.w.multiplyScalar(1 - 6 * dt);
-      if (!flags.netSnd) { flags.netSnd = true; sfx.net(); }
+      if (!flags.netSnd) { flags.netSnd = true; const sp = ballFrom ? ball.p.distanceTo(ballFrom) / dt : 20; sfx.net(Math.max(sp, flags.vIn || 0)); shakeCam(clamp((flags.vIn || sp) / 28, 0.3, 1.1) * 0.05, 0.07); }
     }
     if (flags.gol && !ball.caught) { // no chão, a bola morre perto da linha em vez de rolar para o campo
       const p = ball.p, v = ball.v;
@@ -1213,7 +1223,7 @@ function sim(dt) {
       if (p.z > -R - 0.04 && v.z > 0) { p.z = -R - 0.04; v.z = 0; } // depois do gol a bola não sai de volta pela linha
     }
     if (!flags.gol && !ball.caught && flags.mouth && ball.p.z < -R && Math.abs(ball.p.x) < HW && ball.p.y < GH) {
-      flags.gol = true; st.gols++; paintScore();
+      flags.gol = true; flags.vIn = ball.v.length(); st.gols++; paintScore();
       showMsg('GOL!', flags.post ? 'Bateu na trave e entrou!' : flags.keeper ? 'Passou pelo goleiro!' : '', 'gol');
       sfx.crowd(true); crowdFx.t = 2.6;
     }
@@ -1253,23 +1263,21 @@ function camTarget(snap) {
     }
     at = pos.clone().addScaledVector(dir, 10 * Math.cos(pitch)); at.y -= 10 * Math.sin(pitch);
     if (phase === 'flight' || phase === 'done') at.lerp(ball.p, flags.gol ? 0.85 : 0.25); // no gol, mira na bola dentro da rede
-    if (flags.gol) { // no gol a câmera desliza para um canto de 3/4, de onde dá para ver a rede estufar e voltar (de frente, ela só parece uma grade)
-      // alta e de lado: o fundo da rede aparece contra a grama (contra as placas, a malha some)
-      const s = ball.p.x >= 0 ? -1 : 1;
-      pos = new V3(s * 3.4 + ball.p.x * 0.4, 4.3, 3.4);
-      at = new V3(ball.p.x * 0.75, 0.5, -1.7);
-    }
   }
   if (snap) { camPos.copy(pos); look.copy(at); camera.fov = fkFov ? clamp(fkFov, 26, baseFov) : baseFov; camera.updateProjectionMatrix(); }
   return [pos, at];
 }
+// tremidinha de câmera (50 a 80 ms) quando a bola estufa a rede ou bate na trave
+const shake = { t: 0, T: 1, a: 0 };
+function shakeCam(a, T) { if (window.__noShake || DBG.shake === 0) return; shake.a = a * (DBG.shake ?? 1); shake.t = shake.T = T; }
 function camUpdate(dt) {
-  const [pos, at] = camTarget(false), k = 1 - Math.exp(-dt * (flags.gol ? 5.5 : 2.2));
-  camPos.lerp(pos, k); look.lerp(at, 1 - Math.exp(-dt * (flags.gol ? 5.5 : 6)));
+  const [pos, at] = camTarget(false), k = 1 - Math.exp(-dt * (flags.gol ? 3 : 2.2));
+  camPos.lerp(pos, k); look.lerp(at, 1 - Math.exp(-dt * 6));
   // no gol, zoom na rede (sem câmera lenta): o quadro fecha até a bola e a rede encherem a tela
-  const fv = flags.gol ? Math.min(baseFov, 50) : !fkFov ? baseFov : clamp(fkFov, 26, baseFov);
+  const fv = flags.gol ? Math.max(12, (fkFov ? clamp(fkFov, 26, baseFov) : baseFov) * 0.5) : !fkFov ? baseFov : clamp(fkFov, 26, baseFov);
   if (Math.abs(camera.fov - fv) > 0.01) { camera.fov += (fv - camera.fov) * (1 - Math.exp(-dt * 3)); camera.updateProjectionMatrix(); }
   camera.position.copy(camPos); camera.lookAt(look);
+  if (shake.t > 0) { shake.t -= dt; const k = Math.max(0, shake.t / shake.T) * shake.a; camera.position.x += (Math.random() - 0.5) * 2 * k; camera.position.y += (Math.random() - 0.5) * 2 * k; camera.lookAt(look); }
 }
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
@@ -1410,6 +1418,37 @@ function start(data) {
 }
 window.claude?.hot?.snapshot(() => ({ ...st }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+
+// ---------- Painel de ajuste (?debug=1), começa fechado ----------
+const dbgItems = [];
+function dbgSlider(group, label, min, max, step, get, set) { dbgItems.push({ group, label, min, max, step, get, set }); }
+dbgSlider('Rede', 'netStiffness', 100, 6000, 50, () => net.P.k, v => net.setParams({ k: v }));
+dbgSlider('Rede', 'netShearStiffness', 0, 1500, 10, () => net.P.shear, v => net.setParams({ shear: v }));
+dbgSlider('Rede', 'netDamping', 0.97, 1, 0.001, () => net.P.damping, v => net.setParams({ damping: v }));
+dbgSlider('Rede', 'netSlack', 0, 0.06, 0.002, () => net.P.slack, v => net.setParams({ slack: v }));
+dbgSlider('Rede', 'netImpactRadius', 1, 3, 0.05, () => net.P.impact, v => net.setParams({ impact: v }));
+dbgSlider('Rede', 'netDepthBounce', 0, 0.5, 0.01, () => net.P.bounce, v => net.setParams({ bounce: v }));
+dbgSlider('Rede', 'netSubsteps', 1, 8, 1, () => net.P.sub, v => net.setParams({ sub: v }));
+dbgSlider('Rede', 'bordas cedem (N/m)', 10, 400, 5, () => net.P.give, v => net.setParams({ give: v }));
+dbgSlider('Rede', 'brilho do fio esticado', 0, 2, 0.05, () => net.P.glow, v => net.setParams({ glow: v }));
+dbgSlider('Câmera', 'cameraShake', 0, 2, 0.05, () => DBG.shake, v => { DBG.shake = v; });
+if (DEBUG) {
+  const root = document.createElement('div'); root.id = 'dbg';
+  root.innerHTML = '<button aria-expanded="false">Ajustes</button><div class="box" hidden></div>';
+  document.body.append(root);
+  const btn = root.querySelector('button'), box = root.querySelector('.box');
+  btn.onclick = () => { box.hidden = !box.hidden; btn.setAttribute('aria-expanded', String(!box.hidden)); };
+  let grp = '';
+  for (const it of dbgItems) {
+    if (it.group !== grp) { grp = it.group; box.insertAdjacentHTML('beforeend', `<h4>${grp}</h4>`); }
+    const l = document.createElement('label'), out = document.createElement('output'), r = document.createElement('input');
+    r.type = 'range'; r.min = it.min; r.max = it.max; r.step = it.step; r.value = it.get(); out.textContent = (+r.value).toString();
+    r.oninput = () => { it.set(+r.value); out.textContent = r.value; };
+    l.append(document.createTextNode(it.label), out, r); box.append(l);
+  }
+  const cp = document.createElement('button'); cp.textContent = 'Copiar valores'; cp.style.cssText = 'all:unset;cursor:pointer;margin-top:8px;color:var(--lime);font-weight:600';
+  cp.onclick = () => navigator.clipboard?.writeText(JSON.stringify(net.P)); box.append(cp);
+}
 
 // ganchos para testes automáticos
 window.__proto = { net, netStep, st, ball, keeper, aim, flags: () => flags, phase: () => phase, resetShot, lvl, sim, DT, kick, setContact, kRig, bRig, kicker, startRun, camera, GL, CLIP, gAv, kAv, gk, KB: () => KB, kickAv, BP, NETP };
