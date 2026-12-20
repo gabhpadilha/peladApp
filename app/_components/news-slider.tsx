@@ -6,9 +6,10 @@ import { LATEST_PATCH_NOTES } from "@/lib/patch-notes";
 import { BadgeTile } from "@/components/badge-tile";
 import { ShowcaseCard } from "@/components/showcase-card";
 import { PACK_SHOP_PRICES, PACK_SHOP_TIERS, PACK_TIER_NAMES } from "@/lib/packs";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { GiftIcon, ArrowRightIcon, CalendarCheckIcon, CloudLightningIcon, GhostIcon, PlayIcon, ScrollTextIcon, SparklesIcon, StoreIcon, TagIcon, TrophyIcon, type LucideIcon } from "lucide-react";
+import { GiftIcon, ArrowRightIcon, Gamepad2Icon, CalendarCheckIcon, CloudLightningIcon, GhostIcon, PlayIcon, ScrollTextIcon, SparklesIcon, StoreIcon, TagIcon, TrophyIcon, type LucideIcon } from "lucide-react";
 import { formatCoins } from "@/components/coin-pill";
 import { type CardThemeKey, type CurrentCardEvent } from "@/lib/card-themes";
 import { getCurrentShopEvent } from "@/lib/shop-events";
@@ -208,6 +209,24 @@ export function NewsSlider({ event, today, shopSale, player }: NewsSliderProps) 
   const slides = [
     // A capa do evento (lançamento dos pacotes) abre o slider e os patch notes vêm em segundo (pedido do dono do app em 2026-12-04).
     ...(packDrop ? [{ key: "lancamento", title: `${packDrop.title[0]} ${packDrop.title[1]}`, content: <PackDropSlide drop={packDrop} /> }] : []),
+    // Cancha Arcade (aprovado pelo dono em 2026-12-20/21): logo depois da capa do evento.
+    {
+      key: "arcade",
+      title: "Cancha Arcade",
+      content: (
+        <Slide
+          icon={Gamepad2Icon}
+          eyebrow="Novo no Cancha Club"
+          title="Cancha Arcade"
+          text="Um minigame de pênalti e falta para os dias sem pelada. Runs com 3 vidas, pontuação e recorde, e o ranking da semana entre os amigos da pelada."
+          visual={
+            <Image src="/arcade/capa-penalti.webp" alt="" width={800} height={520} className="h-auto w-full rounded-lg sm:max-w-md" />
+          }
+          href="/arcade"
+          cta="Abrir o Arcade"
+        />
+      ),
+    },
     {
       key: "patch",
       title: patch.title,

@@ -171,11 +171,13 @@ export async function getLeague(nextPath = "/") {
 
   // CanchaCoins das cartas repetidas dos pacotes abertos (só as do logado, nesta pelada): somam ao saldo.
   // Junto, as CanchaCoins das vendas no Mercado (só as do logado, nesta pelada): somam ao saldo como moedas ganhas.
-  // E as do bônus diário (20 por dia logado que não é dia de pacote, `lib/daily-login.ts`).
-  const [packsResult, marketResult, loginResult] = await Promise.all([
+  // E as do bônus diário (20 por dia logado que não é dia de pacote, `lib/daily-login.ts`) e as do Cancha Arcade (gravadas pelo
+  // servidor ao fim de cada run que vale, `get_my_arcade`).
+  const [packsResult, marketResult, loginResult, arcadeResult] = await Promise.all([
     supabase.rpc("get_my_packs"),
     supabase.rpc("get_my_market_income", { target_group: membership.groupId }),
     supabase.rpc("get_my_login_days", { target_group: membership.groupId }),
+    supabase.rpc("get_my_arcade", { target_group: membership.groupId }),
   ]);
   if (packsResult.error) throw packsResult.error;
   const packCoins = packsResult.data
@@ -190,7 +192,9 @@ export async function getLeague(nextPath = "/") {
   // Sem a migration do bônus diário no banco, a função não existe: segue sem as moedas do login (não derruba as telas).
   if (loginResult.error) console.error("getLeague: dias de login indisponíveis", loginResult.error);
   const dailyLoginCoins = loginResult.error ? 0 : loginCoins(loginResult.data[0]?.days ?? []);
-  const extraCoins = packCoins + (marketResult.data ?? 0) + dailyLoginCoins - shopPackSpend;
+  if (arcadeResult.error) console.error("getLeague: moedas do Arcade indisponíveis", arcadeResult.error);
+  const arcadeCoins = arcadeResult.error ? 0 : (arcadeResult.data[0]?.coins_total ?? 0);
+  const extraCoins = packCoins + (marketResult.data ?? 0) + dailyLoginCoins + arcadeCoins - shopPackSpend;
   const ownProgression = progressionById.get(membership.memberId);
   if (ownProgression && extraCoins !== 0) {
     progressionById.set(membership.memberId, { ...ownProgression, coinsEarned: ownProgression.coinsEarned + extraCoins });

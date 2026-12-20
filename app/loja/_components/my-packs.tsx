@@ -35,6 +35,10 @@ function packOrigin(pack: MyPack): string {
       return `Bônus do mês · ${pack.size} skins`;
     case "garra":
       return `Garra cheia · ${pack.size} skins, 1 lendária`;
+    case "arcade_week":
+      return "Cancha Arcade · objetivo da semana, épica garantida";
+    case "arcade_rank":
+      return "Cancha Arcade · ranking da semana";
     default:
       return `Rodada ${pack.round} · ${monthName(pack.month)}`;
   }

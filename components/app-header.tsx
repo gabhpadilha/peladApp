@@ -7,6 +7,8 @@ import { MainNav, MainNavPlaceholder, type MainNavProps } from "@/components/mai
 import { LevelBadge } from "@/components/player-card";
 import { getUnopenedPackCount } from "@/lib/pack-count";
 import { getActiveMembership, getUserId } from "@/lib/session";
+import { hasArcadeRunsToday } from "@/lib/arcade-status";
+import { ArcadeHeaderButton } from "@/components/arcade-header-button";
 import type { Player } from "@/types/player";
 
 type AppHeaderProps = {
@@ -28,6 +30,14 @@ async function NavWithAccess(props: Omit<MainNavProps, "isOwner">) {
   );
 }
 
+/** Botão do Cancha Arcade: só para quem está numa pelada; a bolinha aparece enquanto há runs que valem hoje. */
+async function ArcadeEntry() {
+  const userId = await getUserId();
+  const membership = userId ? await getActiveMembership(userId) : null;
+  if (!membership) return null;
+  return <ArcadeHeaderButton hasRuns={await hasArcadeRunsToday(membership.groupId)} />;
+}
+
 /**
  * Cabeçalho com o logo e a navegação principal: no computador, os botões ficam
  * aqui em cima; no celular, numa barra fixa no pé da tela (uma navegação por aparelho).
@@ -43,8 +53,12 @@ export function AppHeader({ currentPlayer }: AppHeaderProps) {
             {/* Natal: neve no canto de cima da marca (a marca tem ~22 px de largura). */}
             <ChristmasLogoSnow className="-top-[3px] left-[14px]" />
           </Link>
+          <div className="flex items-center gap-1 sm:gap-2">
           <Suspense fallback={<MainNavPlaceholder variant="top" currentPlayer={currentPlayer} />}>
             <NavWithAccess variant="top" currentPlayer={currentPlayer} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <ArcadeEntry />
           </Suspense>
           {/* Celular: só o selo de nível no canto, levando à própria conta (o "Eu" fica na barra de baixo). */}
           {currentPlayer && (
@@ -56,6 +70,7 @@ export function AppHeader({ currentPlayer }: AppHeaderProps) {
               <LevelBadge player={currentPlayer} className="h-9 w-[25px]" />
             </Link>
           )}
+          </div>
         </div>
         <ChristmasLights placement="header" className="top-full" />
       </header>

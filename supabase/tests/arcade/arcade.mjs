@@ -152,6 +152,35 @@ const runRow = async (id) => (await q("select * from public.arcade_runs where id
   check(S, "não começa run em pelada alheia", !notMember.ok);
 }
 
+{
+  const S = "7 prêmio do ranking da semana";
+  const lastWeek = (await q("select (date_trunc('week', public.arcade_today())::date - 7)::text as d"))[0].d;
+  const g = B.group;
+  // semana passada na pelada B: pênalti com 2 jogadores (B0 1º, B1 2º); falta só B1
+  const add = (member, kind, points, at) => db.query("insert into public.arcade_runs (group_id, member_id, kind, day, counts, lives, points, ended_at) values ($1,$2,$3,$4,true,0,$5,$6)", [g, member, kind, lastWeek, points, at]);
+  await add(B.ids[0], "penalti", 900, "2026-01-01T10:00:00Z");
+  await add(B.ids[1], "penalti", 900, "2026-01-01T11:00:00Z");
+  await add(B.ids[1], "falta", 400, "2026-01-01T12:00:00Z");
+  await add(B.ids[0], "falta", 0, "2026-01-01T12:00:00Z");
+  await start(B.users[1], g, "penalti");
+  const packs = await q("select member_id, tier, period from public.packs where source = 'arcade_rank' order by period, tier");
+  const of = (m, k) => packs.find((p) => p.member_id === m && p.period.endsWith(k));
+  check(S, "1º do pênalti (empate: quem fez primeiro) ganha Destaque", of(B.ids[0], "penalti")?.tier === "B");
+  check(S, "2º do pênalti ganha Pelada", of(B.ids[1], "penalti")?.tier === "C");
+  check(S, "1º da falta ganha Destaque", of(B.ids[1], "falta")?.tier === "B");
+  check(S, "run sem pontos não entra no ranking", !of(B.ids[0], "falta"));
+  check(S, "3 pacotes no total", packs.length === 3, JSON.stringify(packs));
+  await start(B.users[0], g, "falta");
+  check(S, "não paga duas vezes", (await q("select count(*)::int n from public.packs where source = 'arcade_rank'"))[0].n === 3);
+  check(S, "a semana atual ainda não paga", (await q("select count(*)::int n from public.packs where source = 'arcade_rank' and period like $1", [(await q("select to_char(date_trunc('week', public.arcade_today()), 'IYYY-\"w\"IW') as w"))[0].w + "%"]))[0].n === 0);
+}
+
+{
+  const S = "8 dias de Garra";
+  const r = await tryAs(A.users[0], "select public.get_my_arcade_days($1) as d", [A.group]);
+  check(S, "conta os dias com run que vale", r.ok && r.rows[0].d >= 5, JSON.stringify(r.rows?.[0]));
+}
+
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} verificações ok`);
 process.exit(failed.length ? 1 : 0);

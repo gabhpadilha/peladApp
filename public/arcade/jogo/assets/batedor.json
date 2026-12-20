@@ -1,0 +1,167 @@
+{
+ "leia": "Distancias em metros, a partir do centro da bola no chao. direita = direita de quem chuta, frente = para o gol. Angulos em graus, + para a direita. Os clipes de chute ja tem a bola na origem e o gol em +Z: ponha o personagem na posicao da bola, gire +Z para o meio do gol e toque o clipe. idle_raiz e onde por (e quanto girar) o personagem com o clipe idle para ele esperar no mesmo lugar em que o chute comeca.",
+ "fps": 30,
+ "pe_do_chute": "direito",
+ "clipes": {
+  "pen_left": {
+   "descricao": "cruzado de parte interna, corpo fechando por cima da bola",
+   "quadros": 46,
+   "duracao_s": 1.5,
+   "contato_quadro": 22,
+   "contato_s": 0.733,
+   "passos": 3,
+   "pe_chute": {
+    "direita": 0.04,
+    "frente": -0.16,
+    "altura": 0.111
+   },
+   "pe_apoio": {
+    "direita": -0.26,
+    "frente": -0.082,
+    "altura": 0.071
+   },
+   "pe_apoio_aponta_graus": 5.1,
+   "velocidade_pe_ms": 13.4,
+   "partida": {
+    "direita": -0.63,
+    "frente": -2.302,
+    "olha_graus": 20
+   },
+   "idle_raiz": {
+    "direita": -0.626,
+    "frente": -2.292,
+    "gira_graus": 20
+   },
+   "corrida_graus": 20,
+   "bola_sai_graus": -15
+  },
+  "pen_right": {
+   "descricao": "parte interna aberta, quadril e pe de apoio virados para o canto direito",
+   "quadros": 57,
+   "duracao_s": 1.867,
+   "contato_quadro": 31,
+   "contato_s": 1.033,
+   "passos": 3,
+   "pe_chute": {
+    "direita": -0.044,
+    "frente": -0.154,
+    "altura": 0.17
+   },
+   "pe_apoio": {
+    "direita": -0.254,
+    "frente": -0.061,
+    "altura": 0.059
+   },
+   "pe_apoio_aponta_graus": 20.6,
+   "velocidade_pe_ms": 10.7,
+   "partida": {
+    "direita": -1.688,
+    "frente": -2.119,
+    "olha_graus": 46
+   },
+   "idle_raiz": {
+    "direita": -1.681,
+    "frente": -2.112,
+    "gira_graus": 46
+   },
+   "corrida_graus": 46,
+   "bola_sai_graus": 15
+  },
+  "pen_center_power": {
+   "descricao": "peito do pe, corpo inclinado para tras",
+   "quadros": 55,
+   "duracao_s": 1.8,
+   "contato_quadro": 29,
+   "contato_s": 0.967,
+   "passos": 3,
+   "pe_chute": {
+    "direita": 0.004,
+    "frente": -0.16,
+    "altura": 0.125
+   },
+   "pe_apoio": {
+    "direita": -0.202,
+    "frente": -0.292,
+    "altura": 0.065
+   },
+   "pe_apoio_aponta_graus": -13.4,
+   "velocidade_pe_ms": 18.8,
+   "partida": {
+    "direita": -0.63,
+    "frente": -3.282,
+    "olha_graus": 14
+   },
+   "idle_raiz": {
+    "direita": -0.628,
+    "frente": -3.272,
+    "gira_graus": 14
+   },
+   "corrida_graus": 14,
+   "bola_sai_graus": 0
+  },
+  "fk_curl": {
+   "descricao": "parte interna enrolando a bola por cima da barreira",
+   "quadros": 84,
+   "duracao_s": 2.767,
+   "contato_quadro": 53,
+   "contato_s": 1.767,
+   "passos": 5,
+   "pe_chute": {
+    "direita": -0.017,
+    "frente": -0.194,
+    "altura": 0.164
+   },
+   "pe_apoio": {
+    "direita": -0.391,
+    "frente": -0.242,
+    "altura": 0.061
+   },
+   "pe_apoio_aponta_graus": 4.7,
+   "velocidade_pe_ms": 13.6,
+   "partida": {
+    "direita": -4.354,
+    "frente": -3.832,
+    "olha_graus": 52
+   },
+   "idle_raiz": {
+    "direita": -4.347,
+    "frente": -3.826,
+    "gira_graus": 52
+   },
+   "corrida_graus": 52,
+   "bola_sai_graus": 5
+  },
+  "fk_power": {
+   "descricao": "peito do pe, corpo por cima da bola",
+   "quadros": 72,
+   "duracao_s": 2.367,
+   "contato_quadro": 47,
+   "contato_s": 1.567,
+   "passos": 5,
+   "pe_chute": {
+    "direita": -0.001,
+    "frente": -0.158,
+    "altura": 0.125
+   },
+   "pe_apoio": {
+    "direita": -0.217,
+    "frente": -0.276,
+    "altura": 0.065
+   },
+   "pe_apoio_aponta_graus": -8.4,
+   "velocidade_pe_ms": 20.3,
+   "partida": {
+    "direita": -2.261,
+    "frente": -4.812,
+    "olha_graus": 32
+   },
+   "idle_raiz": {
+    "direita": -2.256,
+    "frente": -4.803,
+    "gira_graus": 32
+   },
+   "corrida_graus": 32,
+   "bola_sai_graus": 2
+  }
+ }
+}

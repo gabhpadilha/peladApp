@@ -16,9 +16,12 @@ export function garraPoints(pack: Pick<MyPack, "tier" | "source">): number {
   return pack.source === "garra" ? 0 : GARRA_POINTS[pack.tier];
 }
 
-/** Total de Garra: pacotes abertos desde o lançamento (o Pacote Lendário não conta). */
-export function garraTotal(packs: readonly Pick<MyPack, "tier" | "source" | "openedAt">[]): number {
-  return packs.reduce((total, pack) => {
+/**
+ * Total de Garra: pacotes abertos desde o lançamento (o Pacote Lendário não conta) e, desde 2026-12-21, +1 por dia em que
+ * jogou uma run que vale no Cancha Arcade (`arcadeDays`, de `get_my_arcade_days`; espelho de `garra_total`).
+ */
+export function garraTotal(packs: readonly Pick<MyPack, "tier" | "source" | "openedAt">[], arcadeDays = 0): number {
+  return arcadeDays + packs.reduce((total, pack) => {
     if (!pack.openedAt || Date.parse(pack.openedAt) < LAUNCH_INSTANT) return total;
     return total + garraPoints(pack);
   }, 0);

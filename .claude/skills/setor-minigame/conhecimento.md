@@ -3,7 +3,7 @@
 Estado do minigame em 2026-12-19. Corrija aqui quando uma decisão mudar algo.
 
 ## O que é
-Um jogo 3D de pênalti e falta no navegador do celular (Three.js r170, uma página só, sem build), para dar motivo de abrir o app nos dias sem jogo, como no fim de ano. Protótipo em `docs/prototipos/minigame-chute/index.html`, com prévia num link do Claude (artifact "Protótipo de chute"). Ainda não está no app.
+Um jogo 3D de pênalti e falta no navegador do celular (Three.js r170, uma página só, sem build), para dar motivo de abrir o app nos dias sem jogo, como no fim de ano. Protótipo em `docs/prototipos/minigame-chute/index.html`, com prévia num link do Claude (artifact "Protótipo de chute"). **No app desde 2026-12-21** (branch `claude/trusting-wright-r10vh5`, esperando a Direção): o jogo do app mora em `public/arcade/jogo/` (é esta a versão que vale daqui para frente; mudanças de jogo vão lá, e o protótipo em `docs/` fica de referência), página `/arcade` e `/arcade/jogar`, banco em `supabase/migrations/20261221120000_cancha_arcade.sql`.
 - **Formato combinado (dono, 2026-12-20; corrigido em 2026-12-21):** duas runs separadas, **Run de Pênalti e Run de Falta**, cada uma com **3 vidas** (gol soma pontos, erro tira uma vida, a dificuldade sobe a cada gol), **3 runs de cada por dia** valendo prêmio e treino livre sem prêmio depois; **recorde por pontuação** e ranking semanal da pelada ("Rei do Pênalti" e "Rei da Falta"). O antigo "5 pênaltis e 5 faltas por dia" foi substituído. Foco do polimento: a cobrança em si (mecânica, animação do batedor, rede, física da bola, gramado). Nada de replay, câmera lenta ou cena especial depois do gol.
 
 ## Medidas (futebol de campo)

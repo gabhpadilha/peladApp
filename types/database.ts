@@ -1109,6 +1109,59 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      arcade_kick: {
+        Args: {
+          p_claim: string
+          p_curve: number
+          p_perfect: boolean
+          p_power: number
+          p_run: string
+          p_seq: number
+          p_x: number
+          p_y: number
+        }
+        Returns: {
+          coins: number
+          ended: boolean
+          goals: number
+          keeper_x: number
+          keeper_y: number
+          kick_points: number
+          lives: number
+          next_phase: number
+          outcome: string
+          total_points: number
+        }[]
+      }
+      arcade_start_run: {
+        Args: { p_kind: string; target_group: string }
+        Returns: {
+          counts: boolean
+          run_id: string
+          runs_left: number
+        }[]
+      }
+      get_arcade_week_ranking: {
+        Args: { target_group: string }
+        Returns: {
+          best_points: number
+          kind: string
+          member_id: string
+        }[]
+      }
+      get_my_arcade_days: { Args: { target_group: string }; Returns: number }
+      get_my_arcade: {
+        Args: { target_group: string }
+        Returns: {
+          coins_today: number
+          coins_total: number
+          free_kick_record: number
+          free_kick_runs_left: number
+          penalty_record: number
+          penalty_runs_left: number
+          week_days: number
+        }[]
+      }
       accept_terms: {
         Args: { terms_version_accepted: string }
         Returns: undefined

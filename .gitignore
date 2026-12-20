@@ -52,3 +52,7 @@ scripts/blender/__pycache__/
 # Vídeos exportados pelo kit (pesados; ficam fora do Git, ver setor-marketing)
 docs/marca/videos/**/*.mp4
 docs/marca/videos/**/*.wav
+
+# Three.js do Cancha Arcade (copiado do node_modules no postinstall)
+/public/arcade/jogo/three.module.min.js
+/public/arcade/jogo/addons/

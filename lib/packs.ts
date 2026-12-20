@@ -115,7 +115,8 @@ export type MyPack = {
   /**
    * `round` = ganhou ao fechar uma rodada · `goal` = ganhou cumprindo um objetivo do mês · `shop` = comprou na Loja · `gift` = presente
    * (boas-vindas) · `monthly` = prêmio do ranking de pontos do mês · `login_day`/`login_week`/`login_month` = bônus diário (dia de pacote,
-   * semana e Pacote do Mês) · `garra` = Pacote Lendário (Garra cheia).
+   * semana e Pacote do Mês) · `garra` = Pacote Lendário (Garra cheia) · `arcade_week` = objetivo da semana do Cancha Arcade (épica
+   * garantida) · `arcade_rank` = ranking da semana do Cancha Arcade (1º Destaque, 2º e 3º Pelada).
    */
   source: PackSource;
   /** CanchaCoins pagas (só no pacote da Loja). */
@@ -128,10 +129,11 @@ export type MyPack = {
   items: PackItem[] | null;
 };
 
-export type PackSource = "round" | "goal" | "shop" | "gift" | "monthly" | "login_day" | "login_week" | "login_month" | "garra";
+export type PackSource =
+  | "round" | "goal" | "shop" | "gift" | "monthly" | "login_day" | "login_week" | "login_month" | "garra" | "arcade_week" | "arcade_rank";
 
 const PACK_SOURCES: ReadonlySet<string> = new Set<PackSource>([
-  "round", "goal", "shop", "gift", "monthly", "login_day", "login_week", "login_month", "garra",
+  "round", "goal", "shop", "gift", "monthly", "login_day", "login_week", "login_month", "garra", "arcade_week", "arcade_rank",
 ]);
 
 export function isPackSource(value: string): value is PackSource {

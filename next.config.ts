@@ -79,6 +79,18 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       ...["/cartas", "/mesa", "/rarity", "/icons", "/patch-notes", "/mediapipe", "/revelacao"].map((base) => ({ source: `${base}/:path*`, headers: staticCache })),
+      // Cancha Arcade: o jogo (Three.js puro em public/arcade/jogo) abre num iframe da própria página /arcade/jogar. Só esta pasta
+      // aceita ser embutida, e só pelo próprio site (o resto continua com frame-ancestors 'none'); o último cabeçalho vence.
+      {
+        source: "/arcade/jogo/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+          ...(process.env.NODE_ENV === "production"
+            ? [{ key: "Content-Security-Policy-Report-Only", value: "frame-ancestors 'self'; report-uri /auth/csp-report" }]
+            : []),
+        ],
+      },
       {
         source: "/sw.js",
         headers: [

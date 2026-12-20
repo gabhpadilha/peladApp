@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     ".claude/**",
     // WASM do MediaPipe copiado do node_modules (código gerado de terceiros).
     "public/mediapipe/**",
+    // Cancha Arcade: jogo em Three.js puro (sem build) e a cópia do Three.js do node_modules; testado à parte (setor-minigame).
+    "public/arcade/jogo/**",
     // Protótipos de referência dos documentos de design (não são código do app).
     "docs/**",
   ]),

@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "type-check": "tsc --noEmit",
-    "postinstall": "node scripts/copy-mediapipe-wasm.mjs",
+    "postinstall": "node scripts/copy-mediapipe-wasm.mjs && node scripts/copy-three-arcade.mjs",
     "db:types": "supabase gen types typescript --linked --schema public > types/database.ts"
   },
   "dependencies": {

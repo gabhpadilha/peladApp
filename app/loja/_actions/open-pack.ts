@@ -8,6 +8,7 @@ import { GARRA_GOAL, garraPoints, garraTotal } from "@/lib/garra";
 import { isPackRarity, type MyPack, type OpenedPack } from "@/lib/packs";
 import { requireActiveMembership } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
+import { getMyArcadeDays } from "../_data-access/get-my-arcade-days";
 import { getMyPacks } from "../_data-access/get-my-packs";
 
 /** Garra depois de abrir: quanto subiu e, se completou, o Pacote Lendário que o banco acabou de criar. */
@@ -56,11 +57,11 @@ export async function openPack(packId: string): Promise<OpenPackResult> {
 async function readGarraGain(packId: string): Promise<GarraGain | null> {
   if (getLoginToday() < LOGIN_LAUNCH_DATE) return null;
   try {
-    const packs = await getMyPacks();
+    const [packs, arcadeDays] = await Promise.all([getMyPacks(), getMyArcadeDays()]);
     const opened = packs.find((pack) => pack.id === packId);
     if (!opened) return null;
     const points = garraPoints(opened);
-    const after = garraTotal(packs);
+    const after = garraTotal(packs, arcadeDays);
     const before = after - points;
     const completedNow = Math.floor(after / GARRA_GOAL) > Math.floor(before / GARRA_GOAL);
     // `getMyPacks` vem do mais novo para o mais antigo: o 1º Lendário fechado é o que acabou de sair.

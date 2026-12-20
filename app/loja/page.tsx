@@ -16,6 +16,7 @@ import { MyPacks } from "./_components/my-packs";
 import { ShopContent } from "./_components/shop-content";
 import { ShopPacksSection } from "./_components/shop-packs";
 import { ShopTabs } from "./_components/shop-tabs";
+import { getMyArcadeDays } from "./_data-access/get-my-arcade-days";
 import { getMyPacks } from "./_data-access/get-my-packs";
 import { getShop } from "./_data-access/get-shop";
 
@@ -37,10 +38,15 @@ export default function ShopPage() {
 
 async function ShopPageContent() {
   const membership = await requireActiveMembership("/loja");
-  const [shop, packs, loginCalendar] = await Promise.all([getShop(), getMyPacks(), getMyLoginCalendar(membership.groupId)]);
+  const [shop, packs, loginCalendar, arcadeDays] = await Promise.all([
+    getShop(),
+    getMyPacks(),
+    getMyLoginCalendar(membership.groupId),
+    getMyArcadeDays(),
+  ]);
   if (!shop) notFound();
   // Garra e bônus diário só existem a partir do lançamento (antes, o calendário vem `null`).
-  const garra = loginCalendar ? garraProgress(garraTotal(packs)) : null;
+  const garra = loginCalendar ? garraProgress(garraTotal(packs, arcadeDays)) : null;
 
   return (
     <>

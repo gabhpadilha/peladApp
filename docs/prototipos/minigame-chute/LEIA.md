@@ -1,6 +1,6 @@
 # Protótipo do minigame de chute
 
-Página solta, fora do app (nada do Cancha Club usa isto ainda). Serve para testar no celular a física da bola, o goleiro e a rede antes de decidir se o minigame entra no app.
+Desde 2026-12-21 o jogo que vale é a cópia do app, em `public/arcade/jogo/` (modo `?app=1`, ligado ao servidor pela página `/arcade/jogar`); mudanças de jogo vão lá. Esta pasta fica como protótipo de referência. Serve para testar no celular a física da bola, o goleiro e a rede antes de decidir se o minigame entra no app.
 
 - `index.html`: o protótipo inteiro (Three.js r170, sem build).
 - `IDEIAS.md`: ideias do dono do app para as próximas versões.
