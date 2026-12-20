@@ -193,8 +193,9 @@ export function createNet(THREE, o) {
       pos[b] -= dx * s * wb; pos[b + 1] -= dy * s * wb; pos[b + 2] -= dz * s * wb;
     }
   }
-  const ANC = [], LOW = []; // nós com amarra; nós que podem encostar no chão (as 4 fileiras de baixo)
-  for (let i = 0; i < N; i++) { if (anc[i]) ANC.push(i); if (inv[i] && pos0[i * 3 + 1] < 0.5) LOW.push(i); }
+  const ANC = [], LOW = [], TOP = []; // nós com amarra; nós que podem encostar no chão (as 4 fileiras de baixo); nós do teto
+  for (let i = 0; i < N; i++) { if (anc[i]) ANC.push(i); if (inv[i] && pos0[i * 3 + 1] < 0.5) LOW.push(i); if (inv[i] && pos0[i * 3 + 1] > BY - 0.01) TOP.push(i); }
+  const TOP_MAX = BY + 0.05; // o teto pode esticar, mas não pula acima do travessão (o fundo puxado para trás o chicoteava 30 cm para cima)
   function solveAnchors(h) {
     const ih2 = 1 / (h * h);
     const cap = P.cap;
@@ -208,6 +209,7 @@ export function createNet(THREE, o) {
       }
     }
     for (const i of LOW) if (pos[i * 3 + 1] < 0.004) pos[i * 3 + 1] = 0.004; // chão
+    for (const i of TOP) if (pos[i * 3 + 1] > TOP_MAX) pos[i * 3 + 1] = TOP_MAX;
   }
 
   // bola contra os triângulos perto dela

@@ -2,6 +2,12 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Ajustes da madrugada: teto da rede, linhas do gramado e celular lento
+O dono: "pode fazer sem me perguntar mais nada... eu quero ver só o resultado amanhã". Feito sozinho, só na branch do protótipo:
+- **Teto da rede não pula mais acima do travessão.** Com a folga de 3%, o teto cede 23 cm em repouso; quando a bola puxa o fundo para trás, ele esticava e chicoteava até 28 cm acima do travessão (aparecia como um calombo). Agora sobe no máximo 5 cm. O fundo afunda igual (31 a 61 cm); 123 gols, 0 atravessaram.
+- **Linhas e marca do pênalti** com tinta um pouco abaixo do branco puro: à noite, com o brilho, estouravam.
+- **Celular lento:** com o processador 4× mais lento (simulado), a rede acordada custa ~7 ms por quadro. Na qualidade baixa (que o jogo escolhe sozinho se engasgar), a rede passa a calcular com metade dos passinhos: ~1/3 mais barata, mesmo jeito de balançar, 120 gols e 0 atravessaram. Falta medir num celular de verdade.
+
 ### 2026-12-20 · Rede "cama elástica", estádio à noite, goleiro manequim e efeitos (etapas A, B e C)
 O dono: "A rede não tem movimento nenhum... parece uma caixa quadrada... imagina uma cama elástica, que vai e volta". Depois aprovou o plano em 3 etapas: "Pode fazer... A câmera lenta deixa fora... pode deixar 2026, mas a gente muda conforme mudar o ano depois."
 - **Por que a rede parecia dura:** fios 1,5% mais curtos que o vão (rede esticada, só afundava um cone no ponto da bola), bordas rígidas, a volta da bola cortada, amortecimento alto, desenho em linhas retas e luz que ignorava a superfície; e o estádio claro e colorido escondia a profundidade.
