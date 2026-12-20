@@ -2,6 +2,13 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Bola com o anel e assentada na grama
+O dono: "parece que a bola tá meio que flutuando por cima da grama... tem a sensação que ela tá deitada, tá sobre a grama" e mandou a foto de uma bola com um círculo grande como "referência de design que eu quero pra bola... igual da Total 90 com esse círculo".
+- **Bola nova:** branca, com um anel largo de cada lado (contorno preto por dentro e listras lima, esmeralda e verde-escuro), a marca Quadra vazada no centro do anel e sulcos em V no couro. Textura 2048×1024. Antes do chute o anel fica virado para a câmera.
+- **Na grama:** parada, a bola afunda 1,5 cm visualmente (a física não muda) e os fios cobrem a parte de baixo. A grama embaixo e em volta fica escura (sombra de contato no shader, que some quando a bola sobe).
+- **Marca do pênalti:** passou a ter 22 cm, desenhada nítida no shader; antes ficava borrada e maior que a bola.
+- **Qualidade média:** a resolução foi de 1 para até 1,5 (no celular a grama e a bola saíam borradas). Se pesar, a qualidade adaptável desce sozinha.
+
 ### 2026-12-21 · Gramado com fios de grama em pé
 O dono: "o gráfico do gramado tá meio ruim... parece que é um piso verde, que não tem textura de grama... queria que fosse mais realista, numa resolução maior".
 - **O que deixava chapado:** o reflexo das luzes de trás do gol cobria o campo de um cinza-azulado. O chão agora quase não reflete (`MeshPhysicalMaterial`, `specularIntensity` 0,22) e ficou verde de verdade.

@@ -135,7 +135,7 @@ const Q = { name: ['low', 'medium', 'high'].includes(QS.get('q')) ? QS.get('q') 
 // ---------- Cena ----------
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Q.name === 'high' ? Math.min(devicePixelRatio, 2) : 1);
+renderer.setPixelRatio(Q.name === 'high' ? Math.min(devicePixelRatio, 2) : Q.name === 'medium' ? Math.min(devicePixelRatio, 1.5) : 1);
 renderer.shadowMap.enabled = Q.name !== 'low';
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -205,7 +205,8 @@ rim2.position.set(12, 12, -24); scene.add(rim2);
 // gramado: faixas de corte nos dois sentidos, desgaste na marca do pênalti e na pequena área
 const FW = 64, FZ0 = -10; // x de -32 a 32, z de -10 a 54
 // grama feita no Blender (assets/gramado/): folhas, faixas de corte e desgaste no material; as linhas num plano por cima
-const field = new THREE.Mesh(new THREE.PlaneGeometry(FW, FW), materialGramado(THREE, { base: './assets/gramado/', lado: FW, aniso: Math.min(8, renderer.capabilities.getMaxAnisotropy()) }));
+const bolaChao = { value: new THREE.Vector4(0, 10, 0, 0) }; // sombra de contato da bola no gramado (x, altura, z, ligada)
+const field = new THREE.Mesh(new THREE.PlaneGeometry(FW, FW), materialGramado(THREE, { base: './assets/gramado/', lado: FW, bola: bolaChao, aniso: Math.min(8, renderer.capabilities.getMaxAnisotropy()) }));
 field.rotation.x = -Math.PI / 2; field.position.set(0, 0, FZ0 + FW / 2); field.receiveShadow = true; scene.add(field);
 const linesMap = canvasTex(2048, 2048, (g, S) => {
   const k = S / FW;
@@ -218,14 +219,14 @@ const linesMap = canvasTex(2048, 2048, (g, S) => {
   rect(-9.16, 0, 9.16, 5.5);                          // pequena área
   const a = Math.acos(5.5 / 9.15);                    // meia-lua
   g.beginPath(); g.arc(...P(0, 11), 9.15 * k, Math.PI / 2 - a, Math.PI / 2 + a); g.stroke();
-  g.beginPath(); g.arc(...P(0, 11), 0.15 * k, 0, 7); g.fill();
+  // a marca do pênalti (22 cm) é desenhada direto no shader da grama (gramado-three.js): na textura ficava borrada e maior que a bola
 });
 // tinta um pouco abaixo do branco puro: à noite, com o brilho, as linhas e a marca do pênalti estouravam
 const lines = new THREE.Mesh(new THREE.PlaneGeometry(FW, FW), new THREE.MeshStandardMaterial({ map: linesMap, color: 0xb9beb5, transparent: true, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
 lines.rotation.x = -Math.PI / 2; lines.position.set(0, 0.002, FZ0 + FW / 2); lines.receiveShadow = true; scene.add(lines);
 // fios de grama em pé perto da câmera (camadas finas por cima do chão): dão volume e textura de gramado de verdade.
 // Seguem a câmera; longe dela fica só o chão. Na qualidade baixa somem.
-const fios = gramaFios(THREE, { base: './assets/gramado/', lado: FW, aniso: Math.min(8, renderer.capabilities.getMaxAnisotropy()), camadas: 8, altura: 0.03, tam: 40, ate: 22, linhas: linesMap, linhasLado: FW, linhasZ0: FZ0, linhasCor: 0xb9beb5 });
+const fios = gramaFios(THREE, { base: './assets/gramado/', lado: FW, bola: bolaChao, aniso: Math.min(8, renderer.capabilities.getMaxAnisotropy()), camadas: 8, altura: 0.03, tam: 40, ate: 22, linhas: linesMap, linhasLado: FW, linhasZ0: FZ0, linhasCor: 0xb9beb5 });
 scene.add(fios);
 const outer = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x2d6a2f, roughness: 1 }));
 outer.rotation.x = -Math.PI / 2; outer.position.y = -0.01; scene.add(outer);
@@ -501,35 +502,49 @@ function netReset() { net.reset(); }
 function netDraw() { net.draw(renderer); }
 
 // ---------- Bola ----------
-// bola Cancha: 6 gomos (como as bolas de Copa recentes), cada um com uma faixa curva lima ou preta; costura em baixo-relevo e verniz
+// bola Cancha (referência do dono: as bolas com o círculo grande, tipo Total 90): branca, com um anel largo de listras
+// em cada lado (lima, esmeralda e verde-escuro, contorno preto por dentro), a marca Quadra vazada no meio do anel
+// e sulcos em V no couro (baixo-relevo) para não ficar lisa
 const [ballTex, ballBump] = (() => {
-  const W = 1024, H = 512, cv = document.createElement('canvas'), cb = document.createElement('canvas');
+  const W = 2048, H = 1024, cv = document.createElement('canvas'), cb = document.createElement('canvas');
   cv.width = cb.width = W; cv.height = cb.height = H;
   const g = cv.getContext('2d'), gb = cb.getContext('2d'), img = g.createImageData(W, H), bmp = gb.createImageData(W, H);
-  const LIME = [200, 242, 74], INK = [17, 20, 22], WHITE = [244, 245, 240], GREY = [206, 210, 204];
+  // marca no centro do anel: desenhada num canvas e lida por projeção
+  const MS = 256, mc = document.createElement('canvas'); mc.width = mc.height = MS;
+  const mg = mc.getContext('2d'); const mh = MS * 0.86; drawMark(mg, (MS - 264 * mh / 386) / 2, (MS - mh) / 2, mh, '#111416');
+  const md = mg.getImageData(0, 0, MS, MS).data;
+  const WHITE = [242, 243, 238], INK = [16, 19, 22];
+  // listras do anel, de dentro para fora: [início, fim] em graus a partir do centro do anel, cor
+  const STR = [[33.0, 36.2, INK], [36.2, 38.0, [13, 74, 58]], [38.0, 40.6, [52, 211, 153]], [40.6, 41.4, WHITE], [41.4, 44.6, [200, 242, 74]],
+    [44.6, 45.3, WHITE], [45.3, 47.6, [52, 211, 153]], [47.6, 48.4, WHITE], [48.4, 50.0, [13, 74, 58]], [50.6, 51.4, [200, 242, 74]]];
+  const sm = (e, w) => Math.min(1, Math.max(0, e / w + 0.5));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const th = (x / W) * Math.PI * 2, ph = (y / H) * Math.PI;
-    const d = [Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)];
-    // gomo = eixo dominante; a, b = coordenadas no gomo, torcidas para a costura sair curva
-    const ax = Math.abs(d[0]) > Math.abs(d[1]) ? (Math.abs(d[0]) > Math.abs(d[2]) ? 0 : 2) : (Math.abs(d[1]) > Math.abs(d[2]) ? 1 : 2);
-    const m = Math.abs(d[ax]), sg = Math.sign(d[ax]) || 1;
-    let a = d[(ax + 1) % 3] / m, b = d[(ax + 2) % 3] / m;
-    const tw = 0.35 * (1 - (a * a + b * b) / 2); const ca = Math.cos(tw), sa = Math.sin(tw);
-    [a, b] = [a * ca - b * sa, a * sa + b * ca];
-    const edge = Math.max(Math.abs(a), Math.abs(b));           // 1 na costura
-    const sm = (e, w) => Math.min(1, Math.max(0, e / w + 0.5));  // borda suave (sem serrilhado)
-    const seam = sm(edge - 0.975, 0.012);
-    const r = Math.hypot(a + 0.25, b - 0.2), an = Math.atan2(b - 0.2, a + 0.25); // faixa curva dentro do gomo
-    const band = sm(0.13 * Math.min(1, (an + 1.6) / 1.2) - Math.abs(r - 0.6), 0.012) * sm(an + 1.6, 0.05); // "bumerangue" que afina na ponta
-    const thin = sm(0.025 - Math.abs(r - 0.82), 0.012) * sm(an + 0.9, 0.05) * (1 - band);
-    const face = ax * 2 + (sg > 0 ? 0 : 1);
-    const colB = face % 2 ? INK : LIME, colT = face % 2 ? LIME : INK, k = (y * W + x) * 4;
-    for (let q = 0; q < 3; q++) {
-      let v = WHITE[q]; v += (colB[q] - v) * band; v += (colT[q] - v) * thin; v += (GREY[q] - v) * seam * 0.8;
-      img.data[k + q] = v;
+    const d = [-Math.cos(th) * Math.sin(ph), Math.cos(ph), Math.sin(th) * Math.sin(ph)]; // mesmo mapeamento da SphereGeometry
+    const k = (y * W + x) * 4, side = d[2] >= 0 ? 1 : -1;
+    const deg = Math.acos(Math.min(1, Math.abs(d[2]))) * 180 / Math.PI; // distância ao centro do anel (eixo z)
+    // anel: listras com borda suave; as de cor ganham um brilho leve de fora para dentro e um respingo de linhas finas
+    let col = WHITE.slice();
+    for (const [a0, a1, c] of STR) {
+      const w = sm(Math.min(deg - a0, a1 - deg), 0.25);
+      if (w > 0) for (let q = 0; q < 3; q++) col[q] += (c[q] - col[q]) * w;
     }
-    img.data[k + 3] = 255;
-    const bv = 255 - seam * 150 - band * 14;                   // costura funda, faixa levemente em relevo
+    const ang = Math.atan2(d[1], d[0] * side);
+    const fio = (deg > 36 && deg < 50) ? sm(0.18 - Math.abs(((ang * 40 / Math.PI + deg * 0.9) % 2 + 2) % 2 - 1), 0.06) * 0.22 : 0;
+    for (let q = 0; q < 3; q++) col[q] *= 1 - fio;
+    // marca no centro: projeção no plano do anel
+    if (deg < 24) {
+      const u = (d[0] * side) / 0.5, v = -d[1] / 0.5, px = Math.floor((u * 0.5 + 0.5) * MS), py = Math.floor((v * 0.5 + 0.5) * MS);
+      if (px >= 0 && py >= 0 && px < MS && py < MS) { const al = sm(md[(py * MS + px) * 4 + 3] / 255 - 0.6, 0.2); /* só o desenho, sem o brilho em volta */ for (let q = 0; q < 3; q++) col[q] += (INK[q] - col[q]) * al; }
+    }
+    img.data[k] = col[0]; img.data[k + 1] = col[1]; img.data[k + 2] = col[2]; img.data[k + 3] = 255;
+    // sulcos em V: por gomo (eixo dominante), linhas em chevron; somem dentro do anel e da marca
+    const ax = Math.abs(d[0]) > Math.abs(d[1]) ? (Math.abs(d[0]) > Math.abs(d[2]) ? 0 : 2) : (Math.abs(d[1]) > Math.abs(d[2]) ? 1 : 2);
+    const m = Math.abs(d[ax]); const aa = d[(ax + 1) % 3] / m, bb = d[(ax + 2) % 3] / m;
+    const ch = ((Math.abs(aa) * 0.9 + bb) * 7 % 1 + 1) % 1;
+    const sulco = sm(0.07 - Math.abs(ch - 0.5), 0.05) * (deg > 31 && deg < 53 ? 0.25 : 1);
+    const borda = sm(Math.max(Math.abs(aa), Math.abs(bb)) - 0.985, 0.012);
+    const bv = 255 - sulco * 70 - borda * 90;
     bmp.data[k] = bmp.data[k + 1] = bmp.data[k + 2] = bv; bmp.data[k + 3] = 255;
   }
   g.putImageData(img, 0, 0); gb.putImageData(bmp, 0, 0);
@@ -1612,7 +1627,7 @@ setupComposer();
 // qualidade adaptável: se a média passa de 24 ms por quadro (~40 q/s) por 2 s, desce um degrau (antes de mexer na física)
 const qm = { t: 0, n: 0, sum: 0 };
 function applyQuality() {
-  renderer.setPixelRatio(Q.name === 'high' ? Math.min(devicePixelRatio, 2) : 1);
+  renderer.setPixelRatio(Q.name === 'high' ? Math.min(devicePixelRatio, 2) : Q.name === 'medium' ? Math.min(devicePixelRatio, 1.5) : 1);
   renderer.shadowMap.enabled = Q.name !== 'low'; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
   if (composer) composer.dispose?.();
   setupComposer(); resize();
@@ -1742,7 +1757,12 @@ function frame(now) {
     const ang = wv.length() * real * timeScale;
     if (ang > 1e-5) ballMesh.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(wv.normalize(), ang));
   }
-  ballMesh.position.copy(ball.p);
+  // parada no chão a bola afunda ~1,5 cm na grama (os fios cobrem a parte de baixo); no ar, a posição exata
+  const altBola = ball.p.y - R;
+  ballMesh.position.copy(ball.p); ballMesh.position.y -= 0.015 * clamp(1 - altBola / 0.04, 0, 1);
+  // antes do chute, o anel da bola fica virado para a câmera (de leve para cima), como a bola posta na marca
+  if (phase === 'aim' || phase === 'power' || phase === 'perfect') ballMesh.lookAt(camera.position.x, ball.p.y + 0.35 * Math.hypot(camera.position.x - ball.p.x, camera.position.z - ball.p.z), camera.position.z);
+  bolaChao.value.set(ball.p.x, altBola, ball.p.z, ball.caught ? 0 : 1);
   wallUpdate();
   kickerStep(real * timeScale);
   if (GL) wallAvStep(real);
