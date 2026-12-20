@@ -1164,6 +1164,31 @@ function solve(p0, v, w, tx, ty) {
   }
   return { yaw, pitch };
 }
+// falta: a bola passa pela barreira? (mesma cápsula do jogo, com o pulo previsto pelo tempo)
+function wallClear(p0, v0, w) {
+  const s = { p: p0.clone(), v: v0.clone(), w: w.clone(), t: 0, knuck: null }, rr = (0.21 + R) ** 2;
+  for (let i = 0; i < 360 * 2; i++) {
+    ballForces(s, DT, false);
+    if (s.p.z <= 0) return true;
+    const t = s.t - 0.12, j = t > 0 && t < 0.45 ? 0.32 * Math.sin(Math.PI * t / 0.45) : 0;
+    for (const b of barrier.pts) {
+      const dx = s.p.x - b.x, dz = s.p.z - b.z; if (dx * dx + dz * dz > rr) continue;
+      const dy = s.p.y - clamp(s.p.y, 0.2 + j, 1.7 + j);
+      if (dx * dx + dy * dy + dz * dz < rr) return false;
+    }
+  }
+  return true;
+}
+// mira atrás da barreira: põe efeito por cima (folha seca) até a bola passar, como faria o batedor
+function fkSpin(p, v) {
+  let w = spinOf(aim.cx, aim.cy, p), sol = solve(ball.p, v, w, aim.x, aim.y);
+  if (!barrier.on || aim.cy !== 0 || wallClear(ball.p, launchVel(v, sol.yaw, sol.pitch), w)) return { w, sol, dip: 0 };
+  for (const cy of [0.35, 0.6, 0.85, 1.1, 1.4]) {
+    const w2 = spinOf(aim.cx, cy, p), s2 = solve(ball.p, v, w2, aim.x, aim.y);
+    if (wallClear(ball.p, launchVel(v, s2.yaw, s2.pitch), w2)) return { w: w2, sol: s2, dip: cy };
+  }
+  return { w, sol, dip: 0 };
+}
 function updatePreview() {
   const p = PREVIEW_POWER, v = speedOf(p), w = spinOf(aim.cx, aim.cy, p), sol = solve(ball.p, v, w, aim.x, aim.y);
   const pts = [ball.p.clone()];
@@ -1236,9 +1261,8 @@ function kick(p, u) {
   const w = 0.26 - 0.18 * p, e = u - 0.5;
   const m = Math.abs(e) <= w / 2 ? 0 : (Math.abs(e) - w / 2) / (0.5 - w / 2);
   const grade = m === 0 ? 'PERFEITO!' : m < 0.35 ? 'BOM' : 'RUIM';
-  const vel = speedOf(p) * (1 - m * 0.12), spin = spinOf(aim.cx, aim.cy, p);
-  const knuck = aim.cx === 0 && aim.cy === 0 && p > 0.7; // no meio e forte: chapada
-  const sol = solve(ball.p, vel, spin, aim.x, aim.y);
+  const vel = speedOf(p) * (1 - m * 0.12), { w: spin, sol, dip } = fkSpin(p, vel);
+  const knuck = aim.cx === 0 && aim.cy === 0 && !dip && p > 0.7; // no meio e forte: chapada
   // errou a faixa: cedo puxa para a esquerda, tarde empurra para a direita e para cima
   const yaw = sol.yaw + Math.sign(e) * m * 0.2 + gauss() * 0.003;
   const pitch = sol.pitch + m * (e > 0 ? 0.1 : -0.04) + gauss() * 0.003;
@@ -1249,7 +1273,7 @@ function kick(p, u) {
   sfx.kick(p);
   planKeeper();
   showAim(false); setPhaseUI();
-  const curva = knuck ? 'chapada' : $('pickl').textContent.toLowerCase();
+  const curva = knuck ? 'chapada' : dip ? ($('pickl').textContent === 'No meio' ? 'folha seca' : $('pickl').textContent.toLowerCase() + ' e folha seca') : $('pickl').textContent.toLowerCase();
   $('info').textContent = `${Math.round(vel * 3.6)} km/h · ${curva}`;
   const g = $('grade'); g.textContent = grade; g.style.color = m === 0 ? '#c8f24a' : m < 0.35 ? '#f2f6ef' : '#ff8a3a'; g.className = 'on';
   clearTimeout(kick.t); kick.t = setTimeout(() => g.className = '', 900);
@@ -1370,7 +1394,7 @@ function resize() {
 }
 
 // ---------- Toques ----------
-const ray = new THREE.Raycaster();
+const ray = new THREE.Raycaster(), FK_VGAIN = 2.5;
 function screenOf(p) { const v = p.clone().project(camera), r = canvas.getBoundingClientRect(); return [(v.x + 1) / 2 * r.width, (1 - v.y) / 2 * r.height]; }
 // o gesto: direção e altura pelo ponto onde o dedo termina (a partir da bola), curva pela forma do caminho
 const trailCv = $('trail'), tg = trailCv.getContext('2d');
@@ -1403,6 +1427,10 @@ canvas.addEventListener('pointerup', e => {
   if (v.z >= 0) return;
   const t = -o.z / v.z;
   aim.x = clamp(o.x + v.x * t, -HW - 3, HW + 3); aim.y = clamp(o.y + v.y * t, 0.05, GH + 3);
+  if (st.mode === 'falta') { // de longe o gol tem ~70 px de altura: na falta a altura pede um gesto 2,5x mais longo
+    const y0 = screenOf(new V3(aim.x, 0, 0))[1], yb = screenOf(new V3(aim.x, GH, 0))[1], ey = by + dy;
+    aim.y = clamp(GH * (y0 - ey) / ((y0 - yb) * FK_VGAIN), 0.05, GH + 3);
+  }
   ring.position.set(aim.x, aim.y, 0.03); ring.visible = true; // só mostra onde ficou, não dá para corrigir
   phase = 'power'; powT = 0; setPhaseUI();
 });

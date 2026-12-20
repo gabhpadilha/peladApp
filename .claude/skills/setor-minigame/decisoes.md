@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Falta por cima da barreira: mira menos sensível e folha seca automática
+O dono achou "muito difícil selecionar o alvo" para passar por cima da barreira: "ou vai por cima do gol ou bate na barreira". Medido: da falta, o gol inteiro tinha ~70 px de altura na tela e a faixa entre a barreira e o travessão uns 10 px; e por cima da barreira só entrava com força até ~25% (de 50% para cima, 100% batia nela). Feito: (1) na falta a altura pede um gesto 2,5x mais longo (`FK_VGAIN`), o gol passa a ocupar ~140 px; (2) quando a mira está atrás da barreira e o chute bateria nela, o jogo dá efeito por cima (folha seca, até ~50 rad/s) até a bola passar, e mostra "folha seca" na velocidade. Resultado nas 5 posições: força baixa e média entram por cima com folga; força máxima só numa faixa estreita perto do travessão (de propósito: bomba é para o canto do goleiro).
+
 ### 2026-12-20 · Rede folgada como tecido (referência: vídeo de mod de rede de console)
 O dono mandou um vídeo gravado da TV com um mod de rede para jogo de console ("queria algo igual, a sensação de que a bola tá indo num tecido"). O que se vê nos quadros: rede bem folgada que embrulha a bola como uma meia (ponta no lugar da bola), sem estaca no chão (pende como cortina e balança para fora) e balanço longo depois do gol. Feito: 16% de folga no fio (antes 7%), rede solta embaixo (presa só nas traves, no travessão, nos postes de trás e na corda de cima do fundo), menos amortecida e mais tempo de cena depois do gol (3,4 s). Num chute forte a rede estufa até 1 m; os gols continuam dentro dela.
 
