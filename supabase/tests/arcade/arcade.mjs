@@ -1,0 +1,157 @@
+// Cancha Arcade (migration 20261221120000): runs de 3 vidas, servidor decide o goleiro, 3 runs que valem por dia de cada tipo,
+// moedas por gols (máx. 5 por run, 30 por dia), Garra +1 por dia jogado, objetivo da semana com épica garantida e ranking.
+// Roda no PGlite com todas as migrations; não toca no banco real. Uso:
+//   npm install --no-save @electric-sql/pglite && REPO=$(pwd) node supabase/tests/arcade/arcade.mjs
+import { world, check, results } from "../goals-flow/lib.mjs";
+const W = await world();
+const { db } = W;
+const q = async (sql, params = []) => (await db.query(sql, params)).rows;
+const tryAs = (user, sql, params = []) => W.attempt(user, sql, params);
+const TODAY = (await q("select public.arcade_today()::text as d"))[0].d;
+const MONTH = TODAY.slice(0, 7);
+await db.query(`insert into public.pack_sets (month, skin, design, rarity) values
+  ('${MONTH}','lend-1','lend-1','lendaria'),('${MONTH}','epic-1','epic-1','epica'),('${MONTH}','epic-2','epic-2','epica'),
+  ('${MONTH}','rara-1','rara-1','rara'),('${MONTH}','comum-1','comum-1','comum'),('${MONTH}','comum-2','comum-2','comum')
+  on conflict do nothing`);
+
+const A = await W.scenario("AA", { count: 3 });
+const B = await W.scenario("AB", { count: 2 });
+const start = async (user, group, kind) => {
+  const r = await tryAs(user, "select * from public.arcade_start_run($1, $2)", [group, kind]);
+  if (!r.ok) throw new Error(r.error);
+  return r.rows[0];
+};
+const unthrottle = (run) => db.query("update public.arcade_runs set last_kick_at = now() - interval '5 seconds' where id = $1", [run]);
+const kick = async (user, run, seq, { x = 0, y = 1, power = 0.5, perfect = false, curve = 0, claim = "alvo" } = {}) => {
+  await unthrottle(run);
+  return tryAs(user, "select * from public.arcade_kick($1,$2,$3,$4,$5,$6,$7,$8)", [run, seq, x, y, power, perfect, curve, claim]);
+};
+const runRow = async (id) => (await q("select * from public.arcade_runs where id = $1", [id]))[0];
+
+{
+  const S = "1 começar e errar";
+  const r = await start(A.users[0], A.group, "penalti");
+  check(S, "primeira run vale, 3 restantes", r.counts === true && r.runs_left === 3);
+  const k = await kick(A.users[0], r.run_id, 1, { claim: "fora" });
+  check(S, "chute fora tira uma vida", k.ok && k.rows[0].outcome === "fora" && k.rows[0].lives === 2 && k.rows[0].kick_points === 0);
+  const fast = await tryAs(A.users[0], "select * from public.arcade_kick($1,2,0,1,0.5,false,0,'alvo')", [r.run_id]);
+  check(S, "chute em menos de 1,5 s é recusado", !fast.ok && /too fast/.test(fast.error));
+  const order = await kick(A.users[0], r.run_id, 5);
+  check(S, "fora de ordem é recusado", !order.ok && /out of order/.test(order.error));
+  const other = await kick(A.users[1], r.run_id, 2);
+  check(S, "outro jogador não chuta na minha run", !other.ok && /not your run/.test(other.error));
+  const outsider = await kick(B.users[0], r.run_id, 2);
+  check(S, "nem gente de outra pelada", !outsider.ok);
+  const lie = await kick(A.users[0], r.run_id, 2, { x: 9, y: 1, claim: "alvo" });
+  check(S, "mira fora do gol dita como alvo vira fora", lie.ok && lie.rows[0].outcome === "fora");
+  const post = await kick(A.users[0], r.run_id, 3, { x: 3.6, y: 1, claim: "alvo" });
+  check(S, "na trave acaba a run", post.ok && post.rows[0].outcome === "trave" && post.rows[0].lives === 0 && post.rows[0].ended === true);
+  check(S, "sem gol, sem moeda", (await runRow(r.run_id)).coins === 0);
+  const after = await kick(A.users[0], r.run_id, 4);
+  check(S, "run fechada não aceita chute", !after.ok && /run ended/.test(after.error));
+}
+
+{
+  const S = "2 goleiro e pontos";
+  // Muitas cobranças no canto, fortes e perfeitas: quase sempre gol. Fracas no meio: quase sempre defesa.
+  let strongGoals = 0, weakSaves = 0, n = 0;
+  for (let i = 0; i < 10; i++) {
+    const r = await start(A.users[2], A.group, i % 2 ? "falta" : "penalti");
+    let seq = 1;
+    for (; seq <= 20; seq++) {
+      const k = await kick(A.users[2], r.run_id, seq, { x: 3.2, y: 2.0, power: 0.95, perfect: true });
+      if (!k.ok) throw new Error(k.error);
+      n++;
+      if (k.rows[0].outcome === "gol") strongGoals++;
+      if (k.rows[0].ended) break;
+    }
+  }
+  for (let i = 0; i < 4; i++) {
+    const r = await start(A.users[1], A.group, "penalti");
+    for (let seq = 1; seq <= 20; seq++) {
+      const k = await kick(A.users[1], r.run_id, seq, { x: 0.3, y: 0.8, power: 0.3 });
+      if (k.rows[0].outcome === "defesa") weakSaves++;
+      if (k.rows[0].ended) break;
+    }
+  }
+  check(S, "canto forte e perfeito entra quase sempre", strongGoals / n > 0.75, `${strongGoals}/${n}`);
+  check(S, "fraco no meio é defesa quase sempre", weakSaves >= 6, `${weakSaves} defesas em 4 runs`);
+  const kicks = await q("select k.* from public.arcade_kicks k join public.arcade_runs r on r.id = k.run_id where r.member_id = $1 and k.outcome = 'gol' order by k.id", [A.ids[2]]);
+  check(S, "gol vale pelo menos 100 × fase", kicks.every((k) => k.points >= 100 * k.phase));
+  const defs = await q("select * from public.arcade_kicks where outcome = 'defesa'");
+  check(S, "na defesa o goleiro vai na bola", defs.every((k) => Math.abs(k.keeper_x - k.aim_x) < 1e-4 && Math.abs(k.keeper_y - k.aim_y) < 1e-4));
+}
+
+{
+  const S = "3 limite de runs e moedas";
+  const counted = await q("select kind, count(*)::int as n from public.arcade_runs where member_id = $1 and counts group by kind", [A.ids[2]]);
+  check(S, "só 3 runs de cada valem por dia", counted.every((c) => c.n === 3), JSON.stringify(counted));
+  const extra = await q("select * from public.arcade_runs where member_id = $1 and not counts", [A.ids[2]]);
+  check(S, "as outras são treino, sem moeda", extra.length === 4 && extra.every((r) => r.coins === 0));
+  const coins = await q("select sum(coins)::int as c, max(coins)::int as m from public.arcade_runs where member_id = $1", [A.ids[2]]);
+  check(S, "no máximo 5 por run e 30 por dia", coins[0].m <= 5 && coins[0].c <= 30, JSON.stringify(coins[0]));
+  const bands = await q("select public.arcade_run_coins(0) a, public.arcade_run_coins(2) b, public.arcade_run_coins(4) c, public.arcade_run_coins(7) d, public.arcade_run_coins(11) e, public.arcade_run_coins(99) f");
+  check(S, "faixas 0/1/2/3/4/5", JSON.stringify(Object.values(bands[0])) === "[0,1,2,3,4,5]");
+  const summary = (await tryAs(A.users[2], "select * from public.get_my_arcade($1)", [A.group])).rows[0];
+  check(S, "resumo: nenhuma run restante hoje", summary.penalty_runs_left === 0 && summary.free_kick_runs_left === 0);
+  check(S, "resumo: moedas de hoje batem", summary.coins_today === coins[0].c && summary.coins_total === coins[0].c);
+  check(S, "resumo: recorde é a melhor run que vale", summary.penalty_record === (await q("select max(points)::int as p from public.arcade_runs where member_id = $1 and kind = 'penalti' and counts", [A.ids[2]]))[0].p);
+}
+
+{
+  const S = "4 abandonar";
+  const r1 = await start(B.users[0], B.group, "falta");
+  await kick(B.users[0], r1.run_id, 1, { claim: "barreira" });
+  const r2 = await start(B.users[0], B.group, "falta");
+  const old = await runRow(r1.run_id);
+  check(S, "começar outra fecha a aberta", old.ended_at !== null && old.lives === 2);
+  check(S, "a abandonada gastou uma run", r2.runs_left === 2);
+}
+
+{
+  const S = "5 Garra e objetivo da semana";
+  const me = A.ids[0];
+  const garraBefore = (await q("select public.garra_total($1) as g", [me]))[0].g;
+  // 4 dias anteriores da semana atual (ou da passada, se hoje é segunda) com run que vale.
+  const days = (await q("select (date_trunc('week', public.arcade_today())::date + i)::text as d from generate_series(0, 6) i")).map((r) => r.d).filter((d) => d !== TODAY).slice(0, 4);
+  for (const d of days) {
+    await db.query("insert into public.arcade_runs (group_id, member_id, kind, day, counts, lives, ended_at) values ($1, $2, 'penalti', $3, true, 0, now())", [A.group, me, d]);
+  }
+  const garraMid = (await q("select public.garra_total($1) as g", [me]))[0].g;
+  check(S, "+1 de Garra por dia jogado", garraMid === garraBefore + days.length, `${garraBefore} → ${garraMid}`);
+  check(S, "sem 5 dias, sem pacote", (await q("select count(*)::int n from public.packs where member_id = $1 and source = 'arcade_week'", [me]))[0].n === 0);
+  const r = await start(A.users[0], A.group, "falta");
+  for (let seq = 1; seq <= 3; seq++) await kick(A.users[0], r.run_id, seq, { claim: "fora" });
+  const packs = await q("select * from public.packs where member_id = $1 and source = 'arcade_week'", [me]);
+  const inWeek = new Set([...days, TODAY].map((d) => d)).size;
+  if (inWeek >= 5) {
+    check(S, "5º dia dá o pacote da semana", packs.length === 1 && packs[0].tier === "B");
+    check(S, "com épica garantida", packs[0]?.rarity === "epica" || packs[0]?.rarity === "lendaria", packs[0]?.rarity);
+    const again = await start(A.users[0], A.group, "falta");
+    for (let seq = 1; seq <= 3; seq++) await kick(A.users[0], again.run_id, seq, { claim: "fora" });
+    check(S, "só um pacote por semana", (await q("select count(*)::int n from public.packs where member_id = $1 and source = 'arcade_week'", [me]))[0].n === 1);
+    const open = await tryAs(A.users[0], "select * from public.open_pack($1)", [packs[0].id]);
+    check(S, "o pacote abre", open.ok && open.rows[0].skin === packs[0].skin, open.error);
+  }
+}
+
+{
+  const S = "6 ranking e acesso";
+  const rank = await tryAs(A.users[1], "select * from public.get_arcade_week_ranking($1)", [A.group]);
+  check(S, "ranking da pelada tem os dois tipos", rank.ok && rank.rows.some((r) => r.kind === "penalti") && rank.rows.some((r) => r.kind === "falta"));
+  check(S, "ranking em ordem de pontos", rank.rows.filter((r) => r.kind === "penalti").every((r, i, a) => i === 0 || a[i - 1].best_points >= r.best_points));
+  const outsider = await tryAs(B.users[0], "select * from public.get_arcade_week_ranking($1)", [A.group]);
+  check(S, "outra pelada não vê", outsider.ok && outsider.rows.length === 0);
+  const direct = await tryAs(A.users[0], "select * from public.arcade_runs");
+  check(S, "tabela fechada para o jogador", !direct.ok);
+  const write = await tryAs(A.users[0], "update public.arcade_runs set coins = 5");
+  check(S, "não dá para gravar moedas direto", !write.ok);
+  const internal = await tryAs(A.users[0], "select public.arcade_finish_run(gen_random_uuid())");
+  check(S, "funções internas fechadas", !internal.ok);
+  const notMember = await tryAs(B.users[0], "select * from public.arcade_start_run($1, 'penalti')", [A.group]);
+  check(S, "não começa run em pelada alheia", !notMember.ok);
+}
+
+const failed = results.filter((r) => !r.ok);
+console.log(`\n${results.length - failed.length}/${results.length} verificações ok`);
+process.exit(failed.length ? 1 : 0);
