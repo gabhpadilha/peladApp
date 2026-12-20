@@ -252,6 +252,7 @@ if A.get('previa') == '1':
     luz_area((-5, 6, 8), (0, 0, 1), 900, 4); luz_area((6, -4, 8), (0, 0, 1), 600, 4)
     cams = [camera((-.2, 5.4, 1.7), (.62, -1, .72), 47), camera((-5.2, .6, 1.2), (.2, .75, .85), 44)]
     for nome, F in saida.items():
+        for k, (x, l) in enumerate((((-.2, .62), (30 if nome[:2] == 'fk' else 47)), ((-5.2, .2), (36 if nome[:2] == 'fk' else 44)))): cams[k].data.lens = l; cams[k].location.x = (0.9 if nome[:2] == 'fk' and k == 0 else x[0])
         c = meta[nome]['contato_quadro']; C = CLIPES[nome]; qs = [max(0, c - 22), c - 9, c - 3, c, c + 4, c + 11]; L = [[], []]
         for q in qs:
             veste(F[q]); t = max(0, q - c) / 30; v = 24; bola.location = (-math.sin(rad(C['sai'])) * v * t, -math.cos(rad(C['sai'])) * v * t, R + (3 * t if t else 0))
