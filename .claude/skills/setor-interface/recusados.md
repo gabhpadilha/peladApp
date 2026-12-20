@@ -42,3 +42,6 @@ Virava um retângulo com faixas no iPhone. Removido; não mascarar camadas com a
 
 ### Sem data · Técnicas de recorte que não funcionaram
 Refinar a borda pela cor média de fundo/pessoa (deixou serrilhado); utilitários `mask-b-*` do Tailwind (escondiam a foto inteira); `@imgly/background-removal` (licença AGPL).
+
+### 2026-12-20 · Botão "Jogar" do minigame no meio da barra de baixo
+Proposto um botão destacado do minigame no centro da barra (o Social iria para o cabeçalho). O dono recusou: "não queria tanto destaque... a premissa principal é sempre o futebol real". Preferiu o minigame num cantinho, visível para todos mas sem disputar com as rodadas.

@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Minigame no app: discreto, fora da barra de baixo (direção, falta a prévia)
+O dono não quer o minigame em destaque: "a premissa do app é o futebol real... o minigame é só um adicional... queria que ficasse num cantinho, separado, mas que aparecesse pra todo mundo, fácil de identificar". Recusou o botão "Jogar" no meio da barra (ver `recusados.md`). Direção proposta: ícone pequeno de bola no cabeçalho, ao lado do selo de nível, com uma bolinha enquanto houver runs no dia; leva à página do minigame (Run de Pênalti, Run de Falta, objetivo da semana, ranking da pelada; jogo em tela cheia). A barra de baixo não muda. Linha "Jogue o minigame de chute" em "Como ganhar CanchaCoins" na Loja. Prévia no celular antes de implementar, quando o minigame for para o app.
+
 ### 2026-12-08 · Loja ainda quebrada no Android: Garra e Meus pacotes com capa em imagem
 O dono avisou que a Loja continuava quebrada no Android. Sem erro no servidor (logs da Vercel limpos em /loja); o que sobrava de capa desenhada em CSS na Loja era o cartão da **Garra** (o Pacote Lendário e as 4 miniaturas das faixas, no topo da tela) e **Meus pacotes**, que entraram no mesmo dia em que as capas à venda viraram imagem. Agora toda capa parada da Loja é imagem: `PackCoverImage` (`components/pack-cover-image.tsx`) escolhe `public/pacotes/<mês>-<faixa>.webp` ou as especiais `especial-lendario.webp` e `especial-mes.webp` (exportadas pela mesma bancada, `node scripts/cartas/capas-pacote.mjs 2026-12`); mês sem imagem ainda cai na capa em código. A abertura do pacote segue em código (é animada). Regra: capa de pacote em tela parada é imagem.
 
