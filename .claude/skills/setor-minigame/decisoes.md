@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Falta: câmera fechada no gol e mira de volta ao ponto do dedo (substitui a mira 2,5x)
+O dono testou a mira 2,5x e não gostou: "a mira nem vai mais pra cima do gol... jogo a mira lá pra cima e ela vai no meio do gol". Quer o meio-termo: dar para fazer gol por cima da barreira, mas mirar alto demais ir por cima. Feito: a mira voltou a cair onde o dedo termina; na falta a câmera fica atrás e um pouco à direita do batedor e fecha o quadro (como nos vídeos de console que o dono mandou), com a bola embaixo e o gol inteiro em cima: o gol passou de ~70 para ~105 px de altura no celular. A folha seca automática só entra quando a mira está no alto (1,75 m para cima) e é mais fraca. Medido nas 5 posições, força média: mira abaixo de ~1,75 m bate na barreira, de ~1,75 a ~2,35 m entra, acima de ~2,4 m vai por cima. Com força máxima a faixa é bem estreita.
+
 ### 2026-12-20 · Falta por cima da barreira: mira menos sensível e folha seca automática
 O dono achou "muito difícil selecionar o alvo" para passar por cima da barreira: "ou vai por cima do gol ou bate na barreira". Medido: da falta, o gol inteiro tinha ~70 px de altura na tela e a faixa entre a barreira e o travessão uns 10 px; e por cima da barreira só entrava com força até ~25% (de 50% para cima, 100% batia nela). Feito: (1) na falta a altura pede um gesto 2,5x mais longo (`FK_VGAIN`), o gol passa a ocupar ~140 px; (2) quando a mira está atrás da barreira e o chute bateria nela, o jogo dá efeito por cima (folha seca, até ~50 rad/s) até a bola passar, e mostra "folha seca" na velocidade. Resultado nas 5 posições: força baixa e média entram por cima com folga; força máxima só numa faixa estreita perto do travessão (de propósito: bomba é para o canto do goleiro).
 

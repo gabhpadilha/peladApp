@@ -1182,8 +1182,8 @@ function wallClear(p0, v0, w) {
 // mira atrás da barreira: põe efeito por cima (folha seca) até a bola passar, como faria o batedor
 function fkSpin(p, v) {
   let w = spinOf(aim.cx, aim.cy, p), sol = solve(ball.p, v, w, aim.x, aim.y);
-  if (!barrier.on || aim.cy !== 0 || wallClear(ball.p, launchVel(v, sol.yaw, sol.pitch), w)) return { w, sol, dip: 0 };
-  for (const cy of [0.35, 0.6, 0.85, 1.1, 1.4]) {
+  if (!barrier.on || aim.cy !== 0 || aim.y < 1.75 || wallClear(ball.p, launchVel(v, sol.yaw, sol.pitch), w)) return { w, sol, dip: 0 };
+  for (const cy of [0.35, 0.6, 0.85, 1.1]) {
     const w2 = spinOf(aim.cx, cy, p), s2 = solve(ball.p, v, w2, aim.x, aim.y);
     if (wallClear(ball.p, launchVel(v, s2.yaw, s2.pitch), w2)) return { w: w2, sol: s2, dip: cy };
   }
@@ -1360,41 +1360,60 @@ function sim(dt) {
 
 // ---------- Câmera ----------
 const look = new V3(), camPos = new V3(), tmp = new V3();
+let fkFov = 0, baseFov = 50;
 function camTarget(snap) {
   const toBall = new V3(kickPos.x, 0, kickPos.z).normalize();
   let pos, at;
   if (!flags.gol) {
-    const fk = st.mode === 'falta';
-    // câmera de transmissão: atrás da bola, com o batedor à esquerda; a bola fica no terço de baixo
-    const tall = camera.aspect < 1, D = tall ? 7.4 : 9, H = tall ? 2.7 : fk ? 3.2 : 2.6;
-    pos = kickPos.clone().addScaledVector(toBall, D).setY(H);
-    const dir = new V3(kickPos.x * 0.25 - pos.x, 0, kickPos.z * 0.3 - pos.z).normalize();
-    const pitch = Math.atan2(H - R, D) - 0.55 * camera.fov * Math.PI / 360;
+    const fk = st.mode === 'falta', tall = camera.aspect < 1;
+    let D, H, dir, pitch;
+    if (fk) { // falta: câmera baixa e perto, fechada no gol (como nos jogos de console); a bola embaixo, o travessão em cima
+      D = tall ? 7.4 : 9; H = tall ? 2.7 : 3.2;
+      pos = kickPos.clone().addScaledVector(toBall, D).setY(H);
+      pos.x += toBall.z * 0.7; pos.z -= toBall.x * 0.7; // um passo à direita: o batedor (à esquerda) não tapa a bola
+      // na largura: a bola e as duas traves no quadro, com a câmera mirando o meio deles
+      const yawTo = (x, z) => Math.atan2(x - pos.x, -(z - pos.z));
+      const ys = [yawTo(-HW - 0.4, 0), yawTo(HW + 0.4, 0), yawTo(kickPos.x, kickPos.z)];
+      const y0 = Math.min(...ys), y1 = Math.max(...ys), yaw = (y0 + y1) / 2;
+      dir = new V3(Math.sin(yaw), 0, -Math.cos(yaw));
+      // bola a 80% da altura da tela e travessão a 22% (abaixo do placar)
+      const dist = Math.hypot(pos.x, pos.z), aB = -Math.atan2(H - R, D), aT = Math.atan2(GH - H, dist);
+      const vW = 2 * Math.atan(Math.tan((y1 - y0) / 2 * 1.22) / camera.aspect);
+      fkFov = clamp(Math.max((aT - aB) / 0.58, vW) * 180 / Math.PI, 26, baseFov);
+      pitch = -(aB + 0.3 * fkFov * Math.PI / 180);
+    } else { // câmera de transmissão: atrás da bola, com o batedor à esquerda; a bola fica no terço de baixo
+      D = tall ? 7.4 : 9; H = tall ? 2.7 : 2.6;
+      pos = kickPos.clone().addScaledVector(toBall, D).setY(H);
+      dir = new V3(kickPos.x * 0.25 - pos.x, 0, kickPos.z * 0.3 - pos.z).normalize();
+      pitch = Math.atan2(H - R, D) - 0.55 * camera.fov * Math.PI / 360; fkFov = 0;
+    }
     at = pos.clone().addScaledVector(dir, 10 * Math.cos(pitch)); at.y -= 10 * Math.sin(pitch);
     if (phase === 'flight') at.lerp(ball.p, 0.25);
   } else {
     const sd = Math.sign(ball.p.x || 1); // ângulo de replay, perto da trave
     pos = new V3(sd * 5.2, 1.1, 3.6); at = ball.p.clone();
   }
-  if (snap) { camPos.copy(pos); look.copy(at); }
+  if (snap) { camPos.copy(pos); look.copy(at); camera.fov = fkFov && !flags.gol ? clamp(fkFov, 26, baseFov) : baseFov; camera.updateProjectionMatrix(); }
   return [pos, at];
 }
 function camUpdate(dt) {
   const [pos, at] = camTarget(false), k = 1 - Math.exp(-dt * (flags.gol ? 3 : 2.2));
   camPos.lerp(pos, k); look.lerp(at, 1 - Math.exp(-dt * 6));
+  const fv = flags.gol || !fkFov ? baseFov : clamp(fkFov, 26, baseFov);
+  if (Math.abs(camera.fov - fv) > 0.01) { camera.fov += (fv - camera.fov) * (1 - Math.exp(-dt * 3)); camera.updateProjectionMatrix(); }
   camera.position.copy(camPos); camera.lookAt(look);
 }
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
   const hfov = 52 * Math.PI / 180; // em pé fica estreito; deitado mostra o estádio
-  camera.fov = clamp(2 * Math.atan(Math.tan(hfov / 2) / camera.aspect) * 180 / Math.PI, 28, 62);
+  baseFov = camera.fov = clamp(2 * Math.atan(Math.tan(hfov / 2) / camera.aspect) * 180 / Math.PI, 28, 62);
   camera.updateProjectionMatrix();
   trailCv.width = innerWidth * devicePixelRatio; trailCv.height = innerHeight * devicePixelRatio;
 }
 
 // ---------- Toques ----------
-const ray = new THREE.Raycaster(), FK_VGAIN = 2.5;
+const ray = new THREE.Raycaster();
 function screenOf(p) { const v = p.clone().project(camera), r = canvas.getBoundingClientRect(); return [(v.x + 1) / 2 * r.width, (1 - v.y) / 2 * r.height]; }
 // o gesto: direção e altura pelo ponto onde o dedo termina (a partir da bola), curva pela forma do caminho
 const trailCv = $('trail'), tg = trailCv.getContext('2d');
@@ -1427,10 +1446,6 @@ canvas.addEventListener('pointerup', e => {
   if (v.z >= 0) return;
   const t = -o.z / v.z;
   aim.x = clamp(o.x + v.x * t, -HW - 3, HW + 3); aim.y = clamp(o.y + v.y * t, 0.05, GH + 3);
-  if (st.mode === 'falta') { // de longe o gol tem ~70 px de altura: na falta a altura pede um gesto 2,5x mais longo
-    const y0 = screenOf(new V3(aim.x, 0, 0))[1], yb = screenOf(new V3(aim.x, GH, 0))[1], ey = by + dy;
-    aim.y = clamp(GH * (y0 - ey) / ((y0 - yb) * FK_VGAIN), 0.05, GH + 3);
-  }
   ring.position.set(aim.x, aim.y, 0.03); ring.visible = true; // só mostra onde ficou, não dá para corrigir
   phase = 'power'; powT = 0; setPhaseUI();
 });

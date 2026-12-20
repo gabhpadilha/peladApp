@@ -2,6 +2,13 @@
 
 Referências que o dono mandou ou aprovou, com o que aproveitar de cada uma.
 
+### 2026-12-20 · Cinco vídeos de pênalti e falta em jogo de console (gravados da TV pelo dono)
+Nível de capricho pedido para falta, pênalti, rede, física da bola e movimento do jogador. O que se vê nos quadros:
+- **Falta:** câmera atrás e um pouco ao lado do batedor, com zoom: barreira e gol grandes no quadro, gol inteiro visível. Batedor dá alguns passos de corrida.
+- **Pênalti:** câmera atrás do batedor, perto; marca de mira no chão; corrida curta.
+- **Depois do gol:** replay em câmera lenta, perto do pé na bola e da rede, que estufa muito e devagar (rede quadrada fina, funda e folgada); goleiro em mergulho esticado; comemoração.
+- Só referência de movimento e de capricho: nada de copiar jogo, time, jogador ou marca.
+
 ### 2026-12-19 · Prints de pênalti em jogos de console (três imagens do dono)
 Câmera de transmissão atrás da bola, com o batedor parado à esquerda; o gol no meio da tela e a torcida enchendo toda a parte de cima; placas de publicidade atrás do gol, fotógrafos e seguranças de colete entre as placas e a arquibancada; gramado com faixas de corte e desgaste na marca do pênalti; barra de força pequena no meio, embaixo. Aproveitar a **ambientação**, não a qualidade gráfica (o dono: "a qualidade é bem mais avançada do que o navegador consegue rodar"). Sem copiar nomes, marcas, times ou jogadores: as placas e faixas do protótipo têm marcas inventadas e do Cancha.
 
