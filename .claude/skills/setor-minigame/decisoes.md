@@ -1,6 +1,9 @@
 # Decisões · Minigame
 
-A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+A mais nova em cima. Formato: `### 2026-12-21 · Cancha Arcade entra no app: versão atual, tudo junto, runs de 3 vidas
+O dono pediu para colocar o minigame no app ("podemos já colocar em prática no app"). Decidiu: entra **esta versão** (three.js, com tudo polido em 2026-12-21), em tela cheia; a versão React Three Fiber (`claude/minigame-arcade-r3f`) fica para depois. Lançamento **tudo junto**: moedas, limite de runs no servidor, servidor decidindo cada chute, ranking e objetivo da semana. Na prévia, o dono corrigiu o modo de jogo: "não ia ser aqueles 5 chutes... a gente ia fazer 3 rodadas e ia ter recorde com pontuação" (vale a decisão das runs de 3 vidas, 3 por dia de cada; o `conhecimento.md` estava com o formato velho e foi corrigido). Prévia em `app/auth/previa/arcade` (temporária). Capas em `public/arcade/`.
+
+### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
 ### 2026-12-21 · Rede mais solta, barreira sem gorro e resolução maior
 O dono: "pode tirar esse gorro... ficou fora da cabeça"; "a rede... ainda acho que ela tá muito rígida, ainda tá muito elástica... dá pra deixar ela mais solta"; "a gente vai aumentar a resolução, mesmo que pese um pouco no celular".

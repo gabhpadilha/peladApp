@@ -4,7 +4,7 @@ Estado do minigame em 2026-12-19. Corrija aqui quando uma decisão mudar algo.
 
 ## O que é
 Um jogo 3D de pênalti e falta no navegador do celular (Three.js r170, uma página só, sem build), para dar motivo de abrir o app nos dias sem jogo, como no fim de ano. Protótipo em `docs/prototipos/minigame-chute/index.html`, com prévia num link do Claude (artifact "Protótipo de chute"). Ainda não está no app.
-- **Formato combinado (dono, 2026-12-20):** 5 pênaltis e 5 faltas por dia por usuário; quanto mais gols, maior a recompensa. Foco do polimento: a cobrança em si (mecânica, animação do batedor, rede, física da bola, gramado). Nada de replay, câmera lenta ou cena especial depois do gol.
+- **Formato combinado (dono, 2026-12-20; corrigido em 2026-12-21):** duas runs separadas, **Run de Pênalti e Run de Falta**, cada uma com **3 vidas** (gol soma pontos, erro tira uma vida, a dificuldade sobe a cada gol), **3 runs de cada por dia** valendo prêmio e treino livre sem prêmio depois; **recorde por pontuação** e ranking semanal da pelada ("Rei do Pênalti" e "Rei da Falta"). O antigo "5 pênaltis e 5 faltas por dia" foi substituído. Foco do polimento: a cobrança em si (mecânica, animação do batedor, rede, física da bola, gramado). Nada de replay, câmera lenta ou cena especial depois do gol.
 
 ## Medidas (futebol de campo)
 Gol de 7,32 × 2,44 m com fundo de 1,6 m, trave de 12 cm, bola de 11 cm de raio e 430 g. Pênalti a 11 m. Falta de 18 a 24 m, barreira de 4 jogadores a 9,15 m cobrindo o canto mais perto.
