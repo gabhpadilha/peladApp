@@ -2,6 +2,14 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Uniforme do goleiro do evento (Destino), feito em código
+O dono não gostou das artes do Gemini (uniforme e escudo) e pediu para fazer aqui, com uma camisa de goleiro verde (Liverpool) de referência e "as runas do destino" nos detalhes.
+- **Camisa:** estampa desenhada em canvas, só com a ideia da referência e sem nenhuma marca real: verde `#13785c` com estilhaços brancos (traços e triângulos), faixa verde-escura embaixo com runas do Destino brilhando e listras brancas nos ombros.
+- **Escudo, número e cor por nível:** escudo Quadra vazada no peito; número 1 e runas embaixo da gola nas costas. Escudo, número e contorno mudam de cor com o nível (55 prata, 75 lima, 92 dourado).
+- **Resto do uniforme:** punho e gola verde-escuros, calça verde-escura, luvas escuras.
+- **Como a estampa acompanha o corpo:** cada ponto do boneco guarda a posição com o goleiro em pé (`kitCoords`: atributos `aKitP` e `aReg`). A frente e as costas se separam pela linha quadril-pescoço, porque o goleiro fica inclinado.
+- **Mês seguinte:** troque `KIT_EV` e o desenho em `kitPrint`.
+
 ### 2026-12-21 · Bola com o anel e assentada na grama
 O dono: "parece que a bola tá meio que flutuando por cima da grama... tem a sensação que ela tá deitada, tá sobre a grama" e mandou a foto de uma bola com um círculo grande como "referência de design que eu quero pra bola... igual da Total 90 com esse círculo".
 - **Bola nova:** branca, com um anel largo de cada lado (contorno preto por dentro e listras lima, esmeralda e verde-escuro), a marca Quadra vazada no centro do anel e sulcos em V no couro. Textura 2048×1024. Antes do chute o anel fica virado para a câmera.

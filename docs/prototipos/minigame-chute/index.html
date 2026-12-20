@@ -1160,24 +1160,30 @@ function kickAvStep(dt) {
 
 // manequim esportivo fosco, sem rosto nem roupa: corpo escuro e contorno de luz (rim) na cor do nível do goleiro
 function mannequin(av, body, rimCol, rimK, metal = 0.05) {
-  const u = { uRim: { value: new THREE.Color(rimCol) }, uRimK: { value: rimK } };
+  const u = { uRim: { value: new THREE.Color(rimCol) }, uRimK: { value: rimK }, uKit: { value: null }, uKitOn: { value: 0 }, uKitY: { value: new THREE.Vector2(0.9, 1.5) } };
   const m = new THREE.MeshStandardMaterial({ color: body, roughness: 0.72, metalness: metal });
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
     // aHood: pontos do capuz (ver hideHood); sem o atributo vale 0 e nada some
-    sh.vertexShader = 'attribute float aHood; varying float vHood;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHood = aHood;');
-    sh.fragmentShader = 'uniform vec3 uRim; uniform float uRimK; varying float vHood;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vHood > 0.5) discard;').replace('#include <emissivemap_fragment>',
+    // aKitP/aReg: posição de cada ponto no corpo em pé e a parte do uniforme (ver kitCoords); a estampa da camisa vem de uKit
+    sh.vertexShader = 'attribute float aHood; varying float vHood; attribute vec3 aKitP; attribute float aReg; varying vec3 vKitP; varying float vReg;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHood = aHood; vKitP = aKitP; vReg = aReg;');
+    sh.fragmentShader = 'uniform vec3 uRim; uniform float uRimK; varying float vHood; uniform sampler2D uKit; uniform float uKitOn; uniform vec2 uKitY; varying vec3 vKitP; varying float vReg;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vHood > 0.5) discard;').replace('#include <color_fragment>',
+      `#include <color_fragment>
+       if (uKitOn > 0.5 && vReg < 0.5) { // camisa: frente na metade esquerda da estampa, costas na direita
+         float kv = clamp((vKitP.y - uKitY.x) / (uKitY.y - uKitY.x), 0.0, 1.0), kx = clamp(vKitP.x / 0.9, -0.5, 0.5);
+         vec2 kuv = vKitP.z >= 0.0 ? vec2(0.25 + kx * 0.5, kv) : vec2(0.75 - kx * 0.5, kv);
+         diffuseColor.rgb = texture2D(uKit, kuv).rgb;
+       }`).replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\n float fr = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.6);\n totalEmissiveRadiance += uRim * fr * uRimK;');
   };
   av.root.traverse(o => { if (o.isMesh) o.material = m; });
   return { m, u };
 }
 // uniforme do goleiro por nível: camisa de manga longa, detalhe no antebraço e na gola, calça, chuteira, luvas e cabeça lisa (sem rosto)
-// [camisa, detalhe, calça, chuteira, luva, cabeça, contorno, força do contorno]
-const GK_KIT = {
-  55: [0x59626d, 0xdfe4ea, 0x2a2f36, 0x17191c, 0xe9edf1, 0x3a3e44, 0xcfd6de, 0.3],
-  75: [0x16191c, 0xc8f24a, 0x16191c, 0x0d0e10, 0xc8f24a, 0x2c3035, 0xc8f24a, 0.35],
-  92: [0x0b0b0e, 0xf2c766, 0x0b0b0e, 0x0b0b0e, 0xf2c766, 0x232428, 0xf2c766, 0.45],
+const GK_KIT = { // camisa (coberta pela estampa), punho e gola, calção, chuteira, luva, cabeça, contorno e força do contorno; o 9º é o acento da estampa
+  55: [0x13785c, 0x0a3f33, 0x0c3a2f, 0x141618, 0x2a2e33, 0x2f3438, 0xcfd6de, 0.18, '#e9eef0'],
+  75: [0x13785c, 0x0a3f33, 0x0c3a2f, 0x141618, 0x1d2024, 0x2c3035, 0xc8f24a, 0.2, '#c8f24a'],
+  92: [0x13785c, 0x0a3f33, 0x0c3a2f, 0x0b0b0e, 0x16171a, 0x232428, 0xf2c766, 0.26, '#f2c766'],
 };
 // cada vértice ganha a parte do uniforme pelo osso que mais o move (o modelo do Mixamo vem de moletom, calça e tênis)
 // o capuz do moletom some: com o boneco em pé (já animado), o que fica acima da base do pescoço e perto dele é marcado (aHood) e o manequim não desenha
@@ -1192,6 +1198,74 @@ function hideHood(av) {
   }
   hood.geometry.setAttribute('aHood', new THREE.BufferAttribute(f, 1));
 }
+// posição de cada ponto com o goleiro em pé (no espaço do próprio boneco, centrado no quadril) e a parte do uniforme:
+// a estampa da camisa acompanha o corpo quando ele se mexe; calcula uma vez, na mesma hora que o capuz
+function kitCoords(av, parts) {
+  if (av.kitY) return av.kitY;
+  av.holder.updateMatrixWorld(true);
+  const inv = av.holder.matrixWorld.clone().invert(), hip = av.bones.Hips.getWorldPosition(new V3()).applyMatrix4(inv), t = new V3();
+  const neck = av.bones.Neck.getWorldPosition(new V3()).applyMatrix4(inv);
+  // o goleiro fica inclinado: o centro do tronco em cada altura segue a linha quadril-pescoço (separa frente e costas)
+  const eixo = y => { const k = clamp((y - hip.y) / (neck.y - hip.y), 0, 1); return [hip.x + (neck.x - hip.x) * k, hip.z + (neck.z - hip.z) * k]; };
+  let y0 = 9, y1 = -9;
+  av.root.traverse(o => {
+    if (!o.isSkinnedMesh) return;
+    const pt = parts.find(q => q.g === o.geometry); if (!pt) return;
+    const n = o.geometry.attributes.position.count, P = new Float32Array(n * 3), Rg = new Float32Array(n), hood = o.geometry.attributes.aHood;
+    for (let v = 0; v < n; v++) {
+      o.getVertexPosition(v, t).applyMatrix4(o.matrixWorld).applyMatrix4(inv);
+      const [ex, ez] = eixo(t.y); P[v * 3] = t.x - ex; P[v * 3 + 1] = t.y; P[v * 3 + 2] = t.z - ez; Rg[v] = pt.reg[v];
+      if (/Hoodie$/.test(o.name) && pt.reg[v] === 0 && !(hood && hood.getX(v) > 0.5)) { y0 = Math.min(y0, t.y); y1 = Math.max(y1, t.y); } // altura da camisa: só o moletom
+    }
+    o.geometry.setAttribute('aKitP', new THREE.BufferAttribute(P, 3));
+    o.geometry.setAttribute('aReg', new THREE.BufferAttribute(Rg, 1));
+  });
+  av.kitY = [y0, y1];
+  return av.kitY;
+}
+// uniforme do evento (dezembro: Destino). Referência do dono: camisa de goleiro verde com estilhaços brancos e faixa escura embaixo;
+// as runas do Destino na faixa de baixo e nas costas; o escudo é a marca Quadra vazada. O nível muda o número, o escudo, as luvas e o contorno.
+// estampa 1024 x 512: metade esquerda = frente, metade direita = costas; de baixo (barra) para cima (gola)
+const KIT_EV = { base: '#13785c', escuro: '#0a3f33', estilhaco: 'rgba(235,255,245,.55)', runa: '#5ff0b4' };
+function kitPrint(acento) {
+  return canvasTex(1024, 512, (g, w, h) => {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let side = 0; side < 2; side++) {
+      const x0 = side * 512;
+      g.save(); g.beginPath(); g.rect(x0, 0, 512, h); g.clip();
+      g.fillStyle = KIT_EV.base; g.fillRect(x0, 0, 512, h);
+      // faixa escura da barra (canvas: y para baixo; o shader lê v = 0 na barra, então a barra fica embaixo do canvas)
+      const fy = h * 0.6; g.fillStyle = KIT_EV.escuro; g.fillRect(x0, fy, 512, h - fy);
+      // estilhaços: traços finos e triângulos pequenos espalhados, inclinados como na referência
+      g.strokeStyle = g.fillStyle = KIT_EV.estilhaco; g.lineCap = 'round';
+      for (let i = 0; i < 150; i++) {
+        const x = x0 + rnd() * 512, y = rnd() * h, a = -1.0 + rnd() * 0.5 + (rnd() < 0.3 ? 1.6 : 0), L = 10 + rnd() * 46;
+        g.globalAlpha = y > fy ? 0.45 : 1;
+        if (rnd() < 0.62) { g.lineWidth = 1.3 + rnd() * 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
+        else { const r = 4 + rnd() * 8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * r * 2.2, y + Math.sin(a) * r * 2.2); g.lineTo(x + Math.cos(a + 1.9) * r, y + Math.sin(a + 1.9) * r); g.closePath(); g.fill(); }
+      }
+      g.globalAlpha = 1;
+      // listras brancas nos ombros (do pescoço para fora)
+      g.strokeStyle = '#eef6f2'; g.lineWidth = 7;
+      for (const sx of [-1, 1]) for (const k of [0, 14]) { g.beginPath(); g.moveTo(x0 + 256 + sx * (70 + k), 0); g.lineTo(x0 + 256 + sx * (260 + k), 70 + k * 0.6); g.stroke(); }
+      // runas do Destino na faixa de baixo, com brilho
+      g.save(); g.strokeStyle = g.shadowColor = KIT_EV.runa; g.shadowBlur = 6; g.lineWidth = 1.5; g.lineCap = g.lineJoin = 'round';
+      for (let i = 0; i < 9; i++) { g.save(); g.translate(x0 + 40 + i * 54, fy + (h - fy) * 0.3); g.scale(3.2, 3.2); g.translate(-5, -8); g.stroke(RUNAS[(i + side * 2) % RUNAS.length]); g.restore(); }
+      g.restore();
+      g.restore();
+    }
+    // frente: escudo no peito esquerdo do goleiro (direita de quem olha)
+    drawMark(g, 256 + 30, 120, 78, acento);
+    // costas: número 1 e uma linha de runas embaixo da gola
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 190px "Barlow Condensed", sans-serif';
+    g.fillStyle = '#0c3c30'; g.fillText('1', 768 + 4, 232 + 4); g.fillStyle = acento; g.fillText('1', 768, 232);
+    g.save(); g.strokeStyle = acento; g.lineWidth = 1.3; g.lineCap = g.lineJoin = 'round';
+    for (let i = 0; i < 5; i++) { g.save(); g.translate(768 - 64 + i * 32, 92); g.scale(1.5, 1.5); g.translate(-5, -8); g.stroke(RUNAS[i % RUNAS.length]); g.restore(); }
+    g.restore();
+  });
+}
+const KIT_PRINT = {};
 function kitRegions(av) {
   const parts = [];
   av.root.traverse(o => {
@@ -1226,7 +1300,11 @@ function gkApplyLook() {
     for (let v = 0; v < reg.length; v++) { const c = cols[reg[v]]; a[v * 3] = c.r; a[v * 3 + 1] = c.g; a[v * 3 + 2] = c.b; }
     g.attributes.color.needsUpdate = true;
   }
-  gkLook.m.metalness = st.ref === 92 ? 0.25 : 0.05;
+  // estampa da camisa (uma por nível, feita na primeira vez)
+  gkLook.u.uKitY.value.set(...kitCoords(gAv, gkParts));
+  gkLook.u.uKit.value = KIT_PRINT[st.ref] ||= kitPrint(K[8]); gkLook.u.uKitOn.value = 1;
+  if (!TEXT_TEXS.includes(gkLook.u.uKit.value)) TEXT_TEXS.push(gkLook.u.uKit.value);
+  gkLook.m.metalness = 0.05;
   gkLook.u.uRim.value.set(K[6]); gkLook.u.uRimK.value = K[7]; gk.look = st.ref;
 }
 const gk = { mirror: 1, x0: 0, off: new V3(), t0: 0, T: 1, active: false, lastHip: new V3(), name: 'gk_idle' };
