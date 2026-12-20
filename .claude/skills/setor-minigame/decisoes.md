@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Os quatro focos do polimento e a sessão do Blender de madrugada
+O dono definiu o que polir: (1) rede realista como nos vídeos de console; (2) batedor com chute e posição diferentes para cada canto: hoje "ele faz a mesma animação, aquela chapada", e no canto aberto "parece aqueles caras que não sabem jogar bola"; (3) física da bola; (4) gramado realista ("dá outra cara já pro nosso minigame"). No gol, só um zoom na rede, sem câmera lenta (feito). Goleiro novo e bola nova ficam para depois. O Blender roda numa sessão no PC do dono, de madrugada, sem perguntas, com o prompt em `docs/prototipos/minigame-chute/blender/PROMPT-madrugada.md` (rede como gabarito, 5 chutes do batedor, texturas de gramado), na branch `claude/minigame-blender-madrugada`.
+
 ### 2026-12-20 · Sem replay nem câmera lenta; 5 pênaltis e 5 faltas por dia
 O dono: "nem quero replay na real... até aquela câmera lenta na hora que a bola bate na rede, acho que nem precisa... quero que seja um minigame". O plano é dar 5 pênaltis e 5 faltas por dia por usuário, com recompensa maior para quem faz mais gols. O foco é deixar satisfatória a cobrança: animação do batedor, rede, física da bola e gramado. Feito: tirada a câmera lenta do gol e a troca para o ângulo de replay; a mesma câmera segue a bola até a rede e a próxima cobrança vem em 2,4 s (antes 3,4 s).
 

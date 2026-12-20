@@ -30,23 +30,28 @@ As tarefas são independentes. Rode as pesadas como processos separados do Blend
 
 <!-- O dono corta, muda ou acrescenta aqui antes de colar. -->
 
-**T1. Rede de verdade como gabarito (tecido do Blender).**
-Monte o gol do jogo em escala: 7,32 x 2,44 m, 2 m de fundo, postes atrás, malha quadrada de 12 cm, presa nas traves, no travessão, nos postes e embaixo só encostando na grama. Simule com o tecido do Blender (Cloth) uma bola de 0,43 kg e 22 cm batendo a ~100 km/h em 4 pontos: canto de cima, canto de baixo, meio do fundo e teto perto do travessão. Grave para cada um a deformação ao longo de 2 s e exporte:
-- `blender/previas/rede-<ponto>.webp`: tira com 6 quadros do impacto, câmera atrás e ao lado do gol;
-- `blender/bruto/rede-<ponto>.json`: a cada 1/30 s, o quanto a rede afundou no ponto da bola, a área que se mexeu (m²) e quanto tempo ela levou para parar;
-- `blender/rede-gabarito.md`: um resumo com esses números (a sessão do dia usa para ajustar a rede do jogo).
+O dono escolheu quatro focos (2026-12-20): **rede realista como nos vídeos, batedor com chute e posição diferentes para cada canto, física da bola e gramado realista.** Goleiro e bola nova ficam para depois.
 
-**T2. Batedor: corrida e chute de pênalti e de falta.**
-Pelo Mixamo, busque chutes de futebol (pênalti, chute forte, chute colocado de lado do pé, corrida curta antes do chute). Escolha 3: pênalti forte, pênalti colocado e falta com efeito. No Blender, junte cada um com 3 a 5 passos de corrida antes (do mesmo personagem do `mixamo/jogador.glb`), marque o quadro em que o pé encosta na bola e exporte `assets/batedor.glb` com os 3 clipes (`kick_power`, `kick_placed`, `kick_curl`) e um `assets/batedor.json` com, para cada clipe, o quadro do contato e a posição do pé nele. Prévia: `blender/previas/batedor-<clipe>.webp`.
+**T1. Rede de verdade como gabarito (tecido do Blender).** Prioridade alta.
+Referência: os vídeos de console do dono (`.claude/skills/setor-minigame/referencias.md`): parada, a rede é uma caixa reta com malha quadrada; quando a bola entra, a região do impacto cede para trás e para os lados como tecido, a onda corre pela malha e ela balança um tempo antes de parar; a bola vai junto com a rede e desce com ela.
+Monte o gol do jogo em escala: 7,32 x 2,44 m, 2 m de fundo, postes atrás, malha quadrada de 12 cm, presa nas traves, no travessão, nos postes e embaixo só encostando na grama. Simule com o tecido do Blender (Cloth, com colisão na bola) uma bola de 0,43 kg e 22 cm em 6 batidas: canto de cima esquerdo e direito a ~110 km/h, canto de baixo a ~90 km/h, meio do fundo a ~70 km/h, teto perto do travessão (bola subindo) e uma bola fraca de ~40 km/h. Ajuste o tecido até parecer com os vídeos (cede bem, sem barriga parada, sem a bola atravessar). Para cada batida, exporte:
+- `blender/previas/rede-<batida>.webp`: tira com 6 quadros do impacto, câmera atrás e ao lado do gol;
+- `blender/bruto/rede-<batida>.mp4`: o vídeo da batida (fica fora do Git);
+- `blender/rede-<batida>.json` (no Git, pequeno): a cada 1/30 s, a posição da bola, o quanto a rede afundou no ponto da bola, a área que se mexeu (m²) e a amplitude do balanço; e o tempo até parar.
+- `blender/rede-gabarito.md`: resumo com os números, os ajustes do tecido que funcionaram (rigidez, amortecimento, massa, folga) e o que eles querem dizer para uma rede feita de pontos e fios no jogo.
 
-**T3. Goleiro: mais mergulhos.**
-Pelo Mixamo, pegue 4 a 6 movimentos de goleiro que faltam: mergulho alto esticado para cada lado, mergulho rasteiro, defesa em pé no meio, espalmada por cima. Mesmo personagem, mesmo esqueleto do `mixamo/jogador.glb`. Exporte `assets/goleiro-extra.glb` e, em `assets/goleiro-extra.json`, para cada clipe: lado, altura e distância que a mão alcança e o quadro em que alcança.
+**T2. Batedor: chute e posição diferentes para cada canto.** Prioridade alta.
+Hoje o batedor faz sempre a mesma animação (uma chapada), e no canto aberto fica estranho, "parece cara que não sabe chutar" (palavras do dono). O batedor é destro e vem pela esquerda da bola. Quero 5 chutes, cada um com 3 a 5 passos de corrida antes, do mesmo personagem e esqueleto do `mixamo/jogador.glb`:
+- `pen_left`: pênalti no canto esquerdo do goleiro (visto do batedor, canto esquerdo): chute cruzado de parte interna, corpo fechando por cima da bola;
+- `pen_right`: pênalti no canto direito: corpo abre, quadril gira para a direita, chute com o peito do pé puxando para fora (ou parte interna aberta), pé de apoio apontando para o canto direito;
+- `pen_center_power`: pênalti forte no meio/alto: chapada de peito do pé, corpo inclinado para trás;
+- `fk_curl`: falta com efeito por cima da barreira: corrida em diagonal mais longa, parte interna enrolando a bola;
+- `fk_power`: falta forte, peito do pé.
+Comece pelo Mixamo (chutes de futebol: pênalti, chute colocado, chute forte, passe de parte interna, corrida curta). Onde não houver um clipe certo para o canto, **ajuste no Blender**: gire o quadril e o tronco, mude o ângulo da corrida, a direção do pé de apoio e a do pé que chuta (camadas de animação ou keyframes por cima do clipe), sem deixar o pé atravessar a bola ou o chão. A posição de partida e o ângulo da corrida devem mudar com o canto (para o canto direito, o batedor começa mais aberto, mais à esquerda da bola).
+Exporte `assets/batedor.glb` com os 5 clipes e `assets/batedor.json` com, para cada clipe: o quadro do contato com a bola, a posição do pé e do pé de apoio nesse quadro (em relação à bola), o ponto de partida da corrida (em relação à bola) e a direção em que a bola sai. Prévia de cada clipe: `blender/previas/batedor-<clipe>.webp` (tira com 6 quadros, câmera atrás e ao lado). Mantenha o `idle` do arquivo atual.
 
-**T4. Gramado bonito.**
-No Blender, crie e asse (bake) texturas de gramado que repetem sem emenda, de 1024 px: cor (com variação de tons), normal e rugosidade, mais uma textura de faixas de corte (claro/escuro a cada 5,5 m) e uma de desgaste na marca do pênalti e na meia-lua. Webp em `assets/gramado/`. Prévia de um plano de 30 x 20 m com luz de estádio à noite, câmera na altura do batedor: `blender/previas/gramado.webp`.
-
-**T5. Bola do Cancha Club.**
-Modelo da bola (32 gomos ou desenho moderno de painéis colados) com as cores da marca (veja o guia de marca no `setor-marketing`), material de couro sintético com brilho leve e costura em relevo pela textura normal. Até 2 mil triângulos e textura de 1024 px. `assets/bola.glb` e prévia `blender/previas/bola.webp`.
+**T3. Gramado realista.**
+No Blender, crie e asse (bake) texturas de gramado de estádio que repetem sem emenda, de 1024 px: cor (com variação de tons e folhas visíveis de perto), normal e rugosidade; mais uma textura de faixas de corte (claro/escuro a cada 5,5 m) e uma de desgaste na marca do pênalti e na meia-lua. Webp em `assets/gramado/`. Prévia de um plano de 30 x 20 m com luz de estádio à noite, câmera na altura do batedor: `blender/previas/gramado.webp`. Diga no relatório como aplicar (repetição de cada textura e mistura das faixas) num `MeshStandardMaterial` do Three.js.
 
 ### Ao terminar (ou às 7h, o que vier antes)
 1. Escreva `docs/prototipos/minigame-chute/blender/RELATORIO-madrugada.md`: para cada tarefa, o que ficou pronto, os arquivos, os tamanhos, as escolhas que você fez sozinho e o que deu errado.
