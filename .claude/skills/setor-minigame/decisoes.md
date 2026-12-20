@@ -1,12 +1,19 @@
 # Decisões · Minigame
 
-A mais nova em cima. Formato: `### 2026-12-20 · Batedor, rede e gramado feitos no Blender entram no protótipo
+A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+
+### 2026-12-20 · Rede refeita do zero: tecido simulado fio a fio (`rede.js`)
+O dono: "A rede ficou ridícula ainda... a bola tá até passando pela rede... Faz com three.js aí mesmo e tenta colocar mais fotorrealismo, textura de tecido... que capte o movimento da rede, que respeite a física da bola."
+- **Física:** módulo novo `rede.js`, tecido XPBD com nó a cada 24 cm (desenho a cada 12 cm, interpolado). Fios só puxam (não empurram), 1,5% mais curtos que o vão (rede esticada), com gravidade de verdade; corda de cima, amarras das laterais e estacas do chão são molas firmes. A **bola entra no mesmo cálculo** (0,43 kg) e bate nos **triângulos** do tecido, não só nos nós, por isso não passa mais entre os fios; ela empurra a rede e a rede empurra de volta, sem estilingue (a volta é limitada).
+- **Visual:** cada fio é uma corda desenhada (espessura mínima de ~1 px, sem tremer), com torção, brilho de polietileno, nós e a sombra da malha no gramado.
+- **Medido:** afunda 21 a 53 cm, para em 2,3 a 3 s, bola volta a 1,3 a 1,7 m/s (gabarito do Blender: 25 a 55 cm, 2,8 s, 1,4 a 2,8 m/s); **0 de 116 gols atravessaram**; 174 µs por passo com a rede acordada e 53 µs parada (no computador; falta medir no celular); sem erros no console.
+- Ajuste pela URL: `?rede={"k":2500,"pre":0.015,...}`. Para testes: `window.__cam` (câmera fixa) e `window.__pause` (para o relógio).
+
+### 2026-12-20 · Batedor, rede e gramado feitos no Blender entram no protótipo
 O trabalho da madrugada (branch `claude/minigame-blender-madrugada`, `blender/RELATORIO-madrugada.md`) foi juntado e encaixado no `index.html`:
 - **Batedor:** 5 chutes em `assets/batedor.glb` (mesmo esqueleto do `jogador.glb`), escolhidos pela mira: pênalti no canto esquerdo (`pen_left`, aim.x < -1,1), no direito (`pen_right`, parte bem mais aberto) e no meio forte (`pen_center_power`); falta com curva (`fk_curl`) ou sem curva (`fk_power`). Ele espera parado onde o clipe começa (`idle_raiz` do `batedor.json`) e se ajeita quando a mira é confirmada; os clipes tocam 1,2x mais rápido (contato de 0,6 a 0,9 s no pênalti, 1,3 a 1,5 s na falta). Conferido: o pé chega na bola nos 5. Sem o arquivo, volta ao chute antigo. No link de teste o `.glb` é anexo (`/_blob/5f17c3fc…`).
 - **Rede:** valores do `rede-gabarito.md` testados um a um: fio 2% mais curto (`slack 0.98`), `NET_K 0.5`, nó de 5 g; o resto igual. Medido no jogo: afunda 37 a 67 cm, para em 1,5 a 2,7 s, bola volta a 0,6 a 1,8 m/s; 0 de 119 gols atravessaram. Depois do gol, a bola no chão perde velocidade perto da linha (não rola para o campo). Para testar outros valores: `?rede={"k":0.35}` na URL.
 - **Gramado:** `materialGramado` (`blender/gramado-three.js`) no lugar do canvas; as linhas viraram um plano transparente 2 mm acima.
-
-### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
 ### 2026-12-20 · O minigame se chama Cancha Arcade
 Nome aprovado pelo dono para o minigame no app. Entrada: botão "Arcade" no cabeçalho e slide na Home (detalhes em `setor-interface/decisoes.md`).

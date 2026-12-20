@@ -88,6 +88,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { materialGramado } from './blender/gramado-three.js';
+import { createNet } from './rede.js';
 {
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3;
@@ -369,189 +370,13 @@ for (const s of [-1, 1]) {
   bar(new V3(s * SX, BY + 0.25, SZ), new V3(s * PX, BY + 0.05, -GD + 0.05), 0.025, stMat); // braço que segura o canto de cima
 }
 
-// ---------- Rede (malha quadrada de 12 cm, fio grosso, presa nas traves, no chão e nos postes) ----------
-const CELL = 0.12, NODE = new Map(), NP = [], NPIN = [], NC = [], PANELS = [];
-function nodeAt(x, y, z) {
-  const k = Math.round(x * 100) + ',' + Math.round(y * 100) + ',' + Math.round(z * 100);
-  let id = NODE.get(k);
-  if (id === undefined) {
-    id = NP.length / 3; NODE.set(k, id); NP.push(x, y, z);
-    const front = z > -0.01, corner = Math.abs(Math.abs(x) - PX) < 0.01 && z < -GD + 0.01, backTop = y > BY - 0.01 && z < -GD + 0.01;
-    // como nas redes de estádio de verdade: presa nas traves, no travessão e nos postes de trás; embaixo ela só
-    // encosta na grama (pende como cortina e balança para fora)
-    NPIN.push(front || corner ? 0 : backTop ? 2 : 1); // 0 preso, 1 solto, 2 preso pela corda (cede um pouco)
-  }
-  return id;
-}
-function panel(nu, nv, f, out) {
-  const ids = [];
-  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
-    const id = nodeAt(...f(i / (nu - 1), j / (nv - 1))); ids.push(id);
-    const o = NOUT[id] || (NOUT[id] = [0, 0, 0]); o[0] += out[0]; o[1] += out[1]; o[2] += out[2];
-  }
-  PANELS.push({ nu, nv, ids });
-}
-const NOUT = [];
-const NU = Math.round(2 * PX / CELL) + 1, NV = Math.round(BY / CELL) + 1, ND = Math.round(GD / CELL) + 1;
-panel(NU, NV, (u, v) => [-PX + u * 2 * PX, v * BY, -GD], [0, 0, -1]);  // fundo
-panel(NU, ND, (u, v) => [-PX + u * 2 * PX, BY, -v * GD], [0, 1, 0]);   // teto
-panel(ND, NV, (u, v) => [-PX, v * BY, -u * GD], [-1, 0, 0]);            // lado esquerdo
-panel(ND, NV, (u, v) => [PX, v * BY, -u * GD], [1, 0, 0]);             // lado direito
-const NO = new Float32Array(NOUT.length * 3); // lado de fora de cada nó (a bola de dentro só empurra para fora, e vice-versa)
-NOUT.forEach((o, i) => { const l = Math.hypot(...o) || 1; NO[i * 3] = o[0] / l; NO[i * 3 + 1] = o[1] / l; NO[i * 3 + 2] = o[2] / l; });
-const conSet = new Set();
-for (const P of PANELS) for (let j = 0; j < P.nv; j++) for (let i = 0; i < P.nu; i++) {
-  const a = P.ids[j * P.nu + i];
-  for (const [di, dj] of [[1, 0], [0, 1]]) {
-    if (i + di >= P.nu || j + dj >= P.nv) continue;
-    const b = P.ids[(j + dj) * P.nu + i + di], k = a < b ? a + ':' + b : b + ':' + a;
-    if (a !== b && !conSet.has(k)) { conSet.add(k); NC.push(a, b); }
-  }
-}
-// ajuste da rede (para testar: ?rede={"k":0.35} na URL)
-// fio 2% mais curto (caixa reta, sem barriga), nó de 5 g (a onda corre rápido) e fio mais firme: valores do gabarito do Blender
-const NETP = Object.assign({ slack: 0.98, k: 0.5, w: 1 / 0.005, damp: 0.998, spring: 0.0025, tether: 1.0 },
-  (() => { try { return JSON.parse(new URLSearchParams(location.search).get('rede') || '{}'); } catch { return {}; } })());
-const net = {
-  pos: new Float32Array(NP), prev: new Float32Array(NP), rest: new Float32Array(NP), shape: new Float32Array(NP),
-  pin: new Uint8Array(NPIN), inv: new Float32Array(NPIN.map(v => v ? 1 : 0)), lim: new Uint8Array(NPIN.length),
-  cons: new Uint32Array(NC), len: new Float32Array(NC.length / 2), awake: 0, tick: 0, cv: new V3(),
-};
-for (let c = 0; c < net.len.length; c++) {
-  const a = net.cons[2 * c] * 3, b = net.cons[2 * c + 1] * 3, p = net.pos;
-  net.len[c] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) * NETP.slack; // fio um pouco mais curto que o vão: tracionado, fica reto
-}
-// desenho: cada painel tem os próprios vértices (para a textura da malha não emendar torto) e copia a posição do nó
-const netRV = [], netUV = [], netIdx = [];
-for (const P of PANELS) {
-  const base = netRV.length;
-  for (let j = 0; j < P.nv; j++) for (let i = 0; i < P.nu; i++) { netRV.push(P.ids[j * P.nu + i]); netUV.push(i, j); }
-  for (let j = 0; j < P.nv - 1; j++) for (let i = 0; i < P.nu - 1; i++) {
-    const a = base + j * P.nu + i, b = a + 1, c = a + P.nu, d = c + 1;
-    netIdx.push(a, c, b, b, c, d);
-  }
-}
-const netGeo = new THREE.BufferGeometry();
-netGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(netRV.length * 3), 3));
-netGeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(netUV), 2));
-netGeo.setIndex(netIdx);
-const meshTex = canvasTex(64, 64, (g, w, h) => {
-  g.clearRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 7; // fio de ~5 mm numa malha de 12 cm, um pouco mais grosso para aparecer no celular
-  g.strokeRect(0, 0, w, h);
-  g.fillStyle = '#fff'; for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h]]) { g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); } // nós
-});
-meshTex.wrapS = meshTex.wrapT = THREE.RepeatWrapping; meshTex.anisotropy = 4;
-const netMesh = new THREE.Mesh(netGeo, new THREE.MeshLambertMaterial({ color: 0xf4f6f2, map: meshTex, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
-netMesh.frustumCulled = false; scene.add(netMesh);
-function netDraw() {
-  const p = net.pos, a = netGeo.attributes.position.array;
-  for (let v = 0; v < netRV.length; v++) { const s = netRV[v] * 3; a[v * 3] = p[s]; a[v * 3 + 1] = p[s + 1]; a[v * 3 + 2] = p[s + 2]; }
-  netGeo.attributes.position.needsUpdate = true; netGeo.computeVertexNormals();
-}
-function netReset() { net.pos.set(net.shape); net.prev.set(net.shape); net.lim.fill(0); net.awake = 0; netDraw(); }
-let NET_K = 1, NET_MAX = 1.25, NET_SPRING = NETP.spring;
-const NET_W = NETP.w, NR2 = R + 0.02, TETHER = NETP.tether, NET_SUB = 2; // a rede anda a 180 quadros por segundo
-function netConstraints(iters) {
-  const p = net.pos, inv = net.inv, c = net.cons, L = net.len, r = net.rest, pin = net.pin, n = inv.length;
-  for (let it = 0; it < iters; it++) {
-    for (let j = 0; j < L.length; j++) {
-      const a = c[2 * j] * 3, b = c[2 * j + 1] * 3;
-      const dx = p[b] - p[a], dy = p[b + 1] - p[a + 1], dz = p[b + 2] - p[a + 2];
-      const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (d <= L[j]) continue; // fio frouxo não empurra (rede de verdade dobra fácil)
-      const wa = inv[a / 3], wb = inv[b / 3], w = wa + wb;
-      if (!w) continue;
-      // o fio estica como elástico (NET_K < 1) até 25% a mais; daí não estica mais, para o quadrado da malha
-      // nunca abrir a ponto de a bola passar
-      const lm = L[j] * NET_MAX, s = d > lm ? (d - lm) / (d * w) + NET_K * (lm - L[j]) / (d * w) : NET_K * (d - L[j]) / (d * w);
-      p[a] += dx * s * wa; p[a + 1] += dy * s * wa; p[a + 2] += dz * s * wa;
-      p[b] -= dx * s * wb; p[b + 1] -= dy * s * wb; p[b + 2] -= dz * s * wb;
-    }
-    for (let i = 0; i < n; i++) {
-      if (!inv[i]) continue;
-      const k = i * 3;
-      if (pin[i] === 2) { for (let q = 0; q < 3; q++) p[k + q] += (r[k + q] - p[k + q]) * 0.5; continue; } // corda de cima do fundo: estica e volta
-      if (p[k + 1] < 0.01) p[k + 1] = 0.01;
-    }
-  }
-}
-// a rede começa já caída pelo próprio peso (calculado uma vez ao abrir)
-(function settle() {
-  const p = net.pos, q = net.prev, inv = net.inv, h = 1 / 180, gy = -G * h * h;
-  for (let s = 0; s < 500; s++) {
-    for (let i = 0; i < inv.length; i++) { if (!inv[i]) continue; const k = i * 3; for (let a = 0; a < 3; a++) { const x = p[k + a], v = (x - q[k + a]) * 0.9; q[k + a] = x; p[k + a] = x + v; } p[k + 1] += gy; }
-    netConstraints(4);
-  }
-  // forma de repouso: a caixa reta (como rede de estádio tracionada); só a borda de baixo fica onde o peso deixou
-  for (let i = 0; i < inv.length; i++) { const k = i * 3; if (net.rest[k + 1] > 0.05) for (let a = 0; a < 3; a++) p[k + a] = q[k + a] = net.rest[k + a]; }
-  net.shape.set(p);
-  NET_K = NETP.k; // no jogo o fio é elástico: estufa fundo e volta
-})();
-function netStep(dt, ball, from, side = 0) {
-  const p = net.pos, q = net.prev, inv = net.inv, n = inv.length;
-  const near = ball && ball.p.z < 0.4 && ball.p.z > -GD - 1.2 && Math.abs(ball.p.x) < PX + 0.9 && ball.p.y < BY + 0.8;
-  if (near) net.awake = 5; else if (net.awake <= 0) return false;
-  // a rede se move a cada NET_SUB passos; a colisão com a bola é conferida em todo passo
-  if (++net.tick % NET_SUB === 0) {
-    const h = dt * NET_SUB, gy = -0.3 * G * h * h; // rede leve e tracionada: o peso quase não a deforma
-    net.awake -= h;
-    for (let i = 0; i < n; i++) {
-      if (!inv[i]) continue;
-      const k = i * 3;
-      for (let a = 0; a < 3; a++) { const x = p[k + a], v = (x - q[k + a]) * NETP.damp; q[k + a] = x; p[k + a] = x + v; }
-      p[k + 1] += gy;
-    }
-    netConstraints(3);
-    const s = net.shape;
-    // mola de cada nó para a forma reta: segura o teto sem barriga e faz a rede voltar balançando depois do impacto
-    for (let i = 0; i < n; i++) { if (inv[i] && net.pin[i] === 1) { const k = i * 3; for (let a = 0; a < 3; a++) p[k + a] += (s[k + a] - p[k + a]) * NET_SPRING; } } // a rede não vai além de TETHER da posição de repouso (segura a bola dentro)
-    for (let i = 0; i < n; i++) {
-      if (!inv[i]) continue;
-      const k = i * 3, dx = p[k] - s[k], dy = p[k + 1] - s[k + 1], dz = p[k + 2] - s[k + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (d > TETHER) { const f = TETHER / d; p[k] = s[k] + dx * f; p[k + 1] = s[k + 1] + dy * f; p[k + 2] = s[k + 2] + dz * f; net.lim[i] = 1; } else net.lim[i] = 0;
-    }
-  }
-  if (!near) return false;
-  // a bola anda até 8 cm por passo: refaz o caminho dela em passinhos de 2 cm para não atravessar a malha
-  let touch = false;
-  const bp = ball.p, wbl = 1 / M, sx = from ? from.x : bp.x, sy = from ? from.y : bp.y, sz = from ? from.z : bp.z;
-  const ex = bp.x, ey = bp.y, ez = bp.z, m = Math.max(1, Math.ceil(Math.hypot(ex - sx, ey - sy, ez - sz) / 0.02));
-  let ox = 0, oy = 0, oz = 0;
-  let cvx = 0, cvy = 0, cvz = 0, cn = 0;
-  const ml = Math.hypot(ex - sx, ey - sy, ez - sz), mv = ml > 0.004, ux = mv ? (ex - sx) / ml : 0, uy = mv ? (ey - sy) / ml : 0, uz = mv ? (ez - sz) / ml : 0;
-  for (let st = 1; st <= m; st++) {
-    const u = st / m;
-    bp.set(sx + (ex - sx) * u + ox, sy + (ey - sy) * u + oy, sz + (ez - sz) * u + oz);
-    const bx0 = bp.x, by0 = bp.y, bz0 = bp.z;
-    for (let i = 0; i < n; i++) {
-      const k = i * 3, dx = p[k] - bp.x;
-      if (dx > NR2 || dx < -NR2) continue;
-      const dy = p[k + 1] - bp.y, dz = p[k + 2] - bp.z;
-      if (dx * dx + dy * dy + dz * dz >= NR2 * NR2) continue;
-      const wp = inv[i] && !net.lim[i] ? NET_W : 0;
-      // empurra o fio para fora da bola (de raspão no teto ele sobe, e a bola desce); se o centro da bola já
-      // passou do fio, o fio é posto na frente dela, no sentido do movimento, para a bola não atravessar
-      const d = Math.hypot(dx, dy, dz) || 1e-6;
-      let nx = dx / d, ny = dy / d, nz = dz / d;
-      if (side) { // bola dentro do gol (side = 1) empurra o fio para fora; bola de fora (side = -1), para dentro
-        const ox2 = NO[k] * side, oy2 = NO[k + 1] * side, oz2 = NO[k + 2] * side, tc = nx * ox2 + ny * oy2 + nz * oz2;
-        if (tc < 0.5) { const k2 = 0.5 - tc; nx += ox2 * k2; ny += oy2 * k2; nz += oz2 * k2; const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl; }
-      } else if (mv) {
-        const tc = nx * ux + ny * uy + nz * uz;
-        if (tc < 0.25) { const k2 = 0.25 - tc; nx += ux * k2; ny += uy * k2; nz += uz * k2; const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl; }
-      }
-      const gx = bp.x + nx * NR2 - p[k], gy2 = bp.y + ny * NR2 - p[k + 1], gz = bp.z + nz * NR2 - p[k + 2];
-      const sw = wp / (wbl + wp), sb = wbl / (wbl + wp);
-      p[k] += gx * sw; p[k + 1] += gy2 * sw; p[k + 2] += gz * sw;
-      bp.x -= gx * sb; bp.y -= gy2 * sb; bp.z -= gz * sb;
-      touch = true;
-      const hv = 1 / (dt * NET_SUB); cvx += (p[k] - q[k]) * hv; cvy += (p[k + 1] - q[k + 1]) * hv; cvz += (p[k + 2] - q[k + 2]) * hv; cn++;
-    }
-    ox += bp.x - bx0; oy += bp.y - by0; oz += bp.z - bz0;
-  }
-  if (cn) net.cv.set(cvx / cn, cvy / cn, cvz / cn); else net.cv.set(0, 0, 0);
-  return touch;
-}
+// ---------- Rede: cada fio simulado e desenhado como corda (rede.js) ----------
+// para testar outros valores: ?rede={"k":3000} na URL
+const NETP = (() => { try { return JSON.parse(new URLSearchParams(location.search).get('rede') || '{}'); } catch { return {}; } })();
+const net = createNet(THREE, { PX, BY, GD, R, scene, light: key, params: NETP });
+function netStep(dt, ball, from, side = 0) { return net.step(dt, ball, from, side); }
+function netReset() { net.reset(); }
+function netDraw() { net.draw(renderer); }
 
 // ---------- Bola ----------
 const ballTex = canvasTex(512, 256, (g, w, h) => {
@@ -1377,24 +1202,14 @@ function sim(dt) {
       }
       if (ball.p.z < -5 + R && ball.v.z < 0) { ball.p.z = -5 + R; ball.v.z *= -0.4; }
     }
-    const pre = ball.p.clone();
     const touch = netStep(dt, ball.caught ? null : ball, ballFrom, flags.mouth === true ? 1 : flags.mouth === false ? -1 : 0);
-    if (touch) {
-      const sp0 = ball.v.length();
-      ball.v.addScaledVector(ball.p.clone().sub(pre), 1 / dt);
-      if (ball.v.length() > sp0) ball.v.setLength(sp0); // a rede freia ou desvia a bola, nunca acelera (senão ela 'escapa' pelo canto)
-      // atrito com a malha: a bola presa na rede vai junto com o movimento dela (desce quando a rede desce)
-      ball.v.lerp(net.cv, Math.min(1, 10 * dt));
+    if (touch) { // a rede já mexeu na posição e na velocidade da bola (mesmo solver)
       ball.w.multiplyScalar(1 - 6 * dt);
       if (!flags.netSnd) { flags.netSnd = true; sfx.net(); }
     }
-    if (flags.gol && !ball.caught) { // a bola não sai da rede depois do gol
-      const p = ball.p, v = ball.v, zl = -(GD + 0.85), xl = PX + 0.7, yl = BY + 0.25; // até onde a rede estufa (TETHER)
-      if (p.z < zl) { p.z = zl; if (v.z < 0) v.z *= -0.1; }
-      if (Math.abs(p.x) > xl) { p.x = Math.sign(p.x) * xl; v.x *= -0.1; }
-      if (p.y > yl) { p.y = yl; if (v.y > 0) v.y = 0; }
-      if (v.z > 3) v.z = 3; // a rede devolve a bola devagar, sem cuspir longe
-      if (p.z > -0.6 && v.z > 0 && p.y < R + 0.05) v.z *= Math.max(0, 1 - 5 * dt); // no chão, a bola morre perto da linha em vez de rolar para o campo
+    if (flags.gol && !ball.caught) { // no chão, a bola morre perto da linha em vez de rolar para o campo
+      const p = ball.p, v = ball.v;
+      if (p.z > -0.6 && v.z > 0 && p.y < R + 0.05) v.z *= Math.max(0, 1 - 5 * dt);
     }
     if (!flags.gol && !ball.caught && flags.mouth && ball.p.z < -R && Math.abs(ball.p.x) < HW && ball.p.y < GH) {
       flags.gol = true; st.gols++; paintScore();
@@ -1544,7 +1359,7 @@ function frame(now) {
   if (slowT > 0) { slowT -= real; if (slowT <= 0) timeScale = 1; }
   if (phase === 'power') { powT += real; $('powf').style.width = tri(powT / 0.8) * 100 + '%'; }
   if (phase === 'perfect') { perfT += real; $('cur').style.left = tri(perfT * perfSpeed(power)) * 100 + '%'; }
-  acc += real * timeScale;
+  acc += real * timeScale * (window.__pause ? 0 : 1); // __pause: só para os testes
   let n = 0;
   while (acc >= DT && n < 40) { sim(DT); acc -= DT; n++; }
   if (phase === 'flight') {
@@ -1569,8 +1384,9 @@ function frame(now) {
   if (GL) wallAvStep(real);
   crowdStep(real);
   drawSwipe(real);
-  if (phase === 'flight' || phase === 'done') netDraw();
+  netDraw();
   camUpdate(real);
+  if (window.__cam) { camera.position.fromArray(window.__cam.p); camera.fov = window.__cam.fov || camera.fov; camera.updateProjectionMatrix(); camera.lookAt(...window.__cam.t); } // só para os testes
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
