@@ -11,7 +11,7 @@ Gol de 7,32 × 2,44 m com fundo de 1,6 m, trave de 12 cm, bola de 11 cm de raio 
 
 ## Física
 - Bola: gravidade, resistência do ar, efeito Magnus (curva), bola chapada que balança no ar, quique no chão, colisão com trave, travessão, barreira e corpo do goleiro. Passo fixo de 1/360 s.
-- Rede (desde 2026-12-20, `rede.js`): tecido XPBD de fios só de tração (física a cada 24 cm, desenho a cada 12 cm), bola no mesmo cálculo e colisão com os triângulos do tecido; desenhada como corda com nós e sombra. Detalhes em `decisoes.md`.
+- Rede (desde 2026-12-20, `rede.js`): tecido XPBD de fios só de tração, **com 3% de folga** (cama elástica: estufa inteira e balança), bola no mesmo cálculo, colisão com os triângulos do tecido e uma "cúpula" de 2,2× o raio da bola; volta da bola limitada a 25% da entrada. Ajustes ao vivo em `?debug=1`. Detalhes em `decisoes.md`.
 - O chute é resolvido por mira: o jogo calcula a direção para a bola passar no ponto que o gesto apontou, já contando gravidade, ar e efeito; o erro vem da barra de perfeito.
 
 ## Controles (3ª versão, desde 2026-12-19)
@@ -21,6 +21,7 @@ Gol de 7,32 × 2,44 m com fundo de 1,6 m, trave de 12 cm, bola de 11 cm de raio 
 - Gesto reto, no meio, com força acima de 70%: bola chapada, que balança no ar.
 
 ## Estádio, câmera e batedor (desde 2026-12-19)
+- **À noite desde 2026-12-20:** torcida escura e desfocada, neblina, placas de LED escuras com letra acesa (piscam lima no gol), brilho (bloom) com qualidade que se ajusta sozinha. Goleiro e barreira são manequins sem rosto com contorno de luz pelo nível (55 prata, 75 lima, 92 dourado). Batedor escondido com o celular em pé.
 - Estádio procedural, sem arquivos: dois anéis de torcida (textura desenhada no canvas, com gente sentada e em pé, escadas e bandeiras), faixa de LED entre os anéis, cobertura com refletores, muro com faixas, placas de LED atrás do gol (a 5 m, a bola bate nelas), fotógrafos e seguranças. A torcida pula no gol.
 - Câmera de transmissão: atrás da bola, batedor à esquerda, bola no terço de baixo. **Na falta (desde 2026-12-20):** atrás e um pouco à direita do batedor, com zoom que enquadra a bola embaixo e o gol inteiro em cima. **No gol** a mesma câmera segue a bola até a rede (sem replay nem câmera lenta, desde 2026-12-20). Em pé: 7,4 m atrás e 2,7 m de altura; deitado: 9 m atrás, mais fechada, e mostra mais o estádio.
 - Batedor (destro, vem pela esquerda da bola): corre 0,62 s depois do toque no perfeito e a bola só sai quando o pé encosta nela. O corpo ainda é o boneco de cápsulas; o realista virá de um modelo com esqueleto (Mixamo).

@@ -506,16 +506,73 @@ function capHit(ax, ay, az, bx, by, bz, r, e, kvx = 0, kvy = 0) {
 
 
 // ---------- Rastro da bola ----------
-const TRAIL_MAX = 1600;
+// fita virada para a câmera: fina e branca na saída, mais larga e verde-lima perto da bola (mostra a curva inteira)
+const TRAIL_MAX = 600;
+const trailPts = new Float32Array(TRAIL_MAX * 3);
 const trailGeo = new THREE.BufferGeometry();
-trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_MAX * 3), 3));
-const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0xc8f24a, transparent: true, opacity: 0.8 }));
-trailLine.frustumCulled = false; scene.add(trailLine);
+trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_MAX * 6), 3));
+trailGeo.setAttribute('aT', new THREE.BufferAttribute(new Float32Array(TRAIL_MAX * 2), 1));
+{ const idx = []; for (let k = 0; k < TRAIL_MAX - 1; k++) idx.push(2 * k, 2 * k + 1, 2 * k + 2, 2 * k + 1, 2 * k + 3, 2 * k + 2); trailGeo.setIndex(idx); }
+const trailLine = new THREE.Mesh(trailGeo, new THREE.ShaderMaterial({
+  vertexShader: 'attribute float aT; varying float vT; void main(){ vT = aT; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'varying float vT; void main(){ vec3 c = mix(vec3(0.95), vec3(0.78, 0.95, 0.29), smoothstep(0.35, 1.0, vT)); gl_FragColor = vec4(c, 0.25 + 0.6 * vT); }',
+  transparent: true, depthWrite: false, side: THREE.DoubleSide,
+}));
+trailLine.frustumCulled = false; trailLine.renderOrder = 4; scene.add(trailLine);
 let trailN = 0;
+const rA = new V3(), rB = new V3(), rS = new V3(), rC = new V3();
 function trailPush(p) {
   if (trailN >= TRAIL_MAX) return;
-  trailGeo.attributes.position.setXYZ(trailN++, p.x, p.y, p.z);
-  trailGeo.setDrawRange(0, trailN); trailGeo.attributes.position.needsUpdate = true;
+  if (trailN && Math.hypot(p.x - trailPts[trailN * 3 - 3], p.y - trailPts[trailN * 3 - 2], p.z - trailPts[trailN * 3 - 1]) < 0.05) return;
+  trailPts[trailN * 3] = p.x; trailPts[trailN * 3 + 1] = p.y; trailPts[trailN * 3 + 2] = p.z; trailN++;
+}
+function trailDraw() {
+  const n = trailN; trailGeo.setDrawRange(0, Math.max(0, (n - 1) * 6));
+  if (!trailLine.visible || n < 2) return;
+  const P = trailGeo.attributes.position.array, A = trailGeo.attributes.aT.array;
+  for (let k = 0; k < n; k++) {
+    const a = Math.max(0, k - 1) * 3, b = Math.min(n - 1, k + 1) * 3;
+    rA.set(trailPts[b] - trailPts[a], trailPts[b + 1] - trailPts[a + 1], trailPts[b + 2] - trailPts[a + 2]);
+    rB.fromArray(trailPts, k * 3); rC.subVectors(camera.position, rB);
+    rS.crossVectors(rA, rC).normalize();
+    const t = k / (n - 1), w = 0.012 + 0.05 * t * t;
+    P[k * 6] = rB.x + rS.x * w; P[k * 6 + 1] = rB.y + rS.y * w; P[k * 6 + 2] = rB.z + rS.z * w;
+    P[k * 6 + 3] = rB.x - rS.x * w; P[k * 6 + 4] = rB.y - rS.y * w; P[k * 6 + 5] = rB.z - rS.z * w;
+    A[k * 2] = A[k * 2 + 1] = t;
+  }
+  trailGeo.attributes.position.needsUpdate = true; trailGeo.attributes.aT.needsUpdate = true;
+}
+
+// tufos de grama: saem do pé no chute e de onde a bola quica forte
+const TUFT_N = 64;
+const tufts = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.035, 0.07), new THREE.MeshStandardMaterial({ color: 0x5f9a3c, emissive: 0x1c3212, roughness: 0.9, side: THREE.DoubleSide }), TUFT_N);
+tufts.frustumCulled = false; scene.add(tufts);
+const tuftP = Array.from({ length: TUFT_N }, () => ({ p: new V3(), v: new V3(), r: new V3(), w: new V3(), life: 0 }));
+let tuftI = 0;
+const tuftM = new THREE.Matrix4(), tuftQ = new THREE.Quaternion(), tuftE = new THREE.Euler(), tuftS = new V3(), ZERO = new V3();
+function tuftBurst(at, n, k = 1, dir = null) {
+  for (let i = 0; i < n; i++) {
+    const t = tuftP[tuftI++ % TUFT_N];
+    t.p.set(at.x + (Math.random() - 0.5) * 0.15, 0.02, at.z + (Math.random() - 0.5) * 0.15);
+    t.v.set((Math.random() - 0.5) * 1.6 * k, (1.2 + Math.random() * 1.8) * k, (Math.random() - 0.5) * 1.6 * k);
+    if (dir) t.v.addScaledVector(dir, 0.08 * k);
+    t.r.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+    t.w.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(22);
+    t.life = 0.7 + Math.random() * 0.4;
+  }
+}
+function tuftStep(dt) {
+  for (let i = 0; i < TUFT_N; i++) {
+    const t = tuftP[i];
+    if (t.life > 0) {
+      t.life -= dt; t.v.y -= 9.8 * dt; t.v.multiplyScalar(1 - 2.5 * dt); t.p.addScaledVector(t.v, dt); t.r.addScaledVector(t.w, dt);
+      if (t.p.y < 0.01) { t.p.y = 0.01; t.v.set(0, 0, 0); t.w.set(0, 0, 0); }
+    }
+    const s = t.life > 0 ? Math.min(1, t.life / 0.25) : 0;
+    tuftM.compose(t.p, tuftQ.setFromEuler(tuftE.set(t.r.x, t.r.y, t.r.z)), s ? tuftS.setScalar(s) : ZERO);
+    tufts.setMatrixAt(i, tuftM);
+  }
+  tufts.instanceMatrix.needsUpdate = true;
 }
 
 // ---------- Som (sintetizado) ----------
@@ -539,11 +596,18 @@ function tone(f0, f1, dur, vol, type = 'sine') {
 }
 const sfx = {
   kick: p => { tone(150, 45, 0.16, 0.5 + p * 0.4); noise(0.05, 2500, 1, 0.3); },
-  post: () => { tone(1150, 1100, 0.7, 0.18, 'triangle'); tone(1730, 1700, 0.5, 0.1, 'triangle'); },
+  // trave: pancada seca + o metal vibrando (cresce com a força)
+  post: (v = 20) => { const k = clamp(v / 22, 0.4, 1.2); noise(0.04, 4200, 0.8, 0.35 * k, 0.001); tone(190, 90, 0.18, 0.4 * k); tone(1150, 1100, 0.9, 0.2 * k, 'triangle'); tone(1730, 1700, 0.6, 0.11 * k, 'triangle'); tone(2610, 2600, 0.35, 0.05 * k, 'sine'); },
+  // luva: tapa de couro abafado
+  glove: (v = 20) => { const k = clamp(v / 22, 0.4, 1.2); noise(0.06, 1700, 0.9, 0.45 * k, 0.002); tone(140, 70, 0.1, 0.35 * k); },
+  thud: v => { noise(0.07, 260, 1, Math.min(0.32, v / 18)); tone(85, 50, 0.09, Math.min(0.25, v / 25)); },
   // rede: estalo curto do fio, baque grave da bola na malha e o chiado da rede estufando (tudo cresce com a velocidade)
   net: (v = 20) => { const k = clamp(v / 26, 0.35, 1.2); noise(0.05, 3200, 1.2, 0.32 * k, 0.002); tone(95, 48, 0.22, 0.45 * k); noise(0.7, 1100, 0.5, 0.38 * k, 0.015); },
   save: () => { tone(110, 60, 0.12, 0.5); noise(0.08, 600, 1, 0.3); },
-  crowd: big => noise(big ? 2.6 : 1.2, 700, 0.4, big ? 0.5 : 0.2, big ? 0.25 : 0.1),
+  // torcida: no gol, grito em duas camadas que sobe devagar; no lance perdido, um "uuuh" mais grave
+  crowd: big => big
+    ? (noise(2.8, 520, 0.35, 0.42, 0.28), noise(2.3, 1300, 0.6, 0.22, 0.35), noise(1.6, 2600, 0.8, 0.08, 0.4))
+    : (noise(1.4, 380, 0.5, 0.22, 0.18), tone(210, 150, 1.1, 0.05, 'sawtooth')),
 };
 
 // ---------- Corpo articulado (goleiro e barreira) ----------
@@ -1248,7 +1312,7 @@ function kick(p, u) {
   ball.knuck = knuck ? { a: 1.6 + Math.random() * 1.6, f: 7 + Math.random() * 10, p: Math.random() * 6, q: Math.random() * 6 } : null;
   ball.t = 0; phase = 'flight'; flags = {}; trailN = 0;
   st.chutes++; paintScore();
-  sfx.kick(p);
+  sfx.kick(p); tuftBurst(ball.p, 10 + Math.round(p * 8), 0.8 + p * 0.5, tmp.copy(ball.v));
   planKeeper();
   showAim(false); setPhaseUI();
   const curva = knuck ? 'chapada' : dip ? ($('pickl').textContent === 'No meio' ? 'folha seca' : $('pickl').textContent.toLowerCase() + ' e folha seca') : $('pickl').textContent.toLowerCase();
@@ -1289,10 +1353,10 @@ function sim(dt) {
         const f = z0 / (z0 - ball.p.z), cx = x0 + (ball.p.x - x0) * f, cy = y0 + (ball.p.y - y0) * f;
         flags.mouth = Math.abs(cx) < HW && cy < GH;
       }
-      if (bounce > 2 && ball.p.z > 0) noise(0.06, 300, 1, Math.min(0.3, bounce / 20));
+      if (bounce > 2 && ball.p.z > 0) { sfx.thud(bounce); if (bounce > 3.5) tuftBurst(ball.p, Math.min(8, bounce | 0), clamp(bounce / 8, 0.4, 1)); }
       for (const sg of [[-PX, 0, 0, -PX, BY, 0], [PX, 0, 0, PX, BY, 0], [-PX, BY, 0, PX, BY, 0]]) {
         const hit = capHit(...sg, PR, 0.7);
-        if (hit > 0.5 && !flags.postSnd) { flags.post = true; flags.postSnd = true; sfx.post(); shakeCam(clamp(hit / 25, 0.3, 1) * 0.04, 0.06); }
+        if (hit > 0.5 && !flags.postSnd) { flags.post = true; flags.postSnd = true; sfx.post(hit); shakeCam(clamp(hit / 25, 0.3, 1) * 0.04, 0.06); }
         else if (hit < 0) flags.postSnd = false;
       }
       if (barrier.on) for (const b of barrier.pts) if (capHit(b.x, 0.2 + barrier.jump, b.z, b.x, 1.7 + barrier.jump, b.z, 0.21, 0.3) > 0.5) flags.barrier = true;
@@ -1300,7 +1364,7 @@ function sim(dt) {
         const rel = Math.hypot(ball.v.x - keeper.kvx, ball.v.y - keeper.kvy, ball.v.z);
         const hit = capHit(a.x, a.y, a.z, b.x, b.y, b.z, r, e, keeper.kvx, keeper.kvy);
         if (hit > 0.3) {
-          if (!flags.keeper) sfx.save();
+          if (!flags.keeper) sfx.glove(hit);
           flags.keeper = true;
           if (gl && rel < L.catchV && !flags.gol) { ball.caught = true; break; }
         }
@@ -1524,7 +1588,7 @@ function frame(now) {
   netDraw();
   camUpdate(real);
   if (window.__cam) { camera.position.fromArray(window.__cam.p); camera.fov = window.__cam.fov || camera.fov; camera.updateProjectionMatrix(); camera.lookAt(...window.__cam.t); } // só para os testes
-  ledStep(real); trailStep(real);
+  ledStep(real); trailStep(real); tuftStep(real); trailDraw();
   if (composer && DBG.bloom > 0) composer.render(); else renderer.render(scene, camera);
   qualityStep(real);
   requestAnimationFrame(frame);
