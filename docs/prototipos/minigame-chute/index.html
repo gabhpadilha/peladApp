@@ -1160,15 +1160,16 @@ function kickAvStep(dt) {
 
 // manequim esportivo fosco, sem rosto nem roupa: corpo escuro e contorno de luz (rim) na cor do nível do goleiro
 function mannequin(av, body, rimCol, rimK, metal = 0.05) {
-  const u = { uRim: { value: new THREE.Color(rimCol) }, uRimK: { value: rimK }, uKit: { value: null }, uKitOn: { value: 0 }, uKitY: { value: new THREE.Vector2(0.9, 1.5) } };
+  const u = { uRim: { value: new THREE.Color(rimCol) }, uRimK: { value: rimK }, uKit: { value: null }, uKitOn: { value: 0 }, uKitY: { value: new THREE.Vector2(0.9, 1.5) }, uPal: { value: Array.from({ length: 6 }, () => new THREE.Color()) }, uPalOn: { value: 0 } };
   const m = new THREE.MeshStandardMaterial({ color: body, roughness: 0.72, metalness: metal });
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
     // aHood: pontos do capuz (ver hideHood); sem o atributo vale 0 e nada some
     // aKitP/aReg: posição de cada ponto no corpo em pé e a parte do uniforme (ver kitCoords); a estampa da camisa vem de uKit
     sh.vertexShader = 'attribute float aHood; varying float vHood; attribute vec3 aKitP; attribute float aReg; varying vec3 vKitP; varying float vReg;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHood = aHood; vKitP = aKitP; vReg = aReg;');
-    sh.fragmentShader = 'uniform vec3 uRim; uniform float uRimK; varying float vHood; uniform sampler2D uKit; uniform float uKitOn; uniform vec2 uKitY; varying vec3 vKitP; varying float vReg;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vHood > 0.5) discard;').replace('#include <color_fragment>',
+    sh.fragmentShader = 'uniform vec3 uRim; uniform float uRimK; varying float vHood; uniform sampler2D uKit; uniform float uKitOn; uniform vec2 uKitY; varying vec3 vKitP; varying float vReg; uniform vec3 uPal[6]; uniform float uPalOn;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vHood > 0.5) discard;').replace('#include <color_fragment>',
       `#include <color_fragment>
+       if (uPalOn > 0.5) diffuseColor.rgb = uPal[int(clamp(vReg + 0.5, 0.0, 5.0))]; // cores por parte sem cor nos vértices (a geometria é a mesma do goleiro)
        if (uKitOn > 0.5 && vReg < 0.5) { // camisa: frente na metade esquerda da estampa, costas na direita
          float kv = clamp((vKitP.y - uKitY.x) / (uKitY.y - uKitY.x), 0.0, 1.0), kx = clamp(vKitP.x / 0.9, -0.5, 0.5);
          vec2 kuv = vKitP.z >= 0.0 ? vec2(0.25 + kx * 0.5, kv) : vec2(0.75 - kx * 0.5, kv);
@@ -1404,18 +1405,100 @@ function trailStep(dt) {
   }
 }
 
-// barreira: o personagem parado, de frente para a bola
+// barreira: o personagem parado, de frente para a bola. A animação parada é a do goleiro (pernas abertas, braços soltos):
+// depois dela, os ossos são puxados para a postura de barreira (pés juntos, mãos na frente do corpo), para um não entrar no outro
 const wallAv = GL ? [0, 1, 2, 3].map(() => makeAvatar()) : [];
-wallAv.forEach(av => mannequin(av, 0x24272c, 0x9aa2ac, 0.55)); // barreira: mesma linguagem, mais discreta
+// roupa de Natal: suéter vermelho de Natal (flocos, faixa de tricô com pinheiros), punhos e gola brancos, calça verde-escura, luvas brancas e gorro de Papai Noel
+// [camisa (coberta pela estampa), punho e gola, calça, chuteira, luva, cabeça]
+const WALL_KIT = [0xb3202a, 0xf2f2ee, 0x123b2a, 0x141618, 0xf2f2ee, 0x2a2d31];
+const wallLooks = wallAv.map(av => mannequin(av, 0xffffff, 0xff8a8a, 0.3));
+// sem cabelo nem cílios; a barba fica branca, de Papai Noel (parte 1 = branco)
+wallAv.forEach(av => av.root.traverse(o => {
+  if (!o.isSkinnedMesh) return;
+  const nm = o.name.replace(/^Ch\d+_/, '');
+  if (nm === 'Hair' || nm === 'Eyelashes') o.visible = false;
+  if (nm === 'Beard' && !o.geometry.attributes.aReg) o.geometry.setAttribute('aReg', new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count).fill(1), 1));
+}));
+function natalPrint() {
+  return canvasTex(1024, 512, (g, w, h) => {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = '#b3202a'; g.fillRect(0, 0, w, h);
+    // flocos de neve espalhados
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineCap = 'round';
+    for (let i = 0; i < 70; i++) {
+      const x = rnd() * w, y = rnd() * h * 0.55, r = 5 + rnd() * 7; g.lineWidth = 1.6;
+      for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; g.beginPath(); g.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.stroke(); }
+    }
+    // faixa de tricô no peito/barriga: zigue-zague branco, pinheiros verdes e pontinhos
+    const y0 = h * 0.58, y1 = h * 0.86;
+    g.fillStyle = '#f2f2ee'; g.fillRect(0, y0, w, 8); g.fillRect(0, y1 - 8, w, 8);
+    g.fillStyle = '#1f6b3a';
+    for (let x = 0; x < w; x += 64) { const cx = x + 32, by = y1 - 14; g.beginPath(); g.moveTo(cx, y0 + 18); g.lineTo(cx + 20, by); g.lineTo(cx - 20, by); g.closePath(); g.fill(); g.fillRect(cx - 4, by, 8, 6); }
+    g.fillStyle = '#f2f2ee'; for (let x = 0; x < w; x += 16) { g.fillRect(x, y0 + 12 + ((x / 16) % 2) * 4, 5, 5); g.fillRect(x + 8, y1 - 18 - ((x / 16) % 2) * 4, 5, 5); }
+    g.fillStyle = '#f2c766'; for (let x = 0; x < w; x += 64) { g.beginPath(); g.arc(x + 32, y0 + 22, 3, 0, 7); g.fill(); }
+    // barra: listras de bengala de Natal
+    g.save(); g.beginPath(); g.rect(0, y1, w, h - y1); g.clip(); g.fillStyle = '#f2f2ee'; g.fillRect(0, y1, w, h - y1);
+    g.fillStyle = '#b3202a'; for (let x = -h; x < w; x += 36) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 18, h); g.lineTo(x + 18 + (h - y1), y1); g.lineTo(x + (h - y1), y1); g.closePath(); g.fill(); }
+    g.restore();
+  });
+}
+const NATAL = GL ? natalPrint() : null;
+// gorro de Papai Noel: cone vermelho, aba e pompom brancos (segue a cabeça)
+const hatGeo = new THREE.ConeGeometry(0.105, 0.24, 20, 1, true).translate(0, 0.12, 0), hatRed = new THREE.MeshStandardMaterial({ color: 0xb3202a, roughness: 0.85, side: THREE.DoubleSide });
+const hatWhite = new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.95 });
+const wallHats = wallAv.map(() => {
+  const h = new THREE.Group(), cone = new THREE.Mesh(hatGeo, hatRed); cone.rotation.z = -0.35; cone.position.set(0, 0.01, 0);
+  const brim = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.028, 10, 24), hatWhite); brim.rotation.x = Math.PI / 2;
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), hatWhite); pom.position.set(0.085, 0.215, 0);
+  h.add(cone, brim, pom); h.traverse(o => { o.castShadow = true; }); h.visible = false; scene.add(h); return h;
+});
 wallAv.forEach(av => play(av, 'idle', { fade: 0, at: Math.random() * 4 }));
+const wq = new THREE.Quaternion(), wq2 = new THREE.Quaternion(), wv1 = new V3(), wv2 = new V3(), wv3 = new V3();
+// gira o osso (no mundo) para que a ponta "ponta" vá na direção do alvo
+function aimBone(bone, ponta, alvo, k = 1) {
+  const o = bone.getWorldPosition(wv1), a = ponta.getWorldPosition(wv2).sub(o).normalize(), b = wv3.copy(alvo).sub(o).normalize();
+  wq.setFromUnitVectors(a, b); if (k < 1) wq.slerp(wq2.identity(), 1 - k);
+  bone.parent.getWorldQuaternion(wq2); const bw = bone.getWorldQuaternion(new THREE.Quaternion());
+  bone.quaternion.copy(wq2.invert().multiply(wq.multiply(bw)));
+  bone.updateMatrixWorld(true);
+}
+const WALL_GAP = 0.54; // distância entre os centros (ombro com ombro, sem um entrar no outro)
+function wallPose(av) {
+  const B = av.bones; av.holder.updateMatrixWorld(true);
+  const m = av.holder.matrixWorld, hip = B.Hips.getWorldPosition(new V3());
+  const side = new V3(1, 0, 0).transformDirection(m), fwd = new V3(0, 0, 1).transformDirection(m);
+  for (const s of [1, -1]) {
+    const L = s > 0 ? 'Left' : 'Right';
+    // pernas: o pé vai para 12 cm do centro, na mesma altura e profundidade
+    const foot = B[L + 'Foot'].getWorldPosition(new V3());
+    const cur = foot.clone().sub(hip), lat = cur.dot(side);
+    const want = foot.clone().addScaledVector(side, Math.sign(lat || s) * 0.12 - lat);
+    aimBone(B[L + 'UpLeg'], B[L + 'Foot'], want);
+    // braços: mãos na frente do quadril (protegendo), cotovelo junto ao corpo
+    const handT = hip.clone().addScaledVector(fwd, 0.17).addScaledVector(side, Math.sign(B[L + 'Hand'].getWorldPosition(new V3()).sub(hip).dot(side) || s) * 0.06).add(new V3(0, -0.05, 0));
+    aimBone(B[L + 'Arm'], B[L + 'Hand'], handT);
+  }
+}
 function wallAvStep(dt) {
   wallAv.forEach((av, i) => {
-    av.holder.visible = barrier.on;
+    av.holder.visible = wallHats[i].visible = barrier.on;
     if (!barrier.on) return;
     const p = barrier.pts[i];
     av.holder.position.set(p.x, barrier.jump, p.z);
     av.holder.rotation.set(0, Math.atan2(ball.p.x - p.x, kickPos.z - p.z), 0);
     av.mixer.update(dt * 0.5);
+    // a animação parada balança o quadril para os lados: recentra o boneco no lugar dele (senão um invade o vizinho)
+    av.holder.updateMatrixWorld(true);
+    const hl = av.bones.Hips.getWorldPosition(wv1).applyMatrix4(av.holder.matrixWorld.clone().invert());
+    av.root.position.x -= hl.x; av.root.position.z -= hl.z;
+    av.root.updateMatrixWorld(true); wallPose(av);
+    // roupa de Natal (a estampa usa as mesmas coordenadas do goleiro)
+    const L = wallLooks[i];
+    if (!L.u.uPalOn.value && gAv?.kitY) { L.u.uPal.value = WALL_KIT.map(c => new THREE.Color(c)); L.u.uPalOn.value = 1; L.u.uKit.value = NATAL; L.u.uKitY.value.set(...gAv.kitY); L.u.uKitOn.value = 1; }
+    const hd = av.bones.Head, hp = hd.getWorldPosition(wv1);
+    wallHats[i].position.copy(hp).add(new V3(0, 0.085, 0)).addScaledVector(new V3(0, 0, 1).transformDirection(av.holder.matrixWorld), 0.02);
+    wallHats[i].quaternion.copy(av.holder.quaternion);
   });
 }
 
@@ -1537,7 +1620,7 @@ function resetShot() {
     // barreira de 4 a 9,15 m, cobrindo o canto mais perto
     const tgt = new V3(sx * 2.2, 0, 0), dir = tgt.clone().sub(ball.p).setY(0).normalize();
     const c = ball.p.clone().addScaledVector(dir, 9.15), side = new V3(-dir.z, 0, dir.x);
-    barrier.pts = [-1.5, -0.5, 0.5, 1.5].map(i => c.clone().addScaledVector(side, i * 0.46));
+    barrier.pts = [-1.5, -0.5, 0.5, 1.5].map(i => c.clone().addScaledVector(side, i * WALL_GAP));
     barrier.on = true;
     keeper.home = -sx * 0.9;
     aim.x = -sx * 2.6; aim.y = 1.9; setContact(sx * 0.55, 0);

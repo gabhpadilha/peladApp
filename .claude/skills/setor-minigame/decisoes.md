@@ -2,6 +2,18 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Barreira de Natal, sem um boneco entrar no outro
+O dono: "tem que tomar cuidado para um não entrar dentro do outro... um passando por dentro do outro" e "pra fazer da barreira uma roupinha de Natal".
+- **Por que se atravessavam:** a barreira usa a animação parada do goleiro (pernas abertas, quase 0,6 m para cada lado), e essa animação faz o quadril escorregar para os lados. Cada boneco estava num momento diferente dela, a só 0,46 m do vizinho.
+- **Correção:**
+  - Depois da animação, os ossos são puxados para a postura de barreira (`wallPose`): pés a 12 cm do centro e mãos na frente do quadril.
+  - Cada boneco é recentrado no lugar dele a cada quadro.
+  - O espaço entre os centros passou a 0,54 m (`WALL_GAP`). A folga mínima medida entre vizinhos ficou em ~3 cm. A colisão da bola usa os mesmos pontos.
+- **Roupa de Natal:**
+  - Suéter vermelho com flocos de neve, faixa de tricô com pinheiros e bolinhas douradas, e barra listrada de bengala.
+  - Punhos e luvas brancos, calça verde-escura, barba branca (sem cabelo) e gorro de Papai Noel que segue a cabeça.
+  - As cores vêm de uma paleta por parte (`uPal`), porque a geometria é a mesma do goleiro e as cores nos vértices são dele.
+
 ### 2026-12-21 · Uniforme do goleiro do evento (Destino), feito em código
 O dono não gostou das artes do Gemini (uniforme e escudo) e pediu para fazer aqui, com uma camisa de goleiro verde (Liverpool) de referência e "as runas do destino" nos detalhes.
 - **Camisa:** estampa desenhada em canvas, só com a ideia da referência e sem nenhuma marca real: verde `#13785c` com estilhaços brancos (traços e triângulos), faixa verde-escura embaixo com runas do Destino brilhando e listras brancas nos ombros.
