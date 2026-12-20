@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Minigame de chute: CanchaCoins escalonadas pela pontuação (teto 15 CC/dia)
+O dono aprovou para o minigame (setor Minigame): 3 runs que valem prêmio por dia, CanchaCoins **escalonadas pela pontuação** de cada run ("quanto maior a pontuação, maior a quantidade de CanchaCoins") com teto de **15 CC por dia**, abaixo do bônus diário (20) e da rodada (40), e ranking só dentro da pelada. Faixas por run e prêmio do ranking semanal ainda em proposta, esperando o ok. Nada no código ainda: o minigame é um protótipo fora do app.
+
 ### 2026-12-08 · Skin repetida não ativava na carta
 O dono avisou: "quando eu tenho 2 skins repetidas não dá para ativar, dá um erro na hora de colocar a skin na minha carta". Causa: `equipCardSkin` buscava a compra com `maybeSingle`, e com cópia extra (`is_spare`) há duas linhas da mesma skin; a leitura falhava (PGRST116, nos logs da Vercel desde 2026-12-01). Agora a busca ordena por `is_spare` e pega uma linha: a principal e, se ela já foi vendida, uma extra. Conferido em produção (só leitura): 5 skins repetidas, todas com uma principal.
 

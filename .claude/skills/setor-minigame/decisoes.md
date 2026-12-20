@@ -2,6 +2,15 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-20 · Modo oficial: run de fliperama com 3 vidas, ranking da pelada e pontuação à prova de trapaça
+O dono aprovou: "gostei da ideia das 3 vidas... essa pode ser oficial nossa". Regras:
+- **Run:** 3 vidas, cobranças alternando pênalti e falta; gol soma pontos, erro tira uma vida. A dificuldade sobe sozinha dentro da run (goleiro, distância e barreira), igual para todo mundo; não há fácil/médio/difícil.
+- **Pontos por gol (proposta, a calibrar nos testes):** 100 × fase + perfeito +50 + força até +50 + canto até +50 + falta por cima da barreira ou com curva +50, com multiplicador de sequência que zera no erro.
+- **Goleiro:** chance de adivinhar o canto sobe com a fase (~35% → ~65%); chute forte e perfeito é quase indefensável, chute fraco ou fora da faixa ele alcança.
+- **3 runs que valem por dia**, treino livre sem prêmio. CanchaCoins **escalonadas pela pontuação** de cada run, teto de 15 CC por dia ("quanto maior a pontuação, maior a quantidade... seria o mais justo"). Faixas propostas na Economia.
+- **Ranking só dentro da pelada, entre os amigos.**
+- **Segurança máxima** ("não quero que seja possível alterar a pontuação"): o servidor é quem decide o resultado de cada chute; o celular só manda o gesto e mostra a animação. Desenho na conversa de 2026-12-20; é da Engenharia quando o minigame entrar no app.
+
 ### 2026-12-20 · Os quatro focos do polimento e a sessão do Blender de madrugada
 O dono definiu o que polir: (1) rede realista como nos vídeos de console; (2) batedor com chute e posição diferentes para cada canto: hoje "ele faz a mesma animação, aquela chapada", e no canto aberto "parece aqueles caras que não sabem jogar bola"; (3) física da bola; (4) gramado realista ("dá outra cara já pro nosso minigame"). No gol, só um zoom na rede, sem câmera lenta (feito). Goleiro novo e bola nova ficam para depois. O Blender roda numa sessão no PC do dono, de madrugada, sem perguntas, com o prompt em `docs/prototipos/minigame-chute/blender/PROMPT-madrugada.md` (rede como gabarito, 5 chutes do batedor, texturas de gramado), na branch `claude/minigame-blender-madrugada`.
 
