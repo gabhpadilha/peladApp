@@ -2,6 +2,23 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Rede mais solta, barreira sem gorro e resolução maior
+O dono: "pode tirar esse gorro... ficou fora da cabeça"; "a rede... ainda acho que ela tá muito rígida, ainda tá muito elástica... dá pra deixar ela mais solta"; "a gente vai aumentar a resolução, mesmo que pese um pouco no celular".
+- **Rede mais solta:** os valores padrão de `rede.js` mudaram:
+  - folga 3% → 6%;
+  - fio 1200 → 750 N/m;
+  - amortecimento 0,995 → 0,99;
+  - devolução para a bola (`ret`) 1 → 0,6;
+  - volta máxima (`bounce`) 0,25 → 0,15;
+  - borda cede mais (`give`) 60 → 40.
+- **Resultado medido (`gab.js`):**
+  - o bolso afunda 39–70 cm (antes 32–66);
+  - a bola sai da rede a ~1 m/s (antes até 8);
+  - a rede para em 1,1–1,9 s.
+- **Vazamento:** 0 bolas atravessaram (113 gols com 4 passinhos, 123 com 2).
+- **Barreira:** saiu o gorro; ficam o suéter de Natal e a barba branca.
+- **Resolução:** a qualidade média vai até 2x a tela (era 1,5x), como a alta. Pesa mais no celular; a qualidade adaptável continua de rede de segurança.
+
 ### 2026-12-21 · Barreira de Natal, sem um boneco entrar no outro
 O dono: "tem que tomar cuidado para um não entrar dentro do outro... um passando por dentro do outro" e "pra fazer da barreira uma roupinha de Natal".
 - **Por que se atravessavam:** a barreira usa a animação parada do goleiro (pernas abertas, quase 0,6 m para cada lado), e essa animação faz o quadril escorregar para os lados. Cada boneco estava num momento diferente dela, a só 0,46 m do vizinho.

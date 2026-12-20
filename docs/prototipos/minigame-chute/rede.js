@@ -21,19 +21,19 @@ export function createNet(THREE, o) {
   const { PX, BY, GD, R, scene } = o;
   const BALL_M = 0.43;
   const P = Object.assign({
-    k: 1200,        // netStiffness: N/m de cada fio da física
+    k: 750,         // netStiffness: N/m de cada fio da física (era 1200: o dono achou a rede rígida)
     shear: 150,     // netShearStiffness: N/m das diagonais (bem mais macias que o fio)
-    slack: 0.03,    // netSlack: folga dos fios (0,03 = 3% mais compridos que o vão)
-    damping: 0.995, // netDamping: velocidade que sobra a cada 1/300 s (1 = sem perda)
+    slack: 0.06,    // netSlack: folga dos fios (0,06 = 6% mais compridos que o vão; era 3%)
+    damping: 0.99,  // netDamping: velocidade que sobra a cada 1/300 s (1 = sem perda; era 0,995: balançava demais)
     impact: 2.2,    // netImpactRadius: raio do domo da bola, em raios de bola
-    ret: 1,         // quanto da volta da malha passa para a bola
-    bounce: 0.25,   // netDepthBounce: a bola sai da rede com no máximo esta fração da velocidade com que entrou
+    ret: 0.6,       // quanto da volta da malha passa para a bola (era 1: devolvia a bola como cama elástica)
+    bounce: 0.15,   // netDepthBounce (era 0,25): a bola sai da rede com no máximo esta fração da velocidade com que entrou
     sub: 4,         // netSubsteps: passinhos por passo do jogo (o jogo anda a 1/360 s)
     maxS: 1.12,     // esticada máxima do fio (além da folga)
     rope: 1600,     // corda de cima do fundo (N/m por nó), na direção em que ela não cede
     tie: 2500,      // amarras dos cantos de trás
     peg: 8000,      // corda de baixo, estaqueada
-    give: 60,       // N/m por nó na direção em que as cordas da borda cedem (para fora do gol)
+    give: 40,       // N/m por nó na direção em que as cordas da borda cedem (para fora do gol)
     pgive: 300,     // o mesmo para a corda de baixo
     cap: 0.6,       // quanto a borda pode ceder (m) antes de a corda acabar
     mu: 0.1,        // atrito bola-rede

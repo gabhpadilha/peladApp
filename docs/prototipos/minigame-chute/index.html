@@ -135,7 +135,7 @@ const Q = { name: ['low', 'medium', 'high'].includes(QS.get('q')) ? QS.get('q') 
 // ---------- Cena ----------
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Q.name === 'high' ? Math.min(devicePixelRatio, 2) : Q.name === 'medium' ? Math.min(devicePixelRatio, 1.5) : 1);
+renderer.setPixelRatio(Q.name === 'high' ? Math.min(devicePixelRatio, 2) : Q.name === 'medium' ? Math.min(devicePixelRatio, 2) : 1);
 renderer.shadowMap.enabled = Q.name !== 'low';
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1408,7 +1408,7 @@ function trailStep(dt) {
 // barreira: o personagem parado, de frente para a bola. A animação parada é a do goleiro (pernas abertas, braços soltos):
 // depois dela, os ossos são puxados para a postura de barreira (pés juntos, mãos na frente do corpo), para um não entrar no outro
 const wallAv = GL ? [0, 1, 2, 3].map(() => makeAvatar()) : [];
-// roupa de Natal: suéter vermelho de Natal (flocos, faixa de tricô com pinheiros), punhos e gola brancos, calça verde-escura, luvas brancas e gorro de Papai Noel
+// roupa de Natal: suéter vermelho de Natal (flocos, faixa de tricô com pinheiros), punhos e gola brancos, calça verde-escura, luvas brancas e barba branca (o gorro saiu: ficava fora da cabeça)
 // [camisa (coberta pela estampa), punho e gola, calça, chuteira, luva, cabeça]
 const WALL_KIT = [0xb3202a, 0xf2f2ee, 0x123b2a, 0x141618, 0xf2f2ee, 0x2a2d31];
 const wallLooks = wallAv.map(av => mannequin(av, 0xffffff, 0xff8a8a, 0.3));
@@ -1444,15 +1444,6 @@ function natalPrint() {
   });
 }
 const NATAL = GL ? natalPrint() : null;
-// gorro de Papai Noel: cone vermelho, aba e pompom brancos (segue a cabeça)
-const hatGeo = new THREE.ConeGeometry(0.105, 0.24, 20, 1, true).translate(0, 0.12, 0), hatRed = new THREE.MeshStandardMaterial({ color: 0xb3202a, roughness: 0.85, side: THREE.DoubleSide });
-const hatWhite = new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.95 });
-const wallHats = wallAv.map(() => {
-  const h = new THREE.Group(), cone = new THREE.Mesh(hatGeo, hatRed); cone.rotation.z = -0.35; cone.position.set(0, 0.01, 0);
-  const brim = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.028, 10, 24), hatWhite); brim.rotation.x = Math.PI / 2;
-  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), hatWhite); pom.position.set(0.085, 0.215, 0);
-  h.add(cone, brim, pom); h.traverse(o => { o.castShadow = true; }); h.visible = false; scene.add(h); return h;
-});
 wallAv.forEach(av => play(av, 'idle', { fade: 0, at: Math.random() * 4 }));
 const wq = new THREE.Quaternion(), wq2 = new THREE.Quaternion(), wv1 = new V3(), wv2 = new V3(), wv3 = new V3();
 // gira o osso (no mundo) para que a ponta "ponta" vá na direção do alvo
@@ -1482,7 +1473,7 @@ function wallPose(av) {
 }
 function wallAvStep(dt) {
   wallAv.forEach((av, i) => {
-    av.holder.visible = wallHats[i].visible = barrier.on;
+    av.holder.visible = barrier.on;
     if (!barrier.on) return;
     const p = barrier.pts[i];
     av.holder.position.set(p.x, barrier.jump, p.z);
@@ -1496,9 +1487,6 @@ function wallAvStep(dt) {
     // roupa de Natal (a estampa usa as mesmas coordenadas do goleiro)
     const L = wallLooks[i];
     if (!L.u.uPalOn.value && gAv?.kitY) { L.u.uPal.value = WALL_KIT.map(c => new THREE.Color(c)); L.u.uPalOn.value = 1; L.u.uKit.value = NATAL; L.u.uKitY.value.set(...gAv.kitY); L.u.uKitOn.value = 1; }
-    const hd = av.bones.Head, hp = hd.getWorldPosition(wv1);
-    wallHats[i].position.copy(hp).add(new V3(0, 0.085, 0)).addScaledVector(new V3(0, 0, 1).transformDirection(av.holder.matrixWorld), 0.02);
-    wallHats[i].quaternion.copy(av.holder.quaternion);
   });
 }
 
@@ -1788,7 +1776,7 @@ setupComposer();
 // qualidade adaptável: se a média passa de 24 ms por quadro (~40 q/s) por 2 s, desce um degrau (antes de mexer na física)
 const qm = { t: 0, n: 0, sum: 0 };
 function applyQuality() {
-  renderer.setPixelRatio(Q.name === 'high' ? Math.min(devicePixelRatio, 2) : Q.name === 'medium' ? Math.min(devicePixelRatio, 1.5) : 1);
+  renderer.setPixelRatio(Q.name === 'high' ? Math.min(devicePixelRatio, 2) : Q.name === 'medium' ? Math.min(devicePixelRatio, 2) : 1);
   renderer.shadowMap.enabled = Q.name !== 'low'; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
   if (composer) composer.dispose?.();
   setupComposer(); resize();

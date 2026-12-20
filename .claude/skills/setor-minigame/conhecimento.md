@@ -11,7 +11,7 @@ Gol de 7,32 × 2,44 m com fundo de 1,6 m, trave de 12 cm, bola de 11 cm de raio 
 
 ## Física
 - Bola: gravidade, resistência do ar, efeito Magnus (curva), bola chapada que balança no ar, quique no chão, colisão com trave, travessão, barreira e corpo do goleiro. Passo fixo de 1/360 s.
-- Rede (desde 2026-12-20, `rede.js`): tecido XPBD de fios só de tração, **com 3% de folga** (cama elástica: estufa inteira e balança), bola no mesmo cálculo, colisão com os triângulos do tecido e uma "cúpula" de 2,2× o raio da bola; volta da bola limitada a 25% da entrada. Ajustes ao vivo em `?debug=1`. Detalhes em `decisoes.md`.
+- Rede (desde 2026-12-20, `rede.js`): tecido XPBD de fios só de tração, **com 6% de folga e fio macio (k 750)** (desde 2026-12-21: rede solta, bolso fundo, balança pouco), bola no mesmo cálculo, colisão com os triângulos do tecido e uma "cúpula" de 2,2× o raio da bola; volta da bola limitada a 15% da entrada. Ajustes ao vivo em `?debug=1`. Detalhes em `decisoes.md`.
 - O chute é resolvido por mira: o jogo calcula a direção para a bola passar no ponto que o gesto apontou, já contando gravidade, ar e efeito; o erro vem da barra de perfeito.
 
 ## Controles (3ª versão, desde 2026-12-19)
