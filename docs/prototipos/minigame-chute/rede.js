@@ -615,6 +615,6 @@ export function createNet(THREE, o) {
     posTex.needsUpdate = true; norTex.needsUpdate = true; net.dirty = false;
   };
   net.dirty = true;
-  net.meshes = { threads, knots, shadowMesh };
+  net.meshes = { threads, knots, shadowMesh }; net.look = U;
   return net;
 }
