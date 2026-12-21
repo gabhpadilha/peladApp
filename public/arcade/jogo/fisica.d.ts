@@ -25,9 +25,9 @@ export const HW: number;
 export const GH: number;
 export const SPOTS_FALTA: ReadonlyArray<readonly [number, number]>;
 export function powerOf(tPow: number): number;
-export function cursorOf(p: number, tPerf: number, barPhase: number): number;
-export function bands(p: number): { perfeito: number; bom: number; normal: number };
-export function gradeOf(p: number, u: number): { e: number; m: number; grade: ArcadeGrade };
+export function cursorOf(p: number, tPerf: number, barPhase: number, mode: ArcadeMode): number;
+export function bands(p: number, mode: ArcadeMode): { perfeito: number; bom: number; normal: number };
+export function gradeOf(p: number, u: number, mode: ArcadeMode): { e: number; m: number; grade: ArcadeGrade };
 export function planShot(input: {
   mode: ArcadeMode;
   spot: number;

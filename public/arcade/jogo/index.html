@@ -1594,7 +1594,7 @@ const GRADE = {
 };
 // barra do perfeito: ruim, normal, bom e perfeito, do mesmo tamanho que o servidor usa para dar a nota (fisica.js)
 function paintBands(p) {
-  const b = F.bands(p), n = b.normal, o = b.bom, w = b.perfeito;
+  const b = F.bands(p, st.mode), n = b.normal, o = b.bom, w = b.perfeito;
   const seg = [[0, .5 - n, 'ruim'], [.5 - n, .5 - o, 'normal'], [.5 - o, .5 - w, 'bom'], [.5 - w, .5 + w, 'perfeito'], [.5 + w, .5 + o, 'bom'], [.5 + o, .5 + n, 'normal'], [.5 + n, 1, 'ruim']];
   let h = seg.map(([a, z, c]) => `<i class="${c}" style="left:${a * 100}%;width:${(z - a) * 100}%"></i>`).join('');
   const lbl = (x, t) => `<b style="left:${x * 100}%">${t}</b>`;
@@ -1966,11 +1966,11 @@ addEventListener('pointerdown', e => {
     paintBands(power); $('perfb').classList.remove('hit'); $('perfb').querySelector('.ring')?.remove();
     setPhaseUI(); e.preventDefault();
   } else if (phase === 'perfect') {
-    const u = F.cursorOf(power, perfT, barPhase);
+    const u = F.cursorOf(power, perfT, barPhase, st.mode);
     if (APP) app.taps = { tPow, tPerf: perfT };
     // a barra fica na tela durante a corrida, com o cursor onde parou; no perfeito ela brilha e o anel abre
     $('cur').style.left = u * 100 + '%';
-    if (F.gradeOf(power, u).grade === 'perfeito') { const pb = $('perfb'); pb.classList.add('hit'); pb.insertAdjacentHTML('beforeend', '<i class="ring"></i>'); }
+    if (F.gradeOf(power, u, st.mode).grade === 'perfeito') { const pb = $('perfb'); pb.classList.add('hit'); pb.insertAdjacentHTML('beforeend', '<i class="ring"></i>'); }
     perfKeepT = performance.now() + 4000;
     startRun(power, u); e.preventDefault();
   }
@@ -2000,7 +2000,7 @@ function frame(now) {
   if (window.__rec) { real = window.__rec.n > 0 ? 1 / 30 : 0; if (real) { window.__rec.n--; window.__rec.f++; } } // só para os testes: grava quadro a quadro a 30 por segundo
   if (slowT > 0) { slowT -= real; if (slowT <= 0) timeScale = 1; }
   if (phase === 'power') { powT += real; $('powf').style.width = tri(powT / 0.8) * 100 + '%'; }
-  if (phase === 'perfect') { perfT += real; $('cur').style.left = F.cursorOf(power, perfT, barPhase) * 100 + '%'; }
+  if (phase === 'perfect') { perfT += real; $('cur').style.left = F.cursorOf(power, perfT, barPhase, st.mode) * 100 + '%'; }
   if (perfKeepT && performance.now() > perfKeepT) { perfKeepT = 0; setPhaseUI(); }
   acc += real * timeScale * (window.__pause ? 0 : 1); // __pause: só para os testes
   let n = 0;

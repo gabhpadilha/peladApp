@@ -104,7 +104,7 @@ export async function arcadeKick(input: ArcadeKickInput): Promise<KickResult> {
     spot: run.next_spot,
     aim: { x: kick.aimX, y: kick.aimY, cx: kick.cx, cy: kick.cy, manual: run.kind === "falta" && kick.manual === true },
     p: power,
-    u: cursorOf(power, kick.tPerf, run.next_bar),
+    u: cursorOf(power, kick.tPerf, run.next_bar, run.kind),
     noise: [gaussian(), gaussian()],
   });
 

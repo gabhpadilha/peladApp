@@ -17,7 +17,7 @@ Gol de 7,32 × 2,44 m com fundo de 1,6 m, trave de 12 cm, bola de 11 cm de raio 
 ## Controles (3ª versão, desde 2026-12-19)
 1. **Gesto:** o jogador desliza o dedo para cima. O ponto onde o dedo termina, contado a partir da bola na tela, vira o alvo no plano do gol (direção e altura). A forma do caminho dá a curva (barriga para a direita: a bola sai para a direita e curva para a esquerda). Não há mira nem flecha antes do chute: a precisão do dedo é a dificuldade. Depois do gesto, um anel mostra onde ficou, sem poder corrigir.
 2. **Barra de força:** sobe e desce; o toque escolhe a força (50 a 126 km/h). O gesto não controla a força.
-3. **Barra de perfeito:** a faixa verde fica menor (26% a 8% da barra) e o cursor mais rápido quanto mais força. Fora da faixa, o chute desvia (cedo: esquerda; tarde: direita e para cima) e perde até 12% da força.
+3. **Barra de perfeito:** a faixa verde fica menor e o cursor mais rápido quanto mais força: na falta, de 26% a 8% da barra; no pênalti (desde 2026-12-21), de 16% a 7% e com o cursor mais rápido. Fora da faixa, o chute desvia (cedo: esquerda; tarde: direita e para cima) e perde até 12% da força.
 - Gesto reto, no meio, com força acima de 70%: bola chapada, que balança no ar.
 
 ## Estádio, câmera e batedor (desde 2026-12-19)

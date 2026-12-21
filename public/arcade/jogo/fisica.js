@@ -175,15 +175,18 @@ export function fkSpin(ballPos, aim, pts, p, v, grade) {
 
 // ---------- Barras de força e do perfeito ----------
 export const POWER_PERIOD = 0.8;                 // segundos de 0 a 100% da força
-export const perfSpeed = p => 0.85 + 1.5 * p;    // varreduras por segundo do cursor do perfeito
+// Pênalti (dono, 2026-12-21: "muito fáceis"): barra mais fina e mais rápida que a da falta, sobretudo na força média, em que
+// o perfeito saía em 80% das vezes. A falta continua com os valores de antes.
+// Varreduras por segundo do cursor do perfeito.
+export const perfSpeed = (p, mode) => mode === 'penalti' ? 1.25 + 1.2 * p : 0.85 + 1.5 * p;
 // Meia-largura de cada faixa, a partir do meio da barra (0,5). Quanto mais força, mais estreitas.
-export function bands(p) {
-  const w = (0.26 - 0.18 * p) / 2;
+export function bands(p, mode) {
+  const w = (mode === 'penalti' ? 0.16 - 0.09 * p : 0.26 - 0.18 * p) / 2;
   return { perfeito: w, bom: w * 2.4, normal: w * 4.4 };
 }
 // Nota da barra: u é onde o cursor parou (0 a 1). m vai de 0 (perfeito) a 1 (na ponta da barra).
-export function gradeOf(p, u) {
-  const e = u - 0.5, a = Math.abs(e), b = bands(p);
+export function gradeOf(p, u, mode) {
+  const e = u - 0.5, a = Math.abs(e), b = bands(p, mode);
   const m = a <= b.perfeito ? 0 : (a - b.perfeito) / (0.5 - b.perfeito);
   const grade = a <= b.perfeito ? 'perfeito' : a <= b.bom ? 'bom' : a <= b.normal ? 'normal' : 'ruim';
   return { e, m, grade };
@@ -191,7 +194,7 @@ export function gradeOf(p, u) {
 // Os toques viram força e posição do cursor: tPow e tPerf são os segundos que cada barra correu até o toque;
 // barPhase é onde o cursor do perfeito começou (o servidor sorteia a cada cobrança).
 export function powerOf(tPow) { return tri(tPow / POWER_PERIOD); }
-export function cursorOf(p, tPerf, barPhase) { return tri(tPerf * perfSpeed(p) + barPhase); }
+export function cursorOf(p, tPerf, barPhase, mode) { return tri(tPerf * perfSpeed(p, mode) + barPhase); }
 
 export function ballStart(mode, spot) {
   if (mode === 'penalti') return new Vec(0, R, PENALTY_SPOT[1]);
@@ -203,7 +206,7 @@ export function ballStart(mode, spot) {
 // Devolve a direção, a velocidade, o giro e o que a física vê: onde cruza a linha do gol e se bate na barreira.
 export function planShot({ mode, spot, aim, p, u, noise = [0, 0] }) {
   const ballPos = ballStart(mode, spot), pts = mode === 'falta' ? barrierFor(ballPos) : null;
-  const { e, m, grade } = gradeOf(p, u);
+  const { e, m, grade } = gradeOf(p, u, mode);
   const vel = speedOf(mode, p) * (1 - m * 0.12), { w: spin, sol, dip } = fkSpin(ballPos, aim, pts, p, vel, grade);
   const knuck = aim.cx === 0 && aim.cy === 0 && !dip && p > 0.7; // no meio e forte: chapada
   // errou a faixa: cedo puxa para a esquerda, tarde empurra para a direita e para cima. Na falta (o dobro da distância)

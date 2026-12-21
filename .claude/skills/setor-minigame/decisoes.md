@@ -11,6 +11,21 @@ O dono: "as chances ali estão como vida. Não tem nada a ver ser vida, né? Por
 
 ### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Pênalti: barra do perfeito mais fina e mais rápida (esperando o push)
+O dono: "tô achando os pênaltis muito fáceis... deixar a barra do perfect mais fininha ou deixar mais rápido de selecionar pra ter um nível de dificuldade um pouquinho maior".
+- **Medido no banco** (147 pênaltis reais, só um jogador): força de 50 a 80%, 80% de perfeitos e 72% de gols; força de 80% para cima, 39% de perfeitos e 52% de gols. Compensava bater com meia força.
+- **Mudou, só no pênalti** (`bands` e `perfSpeed` em `fisica.js` agora recebem o modo): meia-largura do perfeito `(0,16 − 0,09p)/2` (era `(0,26 − 0,18p)/2`) e cursor a `1,25 + 1,2p` varreduras por segundo (era `0,85 + 1,5p`). Bom e normal encolhem junto. Na força média, o tempo para acertar o perfeito cai de 75 para 49 ms; na forte (92%), de 42 para 33 ms.
+- **Estimativa** (mesma mão, simulada): perfeito de 80% para ~60% na força média e de 39% para ~31% na forte. Falta conferir com chutes reais.
+- A falta ficou idêntica (3.000 chutes comparados). Goleiro e banco não mudaram. Versão do jogo no iframe: `2026-12-21i`.
+
+### 2026-12-21 · Vale só a versão no ar; barras, física da bola e sem insígnia
+Respostas do dono às perguntas da revisão do dia:
+- **Versão única:** "pode manter só a versão que tá no ar, que é a versão que eu gostei". A versão React Three Fiber (`claude/minigame-arcade-r3f`) está encerrada: não continuar nem juntar.
+- **Força do chute:** "fica com barra do jeito que tá".
+- **Física da bola:** "tá boa". Encerra a queixa antiga de "a física da bola estranha".
+- **Sem insígnia:** "esse modo de jogo não vai dar insígnia". Substitui a insígnia do 1º lugar do ranking semanal (2026-12-20); o Estúdio de cartas não precisa fazer essa arte.
+- **Prêmios ficam como estão:** o dono chegou a dizer "por enquanto é só as moedas mesmo", mas, ao ver o que o Arcade já dá (pacote com épica do objetivo semanal, pacotes do 1º ao 3º do ranking e +1 de Garra por dia), decidiu: "isso pode deixar como tá". **Em aberto:** "durante o dia hoje a gente vai elaborar alguma premiação correta para cada run, além das moedas" (assunto do setor Economia).
+
 ### 2026-12-21 · Toque: o ponto da bola funciona como um chute de verdade
 O dono: "quando eu miro o meu pé mais embaixo da bola, a tendência é a bola ir pra cima, não pra baixo… como se aquela mira fosse uma bola e… aonde eu tô escolhendo a bola é onde que o meu pé vai chutar"; e "independente de eu colocar a mira mais pra cima ou mais pra baixo, tava batendo na barreira".
 - **Antes:** o toque no gol era o alvo exato (altura também), e o ponto da bola só mudava o giro; o jogo recalculava a saída para chegar ao alvo, então bater embaixo não fazia a bola subir.
@@ -149,7 +164,7 @@ O dono pediu para colocar o minigame no app ("podemos já colocar em prática no
 ### 2026-12-21 · Cancha Arcade no app: banco aplicado, jogo ligado ao servidor
 O dono aprovou a prévia ("a prévia tá aprovada"), pediu "o máximo de CanchaCoins por dia" (ficou o teto de **30 CC/dia**, o maior dos dois combinados) e deu o ok para aplicar ("pode aplicar"). Feito:
 - **Banco** (migration `20261221120000_cancha_arcade.sql`, aplicada em produção pela API do Supabase e registrada no histórico): `arcade_runs`, `arcade_kicks`, `arcade_start_run`, `arcade_kick` (o servidor decide o goleiro: adivinha o canto de 35% a 65% conforme os gols; chute forte e perfeito no canto quase sempre entra), `get_my_arcade`, `get_arcade_week_ranking`. Moedas por gols da run: 1–2 → 1, 3–4 → 2, 5–7 → 3, 8–11 → 4, 12+ → 5 (máx. 5 por run, 30 por dia). Garra +1 por dia com run que vale. Objetivo da semana (5 dias) dá pacote faixa B com épica garantida. Recusa chute com menos de 1,5 s, fora de ordem ou na run de outro. Sair no meio gasta a run. Teste `supabase/tests/arcade/arcade.mjs`.
-- **Segunda migration** `20261221130000_arcade_garra_and_ranking.sql` (**aplicada em produção em 2026-12-20**, com o ok do dono: "pode aplicar na minha"): `get_my_arcade_days` (Garra na Loja) e o prêmio do ranking semanal de cada run (1º Pacote Destaque, 2º e 3º Pacote Pelada; pago na 1ª run da pelada depois que a semana fecha). A insígnia do 1º lugar espera a arte do Estúdio de cartas.
+- **Segunda migration** `20261221130000_arcade_garra_and_ranking.sql` (**aplicada em produção em 2026-12-20**, com o ok do dono: "pode aplicar na minha"): `get_my_arcade_days` (Garra na Loja) e o prêmio do ranking semanal de cada run (1º Pacote Destaque, 2º e 3º Pacote Pelada; pago na 1ª run da pelada depois que a semana fecha). ~~A insígnia do 1º lugar espera a arte do Estúdio de cartas.~~ (sem insígnia desde 2026-12-21)
 - **App:** o jogo mora agora em `public/arcade/jogo/` (cópia do protótipo com o modo `?app=1`; o Three.js é copiado do `node_modules` no `postinstall`, `scripts/copy-three-arcade.mjs`). A página `/arcade/jogar` abre o jogo num iframe e leva cada cobrança ao servidor (`app/arcade/_actions/arcade.ts`); o jogo calcula a mira antes do contato, espera a resposta e obedece: o goleiro voa para onde o servidor mandou e, se a física ia entrar numa defesa ou trave, a bola bate na luva ou na trave antes da linha. A dificuldade visual sobe com os gols (goleiro 55, 75, 92). Página `/arcade` (runs, recorde, objetivo da semana, Rei do Pênalti e Rei da Falta), botão "Arcade" no cabeçalho com bolinha e balão da primeira vez, slide na Home, linha em "Como ganhar CanchaCoins" e as moedas no saldo (`getLeague`). Só esta pasta aceita ser aberta em iframe, e só pelo próprio site (`next.config.ts`).
 - **Risco que fica:** quem mexer no código pode mandar sempre a mira perfeita; o goleiro ainda pega ~10% e o teto segue 5 CC por run e 30 por dia.
 ### 2026-12-21 · Rede mais solta, barreira sem gorro e resolução maior

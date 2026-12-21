@@ -1,6 +1,11 @@
 # Decisões · Economia do jogo
 
-A mais nova em cima. Formato: `### 2026-12-20 · Rodada paga 150 CC, gol 20, nota 30/60/90; Arcade até 150 CC por dia (no ar, 3.62.0)
+A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+
+### 2026-12-21 · Cancha Arcade não dá insígnia
+O dono: "esse modo de jogo não vai dar insígnia". Substitui a insígnia do 1º lugar do ranking semanal. As moedas, os pacotes (objetivo semanal e ranking) e a Garra ficam: "isso pode deixar como tá". **Em aberto:** uma premiação para cada run, além das moedas, que o dono quer elaborar em 2026-12-21.
+
+### 2026-12-20 · Rodada paga 150 CC, gol 20, nota 30/60/90; Arcade até 150 CC por dia (no ar, 3.62.0)
 O dono preferiu moeda a garantia: "é legal esse farming de cancha coins... pra você ficar abrindo pacotinho e tendo a esperança... a garantia tira um pouco da emoção"; "mais opções de pack pra abrir... de poder movimentar o mercado". Meta dele: "pelo menos uma vez por semana tirar uma épica, uma vez por mês tirar uma lendária" (ele jogou todas as rodadas do mês e não tirou épica). Aprovado ("quero fazer tudo já"):
 - **Rodada:** jogar 40 → **150 CC**, gol confirmado 5 → **20**, bônus da nota 7+/8+/9+ 10/20/30 → **30/60/90**. Só nas rodadas a partir de **2026-12-20** (`COINS_BOOST_DATE` em `lib/progression.ts`); as anteriores ficam com o valor antigo, para o saldo de ninguém pular de uma vez.
 - **Arcade:** até 25 CC por run e 150 por dia (detalhes em `setor-minigame/decisoes.md`).
