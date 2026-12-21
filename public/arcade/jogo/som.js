@@ -243,7 +243,7 @@ export function createSound({ context = null, storage = globalThis.localStorage 
     // trave: bola de borracha cheia batendo numa barra de ferro oca. Na batida, o "poing" da bola e um "tum" grave do
     // tubo oco; depois o tubo continua soando (com a leve ondulação do tubo oval) e o som ecoa no estádio, sumindo aos poucos.
     // tune: metal = quanto o ferro aparece (0 a 1), ring = quanto tempo o tubo soa (s), eco = quanto vai para o eco (0 a 1).
-    post(v = 20, { metal = 0.8, ring = 1.8, eco = 0.6 } = {}) {
+    post(v = 20, { metal = 0.8, ring = 2.4, eco = 0.9 } = {}) {
       if (!ac) return;
       const t = at(), k = clamp(v / 22, 0.45, 1.25), p0 = rnd(340, 400);
       // bola: "poing" descendo de altura, baque grave e o ar de dentro da bola

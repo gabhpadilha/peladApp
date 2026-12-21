@@ -2,6 +2,10 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Trave com eco forte (no ar, 3.66.2)
+- O dono ouviu as três versões e escolheu a de eco forte: "Gostei da trave com eco ali. Principalmente dos 19 segundos ali do áudio" (no áudio, os 19 s caem na versão B).
+- **O que mudou:** o padrão de `post()` em `som.js` passou a `ring` 2,4 s e `eco` 0,9 (antes 1,8 e 0,6).
+
 ### 2026-12-21 · Trave com eco e o apito travado no fim da run (no ar, 3.66.1)
 - **Apito travado:** o dono reclamou que o som "ficou apitando pi pi pi pi... travado" ao mudar de run na falta.
   - **Causa:** o laço de quadros chama `appEnd()` em todo quadro enquanto a run está no fim. Antes isso só reescrevia o texto; com o som novo, tocava o apito final e o aplauso cerca de 60 vezes por segundo.
@@ -9,7 +13,7 @@ A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o 
   - **Som mais leve no celular:** o aplauso virou uma gravação de palmas gerada uma vez (antes, até 160 peças de áudio por aplauso), e as vozes soltas da torcida saem a cada 110 ms.
 - **Trave com eco:** o dono achou "muito seco", queria um "tum" ecoando, "a trave é uma barra de ferro oca".
   - **O que mudou:** a versão B foi mantida e ganhou o "tum" grave do tubo oco (165–195 Hz, ondulando), com o tubo soando 1,8 s. Entrou um eco do estádio de verdade (repetições a cada 0,16 s que somem e escurecem).
-  - **Escolha:** a versão A, eco médio, entrou como padrão. A B (eco forte: `ring` 2,4, `eco` 0,9) foi mandada para o dono escolher.
+  - **Escolha:** a versão A, eco médio, entrou como padrão. A B (eco forte: `ring` 2,4, `eco` 0,9) foi mandada para o dono escolher; ele escolheu a B (3.66.2, acima).
 
 ### 2026-12-21 · Som do estádio: torcida, apito, trave, defesa (sintetizado, sem arquivos; no ar, 3.66.0)
 O dono: "desenvolver mais a parte sonora... do chute na trave, da defesa... barulho de torcida, do árbitro apitando na hora de chutar. Pra dar uma ambientação melhor".
