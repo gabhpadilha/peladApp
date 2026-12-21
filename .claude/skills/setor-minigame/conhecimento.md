@@ -37,3 +37,6 @@ Gol de 7,32 × 2,44 m com fundo de 1,6 m, trave de 12 cm, bola de 11 cm de raio 
 
 ## Números de equilíbrio medidos (2ª versão, mira no gol)
 Pênalti com perfeito: cerca de 75% de gols em qualquer nível. Bola fraca no canto contra o 92: metade defendida. Falta com perfeito: cerca de 40% de gols, 50% na barreira (mira aleatória). O dono achou fácil demais, porque escolher o ponto do gol tira a dificuldade (veja `decisoes.md`).
+
+## Som (desde 2026-12-21)
+- Todo sintetizado em `public/arcade/jogo/som.js` (Web Audio, sem arquivos): torcida de fundo, reações (gol, quase, defesa, fora, barreira), apito antes de cada cobrança e apito final, chute, trave, luva, barreira, placas e rede, com reverb de estádio e compressor. O botão de som do HUD lembra a escolha (`arcade-som`). O áudio liga no primeiro toque (exigência do celular) e pausa com o app em segundo plano.

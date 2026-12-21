@@ -31,6 +31,12 @@ body.app #modo,body.app #nivel,body.app #rastro,body.app #score{display:none}
 #runhud{display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border-radius:12px;padding:8px 12px;backdrop-filter:blur(6px)}
 body.app #runhud{display:flex}
 #runhud .vidas{display:flex;gap:6px}
+#runhud .btns{display:flex;gap:6px}
+#runhud .som{width:40px;padding:0;display:grid;place-items:center}
+#runhud .som svg{width:20px;height:20px;fill:none;stroke:#f2f6ef;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#runhud .som svg path:first-child{fill:#f2f6ef}
+#runhud .som .off,#runhud .som[aria-pressed=false] .on{display:none}
+#runhud .som[aria-pressed=false] .off{display:inline}
 #runhud .sairrun{pointer-events:auto;height:36px;padding:0 12px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#f2f6ef;font:600 14px 'Geist',sans-serif}
 #runhud .vidas i{width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.5' fill='%23fff' stroke='%23111'/%3E%3Cpath d='M12 8 15.8 10.8 14.4 15.2H9.6L8.2 10.8Z' fill='%23111'/%3E%3Cpath d='M12 8V3.2M15.8 10.8 20 9M14.4 15.2l2.6 3.6M9.6 15.2 7 18.8M8.2 10.8 4 9' stroke='%23111' stroke-width='1.3'/%3E%3C/svg%3E") center/contain no-repeat;transition:opacity .3s,transform .3s}
 #runhud .vidas i.off{opacity:.18;transform:scale(.8)}
@@ -113,7 +119,7 @@ body.app #runhud{display:flex}
       <button data-v="falta" aria-pressed="false">Falta</button>
     </div>
     <div id="score"><b id="gols">0</b> gols · <b id="chutes">0</b> chutes</div>
-    <div id="runhud"><div class="vidas" id="vidas" aria-label="Vidas"><i></i><i></i><i></i></div><div class="pts"><b id="pts">0</b> pts<small id="runtag"></small></div><button id="sairrun" class="sairrun" aria-label="Sair da run">Sair</button></div>
+    <div id="runhud"><div class="vidas" id="vidas" aria-label="Vidas"><i></i><i></i><i></i></div><div class="pts"><b id="pts">0</b> pts<small id="runtag"></small></div><div class="btns"><button id="somrun" class="sairrun som" aria-pressed="true" aria-label="Som ligado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button><button id="sairrun" class="sairrun" aria-label="Sair da run">Sair</button></div></div>
   </div>
   <div class="row">
     <div class="seg" id="nivel" role="group" aria-label="Goleiro">
@@ -162,6 +168,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { materialGramado, gramaFios } from './blender/gramado-three.js';
 import { createNet } from './rede.js';
 import * as F from './fisica.js';
+import { createSound } from './som.js';
 {
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3;
@@ -718,40 +725,11 @@ function tuftStep(dt) {
   tufts.instanceMatrix.needsUpdate = true;
 }
 
-// ---------- Som (sintetizado) ----------
-let ac = null;
-function audio() { try { ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume(); } catch { ac = null; } }
-function noise(dur, f, q, vol, attack = 0.005) {
-  if (!ac) return;
-  const n = ac.sampleRate * dur | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-  const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
-  s.buffer = b; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q;
-  const t = ac.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  s.connect(fl).connect(g).connect(ac.destination); s.start();
-}
-function tone(f0, f1, dur, vol, type = 'sine') {
-  if (!ac) return;
-  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(ac.destination); o.start(); o.stop(t + dur);
-}
-const sfx = {
-  kick: p => { tone(150, 45, 0.16, 0.5 + p * 0.4); noise(0.05, 2500, 1, 0.3); },
-  // trave: pancada seca + o metal vibrando (cresce com a força)
-  post: (v = 20) => { const k = clamp(v / 22, 0.4, 1.2); noise(0.04, 4200, 0.8, 0.35 * k, 0.001); tone(190, 90, 0.18, 0.4 * k); tone(1150, 1100, 0.9, 0.2 * k, 'triangle'); tone(1730, 1700, 0.6, 0.11 * k, 'triangle'); tone(2610, 2600, 0.35, 0.05 * k, 'sine'); },
-  // luva: tapa de couro abafado
-  glove: (v = 20) => { const k = clamp(v / 22, 0.4, 1.2); noise(0.06, 1700, 0.9, 0.45 * k, 0.002); tone(140, 70, 0.1, 0.35 * k); },
-  thud: v => { noise(0.07, 260, 1, Math.min(0.32, v / 18)); tone(85, 50, 0.09, Math.min(0.25, v / 25)); },
-  // rede: estalo curto do fio, baque grave da bola na malha e o chiado da rede estufando (tudo cresce com a velocidade)
-  net: (v = 20) => { const k = clamp(v / 26, 0.35, 1.2); noise(0.05, 3200, 1.2, 0.32 * k, 0.002); tone(95, 48, 0.22, 0.45 * k); noise(0.7, 1100, 0.5, 0.38 * k, 0.015); },
-  save: () => { tone(110, 60, 0.12, 0.5); noise(0.08, 600, 1, 0.3); },
-  // torcida: no gol, grito em duas camadas que sobe devagar; no lance perdido, um "uuuh" mais grave
-  crowd: big => big
-    ? (noise(2.8, 520, 0.35, 0.42, 0.28), noise(2.3, 1300, 0.6, 0.22, 0.35), noise(1.6, 2600, 0.8, 0.08, 0.4))
-    : (noise(1.4, 380, 0.5, 0.22, 0.18), tone(210, 150, 1.1, 0.05, 'sawtooth')),
-};
+// ---------- Som (sintetizado no navegador, em som.js) ----------
+const sfx = createSound();
+window.__sfx = sfx; // só para os testes
+function audio() { sfx.unlock(); }
+addEventListener('pointerdown', audio, { capture: true, passive: true }); // liga o som no primeiro toque, em qualquer lugar
 
 // ---------- Corpo articulado (goleiro e barreira) ----------
 const MAT = (c, r = 0.6) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
@@ -1604,6 +1582,7 @@ function resetShot() {
   kickerPlace(); if (GL) { kickAvPlace(); gkReset(); } kickerStep(1 / 60);
   showAim(false); setPhaseUI(); mvStart();
   $('msg').className = ''; $('info').textContent = '';
+  sfx.phase('aim'); sfx.whistle('curto', 0.7); // o árbitro autoriza a cobrança
 }
 
 // barra de força e barra do perfeito: quanto mais força, menor e mais rápida a faixa
@@ -1639,7 +1618,7 @@ function kick(p, u) {
   if (APP && app.result.outcome !== 'gol') ball.knuck = null; // no app a chapada não muda o que o servidor decidiu
   ball.t = 0; phase = 'flight'; flags = {}; trailN = 0;
   st.chutes++; paintScore();
-  sfx.kick(p); tuftBurst(ball.p, 10 + Math.round(p * 8), 0.8 + p * 0.5, tmp.copy(ball.v));
+  sfx.kick(p, k.grade); sfx.phase('flight'); tuftBurst(ball.p, 10 + Math.round(p * 8), 0.8 + p * 0.5, tmp.copy(ball.v));
   planKeeper();
   if (APP) appPlanKeeper();
   showAim(false); setPhaseUI();
@@ -1664,11 +1643,11 @@ function finish() {
   if (APP) return appFinish();
   resultShown = true; endT = flags.gol ? 2.4 : 1.9; // no gol, dá tempo de ver a bola descer com a rede
   if (flags.gol) return;
-  if (ball.caught) { showMsg('ENCAIXOU', 'O goleiro segurou firme'); return; }
-  if (flags.keeper) { showMsg('DEFESA!', 'O goleiro espalmou'); sfx.crowd(false); return; }
-  if (flags.post) { showMsg('NA TRAVE!', 'Uuuh!'); sfx.crowd(false); return; }
-  if (flags.barrier) { showMsg('NA BARREIRA'); return; }
-  showMsg('PRA FORA');
+  if (ball.caught) { showMsg('ENCAIXOU', 'O goleiro segurou firme'); sfx.crowd('defesa'); return; }
+  if (flags.keeper) { showMsg('DEFESA!', 'O goleiro espalmou'); sfx.crowd('defesa'); return; }
+  if (flags.post) { showMsg('NA TRAVE!', 'Uuuh!'); sfx.crowd('quase'); return; }
+  if (flags.barrier) { showMsg('NA BARREIRA'); sfx.crowd('barreira'); return; }
+  showMsg('PRA FORA'); sfx.crowd('fora');
 }
 
 // ---------- Simulação ----------
@@ -1693,7 +1672,7 @@ function sim(dt) {
         if (hit > 0.5 && !flags.postSnd) { flags.post = true; flags.postSnd = true; sfx.post(hit); shakeCam(clamp(hit / 25, 0.3, 1) * 0.04, 0.06); }
         else if (hit < 0) flags.postSnd = false;
       }
-      if (barrier.on && !appForcedGoal()) for (const b of barrier.pts) if (capHit(b.x, 0.2 + barrier.jump, b.z, b.x, 1.7 + barrier.jump, b.z, 0.21, 0.3) > 0.5) flags.barrier = true;
+      if (barrier.on && !appForcedGoal()) for (const b of barrier.pts) if (capHit(b.x, 0.2 + barrier.jump, b.z, b.x, 1.7 + barrier.jump, b.z, 0.21, 0.3) > 0.5) { if (!flags.barrier) sfx.barrier(ball.v.length()); flags.barrier = true; }
       if (APP) appForceMiss();
       if (!appForcedGoal()) for (const [a, b, r, e, gl] of keeper.cols) {
         const rel = Math.hypot(ball.v.x - keeper.kvx, ball.v.y - keeper.kvy, ball.v.z);
@@ -1704,7 +1683,7 @@ function sim(dt) {
           if (gl && rel < L.catchV && !flags.gol) { ball.caught = true; break; }
         }
       }
-      if (ball.p.z < -5 + R && ball.v.z < 0) { ball.p.z = -5 + R; ball.v.z *= -0.4; }
+      if (ball.p.z < -5 + R && ball.v.z < 0) { if (!flags.boardSnd) { flags.boardSnd = true; sfx.board(-ball.v.z); } ball.p.z = -5 + R; ball.v.z *= -0.4; }
     }
     const touch = netStep(dt, ball.caught ? null : ball, ballFrom, flags.mouth === true ? 1 : flags.mouth === false ? -1 : 0);
     if (touch) { // a rede já mexeu na posição e na velocidade da bola (mesmo solver)
@@ -1719,7 +1698,7 @@ function sim(dt) {
     if (!flags.gol && !ball.caught && flags.mouth && (!APP || appForcedGoal()) && ball.p.z < -R && Math.abs(ball.p.x) < HW && ball.p.y < GH) {
       flags.gol = true; flags.vIn = ball.v.length(); st.gols++; paintScore();
       showMsg('GOL!', flags.post ? 'Bateu na trave e entrou!' : flags.keeper ? 'Passou pelo goleiro!' : '', 'gol');
-      sfx.crowd(true); crowdFx.t = 2.6; ledFx.t = 2.2;
+      sfx.crowd('gol'); crowdFx.t = 2.6; ledFx.t = 2.2;
     }
     if (barrier.on) { const t = ball.t - 0.12; barrier.jump = t > 0 && t < 0.45 ? 0.32 * Math.sin(Math.PI * t / 0.45) : 0; }
   }
@@ -2106,11 +2085,11 @@ function appFinish() {
   Object.assign(app, { points: r.total_points, goals: r.goals, lives: r.lives, ended: r.ended, coins: r.coins, busy: false });
   paintRun();
   const pts = r.kick_points ? `+${fmtPts(r.kick_points)} pontos` : '';
-  if (r.outcome === 'gol') { if (!flags.gol) { showMsg('GOL!', pts, 'gol'); sfx.crowd(true); } else $('sub').textContent = pts; return; }
+  if (r.outcome === 'gol') { if (!flags.gol) { showMsg('GOL!', pts, 'gol'); sfx.crowd('gol'); } else $('sub').textContent = pts; return; }
   const [t, sub] = LOST[r.outcome];
   const vidas = r.lives === 0 ? 'Fim da run' : r.lives === 1 ? 'Última vida!' : `Restam ${r.lives} vidas`;
   showMsg(t, sub ? `${sub} · ${vidas}` : vidas);
-  if (r.outcome === 'defesa' || r.outcome === 'trave') sfx.crowd(false);
+  sfx.crowd({ defesa: 'defesa', trave: 'quase', barreira: 'barreira', fora: 'fora' }[r.outcome]);
 }
 function appReset() {
   // a dificuldade sobe com os gols da run: goleiro 55, depois 75, depois 92 (o servidor também aperta a adivinhação)
@@ -2118,10 +2097,13 @@ function appReset() {
   app.result = null; app.prep = null; app.hold = null; app.busy = false; app.taps = null;
 }
 function appEnd() {
+  if (app.endShown) return; // o laço de quadros chama isto enquanto a run está no fim: mostra (e apita) uma vez só
+  app.endShown = true;
   $('fimgols').textContent = app.goals === 1 ? '1 gol na run' : `${app.goals} gols na run`;
   $('fimcc').textContent = !app.counts ? 'Treino livre: sem prêmio' : app.coins > 0 ? `+${app.coins} CanchaCoins` : 'Sem moedas desta vez';
   $('fimpts').textContent = fmtPts(app.points) + ' pts';
   $('fim').classList.add('on');
+  sfx.end(app.goals);
   $('denovo').focus();
 }
 if (APP) {
@@ -2133,7 +2115,7 @@ if (APP) {
     if (e.origin !== location.origin || e.source !== parent) return;
     const m = e.data || {};
     if (m.type === 'arcade:run') {
-      Object.assign(app, { running: true, counts: !!m.counts, seq: 0, lives: 3, points: 0, goals: 0, ended: false, coins: 0, spot: m.spot | 0, barPhase: +m.barPhase || 0 });
+      Object.assign(app, { running: true, counts: !!m.counts, seq: 0, lives: 3, points: 0, goals: 0, ended: false, endShown: false, coins: 0, spot: m.spot | 0, barPhase: +m.barPhase || 0 });
       $('fim').classList.remove('on'); paintRun(); resetShot(); camTarget(true);
     } else if (m.type === 'arcade:result' && m.seq === app.seq) {
       app.result = m.result;
@@ -2148,6 +2130,10 @@ if (APP) {
   });
   $('denovo').addEventListener('click', () => { $('fim').classList.remove('on'); appPost({ type: 'arcade:again' }); });
   $('sair').addEventListener('click', () => appPost({ type: 'arcade:exit' }));
+  const somBtn = $('somrun');
+  const paintSom = () => { somBtn.setAttribute('aria-pressed', String(!sfx.muted)); somBtn.setAttribute('aria-label', sfx.muted ? 'Som desligado' : 'Som ligado'); };
+  somBtn.addEventListener('click', () => { sfx.unlock(); sfx.setMuted(!sfx.muted); paintSom(); });
+  paintSom();
   $('sairrun').addEventListener('click', () => { if (app.ended || confirm('Sair agora encerra a run com os pontos que você já fez. Sair?')) appPost({ type: 'arcade:exit' }); });
 }
 

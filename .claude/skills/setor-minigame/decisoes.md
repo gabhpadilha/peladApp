@@ -13,6 +13,35 @@ O dono: "quando eu miro o meu pé mais embaixo da bola, a tendência é a bola i
 - **A janela para passar a barreira e entrar** fica na metade de baixo e depende da força. Com chute fraco o ponto certo fica perto da ponta de baixo; com chute forte, mais perto do meio. A janela tem uns 10% a 20% da altura da bola.
 - Simulação: mirando o canto tapado pela barreira, nos 5 locais e em 4 forças, a parte de cima e o meio da bola batem na barreira, a janela entra e a ponta de baixo vai por cima do gol.
 - A bola da tela ficou maior (136 px) e começa marcada um pouco abaixo do meio. Versão do jogo no iframe: `2026-12-21d`.
+### 2026-12-21 · Trave com eco e o apito travado no fim da run (no ar, 3.66.1)
+- **Apito travado:** o dono reclamou que o som "ficou apitando pi pi pi pi... travado" ao mudar de run na falta.
+  - **Causa:** o laço de quadros chama `appEnd()` em todo quadro enquanto a run está no fim. Antes isso só reescrevia o texto; com o som novo, tocava o apito final e o aplauso cerca de 60 vezes por segundo.
+  - **Correção:** `app.endShown` faz o fim rodar uma vez por run.
+  - **Som mais leve no celular:** o aplauso virou uma gravação de palmas gerada uma vez (antes, até 160 peças de áudio por aplauso), e as vozes soltas da torcida saem a cada 110 ms.
+- **Trave com eco:** o dono achou "muito seco", queria um "tum" ecoando, "a trave é uma barra de ferro oca".
+  - **O que mudou:** a versão B foi mantida e ganhou o "tum" grave do tubo oco (165–195 Hz, ondulando), com o tubo soando 1,8 s. Entrou um eco do estádio de verdade (repetições a cada 0,16 s que somem e escurecem).
+  - **Escolha:** a versão A, eco médio, entrou como padrão. A B (eco forte: `ring` 2,4, `eco` 0,9) foi mandada para o dono escolher.
+
+### 2026-12-21 · Som do estádio: torcida, apito, trave, defesa (sintetizado, sem arquivos; no ar, 3.66.0)
+O dono: "desenvolver mais a parte sonora... do chute na trave, da defesa... barulho de torcida, do árbitro apitando na hora de chutar. Pra dar uma ambientação melhor".
+- **Como:** tudo sintetizado no navegador (Web Audio), no módulo novo `public/arcade/jogo/som.js`. Não há arquivo para baixar nem licença, e funciona offline. Os sites de sons livres estão bloqueados na sessão na nuvem, e gravação escolhida sem ouvir seria no escuro. Todo som passa por um reverb de estádio (eco gerado) e por um compressor.
+- **O que tem:**
+  - **Torcida de fundo:** rumor grave mais vozes soltas espalhadas pela arquibancada. Ela baixa na hora de mirar (tensão) e volta com a bola no ar.
+  - **Reações:** grito de gol com aplauso, "uuuh" na trave (a altura sobe e cai), "ohh" com aplauso na defesa, lamento no chute para fora e "oh" na barreira.
+  - **Apito com bolinha:** antes de cada cobrança, e o apito final (três apitos) no fim da run.
+  - **Batidas:**
+    - chute, com estalo extra no perfeito;
+    - trave, com o metal do tubo ressoando;
+    - luva, com o goleiro caindo na grama depois;
+    - bola na barreira e nas placas de LED;
+    - rede.
+  - **Botão de som** no HUD da run, ao lado do Sair. Ele lembra a escolha (`localStorage` `arcade-som`).
+  - O som pausa quando o app vai para o fundo. No iPhone com a chave do silencioso ligada, o Safari não toca o Web Audio.
+- **Demonstração:** 30 s renderizados com o próprio `som.js`, mandados ao dono antes de subir.
+- **Ajuste do mesmo dia:** o dono gostou da maioria, mas pediu trave e rede mais satisfatórias ("é bem satisfatório o som da bola batendo na trave"; "o barulho da bola batendo na rede também").
+  - **Trave refeita:** estalo seco, o "tonc" da bola e o tubo de alumínio ondulando ("boinnng", com cada modo em duas frequências próximas, 5 a 12 Hz de diferença), mais o eco longo do estádio.
+  - **Trave, segunda volta:** o dono achou que ficou "batendo com um martelo num pedaço de ferro" e pediu "uma bola de borracha batendo num pedaço de ferro". Agora a bola é a estrela: um "poing" oco que desce de altura e um baque grave. Por baixo vem o ferro curto e abafado (ajustes `metal` e `ring` em `post()`). O dono escolheu a versão B ("eu gostei da B": ferro soando mais, `metal` 0,8 e `ring` 0,9), e ela ficou como padrão. Subiu na 3.66.0 junto com o resto do som.
+  - **Rede refeita:** "tchk" do contato, baque abafado da rede estufando, "swish" de 3,4 kHz descendo a 700 Hz e os fios chacoalhando até assentar.
 
 ### 2026-12-21 · Falta com a mira "Toque" (no lugar do gesto)
 O dono: "Ainda eu continuo com dificuldade para lidar com a parábola da bola na cobrança de falta… talvez se a gente mudasse essa mecânica de escolher onde eu chuto"; pediu variações para escolher. Testou três (Alvo, Arco e Toque) e escolheu: "Eu gostei da do toque."
