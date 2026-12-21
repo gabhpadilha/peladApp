@@ -81,12 +81,12 @@ body.app #runhud{display:flex}
 @keyframes flash{from{opacity:1}to{opacity:0}}
 /* variações da mira da falta (protótipo, ?mira= ou o seletor do topo) */
 #mirasel{display:none}body.falta:not(.app) #mirasel{display:flex}
-#mv{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 14px;pointer-events:none;z-index:3}
+#mv{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 92px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 14px;pointer-events:none;z-index:3}
 #mv .fx{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center}
 #mv .fx button{all:unset;cursor:pointer;height:44px;padding:0 12px;border-radius:12px;background:var(--panel);font:600 14px Geist,sans-serif;color:var(--ink);backdrop-filter:blur(6px)}
 #mv .fx button[aria-pressed=true]{background:var(--lime);color:#14200a}
 #mv .ok{all:unset;cursor:pointer;height:52px;width:min(320px,100%);text-align:center;line-height:52px;border-radius:14px;background:var(--lime);color:#14200a;font:italic 800 24px 'Barlow Condensed',sans-serif;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)}
-#mvball{width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#d9ded8 55%,#8f998f);position:relative;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.25);touch-action:none}
+#mvball{width:136px;height:136px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#d9ded8 55%,#8f998f);position:relative;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.25);touch-action:none}
 #mvball::before,#mvball::after{content:'';position:absolute;background:rgba(0,0,0,.18)}#mvball::before{left:50%;top:8%;bottom:8%;width:1px}#mvball::after{top:50%;left:8%;right:8%;height:1px}
 #mvball i{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);left:50%;top:50%}
 #mvwall{position:fixed;pointer-events:none;font:700 13px Geist,sans-serif;padding:3px 8px;border-radius:8px;background:var(--panel);transform:translate(-50%,-140%);white-space:nowrap}
@@ -1566,7 +1566,7 @@ function setPhaseUI() {
   $('perfb').hidden = phase !== 'perfect' && !(perfKeepT && performance.now() < perfKeepT);
   $('ctrl').hidden = !(phase === 'power' || phase === 'perfect' || (perfKeepT && performance.now() < perfKeepT));
   document.body.classList.toggle('falta', st.mode === 'falta');
-  $('hint').textContent = phase === 'aim' && mvOn() ? ({ alvo: 'Arraste o dedo para mover o alvo no gol e escolha o efeito.', arco: 'Arraste para os lados para a direção e para cima ou baixo para a altura. Escolha o efeito.', toque: 'Toque no gol onde quer chutar e na bola onde quer bater.' })[st.mira]
+  $('hint').textContent = phase === 'aim' && mvOn() ? ({ alvo: 'Arraste o dedo para mover o alvo no gol e escolha o efeito.', arco: 'Arraste para os lados para a direção e para cima ou baixo para a altura. Escolha o efeito.', toque: 'Toque no gol para a direção. Na bola, toque onde o pé vai bater: embaixo ela sobe, em cima sai baixa, no lado faz curva.' })[st.mira]
     : phase === 'aim' ? 'Deslize o dedo da bola até onde quer chutar e veja o caminho da bola antes de soltar. Faça uma curva com o dedo para dar efeito.'
     : phase === 'power' ? 'Toque na tela para escolher a força'
     : phase === 'perfect' ? 'Toque quando o cursor passar no verde' : '';
@@ -1578,7 +1578,7 @@ function setContact(cx, cy) {
   aim.cx = cx; aim.cy = cy;
   const parts = [];
   if (cx > 0.25) parts.push('curva para a esquerda'); else if (cx < -0.25) parts.push('curva para a direita');
-  if (cy > 0.25) parts.push('cai'); else if (cy < -0.25) parts.push('sobe');
+  if (cy > 0.25) parts.push(aim.manual ? 'sai baixa' : 'cai'); else if (cy < -0.25) parts.push('sobe');
   $('pickl').textContent = parts.length ? parts.join(' e ') : 'No meio';
 }
 function resetShot() {
@@ -1880,8 +1880,9 @@ canvas.addEventListener('pointercancel', () => { swipe = null; mvDrag = null; })
 // alvo:  arrasta o dedo em qualquer lugar e o anel anda devagar no gol (ajuste fino); o efeito vem dos botões.
 // arco:  arrastar para os lados vira a direção e para cima/baixo a altura da saída; você vê a bola chegando na barreira
 //        (passa ou não), mas não onde ela cai no gol. Efeito nos botões.
-// toque: toca direto no gol para pôr o alvo (pode tocar de novo) e toca na bola grande onde quer bater (lado = curva,
-//        em cima = cai, embaixo = sobe).
+// toque: toca no gol para a direção (pode tocar de novo) e na bola grande onde o pé vai bater, como num chute de verdade:
+//        embaixo a bola sobe, em cima sai baixa, no lado direito ela sai para a direita e curva para a esquerda
+//        (contactShot no fisica.js). É a mira da falta no app.
 // Nas três, sem ajuda automática: a folha seca só sai se o jogador escolher.
 const FX = { esq: [0.7, 0], dir: [-0.7, 0], seca: [0, 0.85], chapada: [0, 0] };
 let mvDrag = null, mvFx = 'seca', mvYaw = 0, mvPitch = 0;
@@ -1891,12 +1892,12 @@ function mvSetFx(k) {
   $('mvfx').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fx === k)));
 }
 function mvStart() {
-  aim.manual = mvOn();
+  aim.manual = mvOn() && st.mira === 'toque'; // Alvo e Arco (recusados) seguem com a ajuda automática
   const show = mvOn() && phase === 'aim';
   $('mv').hidden = !show; $('mvwall').hidden = true;
   if (!show) return;
   $('mvfx').hidden = st.mira === 'toque'; $('mvball').hidden = st.mira !== 'toque';
-  if (st.mira === 'toque') mvBall(0.5, 0.3); else mvSetFx(mvFx);
+  if (st.mira === 'toque') mvBall(0.5, 0.75); else mvSetFx(mvFx);
   if (st.mira === 'arco') {
     const v = speedOf(PREVIEW_POWER), sol = solve(ball.p, v, spinOf(aim.cx, aim.cy, PREVIEW_POWER), aim.x, aim.y);
     mvYaw = sol.yaw; mvPitch = sol.pitch;

@@ -138,7 +138,27 @@ export function wallClear(p0, v0, w, pts) {
 // a bola cai como planejado; com normal cai menos (DIP_BY_GRADE) e tende a pegar na barreira; com ruim quase não cai.
 // Sem grade (a prévia do celular) mostra a batida certa. aim.manual: o jogador escolheu o efeito (protótipo das miras), sem ajuda.
 export const DIP_BY_GRADE = { perfeito: 1, bom: 1, normal: 0.7, ruim: 0.3 };
+// Mira "Toque" (falta do app, pedido do dono em 2026-12-21): o ponto da bola onde o pé bate decide o chute, como na vida
+// real. aim.cy é a altura do contato (+1 em cima, −1 embaixo): embaixo a bola sobe, em cima sai baixa e tensa. aim.cx é o
+// lado: batendo no lado direito a bola sai para a direita e faz a curva voltando para a esquerda (arco do lado direito).
+// O toque no gol (aim.x) só dá a direção: a altura com que a bola chega sai da física. Todo chute por cima leva o efeito
+// de cima para baixo do peito do pé (CONTACT_TOPSPIN), que faz a bola cair depois da barreira.
+export const CONTACT_TOPSPIN = 1.8;
+export function contactPitch(c) { return c >= 0 ? 0.22 - 0.08 * c : 0.22 + 0.33 * -c; }
+export function contactShot(ballPos, aim, p, v) {
+  const w = spinOf(aim.cx, aim.cy < 0 ? CONTACT_TOPSPIN : 0.5, p), pitch = contactPitch(aim.cy);
+  let yaw = Math.atan2(aim.x - ballPos.x, ballPos.z);
+  for (let i = 0; i < 10; i++) {
+    const r = simToPlane(ballPos, launchVel(v, yaw, pitch), w, 0);
+    if (!r) break;
+    const ex = aim.x - r.P[0];
+    if (Math.abs(ex) < 0.01) break;
+    yaw += ex / ballPos.z * 0.95;
+  }
+  return { w, sol: { yaw, pitch }, dip: 0 };
+}
 export function fkSpin(ballPos, aim, pts, p, v, grade) {
+  if (aim.manual) return contactShot(ballPos, aim, p, v);
   let w = spinOf(aim.cx, aim.cy, p), sol = solve(ballPos, v, w, aim.x, aim.y);
   if (!pts || aim.manual || aim.cy !== 0 || aim.y < 1.75 || wallClear(ballPos, launchVel(v, sol.yaw, sol.pitch), w, pts)) return { w, sol, dip: 0 };
   for (const need of [0.35, 0.6, 0.85, 1.1]) {

@@ -2,6 +2,18 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Toque: o ponto da bola funciona como um chute de verdade
+O dono: "quando eu miro o meu pé mais embaixo da bola, a tendência é a bola ir pra cima, não pra baixo… como se aquela mira fosse uma bola e… aonde eu tô escolhendo a bola é onde que o meu pé vai chutar"; e "independente de eu colocar a mira mais pra cima ou mais pra baixo, tava batendo na barreira".
+- **Antes:** o toque no gol era o alvo exato (altura também), e o ponto da bola só mudava o giro; o jogo recalculava a saída para chegar ao alvo, então bater embaixo não fazia a bola subir.
+- **Agora** (`contactShot` e `contactPitch` no `fisica.js`; vale no jogo e no servidor):
+  - O toque no gol dá só a direção.
+  - A altura vem do ponto do pé: embaixo a bola sobe (até ~31°), no meio sai a ~13°, em cima sai baixa (~8°).
+  - Da metade de baixo para baixo, a bola leva efeito de cima para baixo (folha seca) e cai depois da barreira. Da metade de cima, quase sem esse efeito, para não passar por baixo da barreira que pula.
+  - No lado direito a bola sai para a direita e curva para a esquerda (arco do lado direito); no esquerdo, o contrário.
+- **A janela para passar a barreira e entrar** fica na metade de baixo e depende da força. Com chute fraco o ponto certo fica perto da ponta de baixo; com chute forte, mais perto do meio. A janela tem uns 10% a 20% da altura da bola.
+- Simulação: mirando o canto tapado pela barreira, nos 5 locais e em 4 forças, a parte de cima e o meio da bola batem na barreira, a janela entra e a ponta de baixo vai por cima do gol.
+- A bola da tela ficou maior (136 px) e começa marcada um pouco abaixo do meio. Versão do jogo no iframe: `2026-12-21d`.
+
 ### 2026-12-21 · Falta com a mira "Toque" (no lugar do gesto)
 O dono: "Ainda eu continuo com dificuldade para lidar com a parábola da bola na cobrança de falta… talvez se a gente mudasse essa mecânica de escolher onde eu chuto"; pediu variações para escolher. Testou três (Alvo, Arco e Toque) e escolheu: "Eu gostei da do toque."
 - **Toque:** o jogador toca direto no gol onde quer chutar (pode tocar de novo para ajustar) e toca numa bola grande na tela onde quer bater: no lado faz curva, em cima faz cair (folha seca), embaixo faz subir. Depois aperta "Confirmar mira" e seguem as barras de força e de perfeito.
