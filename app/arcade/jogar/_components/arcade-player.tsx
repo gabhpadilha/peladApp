@@ -6,7 +6,7 @@ import type { ArcadeKind } from "@/lib/arcade";
 import { arcadeKick, startArcadeRun, type ArcadeKickInput } from "../../_actions/arcade";
 
 /** Versão do jogo na URL do iframe: suba ao mudar os arquivos de `public/arcade/jogo/` (o navegador guarda o antigo). */
-const GAME_VERSION = "2026-12-21i";
+const GAME_VERSION = "2026-12-21j";
 
 type GameMessage =
   | { type: "arcade:ready" }

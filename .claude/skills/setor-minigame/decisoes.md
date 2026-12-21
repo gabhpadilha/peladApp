@@ -1,6 +1,15 @@
 # Decisões · Minigame
 
-A mais nova em cima. Formato: `### 2026-12-21 · Nomes do minigame: chances, série e Apito final
+A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+
+### 2026-12-21 · Pênalti: barra do perfeito mais fina e mais rápida (no ar, 3.68.2)
+O dono: "tô achando os pênaltis muito fáceis... deixar a barra do perfect mais fininha ou deixar mais rápido de selecionar pra ter um nível de dificuldade um pouquinho maior".
+- **Medido no banco** (147 pênaltis reais, só um jogador): força de 50 a 80%, 80% de perfeitos e 72% de gols; força de 80% para cima, 39% de perfeitos e 52% de gols. Compensava bater com meia força.
+- **Mudou, só no pênalti** (`bands` e `perfSpeed` em `fisica.js` agora recebem o modo): meia-largura do perfeito `(0,16 − 0,09p)/2` (era `(0,26 − 0,18p)/2`) e cursor a `1,25 + 1,2p` varreduras por segundo (era `0,85 + 1,5p`). Bom e normal encolhem junto. Na força média, o tempo para acertar o perfeito cai de 75 para 49 ms; na forte (92%), de 42 para 33 ms.
+- **Estimativa** (mesma mão, simulada): perfeito de 80% para ~60% na força média e de 39% para ~31% na forte. Falta conferir com chutes reais.
+- A falta ficou idêntica (3.000 chutes comparados). Goleiro e banco não mudaram. Versão do jogo no iframe: `2026-12-21j`.
+
+### 2026-12-21 · Nomes do minigame: chances, série e Apito final
 O dono: "as chances ali estão como vida. Não tem nada a ver ser vida, né? Porque ninguém morre no bagulho" e pediu para trabalhar as outras nomenclaturas "pra ficar mais bonitinho". Ele aprovou a proposta ("Pode aplicar aí").
 - **vidas → chances** ("Restam 2 chances", "Última chance!"). O ícone continua sendo a bola de futebol. Em "Como funciona", o coração virou bola.
 - **run → série** ("Série de pênaltis", "Bater série de pênaltis", "Séries valendo hoje", "Moedas por série"), como na série de pênaltis do futebol. Não usar "rodada", que é a partida real.
@@ -8,15 +17,6 @@ O dono: "as chances ali estão como vida. Não tem nada a ver ser vida, né? Por
 - **Treino livre (sem prêmio) → Treinar (sem moedas)**. No fim: "Treino: sem moedas".
 - O resto ficou como estava: GOL!, DEFESA!, NA TRAVE!, NA BARREIRA, PRA FORA, Rei do Pênalti, Rei da Falta.
 - No código e no banco, os nomes continuam `lives` e `run`. Versão do jogo no iframe: `2026-12-21i`.
-
-### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
-
-### 2026-12-21 · Pênalti: barra do perfeito mais fina e mais rápida (esperando o push)
-O dono: "tô achando os pênaltis muito fáceis... deixar a barra do perfect mais fininha ou deixar mais rápido de selecionar pra ter um nível de dificuldade um pouquinho maior".
-- **Medido no banco** (147 pênaltis reais, só um jogador): força de 50 a 80%, 80% de perfeitos e 72% de gols; força de 80% para cima, 39% de perfeitos e 52% de gols. Compensava bater com meia força.
-- **Mudou, só no pênalti** (`bands` e `perfSpeed` em `fisica.js` agora recebem o modo): meia-largura do perfeito `(0,16 − 0,09p)/2` (era `(0,26 − 0,18p)/2`) e cursor a `1,25 + 1,2p` varreduras por segundo (era `0,85 + 1,5p`). Bom e normal encolhem junto. Na força média, o tempo para acertar o perfeito cai de 75 para 49 ms; na forte (92%), de 42 para 33 ms.
-- **Estimativa** (mesma mão, simulada): perfeito de 80% para ~60% na força média e de 39% para ~31% na forte. Falta conferir com chutes reais.
-- A falta ficou idêntica (3.000 chutes comparados). Goleiro e banco não mudaram. Versão do jogo no iframe: `2026-12-21i`.
 
 ### 2026-12-21 · Vale só a versão no ar; barras, física da bola e sem insígnia
 Respostas do dono às perguntas da revisão do dia:
