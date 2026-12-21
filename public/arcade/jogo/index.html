@@ -2096,6 +2096,8 @@ function appReset() {
   app.result = null; app.prep = null; app.hold = null; app.busy = false; app.taps = null;
 }
 function appEnd() {
+  if (app.endShown) return; // o laço de quadros chama isto enquanto a run está no fim: mostra (e apita) uma vez só
+  app.endShown = true;
   $('fimgols').textContent = app.goals === 1 ? '1 gol na run' : `${app.goals} gols na run`;
   $('fimcc').textContent = !app.counts ? 'Treino livre: sem prêmio' : app.coins > 0 ? `+${app.coins} CanchaCoins` : 'Sem moedas desta vez';
   $('fimpts').textContent = fmtPts(app.points) + ' pts';
@@ -2112,7 +2114,7 @@ if (APP) {
     if (e.origin !== location.origin || e.source !== parent) return;
     const m = e.data || {};
     if (m.type === 'arcade:run') {
-      Object.assign(app, { running: true, counts: !!m.counts, seq: 0, lives: 3, points: 0, goals: 0, ended: false, coins: 0, spot: m.spot | 0, barPhase: +m.barPhase || 0 });
+      Object.assign(app, { running: true, counts: !!m.counts, seq: 0, lives: 3, points: 0, goals: 0, ended: false, endShown: false, coins: 0, spot: m.spot | 0, barPhase: +m.barPhase || 0 });
       $('fim').classList.remove('on'); paintRun(); resetShot(); camTarget(true);
     } else if (m.type === 'arcade:result' && m.seq === app.seq) {
       app.result = m.result;

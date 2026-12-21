@@ -2,6 +2,15 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Trave com eco e o apito travado no fim da run (no ar, 3.66.1)
+- **Apito travado:** o dono reclamou que o som "ficou apitando pi pi pi pi... travado" ao mudar de run na falta.
+  - **Causa:** o laço de quadros chama `appEnd()` em todo quadro enquanto a run está no fim. Antes isso só reescrevia o texto; com o som novo, tocava o apito final e o aplauso cerca de 60 vezes por segundo.
+  - **Correção:** `app.endShown` faz o fim rodar uma vez por run.
+  - **Som mais leve no celular:** o aplauso virou uma gravação de palmas gerada uma vez (antes, até 160 peças de áudio por aplauso), e as vozes soltas da torcida saem a cada 110 ms.
+- **Trave com eco:** o dono achou "muito seco", queria um "tum" ecoando, "a trave é uma barra de ferro oca".
+  - **O que mudou:** a versão B foi mantida e ganhou o "tum" grave do tubo oco (165–195 Hz, ondulando), com o tubo soando 1,8 s. Entrou um eco do estádio de verdade (repetições a cada 0,16 s que somem e escurecem).
+  - **Escolha:** a versão A, eco médio, entrou como padrão. A B (eco forte: `ring` 2,4, `eco` 0,9) foi mandada para o dono escolher.
+
 ### 2026-12-21 · Som do estádio: torcida, apito, trave, defesa (sintetizado, sem arquivos; no ar, 3.66.0)
 O dono: "desenvolver mais a parte sonora... do chute na trave, da defesa... barulho de torcida, do árbitro apitando na hora de chutar. Pra dar uma ambientação melhor".
 - **Como:** tudo sintetizado no navegador (Web Audio), no módulo novo `public/arcade/jogo/som.js`. Não há arquivo para baixar nem licença, e funciona offline. Os sites de sons livres estão bloqueados na sessão na nuvem, e gravação escolhida sem ouvir seria no escuro. Todo som passa por um reverb de estádio (eco gerado) e por um compressor.

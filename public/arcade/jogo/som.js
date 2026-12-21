@@ -14,7 +14,7 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
  * (`unlock`), porque o celular só deixa tocar som depois de um gesto.
  */
 export function createSound({ context = null, storage = globalThis.localStorage } = {}) {
-  let ac = null, master, conv, white, pink, bed = null, muted = false;
+  let ac = null, master, conv, echo, white, pink, claps = null, bed = null, muted = false;
   try { muted = storage?.getItem('arcade-som') === '0'; } catch { /* sem armazenamento */ }
 
   function build(ctx) {
@@ -24,6 +24,11 @@ export function createSound({ context = null, storage = globalThis.localStorage 
     master = ac.createGain(); master.gain.value = muted ? 0 : 0.9;
     master.connect(comp).connect(ac.destination);
     conv = ac.createConvolver(); conv.buffer = impulse(2.3); conv.connect(master);
+    // eco do estádio (repetições que vão sumindo e escurecendo), para o que precisa "ecoar", como a trave
+    echo = ac.createDelay(1); echo.delayTime.value = 0.16;
+    const fb = ac.createGain(), dark = filter('lowpass', 1800, 0.7), echoOut = ac.createGain(), echoWet = ac.createGain();
+    fb.gain.value = 0.45; echoOut.gain.value = 0.75; echoWet.gain.value = 0.6;
+    echo.connect(dark).connect(fb).connect(echo); dark.connect(echoOut).connect(master); echoOut.connect(echoWet).connect(conv);
     white = noiseBuffer(2, false); pink = noiseBuffer(4, true);
   }
 
@@ -63,11 +68,12 @@ export function createSound({ context = null, storage = globalThis.localStorage 
     return g;
   }
   // manda para a saída: parte seca e parte no reverb (send)
-  function out(node, send = 0.3, pan = 0) {
+  function out(node, send = 0.3, pan = 0, echoSend = 0) {
     let n = node;
     if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); n.connect(p); n = p; }
     n.connect(master);
     if (send > 0) { const s = ac.createGain(); s.gain.value = send; n.connect(s).connect(conv); }
+    if (echoSend > 0) { const e = ac.createGain(); e.gain.value = echoSend; n.connect(e).connect(echo); }
   }
   function noise(t, dur, type, f, q, vol, { attack = 0.004, send = 0.3, pan = 0, buf = white } = {}) {
     const s = ac.createBufferSource(); s.buffer = buf;
@@ -75,11 +81,11 @@ export function createSound({ context = null, storage = globalThis.localStorage 
     s.connect(filter(type, f, q)).connect(g); out(g, send, pan);
     s.start(t, rnd(0, Math.max(0, buf.duration - dur - 0.01))); s.stop(t + dur + 0.05);
   }
-  function tone(t, f0, f1, dur, vol, { type = 'sine', attack = 0.003, send = 0.2, pan = 0 } = {}) {
+  function tone(t, f0, f1, dur, vol, { type = 'sine', attack = 0.003, send = 0.2, pan = 0, echo: echoSend = 0, glide = dur } = {}) {
     const o = ac.createOscillator(); o.type = type;
-    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + glide);
     const g = gainEnv(t, vol, attack, dur);
-    o.connect(g); out(g, send, pan); o.start(t); o.stop(t + dur + 0.05);
+    o.connect(g); out(g, send, pan, echoSend); o.start(t); o.stop(t + dur + 0.05);
   }
 
   // ---------- torcida ----------
@@ -115,12 +121,32 @@ export function createSound({ context = null, storage = globalThis.localStorage 
     noise(t, dur * 0.9, 'bandpass', VOWELS[from][0] * 1.2, 0.6, vol * 0.55, { attack, send: 0.7, buf: pink });
   }
   // aplauso: muitas palmas curtas espalhadas, mais densas no começo
-  function applause({ delay = 0, dur, rate, vol }) {
-    const t0 = at(delay), n = Math.min(160, Math.round(rate * dur));
-    for (let k = 0; k < n; k++) {
-      const u = Math.pow(Math.random(), 1.6), t = t0 + u * dur, fade = 1 - u * 0.7;
-      noise(t, rnd(0.012, 0.035), 'bandpass', rnd(900, 2600), rnd(0.8, 1.6), vol * fade * rnd(0.4, 1), { attack: 0.0015, send: 0.6, pan: rnd(-0.9, 0.9) });
+  // As palmas são escritas uma vez numa gravação de 5 s (cada palma, um estalo de ruído filtrado em lugar e lado
+  // sorteados) e depois só tocadas: assim um aplauso é uma peça de áudio, não 160 (o iPhone engasgava).
+  function clapBuffer() {
+    const sr = ac.sampleRate, dur = 5, n = sr * dur, b = ac.createBuffer(2, n, sr), L = b.getChannelData(0), Rc = b.getChannelData(1);
+    for (let k = 0; k < 60 * dur; k++) {
+      const start = (Math.random() * (n - sr * 0.05)) | 0, len = (rnd(0.012, 0.035) * sr) | 0, f = rnd(900, 2600), pan = rnd(-0.9, 0.9);
+      const w = 2 * Math.PI * f / sr, al = Math.sin(w) / (2 * rnd(0.8, 1.6)), a0 = 1 + al; // passa-faixa (biquad)
+      const b0 = al / a0, b2 = -al / a0, a1 = -2 * Math.cos(w) / a0, a2 = (1 - al) / a0, g = rnd(0.4, 1);
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+      for (let i = 0; i < len; i++) {
+        const x = Math.random() * 2 - 1, y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2;
+        x2 = x1; x1 = x; y2 = y1; y1 = y;
+        const e = g * Math.exp(-5 * i / len) * Math.min(1, i / (0.0015 * sr));
+        L[start + i] += y * e * (1 - pan) * 0.9; Rc[start + i] += y * e * (1 + pan) * 0.9;
+      }
     }
+    return b;
+  }
+  function applause({ delay = 0, dur, rate, vol }) {
+    claps = claps || clapBuffer();
+    const t = at(delay), s = ac.createBufferSource(), g = ac.createGain(), dens = clamp(rate / 45, 0.2, 1.2);
+    s.buffer = claps;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * 1.5 * dens, t + 0.08);
+    g.gain.setTargetAtTime(0.0001, t + dur * 0.35, dur * 0.3);
+    s.connect(g); out(g, 0.6);
+    s.start(t, rnd(0, Math.max(0, claps.duration - dur - 0.1))); s.stop(t + dur + 0.1);
   }
   // vozes soltas da arquibancada (cada uma, um pedacinho de ruído numa vogal)
   function babble(delay = 0) {
@@ -152,7 +178,7 @@ export function createSound({ context = null, storage = globalThis.localStorage 
     lfo.connect(lg).connect(g.gain);
     out(g, 0.5);
     s.start(t); s2.start(t, 1.7); lfo.start(t);
-    bed = { g, level: BED, timer: setInterval(() => { if (ac.state === 'running') babble(); }, 90) };
+    bed = { g, level: BED, timer: setInterval(() => { if (ac.state === 'running') babble(); }, 110) };
   }
   function bedTo(level, tc = 0.6, delay = 0) {
     if (!bed) return;
@@ -214,20 +240,25 @@ export function createSound({ context = null, storage = globalThis.localStorage 
       noise(t, 0.035, 'bandpass', 1700, 1.1, 0.5 * k, { attack: 0.001, send: 0.25 }); // couro estalando
       if (grade === 'perfeito') noise(t, 0.025, 'highpass', 3800, 0.7, 0.35, { attack: 0.0008, send: 0.5 }); // estalo seco
     },
-    // trave: bola de borracha cheia batendo num ferro. A estrela é a bola: um "poing" oco que cai de altura rápido
-    // (a bola amassa e volta) com um baque grave. Por baixo, o ferro responde curto e abafado ("tonc"), com pouco eco.
-    // tune: metal = quanto o ferro aparece (0 a 1), ring = quanto tempo o ferro soa (s).
-    post(v = 20, { metal = 0.8, ring = 0.9 } = {}) {
+    // trave: bola de borracha cheia batendo numa barra de ferro oca. Na batida, o "poing" da bola e um "tum" grave do
+    // tubo oco; depois o tubo continua soando (com a leve ondulação do tubo oval) e o som ecoa no estádio, sumindo aos poucos.
+    // tune: metal = quanto o ferro aparece (0 a 1), ring = quanto tempo o tubo soa (s), eco = quanto vai para o eco (0 a 1).
+    post(v = 20, { metal = 0.8, ring = 1.8, eco = 0.6 } = {}) {
       if (!ac) return;
       const t = at(), k = clamp(v / 22, 0.45, 1.25), p0 = rnd(340, 400);
-      // bola: "poing" (triângulo, um pouco de corpo) descendo de altura, e o ar de dentro da bola
-      tone(t, p0, p0 * 0.42, 0.11, 0.42 * k, { type: 'triangle', attack: 0.001, send: 0.3 });
+      // bola: "poing" descendo de altura, baque grave e o ar de dentro da bola
+      tone(t, p0, p0 * 0.42, 0.11, 0.4 * k, { type: 'triangle', attack: 0.001, send: 0.3, echo: eco * 0.3 });
       tone(t, p0 * 0.5, p0 * 0.24, 0.16, 0.5 * k, { attack: 0.002, send: 0.25 });
-      noise(t, 0.045, 'lowpass', 1400, 0.8, 0.32 * k, { attack: 0.0008, send: 0.2 });
-      // ferro: poucas notas, curtas e abafadas
+      noise(t, 0.045, 'lowpass', 1400, 0.8, 0.3 * k, { attack: 0.0008, send: 0.2 });
+      // "tum" do tubo oco: grave, com duas frequências próximas (tubo oval) que fazem o som ondular enquanto some
+      const h = rnd(165, 195);
+      for (const [df, gg, pan] of [[0, 1, -0.2], [3.2, 0.8, 0.2]]) {
+        tone(t, (h + df) * 1.04, h + df, ring, 0.3 * gg * k, { attack: 0.005, send: 0.7, pan, echo: eco, glide: 0.1 });
+      }
+      // ferro: o mesmo de antes (a versão B escolhida), soando mais e indo para o eco
       const f = rnd(620, 700);
       [[1, 1, 0.16], [2.756, 0.55, 0.05], [5.404, 0.3, 0.015]].forEach(([r, d, g]) => {
-        tone(t + 0.003, f * r * 1.01, f * r, ring * d, g * metal * 2 * k, { attack: 0.002, send: 0.45, pan: rnd(-0.2, 0.2) });
+        tone(t + 0.003, f * r * 1.01, f * r, ring * d, g * metal * 2 * k, { attack: 0.002, send: 0.6, pan: rnd(-0.2, 0.2), echo: eco * 0.8, glide: 0.08 });
       });
     },
     // luva: tapa de couro; um instante depois, o goleiro caindo na grama
