@@ -18,6 +18,9 @@ O dono: "desenvolver mais a parte sonora... do chute na trave, da defesa... baru
   - **Botão de som** no HUD da run, ao lado do Sair. Ele lembra a escolha (`localStorage` `arcade-som`).
   - O som pausa quando o app vai para o fundo. No iPhone com a chave do silencioso ligada, o Safari não toca o Web Audio.
 - **Demonstração:** 30 s renderizados com o próprio `som.js`, mandados ao dono antes de subir.
+- **Ajuste do mesmo dia:** o dono gostou da maioria, mas pediu trave e rede mais satisfatórias ("é bem satisfatório o som da bola batendo na trave"; "o barulho da bola batendo na rede também").
+  - **Trave refeita:** estalo seco, o "tonc" da bola e o tubo de alumínio ondulando ("boinnng", com cada modo em duas frequências próximas, 5 a 12 Hz de diferença), mais o eco longo do estádio.
+  - **Rede refeita:** "tchk" do contato, baque abafado da rede estufando, "swish" de 3,4 kHz descendo a 700 Hz e os fios chacoalhando até assentar.
 
 ### 2026-12-21 · Pênalti no meio vira aposta; falta com tracejado curto e folha seca pela batida
 O dono: "nos pênaltis, todos os chutes no meio o goleiro tá defendendo… no futebol real, às vezes acontece de fazer o gol chutando no meio"; e, sobre a mira ao vivo na falta, "vai ficar muito fácil… queria mais ter esse controle… pra fazer a parábola por cima da barreira… mas também não pode ser tão fácil". Aprovou a proposta: "Pode seguir assim".

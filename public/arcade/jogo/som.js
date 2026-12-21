@@ -214,15 +214,22 @@ export function createSound({ context = null, storage = globalThis.localStorage 
       noise(t, 0.035, 'bandpass', 1700, 1.1, 0.5 * k, { attack: 0.001, send: 0.25 }); // couro estalando
       if (grade === 'perfeito') noise(t, 0.025, 'highpass', 3800, 0.7, 0.35, { attack: 0.0008, send: 0.5 }); // estalo seco
     },
-    // trave: pancada, o metal do tubo vibrando (modos de uma barra: 1, 2,76, 5,40, 8,93) e o eco do estádio
+    // trave: o "tonc" da bola (estalo seco + couro amassando) e o tubo de alumínio vibrando. O tubo é oval: cada modo
+    // vibra em duas frequências muito próximas, e a diferença faz o "boinnng" ondular. Muito eco do estádio no fim.
     post(v = 20) {
       if (!ac) return;
-      const t = at(), k = clamp(v / 22, 0.4, 1.2), f = rnd(500, 560);
-      noise(t, 0.03, 'bandpass', 3800, 0.7, 0.38 * k, { attack: 0.0008, send: 0.5 });
-      tone(t, 170, 80, 0.15, 0.35 * k, { send: 0.3 });
-      [[1, 1.6, 0.2], [2.756, 1.0, 0.13], [5.404, 0.55, 0.07], [8.933, 0.3, 0.035]].forEach(([r, d, g]) => {
-        tone(t, f * r, f * r * 0.998, d, g * k, { send: 0.9 });
-        tone(t, f * r * 1.004, f * r * 1.002, d * 0.8, g * k * 0.5, { send: 0.9 }); // batimento do metal
+      const t = at(), k = clamp(v / 22, 0.45, 1.25), f = rnd(430, 520);
+      noise(t, 0.012, 'highpass', 2500, 0.7, 0.55 * k, { attack: 0.0004, send: 0.4 });  // estalo do impacto
+      noise(t, 0.05, 'bandpass', 1300, 1.2, 0.4 * k, { attack: 0.0008, send: 0.3 });   // couro batendo no metal
+      tone(t, 260, 120, 0.09, 0.45 * k, { send: 0.3 });                                 // "tonc" da bola amassando
+      [[1, 2.4, 0.3, 5.5], [2.756, 1.5, 0.17, 7], [5.404, 0.8, 0.09, 9], [8.933, 0.45, 0.045, 12]].forEach(([r, d, g, beat]) => {
+        for (const [df, gg, pan] of [[0, 1, -0.25], [beat, 0.75, 0.25]]) { // as duas metades do modo, uma de cada lado
+          const o = ac.createOscillator(), fr = f * r + df, env = ac.createGain();
+          o.frequency.setValueAtTime(fr * 1.012, t); o.frequency.exponentialRampToValueAtTime(fr, t + 0.06); // a pancada estica o metal
+          env.gain.setValueAtTime(0.0001, t); env.gain.linearRampToValueAtTime(g * gg * k, t + 0.002);
+          env.gain.exponentialRampToValueAtTime(0.0001, t + d);
+          o.connect(env); out(env, 0.85, pan); o.start(t); o.stop(t + d + 0.05);
+        }
       });
     },
     // luva: tapa de couro; um instante depois, o goleiro caindo na grama
@@ -241,13 +248,25 @@ export function createSound({ context = null, storage = globalThis.localStorage 
       noise(t, 0.07, 'lowpass', 300, 0.8, Math.min(0.32, v / 18), { send: 0.1 });
       tone(t, 85, 50, 0.09, Math.min(0.25, v / 25), { send: 0.1 });
     },
-    // rede: estalo do fio, baque da bola na malha e o chiado da rede estufando
+    // rede: o "tchk" da bola na malha, o baque abafado da rede estufando (o ar empurrado), o "swish" que desce de agudo
+    // para grave enquanto a malha estica e, por fim, os fios e ganchos chacoalhando até assentar
     net(v = 20) {
       if (!ac) return;
-      const t = at(), k = clamp(v / 26, 0.35, 1.2);
-      noise(t, 0.05, 'bandpass', 3200, 1.2, 0.32 * k, { attack: 0.002, send: 0.3 });
-      tone(t, 95, 48, 0.22, 0.45 * k, { send: 0.2 });
-      noise(t, 0.7, 'bandpass', 1100, 0.5, 0.38 * k, { attack: 0.015, send: 0.35 });
+      const t = at(), k = clamp(v / 26, 0.4, 1.25);
+      noise(t, 0.04, 'bandpass', 2800, 1, 0.35 * k, { attack: 0.0015, send: 0.25 });
+      tone(t + 0.01, 120, 52, 0.3, 0.6 * k, { attack: 0.01, send: 0.2 });
+      noise(t + 0.01, 0.32, 'lowpass', 420, 0.7, 0.45 * k, { attack: 0.02, send: 0.2, buf: pink });
+      // swish: ruído com o filtro descendo
+      const s1 = ac.createBufferSource(); s1.buffer = white;
+      const sw = filter('bandpass', 3400, 1.1); sw.frequency.setValueAtTime(3400, t); sw.frequency.exponentialRampToValueAtTime(700, t + 0.55);
+      const sg = gainEnv(t, 0.5 * k, 0.03, 0.6);
+      s1.connect(sw).connect(sg); out(sg, 0.35); s1.start(t, rnd(0, 1)); s1.stop(t + 0.7);
+      // fios chacoalhando: estalinhos cada vez mais espaçados e fracos
+      for (let i = 0, n = Math.round(10 + 14 * k); i < n; i++) {
+        const u = Math.pow(i / n, 1.7);
+        noise(t + 0.05 + u * 0.9, rnd(0.006, 0.014), 'highpass', rnd(3000, 5500), 0.8, 0.12 * k * (1 - u * 0.8), { attack: 0.0005, send: 0.3, pan: rnd(-0.5, 0.5) });
+      }
+      noise(t + 0.2, 1.1, 'bandpass', 1600, 0.8, 0.08 * k, { attack: 0.1, send: 0.4 }); // a rede assentando
     },
     // barreira: bola no corpo e um gemido curto
     barrier(v = 18) {
