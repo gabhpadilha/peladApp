@@ -214,22 +214,20 @@ export function createSound({ context = null, storage = globalThis.localStorage 
       noise(t, 0.035, 'bandpass', 1700, 1.1, 0.5 * k, { attack: 0.001, send: 0.25 }); // couro estalando
       if (grade === 'perfeito') noise(t, 0.025, 'highpass', 3800, 0.7, 0.35, { attack: 0.0008, send: 0.5 }); // estalo seco
     },
-    // trave: o "tonc" da bola (estalo seco + couro amassando) e o tubo de alumínio vibrando. O tubo é oval: cada modo
-    // vibra em duas frequências muito próximas, e a diferença faz o "boinnng" ondular. Muito eco do estádio no fim.
-    post(v = 20) {
+    // trave: bola de borracha cheia batendo num ferro. A estrela é a bola: um "poing" oco que cai de altura rápido
+    // (a bola amassa e volta) com um baque grave. Por baixo, o ferro responde curto e abafado ("tonc"), com pouco eco.
+    // tune: metal = quanto o ferro aparece (0 a 1), ring = quanto tempo o ferro soa (s).
+    post(v = 20, { metal = 0.5, ring = 0.45 } = {}) {
       if (!ac) return;
-      const t = at(), k = clamp(v / 22, 0.45, 1.25), f = rnd(430, 520);
-      noise(t, 0.012, 'highpass', 2500, 0.7, 0.55 * k, { attack: 0.0004, send: 0.4 });  // estalo do impacto
-      noise(t, 0.05, 'bandpass', 1300, 1.2, 0.4 * k, { attack: 0.0008, send: 0.3 });   // couro batendo no metal
-      tone(t, 260, 120, 0.09, 0.45 * k, { send: 0.3 });                                 // "tonc" da bola amassando
-      [[1, 2.4, 0.3, 5.5], [2.756, 1.5, 0.17, 7], [5.404, 0.8, 0.09, 9], [8.933, 0.45, 0.045, 12]].forEach(([r, d, g, beat]) => {
-        for (const [df, gg, pan] of [[0, 1, -0.25], [beat, 0.75, 0.25]]) { // as duas metades do modo, uma de cada lado
-          const o = ac.createOscillator(), fr = f * r + df, env = ac.createGain();
-          o.frequency.setValueAtTime(fr * 1.012, t); o.frequency.exponentialRampToValueAtTime(fr, t + 0.06); // a pancada estica o metal
-          env.gain.setValueAtTime(0.0001, t); env.gain.linearRampToValueAtTime(g * gg * k, t + 0.002);
-          env.gain.exponentialRampToValueAtTime(0.0001, t + d);
-          o.connect(env); out(env, 0.85, pan); o.start(t); o.stop(t + d + 0.05);
-        }
+      const t = at(), k = clamp(v / 22, 0.45, 1.25), p0 = rnd(340, 400);
+      // bola: "poing" (triângulo, um pouco de corpo) descendo de altura, e o ar de dentro da bola
+      tone(t, p0, p0 * 0.42, 0.11, 0.42 * k, { type: 'triangle', attack: 0.001, send: 0.3 });
+      tone(t, p0 * 0.5, p0 * 0.24, 0.16, 0.5 * k, { attack: 0.002, send: 0.25 });
+      noise(t, 0.045, 'lowpass', 1400, 0.8, 0.32 * k, { attack: 0.0008, send: 0.2 });
+      // ferro: poucas notas, curtas e abafadas
+      const f = rnd(620, 700);
+      [[1, 1, 0.16], [2.756, 0.55, 0.05], [5.404, 0.3, 0.015]].forEach(([r, d, g]) => {
+        tone(t + 0.003, f * r * 1.01, f * r, ring * d, g * metal * 2 * k, { attack: 0.002, send: 0.45, pan: rnd(-0.2, 0.2) });
       });
     },
     // luva: tapa de couro; um instante depois, o goleiro caindo na grama

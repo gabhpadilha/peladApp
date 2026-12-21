@@ -20,6 +20,7 @@ O dono: "desenvolver mais a parte sonora... do chute na trave, da defesa... baru
 - **Demonstração:** 30 s renderizados com o próprio `som.js`, mandados ao dono antes de subir.
 - **Ajuste do mesmo dia:** o dono gostou da maioria, mas pediu trave e rede mais satisfatórias ("é bem satisfatório o som da bola batendo na trave"; "o barulho da bola batendo na rede também").
   - **Trave refeita:** estalo seco, o "tonc" da bola e o tubo de alumínio ondulando ("boinnng", com cada modo em duas frequências próximas, 5 a 12 Hz de diferença), mais o eco longo do estádio.
+  - **Trave, segunda volta:** o dono achou que ficou "batendo com um martelo num pedaço de ferro" e pediu "uma bola de borracha batendo num pedaço de ferro". Agora a bola é a estrela: um "poing" oco que desce de altura e um baque grave. Por baixo vem o ferro curto e abafado (ajustes `metal` e `ring` em `post()`). Foram mandadas duas versões para ele escolher: A, com o ferro curto (é a que está no código), e B, com o ferro soando mais.
   - **Rede refeita:** "tchk" do contato, baque abafado da rede estufando, "swish" de 3,4 kHz descendo a 700 Hz e os fios chacoalhando até assentar.
 
 ### 2026-12-21 · Pênalti no meio vira aposta; falta com tracejado curto e folha seca pela batida
