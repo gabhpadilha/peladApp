@@ -185,7 +185,7 @@ const lvl = ref => ({
 });
 
 const st = { mode: new URLSearchParams(location.search).get('modo') === 'falta' ? 'falta' : 'penalti', ref: 75, gols: 0, chutes: 0, rastro: true,
-  mira: ['alvo', 'arco', 'toque'].includes(new URLSearchParams(location.search).get('mira')) ? new URLSearchParams(location.search).get('mira') : 'gesto' };
+  mira: ['alvo', 'arco', 'toque'].includes(new URLSearchParams(location.search).get('mira')) ? new URLSearchParams(location.search).get('mira') : 'toque' };
 // ajustes ao vivo (?debug=1): tremidinha, batedor, qualidade
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const QS = new URLSearchParams(location.search);
@@ -1885,7 +1885,7 @@ canvas.addEventListener('pointercancel', () => { swipe = null; mvDrag = null; })
 // Nas três, sem ajuda automática: a folha seca só sai se o jogador escolher.
 const FX = { esq: [0.7, 0], dir: [-0.7, 0], seca: [0, 0.85], chapada: [0, 0] };
 let mvDrag = null, mvFx = 'seca', mvYaw = 0, mvPitch = 0;
-const mvOn = () => !APP && st.mode === 'falta' && st.mira !== 'gesto';
+const mvOn = () => st.mode === 'falta' && st.mira !== 'gesto'; // no app a falta usa o Toque (escolha do dono, 2026-12-21)
 function mvSetFx(k) {
   mvFx = k; const [cx, cy] = FX[k]; setContact(cx, cy);
   $('mvfx').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fx === k)));
@@ -2080,7 +2080,7 @@ function appSend(p, u) {
   if (!app.running || app.busy || app.ended || !app.taps) return false;
   app.busy = true; app.result = null; app.hold = null; app.prep = null;
   app.seq++;
-  appPost({ type: 'arcade:kick', seq: app.seq, aimX: aim.x, aimY: aim.y, cx: aim.cx, cy: aim.cy, tPow: app.taps.tPow, tPerf: app.taps.tPerf });
+  appPost({ type: 'arcade:kick', seq: app.seq, aimX: aim.x, aimY: aim.y, cx: aim.cx, cy: aim.cy, manual: !!aim.manual, tPow: app.taps.tPow, tPerf: app.taps.tPerf });
   app.taps = null;
   return true;
 }
@@ -2127,7 +2127,7 @@ if (APP) {
   window.__app = app; // só para os testes
   document.body.classList.add('app');
   st.mode = QS.get('modo') === 'falta' ? 'falta' : 'penalti';
-  st.ref = 55; st.rastro = true;
+  st.ref = 55; st.rastro = true; st.mira = 'toque';
   addEventListener('message', e => {
     if (e.origin !== location.origin || e.source !== parent) return;
     const m = e.data || {};
