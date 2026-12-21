@@ -217,7 +217,7 @@ export function createSound({ context = null, storage = globalThis.localStorage 
     // trave: bola de borracha cheia batendo num ferro. A estrela é a bola: um "poing" oco que cai de altura rápido
     // (a bola amassa e volta) com um baque grave. Por baixo, o ferro responde curto e abafado ("tonc"), com pouco eco.
     // tune: metal = quanto o ferro aparece (0 a 1), ring = quanto tempo o ferro soa (s).
-    post(v = 20, { metal = 0.5, ring = 0.45 } = {}) {
+    post(v = 20, { metal = 0.8, ring = 0.9 } = {}) {
       if (!ac) return;
       const t = at(), k = clamp(v / 22, 0.45, 1.25), p0 = rnd(340, 400);
       // bola: "poing" (triângulo, um pouco de corpo) descendo de altura, e o ar de dentro da bola

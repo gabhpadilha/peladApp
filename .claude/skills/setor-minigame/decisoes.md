@@ -2,7 +2,7 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
-### 2026-12-21 · Som do estádio: torcida, apito, trave, defesa (sintetizado, sem arquivos)
+### 2026-12-21 · Som do estádio: torcida, apito, trave, defesa (sintetizado, sem arquivos; no ar, 3.65.0)
 O dono: "desenvolver mais a parte sonora... do chute na trave, da defesa... barulho de torcida, do árbitro apitando na hora de chutar. Pra dar uma ambientação melhor".
 - **Como:** tudo sintetizado no navegador (Web Audio), no módulo novo `public/arcade/jogo/som.js`. Não há arquivo para baixar nem licença, e funciona offline. Os sites de sons livres estão bloqueados na sessão na nuvem, e gravação escolhida sem ouvir seria no escuro. Todo som passa por um reverb de estádio (eco gerado) e por um compressor.
 - **O que tem:**
@@ -20,7 +20,7 @@ O dono: "desenvolver mais a parte sonora... do chute na trave, da defesa... baru
 - **Demonstração:** 30 s renderizados com o próprio `som.js`, mandados ao dono antes de subir.
 - **Ajuste do mesmo dia:** o dono gostou da maioria, mas pediu trave e rede mais satisfatórias ("é bem satisfatório o som da bola batendo na trave"; "o barulho da bola batendo na rede também").
   - **Trave refeita:** estalo seco, o "tonc" da bola e o tubo de alumínio ondulando ("boinnng", com cada modo em duas frequências próximas, 5 a 12 Hz de diferença), mais o eco longo do estádio.
-  - **Trave, segunda volta:** o dono achou que ficou "batendo com um martelo num pedaço de ferro" e pediu "uma bola de borracha batendo num pedaço de ferro". Agora a bola é a estrela: um "poing" oco que desce de altura e um baque grave. Por baixo vem o ferro curto e abafado (ajustes `metal` e `ring` em `post()`). Foram mandadas duas versões para ele escolher: A, com o ferro curto (é a que está no código), e B, com o ferro soando mais.
+  - **Trave, segunda volta:** o dono achou que ficou "batendo com um martelo num pedaço de ferro" e pediu "uma bola de borracha batendo num pedaço de ferro". Agora a bola é a estrela: um "poing" oco que desce de altura e um baque grave. Por baixo vem o ferro curto e abafado (ajustes `metal` e `ring` em `post()`). O dono escolheu a versão B ("eu gostei da B": ferro soando mais, `metal` 0,8 e `ring` 0,9), e ela ficou como padrão. Subiu na 3.65.0 junto com o resto do som.
   - **Rede refeita:** "tchk" do contato, baque abafado da rede estufando, "swish" de 3,4 kHz descendo a 700 Hz e os fios chacoalhando até assentar.
 
 ### 2026-12-21 · Pênalti no meio vira aposta; falta com tracejado curto e folha seca pela batida
