@@ -253,6 +253,38 @@ const runRow = async (id) => (await q("select * from public.arcade_runs where id
   check(S, "o banco sorteia o local da falta e o cursor", last.rows[0].next_spot >= 0 && last.rows[0].next_spot <= 4 && last.rows[0].next_bar >= 0 && last.rows[0].next_bar < 2);
 }
 
+{
+  // Migration 20261224120000: no chute no meio o goleiro pode ter pulado antes (aposta do batedor).
+  const S = "12 pênalti no meio";
+  const commit = async (phase, grade) => (await q("select public.arcade_keeper_commit_chance($1,$2) as c", [phase, grade]))[0].c;
+  const center = async (phase, y, t, grade, committed) =>
+    (await q("select public.arcade_penalty_center_save($1,0.2,$2,$3,$4,$5) as s", [phase, y, t, grade, committed]))[0].s;
+  const pct = (v) => Math.round(v * 100);
+  const c1 = await commit(1, "perfeito"), c8 = await commit(8, "perfeito"), cr = await commit(1, "ruim");
+  check(S, "no 1º gol ele pula antes em 70%, no 8º em 40%", Math.abs(c1 - 0.7) < 0.01 && Math.abs(c8 - 0.4) < 0.01, `${pct(c1)}% e ${pct(c8)}%`);
+  check(S, "chute mal batido: ele espera mais", cr < c1 * 0.5, pct(cr) + "%");
+  check(S, "pulou antes: o meio é gol", (await center(1, 1.0, 0.35, "ruim", true)) === 0);
+  check(S, "ficou: o meio fraco é defesa", (await center(1, 1.0, 0.5, "perfeito", false)) >= 0.95);
+  const high = await center(8, 1.8, 0.36, "perfeito", false);
+  check(S, "ficou: forte, alto e perfeito passa às vezes", high <= 0.5 && high > 0.3, pct(high) + "%");
+  const goal = (await center(1, 1.0, 0.35, "perfeito", false));
+  const total = c1 * 1 + (1 - c1) * (1 - goal);
+  console.log(`   meio forte e perfeito, 1º gol: ${pct(total)}% de gol; 8º gol: ${pct(c8)}%`);
+  // no arcade_kick: muitos chutes no meio, parte entra e parte é defendida
+  const r = await start(A.users[2], A.group, "penalti");
+  let goals = 0, saves = 0, seq = 1, run = r.run_id, flew = true;
+  for (let i = 0; i < 40; i++) {
+    const k = await kick(A.users[2], run, seq, { x: 0.1, y: 0.9, power: 0.6, grade: "bom", tBall: 0.45 });
+    if (!k.ok) throw new Error(k.error);
+    const row = k.rows[0];
+    if (row.outcome === "gol") { goals++; flew &&= Math.abs(row.keeper_x) > 1.5; } else saves++;
+    seq++;
+    if (row.ended) { run = (await start(A.users[2], A.group, "penalti")).run_id; seq = 1; }
+  }
+  check(S, "no gol pelo meio o goleiro voa para um canto", flew);
+  check(S, "chutes no meio: entra e é defendido", goals >= 8 && saves >= 4, `${goals} gols, ${saves} defesas`);
+}
+
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} verificações ok`);
 process.exit(failed.length ? 1 : 0);

@@ -2,6 +2,20 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Pênalti no meio vira aposta; falta com tracejado curto e folha seca pela batida
+O dono: "nos pênaltis, todos os chutes no meio o goleiro tá defendendo… no futebol real, às vezes acontece de fazer o gol chutando no meio"; e, sobre a mira ao vivo na falta, "vai ficar muito fácil… queria mais ter esse controle… pra fazer a parábola por cima da barreira… mas também não pode ser tão fácil". Aprovou a proposta: "Pode seguir assim".
+- **Pênalti no meio** (migration `20261224120000_arcade_penalty_center.sql`):
+  - Vale para chute com |x| ≤ 0,9 m. Antes, bola a menos de 45 cm do goleiro era sempre defesa.
+  - Agora o goleiro pode ter pulado para um canto antes do chute. A chance é de 70% no 1º gol e cai até 40% no 8º, vezes um fator da nota da barra (perfeito 1, bom 0,85, normal 0,65, ruim 0,4: no chute mal batido ele espera).
+  - Se pulou, é gol. Se ficou, defende como antes; só o chute forte (voo ≤ 0,40 s), alto (≥ 1,5 m) e perfeito passa, em 50%.
+  - Base: em pênaltis de elite o goleiro pula em ~94% das cobranças (Bar-Eli et al., 2007).
+  - Os cantos não mudaram.
+- **Falta:**
+  - O tracejado ao vivo mostra só os primeiros 5 m (direção, altura e curva) e some antes da barreira (9,15 m). O anel do alvo continua.
+  - A folha seca automática agora depende da batida (`DIP_BY_GRADE` no `fisica.js`): perfeito e bom 100%, normal 70%, ruim 30%.
+  - Na simulação (200 faltas por nota, miras altas atrás da barreira), quase nada mudou: perfeito 79% no alvo, bom 63% (era 69%), normal 11% (era 7%), ruim 12% (era 16%). O desvio da barra ruim já mandava a bola por cima. O que deixa a falta difícil agora é o tracejado curto.
+- Teste `supabase/tests/arcade/arcade.mjs`, seção 12. Versão do jogo no iframe: `2026-12-21b`.
+
 ### 2026-12-21 · Mira ao vivo no gesto (falta e pênalti)
 O dono: "tô achando que tá muito difícil de conseguir mirar ali fazendo o gestual"; pediu para deixar a mira mais precisa.
 - **Antes:** o alvo e o caminho só apareciam depois de soltar o dedo, e aí não dava mais para corrigir. A curva vinha do ponto mais torto do traço, então qualquer tremida do dedo virava efeito.

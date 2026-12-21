@@ -1501,6 +1501,7 @@ const prevLine = new THREE.Line(prevGeo, new THREE.LineDashedMaterial({ color: 0
 prevLine.renderOrder = 9; prevLine.frustumCulled = false; scene.add(prevLine);
 const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 18), aimMat); arrow.renderOrder = 10; scene.add(arrow);
 const PREVIEW_POWER = 0.55;
+const PREVIEW_FK_REACH = 5; // metros do tracejado na falta (a barreira fica a 9,15 m)
 
 // onde bater na bola vira giro: de lado faz curva, em cima faz cair, embaixo faz subir
 const spinOf = F.spinOf;
@@ -1518,6 +1519,11 @@ function updatePreview() {
   const { w, sol } = st.mode === 'falta' ? fkSpin(p, v) : (() => { const w = spinOf(aim.cx, aim.cy, p); return { w, sol: solve(ball.p, v, w, aim.x, aim.y) }; })();
   const pts = [ball.p.clone()];
   simToPlane(ball.p, launchVel(v, sol.yaw, sol.pitch), w, 0, pts);
+  // na falta o tracejado mostra só a saída (direção, altura e curva) e some antes da barreira: passar por cima é com o jogador
+  if (st.mode === 'falta') {
+    const cut = pts.findIndex(q => Math.hypot(q.x - ball.p.x, q.z - ball.p.z) > PREVIEW_FK_REACH);
+    if (cut > 3) pts.length = cut;
+  }
   const n = pts.length - 3, pa = prevGeo.attributes.position;
   for (let i = 0; i < n; i++) pa.setXYZ(i, pts[i].x, pts[i].y, pts[i].z);
   pa.needsUpdate = true; prevGeo.setDrawRange(0, Math.max(0, n)); prevLine.computeLineDistances();

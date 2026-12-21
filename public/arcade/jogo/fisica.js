@@ -133,13 +133,22 @@ export function wallClear(p0, v0, w, pts) {
   }
   return true;
 }
-// mira atrás da barreira: põe efeito por cima (folha seca) até a bola passar, como faria o batedor
-export function fkSpin(ballPos, aim, pts, p, v) {
+// mira atrás da barreira: põe efeito por cima (folha seca) até a bola passar, como faria o batedor.
+// A folha seca depende da batida (pedido do dono em 2026-12-21: controlar a parábola sem ficar fácil): com perfeito ou bom
+// a bola cai como planejado; com normal cai menos (DIP_BY_GRADE) e tende a pegar na barreira; com ruim quase não cai.
+// Sem grade (a prévia do celular) mostra a batida certa.
+export const DIP_BY_GRADE = { perfeito: 1, bom: 1, normal: 0.7, ruim: 0.3 };
+export function fkSpin(ballPos, aim, pts, p, v, grade) {
   let w = spinOf(aim.cx, aim.cy, p), sol = solve(ballPos, v, w, aim.x, aim.y);
   if (!pts || aim.cy !== 0 || aim.y < 1.75 || wallClear(ballPos, launchVel(v, sol.yaw, sol.pitch), w, pts)) return { w, sol, dip: 0 };
-  for (const cy of [0.35, 0.6, 0.85, 1.1]) {
-    const w2 = spinOf(aim.cx, cy, p), s2 = solve(ballPos, v, w2, aim.x, aim.y);
-    if (wallClear(ballPos, launchVel(v, s2.yaw, s2.pitch), w2, pts)) return { w: w2, sol: s2, dip: cy };
+  for (const need of [0.35, 0.6, 0.85, 1.1]) {
+    const w2 = spinOf(aim.cx, need, p), s2 = solve(ballPos, v, w2, aim.x, aim.y);
+    if (!wallClear(ballPos, launchVel(v, s2.yaw, s2.pitch), w2, pts)) continue;
+    const k = grade ? DIP_BY_GRADE[grade] ?? 1 : 1;
+    if (k === 1) return { w: w2, sol: s2, dip: need };
+    // a batida não deu todo o efeito: o pé mira igual (mesma direção), mas a bola gira menos e cai menos
+    const cy = need * k;
+    return { w: spinOf(aim.cx, cy, p), sol: s2, dip: cy };
   }
   return { w, sol, dip: 0 };
 }
@@ -175,7 +184,7 @@ export function ballStart(mode, spot) {
 export function planShot({ mode, spot, aim, p, u, noise = [0, 0] }) {
   const ballPos = ballStart(mode, spot), pts = mode === 'falta' ? barrierFor(ballPos) : null;
   const { e, m, grade } = gradeOf(p, u);
-  const vel = speedOf(mode, p) * (1 - m * 0.12), { w: spin, sol, dip } = fkSpin(ballPos, aim, pts, p, vel);
+  const vel = speedOf(mode, p) * (1 - m * 0.12), { w: spin, sol, dip } = fkSpin(ballPos, aim, pts, p, vel, grade);
   const knuck = aim.cx === 0 && aim.cy === 0 && !dip && p > 0.7; // no meio e forte: chapada
   // errou a faixa: cedo puxa para a esquerda, tarde empurra para a direita e para cima. Na falta (o dobro da distância)
   // o ângulo de erro é menor, para errar a barra custar mais ou menos os mesmos metros no gol nos dois modos.
