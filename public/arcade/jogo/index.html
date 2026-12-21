@@ -79,6 +79,17 @@ body.app #runhud{display:flex}
 #flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(200,242,74,.35),transparent 60%);opacity:0}
 #flash.on{animation:flash .5s ease-out}
 @keyframes flash{from{opacity:1}to{opacity:0}}
+/* variações da mira da falta (protótipo, ?mira= ou o seletor do topo) */
+#mirasel{display:none}body.falta:not(.app) #mirasel{display:flex}
+#mv{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 14px;pointer-events:none;z-index:3}
+#mv .fx{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center}
+#mv .fx button{all:unset;cursor:pointer;height:44px;padding:0 12px;border-radius:12px;background:var(--panel);font:600 14px Geist,sans-serif;color:var(--ink);backdrop-filter:blur(6px)}
+#mv .fx button[aria-pressed=true]{background:var(--lime);color:#14200a}
+#mv .ok{all:unset;cursor:pointer;height:52px;width:min(320px,100%);text-align:center;line-height:52px;border-radius:14px;background:var(--lime);color:#14200a;font:italic 800 24px 'Barlow Condensed',sans-serif;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#mvball{width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#d9ded8 55%,#8f998f);position:relative;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.25);touch-action:none}
+#mvball::before,#mvball::after{content:'';position:absolute;background:rgba(0,0,0,.18)}#mvball::before{left:50%;top:8%;bottom:8%;width:1px}#mvball::after{top:50%;left:8%;right:8%;height:1px}
+#mvball i{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);left:50%;top:50%}
+#mvwall{position:fixed;pointer-events:none;font:700 13px Geist,sans-serif;padding:3px 8px;border-radius:8px;background:var(--panel);transform:translate(-50%,-140%);white-space:nowrap}
 [hidden]{display:none!important}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#07110c;font:700 28px 'Barlow Condensed',sans-serif;color:var(--lime)}
 @media (prefers-reduced-motion:reduce){#msg,#grade{transition:none}#grade.perf,#grade .spark,#perfb .ring,#flash.on{animation:none}#grade .spark,#perfb .ring{display:none}}
@@ -112,11 +123,18 @@ body.app #runhud{display:flex}
     </div>
     <div class="seg"><button id="rastro" aria-pressed="true">Rastro</button></div>
   </div>
+  <div class="row"><div class="seg" id="mirasel" role="group" aria-label="Jeito de mirar a falta">
+    <button data-v="gesto">Gesto</button><button data-v="alvo">Alvo</button><button data-v="arco">Arco</button><button data-v="toque">Toque</button>
+  </div></div>
 </div>
 <div id="fim" role="dialog" aria-modal="true" aria-labelledby="fimt"><div class="box">
   <h2 id="fimt">Fim da run</h2><div class="num" id="fimpts">0</div><p id="fimgols"></p><p class="cc" id="fimcc"></p>
   <button class="pri" id="denovo">Jogar de novo</button><button class="sec" id="sair">Voltar ao Arcade</button>
 </div></div>
+<div id="mv" hidden><div id="mvball" hidden><i></i></div><div class="fx" id="mvfx" hidden>
+  <button data-fx="esq">Curva ↰</button><button data-fx="seca">Folha seca</button><button data-fx="dir">Curva ↱</button><button data-fx="chapada">Chapada</button>
+</div><button class="ok" id="mvok">Confirmar mira</button></div>
+<div id="mvwall" hidden></div>
 <div id="msg"><span id="msgt"></span><span id="sub"></span></div>
 <div id="grade"></div>
 <div id="flash"></div>
@@ -166,7 +184,8 @@ const lvl = ref => ({
   readCurve: 0.45 + (ref - 50) * 0.01, // na falta, quanto entende a curva da bola
 });
 
-const st = { mode: 'penalti', ref: 75, gols: 0, chutes: 0, rastro: true };
+const st = { mode: new URLSearchParams(location.search).get('modo') === 'falta' ? 'falta' : 'penalti', ref: 75, gols: 0, chutes: 0, rastro: true,
+  mira: ['alvo', 'arco', 'toque'].includes(new URLSearchParams(location.search).get('mira')) ? new URLSearchParams(location.search).get('mira') : 'gesto' };
 // ajustes ao vivo (?debug=1): tremidinha, batedor, qualidade
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const QS = new URLSearchParams(location.search);
@@ -1546,7 +1565,9 @@ function setPhaseUI() {
   $('powb').hidden = !(phase === 'power' || phase === 'perfect');
   $('perfb').hidden = phase !== 'perfect' && !(perfKeepT && performance.now() < perfKeepT);
   $('ctrl').hidden = !(phase === 'power' || phase === 'perfect' || (perfKeepT && performance.now() < perfKeepT));
-  $('hint').textContent = phase === 'aim' ? 'Deslize o dedo da bola até onde quer chutar e veja o caminho da bola antes de soltar. Faça uma curva com o dedo para dar efeito.'
+  document.body.classList.toggle('falta', st.mode === 'falta');
+  $('hint').textContent = phase === 'aim' && mvOn() ? ({ alvo: 'Arraste o dedo para mover o alvo no gol e escolha o efeito.', arco: 'Arraste para os lados para a direção e para cima ou baixo para a altura. Escolha o efeito.', toque: 'Toque no gol onde quer chutar e na bola onde quer bater.' })[st.mira]
+    : phase === 'aim' ? 'Deslize o dedo da bola até onde quer chutar e veja o caminho da bola antes de soltar. Faça uma curva com o dedo para dar efeito.'
     : phase === 'power' ? 'Toque na tela para escolher a força'
     : phase === 'perfect' ? 'Toque quando o cursor passar no verde' : '';
 }
@@ -1581,7 +1602,7 @@ function resetShot() {
   kickPos.copy(ball.p);
   netReset(); keeperStep(1 / 60, lvl(st.ref)); wallUpdate();
   kickerPlace(); if (GL) { kickAvPlace(); gkReset(); } kickerStep(1 / 60);
-  showAim(false); setPhaseUI();
+  showAim(false); setPhaseUI(); mvStart();
   $('msg').className = ''; $('info').textContent = '';
 }
 
@@ -1799,10 +1820,12 @@ function canvasXY(e) { const r = canvas.getBoundingClientRect(); return { x: e.c
 canvas.addEventListener('pointerdown', e => {
   audio();
   if (phase !== 'aim') return;
+  if (mvOn()) { mvDown(e); return; }
   canvas.setPointerCapture(e.pointerId);
   swipe = [canvasXY(e)]; swipeDraw = [];
 });
 canvas.addEventListener('pointermove', e => {
+  if (mvDrag) { mvMove(e); return; }
   if (!swipe) return;
   for (const ev of e.getCoalescedEvents ? e.getCoalescedEvents() : [e]) swipe.push(canvasXY(ev));
   swipeDraw = swipe.map(p => ({ ...p, life: 1 }));
@@ -1839,6 +1862,7 @@ function liveAim() {
   updatePreview(); showAim(true);
 }
 canvas.addEventListener('pointerup', e => {
+  if (mvDrag) { mvDrag = null; return; }
   const sw = swipe; swipe = null;
   if (!sw || phase !== 'aim') return;
   sw.push(canvasXY(e));
@@ -1850,7 +1874,97 @@ canvas.addEventListener('pointerup', e => {
   if (GL && KB && kickAv.mode === 'idle') kbPlace(false); // o batedor se ajeita para o canto escolhido
   phase = 'power'; powT = 0; setPhaseUI();
 });
-canvas.addEventListener('pointercancel', () => { swipe = null; });
+canvas.addEventListener('pointercancel', () => { swipe = null; mvDrag = null; });
+
+// ---------- Variações da mira da falta (protótipo para o dono comparar; ?mira=alvo|arco|toque ou o seletor do topo) ----------
+// alvo:  arrasta o dedo em qualquer lugar e o anel anda devagar no gol (ajuste fino); o efeito vem dos botões.
+// arco:  arrastar para os lados vira a direção e para cima/baixo a altura da saída; você vê a bola chegando na barreira
+//        (passa ou não), mas não onde ela cai no gol. Efeito nos botões.
+// toque: toca direto no gol para pôr o alvo (pode tocar de novo) e toca na bola grande onde quer bater (lado = curva,
+//        em cima = cai, embaixo = sobe).
+// Nas três, sem ajuda automática: a folha seca só sai se o jogador escolher.
+const FX = { esq: [0.7, 0], dir: [-0.7, 0], seca: [0, 0.85], chapada: [0, 0] };
+let mvDrag = null, mvFx = 'seca', mvYaw = 0, mvPitch = 0;
+const mvOn = () => !APP && st.mode === 'falta' && st.mira !== 'gesto';
+function mvSetFx(k) {
+  mvFx = k; const [cx, cy] = FX[k]; setContact(cx, cy);
+  $('mvfx').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fx === k)));
+}
+function mvStart() {
+  aim.manual = mvOn();
+  const show = mvOn() && phase === 'aim';
+  $('mv').hidden = !show; $('mvwall').hidden = true;
+  if (!show) return;
+  $('mvfx').hidden = st.mira === 'toque'; $('mvball').hidden = st.mira !== 'toque';
+  if (st.mira === 'toque') mvBall(0.5, 0.3); else mvSetFx(mvFx);
+  if (st.mira === 'arco') {
+    const v = speedOf(PREVIEW_POWER), sol = solve(ball.p, v, spinOf(aim.cx, aim.cy, PREVIEW_POWER), aim.x, aim.y);
+    mvYaw = sol.yaw; mvPitch = sol.pitch;
+  }
+  mvPreview();
+}
+function mvBall(rx, ry) {
+  const cx = clamp((rx - 0.5) * 2, -1, 1), cy = clamp((0.5 - ry) * 2, -1, 1);
+  setContact(cx, cy);
+  const i = $('mvball').querySelector('i'); i.style.left = (50 + aim.cx * 50) + '%'; i.style.top = (50 - aim.cy * 50) + '%';
+  mvPreview();
+}
+// o caminho com a força de referência; no arco ele para na barreira e diz se passa
+function mvPreview() {
+  if (!mvOn() || phase !== 'aim') return;
+  const p = PREVIEW_POWER, v = speedOf(p), w = spinOf(aim.cx, aim.cy, p);
+  if (st.mira !== 'arco') { updatePreview(); showAim(true); return; }
+  const pts = [ball.p.clone()], v0 = launchVel(v, mvYaw, mvPitch);
+  const line = simToPlane(ball.p, v0, w, 0, pts);
+  if (line) { aim.x = line.P[0]; aim.y = line.P[1]; } else { aim.x = 9; aim.y = 9; }
+  // corta na linha da barreira (9,15 m da bola) e mede a altura ali
+  const wallD = 9.15, cut = pts.findIndex(q => Math.hypot(q.x - ball.p.x, q.z - ball.p.z) > wallD + 0.2);
+  if (cut > 3) pts.length = cut;
+  const atWall = pts[pts.length - 1], clears = F.wallClear(ball.p, v0, w, barrier.pts);
+  const n = pts.length, pa = prevGeo.attributes.position;
+  for (let i = 0; i < n; i++) pa.setXYZ(i, pts[i].x, pts[i].y, pts[i].z);
+  pa.needsUpdate = true; prevGeo.setDrawRange(0, n); prevLine.computeLineDistances();
+  const a = pts[Math.max(0, n - 2)], b = pts[n - 1];
+  arrow.position.copy(b); arrow.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize());
+  prevLine.visible = arrow.visible = true; ring.visible = false;
+  const [sx, sy] = screenOf(atWall), tag = $('mvwall');
+  tag.hidden = false; tag.style.left = sx + 'px'; tag.style.top = sy + 'px';
+  tag.textContent = clears ? `passa · ${atWall.y.toFixed(1)} m` : `barreira · ${atWall.y.toFixed(1)} m`;
+  tag.style.color = clears ? 'var(--lime)' : '#ff8a6a';
+}
+function mvDown(e) {
+  canvas.setPointerCapture(e.pointerId);
+  const c = canvasXY(e);
+  mvDrag = { x: c.x, y: c.y };
+  if (st.mira === 'toque') {
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(c.x / r.width * 2 - 1, -(c.y / r.height) * 2 + 1), camera);
+    const o = ray.ray.origin, d = ray.ray.direction;
+    if (d.z < 0) { const t = -o.z / d.z; aim.x = clamp(o.x + d.x * t, -HW - 1, HW + 1); aim.y = clamp(o.y + d.y * t, 0.1, GH + 1); mvPreview(); }
+  }
+}
+function mvMove(e) {
+  const c = canvasXY(e), dx = c.x - mvDrag.x, dy = c.y - mvDrag.y; mvDrag = { x: c.x, y: c.y };
+  if (st.mira === 'alvo') { aim.x = clamp(aim.x + dx * 0.012, -HW - 1, HW + 1); aim.y = clamp(aim.y - dy * 0.012, 0.1, GH + 1); }
+  else if (st.mira === 'arco') { mvYaw += dx * 0.0011; mvPitch = clamp(mvPitch - dy * 0.0011, 0, 0.6); }
+  else { mvDown(e); return; }
+  mvPreview();
+}
+$('mvfx').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { mvSetFx(b.dataset.fx); if (st.mira === 'arco') mvPreview(); else mvPreview(); } });
+$('mvball').addEventListener('pointerdown', e => {
+  const r = $('mvball').getBoundingClientRect(), move = ev => mvBall((ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height);
+  $('mvball').setPointerCapture(e.pointerId); move(e);
+  const upFn = () => { $('mvball').removeEventListener('pointermove', move); $('mvball').removeEventListener('pointerup', upFn); };
+  $('mvball').addEventListener('pointermove', move); $('mvball').addEventListener('pointerup', upFn);
+  e.stopPropagation();
+});
+$('mvok').addEventListener('click', () => {
+  if (phase !== 'aim' || !mvOn()) return;
+  $('mv').hidden = true; $('mvwall').hidden = true; showAim(false);
+  if (st.mira !== 'arco') { ring.position.set(aim.x, aim.y, 0.03); ring.visible = true; }
+  if (GL && KB && kickAv.mode === 'idle') kbPlace(false);
+  phase = 'power'; powT = 0; setPhaseUI();
+});
 function drawSwipe(dt) {
   const dpr = devicePixelRatio;
   tg.clearRect(0, 0, trailCv.width, trailCv.height);
@@ -1864,7 +1978,7 @@ function drawSwipe(dt) {
   if (!swipe) { swipeDraw.forEach(p => p.life -= dt * 2); swipeDraw = swipeDraw.filter(p => p.life > 0); }
 }
 addEventListener('pointerdown', e => {
-  if (e.target.closest('.seg')) return;
+  if (e.target.closest('.seg') || e.target.closest('#mv')) return;
   if (swipe || performance.now() - phaseAt < 300) return; // dedo ainda no gesto, ou toque logo depois de trocar de fase
   if (phase === 'power') {
     tPow = powT; power = F.powerOf(tPow); phase = 'perfect'; perfT = 0;
@@ -1893,7 +2007,8 @@ function seg(id, key, cast) {
   });
   return paint;
 }
-const paintMode = seg('modo', 'mode', String), paintLvl = seg('nivel', 'ref', Number);
+const paintMode = seg('modo', 'mode', String), paintLvl = seg('nivel', 'ref', Number), paintMira = seg('mirasel', 'mira', String);
+$('mirasel').addEventListener('click', () => { if (phase === 'aim') { showAim(false); mvStart(); setPhaseUI(); } });
 $('rastro').addEventListener('click', () => { st.rastro = !st.rastro; paintOpts(); });
 function paintOpts() { $('rastro').setAttribute('aria-pressed', String(st.rastro)); trailLine.visible = st.rastro; }
 function paintScore() { $('gols').textContent = st.gols; $('chutes').textContent = st.chutes; }
@@ -2038,7 +2153,7 @@ if (APP) {
 // ---------- Início (com estado guardado entre versões) ----------
 function start(data) {
   if (data && typeof data === 'object') for (const k of ['mode', 'ref', 'gols', 'chutes', 'rastro']) if (k in data) st[k] = data[k];
-  paintMode(); paintLvl(); paintOpts(); paintScore();
+  paintMode(); paintLvl(); paintMira(); paintOpts(); paintScore();
   resize(); resetShot(); camTarget(true);
   addEventListener('resize', resize);
   $('load').remove();
