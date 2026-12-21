@@ -3,11 +3,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { GroupGate } from "@/components/group-gate";
-import { ARCADE_RUNS_PER_DAY, ARCADE_WEEK_GOAL_DAYS } from "@/lib/arcade";
 import { getLeague } from "@/lib/league";
-import { ArcadeRanking } from "./_components/arcade-ranking";
-import { RunCard } from "./_components/run-card";
-import { WeekGoal } from "./_components/week-goal";
+import { ArcadeView } from "./_components/arcade-view";
 import { getArcadeRanking, getArcadeSummary } from "./_data-access/get-arcade";
 
 export const metadata: Metadata = {
@@ -37,22 +34,7 @@ async function ArcadeContent() {
   return (
     <>
       <AppHeader currentPlayer={me} />
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 py-6">
-        <div>
-          <h1 className="font-display text-4xl leading-none font-extrabold uppercase">Cancha Arcade</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Minigame de pênalti e falta</p>
-        </div>
-        <p className="rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-          Cada run tem 3 vidas: gol soma pontos, erro tira uma vida. A dificuldade sobe a cada gol. {ARCADE_RUNS_PER_DAY} runs de cada
-          por dia valem prêmio.
-        </p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <RunCard kind="penalti" runsLeft={summary.runsLeft.penalti} record={summary.record.penalti} />
-          <RunCard kind="falta" runsLeft={summary.runsLeft.falta} record={summary.record.falta} />
-        </div>
-        <WeekGoal days={summary.weekDays} goal={ARCADE_WEEK_GOAL_DAYS} coinsToday={summary.coinsToday} />
-        <ArcadeRanking ranking={ranking} currentMemberId={league.currentMemberId} />
-      </main>
+      <ArcadeView summary={summary} ranking={ranking} currentMemberId={league.currentMemberId} />
     </>
   );
 }
@@ -61,10 +43,12 @@ function ArcadeSkeleton() {
   return (
     <>
       <AppHeader />
-      <main aria-busy className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-6">
-        <div className="h-16 animate-pulse rounded-xl bg-card" />
-        <div className="h-64 animate-pulse rounded-xl bg-card" />
-        <div className="h-64 animate-pulse rounded-xl bg-card" />
+      <main aria-busy className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-5 pb-8">
+        <div className="h-24 animate-pulse rounded-xl bg-card" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="h-96 animate-pulse rounded-2xl bg-card" />
+          <div className="h-96 animate-pulse rounded-2xl bg-card" />
+        </div>
       </main>
     </>
   );

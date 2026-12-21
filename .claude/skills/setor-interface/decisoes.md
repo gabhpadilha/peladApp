@@ -1,6 +1,15 @@
 # Decisões · Interface
 
-A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+A mais nova em cima. Formato: `### 2026-12-21 · Página do Cancha Arcade redesenhada
+O dono pediu para usar as skills de design, front-end e UI/UX "para criar uma página bonita ali na parte do arcade, para deixar mais bem acabado". A prévia no celular, com dados fictícios, foi aprovada ("Está aprovado").
+- **Topo:** linha "Minigame de pênalti e falta" em lima, título "Cancha Arcade" grande e uma frase de chamada.
+- **Cartão de cada modo** (`run-card.tsx`): a capa do jogo ocupa o cartão todo, com degradê de baixo para cima. Mostra o nome do modo grande, uma frase do modo, as 3 vidas no canto, as runs que valem hoje em 3 tracinhos lima, o recorde com troféu e o botão grande, que afunda ao tocar. Sem runs que valem, o botão fica escuro e diz "Treino livre (sem prêmio)".
+- **Objetivo da semana** (`week-goal.tsx`): 5 quadradinhos, um por dia, com ✓ nos jogados. As moedas de hoje ficam num bloco dourado próprio, com o número grande e a barra até o teto do dia.
+- **Ranking** (`arcade-ranking.tsx`, client): seletor Pênalti/Falta. O 1º lugar fica em destaque dourado com coroa e o título ("Rei do Pênalti"). O 2º e o 3º têm selo de prata e bronze, nas cores das cartas. O logado aparece em lima com "(você)". Sem ninguém na semana, aparece a coroa vazia.
+- **Como funciona** (`how-it-works.tsx`): 3 blocos (vidas, dificuldade, runs por dia) e a lista "Quanto vale cada run", que abre ao tocar, com as faixas de `ARCADE_COIN_BANDS`.
+- **Ao abrir:** os blocos entram em cascata (tw-animate-css, até 300 ms). Tudo fica em `arcade-view.tsx`.
+
+### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
 ### 2026-12-20 · Nome "Cancha Arcade", botão com nome no cabeçalho e slide na Home
 O dono temia que um ícone "Jogar" confundisse com a partida real ("ele tá entrando num app de futebol real, não de minigame... queria essa opção bem identificada"). Aprovado: o minigame se chama **Cancha Arcade** ("já deixa bem indicado o que é"). No cabeçalho, botão pequeno com ícone de gol com bola **e a palavra "Arcade" escrita**, nunca "Jogar"; bolinha enquanto houver runs no dia; balão uma vez só na primeira vez ("Novo: Cancha Arcade, um minigame de pênalti e falta..."). Na página: título "Cancha Arcade", linha "Minigame de pênalti e falta", botões "Começar run de pênalti" e "Começar run de falta". **Slide no `NewsSlider` da Home** anunciando o Cancha Arcade. O dono: "a ideia do cabeçalho dá pra gente seguir pra ver como é que fica; qualquer coisa depois a gente muda". Prévia no celular antes de implementar.
