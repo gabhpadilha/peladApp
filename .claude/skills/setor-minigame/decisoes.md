@@ -2,6 +2,23 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Som do estádio: torcida, apito, trave, defesa (sintetizado, sem arquivos)
+O dono: "desenvolver mais a parte sonora... do chute na trave, da defesa... barulho de torcida, do árbitro apitando na hora de chutar. Pra dar uma ambientação melhor".
+- **Como:** tudo sintetizado no navegador (Web Audio), no módulo novo `public/arcade/jogo/som.js`. Não há arquivo para baixar nem licença, e funciona offline. Os sites de sons livres estão bloqueados na sessão na nuvem, e gravação escolhida sem ouvir seria no escuro. Todo som passa por um reverb de estádio (eco gerado) e por um compressor.
+- **O que tem:**
+  - **Torcida de fundo:** rumor grave mais vozes soltas espalhadas pela arquibancada. Ela baixa na hora de mirar (tensão) e volta com a bola no ar.
+  - **Reações:** grito de gol com aplauso, "uuuh" na trave (a altura sobe e cai), "ohh" com aplauso na defesa, lamento no chute para fora e "oh" na barreira.
+  - **Apito com bolinha:** antes de cada cobrança, e o apito final (três apitos) no fim da run.
+  - **Batidas:**
+    - chute, com estalo extra no perfeito;
+    - trave, com o metal do tubo ressoando;
+    - luva, com o goleiro caindo na grama depois;
+    - bola na barreira e nas placas de LED;
+    - rede.
+  - **Botão de som** no HUD da run, ao lado do Sair. Ele lembra a escolha (`localStorage` `arcade-som`).
+  - O som pausa quando o app vai para o fundo. No iPhone com a chave do silencioso ligada, o Safari não toca o Web Audio.
+- **Demonstração:** 30 s renderizados com o próprio `som.js`, mandados ao dono antes de subir.
+
 ### 2026-12-21 · Pênalti no meio vira aposta; falta com tracejado curto e folha seca pela batida
 O dono: "nos pênaltis, todos os chutes no meio o goleiro tá defendendo… no futebol real, às vezes acontece de fazer o gol chutando no meio"; e, sobre a mira ao vivo na falta, "vai ficar muito fácil… queria mais ter esse controle… pra fazer a parábola por cima da barreira… mas também não pode ser tão fácil". Aprovou a proposta: "Pode seguir assim".
 - **Pênalti no meio** (migration `20261224120000_arcade_penalty_center.sql`, aplicada em produção em 2026-12-21 com o ok do dono: "pode aplicar"):
