@@ -4,7 +4,7 @@ A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o 
 
 ### 2026-12-21 · Pênalti no meio vira aposta; falta com tracejado curto e folha seca pela batida
 O dono: "nos pênaltis, todos os chutes no meio o goleiro tá defendendo… no futebol real, às vezes acontece de fazer o gol chutando no meio"; e, sobre a mira ao vivo na falta, "vai ficar muito fácil… queria mais ter esse controle… pra fazer a parábola por cima da barreira… mas também não pode ser tão fácil". Aprovou a proposta: "Pode seguir assim".
-- **Pênalti no meio** (migration `20261224120000_arcade_penalty_center.sql`):
+- **Pênalti no meio** (migration `20261224120000_arcade_penalty_center.sql`, aplicada em produção em 2026-12-21 com o ok do dono: "pode aplicar"):
   - Vale para chute com |x| ≤ 0,9 m. Antes, bola a menos de 45 cm do goleiro era sempre defesa.
   - Agora o goleiro pode ter pulado para um canto antes do chute. A chance é de 70% no 1º gol e cai até 40% no 8º, vezes um fator da nota da barra (perfeito 1, bom 0,85, normal 0,65, ruim 0,4: no chute mal batido ele espera).
   - Se pulou, é gol. Se ficou, defende como antes; só o chute forte (voo ≤ 0,40 s), alto (≥ 1,5 m) e perfeito passa, em 50%.
