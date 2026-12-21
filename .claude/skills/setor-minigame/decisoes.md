@@ -2,6 +2,16 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-21 · Mira ao vivo no gesto (falta e pênalti)
+O dono: "tô achando que tá muito difícil de conseguir mirar ali fazendo o gestual"; pediu para deixar a mira mais precisa.
+- **Antes:** o alvo e o caminho só apareciam depois de soltar o dedo, e aí não dava mais para corrigir. A curva vinha do ponto mais torto do traço, então qualquer tremida do dedo virava efeito.
+- **Agora:**
+  - Enquanto o dedo anda, o anel do alvo e o caminho da bola (tracejado, com a curva e, na falta, a folha seca por cima da barreira) acompanham o dedo, um cálculo por quadro. Ao soltar, vale o que estava na tela.
+  - A curva vem da média do desvio no meio do traço (de 15% a 85% do caminho), em degraus de 25%.
+  - Para desistir, o jogador volta o dedo para baixo e solta.
+- O tracejado usa a força de referência (55%). O ponto de chegada é o alvo; a barra de força e a de perfeito continuam mudando o resultado. O servidor segue decidindo cada chute.
+- Versão do jogo no iframe: `2026-12-21a`.
+
 ### 2026-12-20 · Goleiro por tempo, não por sorteio: máximo de skill gap (no ar, 3.63.0)
 O dono: "ainda tá muito bufado o chute no canto do goleiro na falta"; "eu quero o máximo de skill gap possível, menos de sorte"; e pediu para pesquisar a física fora.
 - **Pesquisa:**

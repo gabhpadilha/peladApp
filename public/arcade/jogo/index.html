@@ -1514,7 +1514,8 @@ const solve = F.solve;
 const wallClear = (p0, v0, w) => F.wallClear(p0, v0, w, barrier.pts);
 const fkSpin = (p, v) => F.fkSpin(ball.p, aim, barrier.on ? barrier.pts : null, p, v);
 function updatePreview() {
-  const p = PREVIEW_POWER, v = speedOf(p), w = spinOf(aim.cx, aim.cy, p), sol = solve(ball.p, v, w, aim.x, aim.y);
+  const p = PREVIEW_POWER, v = speedOf(p);
+  const { w, sol } = st.mode === 'falta' ? fkSpin(p, v) : (() => { const w = spinOf(aim.cx, aim.cy, p); return { w, sol: solve(ball.p, v, w, aim.x, aim.y) }; })();
   const pts = [ball.p.clone()];
   simToPlane(ball.p, launchVel(v, sol.yaw, sol.pitch), w, 0, pts);
   const n = pts.length - 3, pa = prevGeo.attributes.position;
@@ -1539,7 +1540,7 @@ function setPhaseUI() {
   $('powb').hidden = !(phase === 'power' || phase === 'perfect');
   $('perfb').hidden = phase !== 'perfect' && !(perfKeepT && performance.now() < perfKeepT);
   $('ctrl').hidden = !(phase === 'power' || phase === 'perfect' || (perfKeepT && performance.now() < perfKeepT));
-  $('hint').textContent = phase === 'aim' ? 'Deslize o dedo da bola até onde quer chutar. Faça uma curva com o dedo para dar efeito.'
+  $('hint').textContent = phase === 'aim' ? 'Deslize o dedo da bola até onde quer chutar e veja o caminho da bola antes de soltar. Faça uma curva com o dedo para dar efeito.'
     : phase === 'power' ? 'Toque na tela para escolher a força'
     : phase === 'perfect' ? 'Toque quando o cursor passar no verde' : '';
 }
@@ -1799,23 +1800,46 @@ canvas.addEventListener('pointermove', e => {
   if (!swipe) return;
   for (const ev of e.getCoalescedEvents ? e.getCoalescedEvents() : [e]) swipe.push(canvasXY(ev));
   swipeDraw = swipe.map(p => ({ ...p, life: 1 }));
+  // mira ao vivo: enquanto o dedo anda, o alvo e o caminho da bola (com a curva) acompanham; uma vez por quadro
+  if (!livePending) { livePending = true; requestAnimationFrame(liveAim); }
 });
+// Lê o gesto: o ponto onde o dedo está (a partir da bola) dá direção e altura; a barriga do caminho dá a curva.
+// A curva usa a média do desvio na parte do meio do traço (não o ponto mais torto), para tremida do dedo não virar efeito.
+function readSwipe(sw) {
+  const a = sw[0], b = sw[sw.length - 1], dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+  if (dy > -40 || len < 50) return null;
+  let sum = 0, n = 0;
+  for (const p of sw) {
+    const along = ((p.x - a.x) * dx + (p.y - a.y) * dy) / (len * len); // 0 no começo, 1 no fim
+    if (along < 0.15 || along > 0.85) continue;
+    sum += (dx * (p.y - a.y) - dy * (p.x - a.x)) / len; n++;
+  }
+  const curv = n ? (sum / n) * 1.5 / len : 0; // 1,5: média de um arco ≈ 2/3 do desvio máximo
+  const cx = Math.abs(curv) < 0.04 ? 0 : clamp(Math.round(curv * 3.2 / 0.25) * 0.25, -1, 1); // efeito em degraus de 25%
+  const [bx, by] = screenOf(ball.p), r = canvas.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((bx + dx) / r.width * 2 - 1, -((by + dy) / r.height) * 2 + 1), camera);
+  const o = ray.ray.origin, v = ray.ray.direction;
+  if (v.z >= 0) return null;
+  const t = -o.z / v.z;
+  return { cx, x: clamp(o.x + v.x * t, -HW - 3, HW + 3), y: clamp(o.y + v.y * t, 0.05, GH + 3) };
+}
+let livePending = false;
+function liveAim() {
+  livePending = false;
+  if (!swipe || phase !== 'aim') return;
+  const g = swipe.length > 2 ? readSwipe(swipe) : null;
+  if (!g) { showAim(false); return; }
+  setContact(g.cx, 0); aim.x = g.x; aim.y = g.y;
+  updatePreview(); showAim(true);
+}
 canvas.addEventListener('pointerup', e => {
   const sw = swipe; swipe = null;
   if (!sw || phase !== 'aim') return;
   sw.push(canvasXY(e));
-  const a = sw[0], b = sw[sw.length - 1], dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
-  if (dy > -40 || len < 50) { $('hint').textContent = 'Deslize para cima, na direção do gol.'; return; }
-  let dev = 0; // quanto o caminho se afasta da reta (positivo: barriga para a direita)
-  for (const p of sw) { const c = (dx * (p.y - a.y) - dy * (p.x - a.x)) / len; if (Math.abs(c) > Math.abs(dev)) dev = c; }
-  const curv = dev / len;
-  setContact(Math.abs(curv) < 0.04 ? 0 : clamp(curv * 3.2, -1, 1), 0);
-  const [bx, by] = screenOf(ball.p), r = canvas.getBoundingClientRect();
-  ray.setFromCamera(new THREE.Vector2((bx + dx) / r.width * 2 - 1, -((by + dy) / r.height) * 2 + 1), camera);
-  const o = ray.ray.origin, v = ray.ray.direction;
-  if (v.z >= 0) return;
-  const t = -o.z / v.z;
-  aim.x = clamp(o.x + v.x * t, -HW - 3, HW + 3); aim.y = clamp(o.y + v.y * t, 0.05, GH + 3);
+  const g = readSwipe(sw);
+  showAim(false);
+  if (!g) { $('hint').textContent = 'Deslize para cima, na direção do gol. Para desistir, volte o dedo para baixo e solte.'; return; }
+  setContact(g.cx, 0); aim.x = g.x; aim.y = g.y;
   ring.position.set(aim.x, aim.y, 0.03); ring.visible = true; // só mostra onde ficou, não dá para corrigir
   if (GL && KB && kickAv.mode === 'idle') kbPlace(false); // o batedor se ajeita para o canto escolhido
   phase = 'power'; powT = 0; setPhaseUI();
