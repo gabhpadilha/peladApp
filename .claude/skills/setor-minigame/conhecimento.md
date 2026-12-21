@@ -40,3 +40,7 @@ Pênalti com perfeito: cerca de 75% de gols em qualquer nível. Bola fraca no ca
 
 ## Som (desde 2026-12-21)
 - Todo sintetizado em `public/arcade/jogo/som.js` (Web Audio, sem arquivos): torcida de fundo, reações (gol, quase, defesa, fora, barreira), apito antes de cada cobrança e apito final, chute, trave (tubo oco com eco longo: `ring` 2,4 s, `eco` 0,9), luva, barreira, placas e rede, com reverb de estádio e compressor. O botão de som do HUD lembra a escolha (`arcade-som`). O áudio liga no primeiro toque (exigência do celular) e pausa com o app em segundo plano.
+
+## Nomes na tela (desde 2026-12-21)
+- Cada tentativa é uma **série** (de pênaltis ou de faltas), nunca "run", e com **3 chances**, nunca "vidas". O fim é o **Apito final**. Sem moedas, é **treino**. O melhor de cada um na semana é o **Rei do Pênalti** e o **Rei da Falta**.
+- No código e no banco, os nomes continuam `run` e `lives`.

@@ -218,7 +218,7 @@ export function NewsSlider({ event, today, shopSale, player }: NewsSliderProps) 
           icon={Gamepad2Icon}
           eyebrow="Novo no Cancha Club"
           title="Cancha Arcade"
-          text="Um minigame de pênalti e falta para os dias sem pelada. Runs com 3 vidas, pontuação e recorde, e o ranking da semana entre os amigos da pelada."
+          text="Um minigame de pênalti e falta para os dias sem pelada. Séries de 3 chances, com pontos, recorde e o ranking da semana entre a sua pelada."
           visual={
             <Image src="/arcade/capa-penalti.webp" alt="" width={800} height={520} className="h-auto w-full rounded-lg sm:max-w-md" />
           }

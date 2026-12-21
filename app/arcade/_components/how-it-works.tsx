@@ -1,13 +1,14 @@
-import { CoinsIcon, HeartIcon, TrendingUpIcon, type LucideIcon } from "lucide-react";
+import { CoinsIcon, TrendingUpIcon, type LucideIcon } from "lucide-react";
 import { ARCADE_COIN_BANDS, ARCADE_LIVES, ARCADE_RUNS_PER_DAY } from "@/lib/arcade";
+import { BallIcon } from "./run-card";
 
-const RULES: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: HeartIcon, title: `${ARCADE_LIVES} vidas`, text: "Gol soma pontos. Erro tira uma vida." },
+const RULES: { icon: LucideIcon | typeof BallIcon; title: string; text: string }[] = [
+  { icon: BallIcon, title: `${ARCADE_LIVES} chances`, text: "Gol soma pontos. Errou, perde uma chance." },
   { icon: TrendingUpIcon, title: "Fica difícil", text: "O goleiro melhora a cada gol." },
-  { icon: CoinsIcon, title: `${ARCADE_RUNS_PER_DAY} por dia`, text: "De cada modo, valem moedas." },
+  { icon: CoinsIcon, title: `${ARCADE_RUNS_PER_DAY} séries valendo`, text: "Por dia, de cada modo, pagam moedas." },
 ];
 
-/** Regras da run em três blocos e quanto cada run que vale paga, pelas faixas de gols. */
+/** Regras da série em três blocos e quanto cada série valendo paga, pelas faixas de gols. */
 export function HowItWorks() {
   return (
     <section className="flex flex-col gap-3">
@@ -23,7 +24,7 @@ export function HowItWorks() {
       </ul>
       <details className="group rounded-xl border bg-card">
         <summary className="flex h-11 cursor-pointer list-none items-center justify-between px-3 text-sm font-medium select-none [&::-webkit-details-marker]:hidden">
-          Quanto vale cada run
+          Moedas por série
           <span aria-hidden className="text-muted-foreground transition-transform duration-200 ease-out group-open:rotate-180">
             ▾
           </span>

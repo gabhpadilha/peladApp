@@ -19,7 +19,7 @@ export function WeekGoal({ days, goal, coinsToday }: { days: number; goal: numbe
             <p className="text-sm text-muted-foreground">
               {isComplete
                 ? "Feito! O pacote com uma épica garantida está na Loja → Meus pacotes."
-                : `Jogue uma run que vale em ${goal} dias da semana e ganhe um pacote com uma épica garantida.`}
+                : `Bata uma série valendo em ${goal} dias da semana e ganhe um pacote com uma épica garantida.`}
             </p>
           </div>
         </div>

@@ -83,7 +83,7 @@ function gaussian(): number {
 export async function arcadeKick(input: ArcadeKickInput): Promise<KickResult> {
   const membership = await requireActiveMembership("/arcade");
   const parsed = kickSchema.safeParse(input);
-  if (!parsed.success) return { success: false, message: "Cobrança inválida. Volte ao Arcade e tente de novo." };
+  if (!parsed.success) return { success: false, message: "Essa cobrança não chegou. Volte ao Arcade e tente de novo." };
   if (!hasAdminEnv()) {
     console.error("arcadeKick: falta a SUPABASE_SECRET_KEY (cliente admin indisponível).");
     return { success: false, message: "Algo falhou do nosso lado, não foi você. Tente de novo em instantes." };

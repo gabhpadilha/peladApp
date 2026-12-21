@@ -119,7 +119,7 @@ body.app #runhud{display:flex}
       <button data-v="falta" aria-pressed="false">Falta</button>
     </div>
     <div id="score"><b id="gols">0</b> gols · <b id="chutes">0</b> chutes</div>
-    <div id="runhud"><div class="vidas" id="vidas" aria-label="Vidas"><i></i><i></i><i></i></div><div class="pts"><b id="pts">0</b> pts<small id="runtag"></small></div><div class="btns"><button id="somrun" class="sairrun som" aria-pressed="true" aria-label="Som ligado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button><button id="sairrun" class="sairrun" aria-label="Sair da run">Sair</button></div></div>
+    <div id="runhud"><div class="vidas" id="vidas" aria-label="Chances"><i></i><i></i><i></i></div><div class="pts"><b id="pts">0</b> pts<small id="runtag"></small></div><div class="btns"><button id="somrun" class="sairrun som" aria-pressed="true" aria-label="Som ligado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button><button id="sairrun" class="sairrun" aria-label="Encerrar série">Sair</button></div></div>
   </div>
   <div class="row">
     <div class="seg" id="nivel" role="group" aria-label="Goleiro">
@@ -134,8 +134,8 @@ body.app #runhud{display:flex}
   </div></div>
 </div>
 <div id="fim" role="dialog" aria-modal="true" aria-labelledby="fimt"><div class="box">
-  <h2 id="fimt">Fim da run</h2><div class="num" id="fimpts">0</div><p id="fimgols"></p><p class="cc" id="fimcc"></p>
-  <button class="pri" id="denovo">Jogar de novo</button><button class="sec" id="sair">Voltar ao Arcade</button>
+  <h2 id="fimt">Apito final</h2><div class="num" id="fimpts">0</div><p id="fimgols"></p><p class="cc" id="fimcc"></p>
+  <button class="pri" id="denovo">Nova série</button><button class="sec" id="sair">Voltar ao Arcade</button>
 </div></div>
 <div id="mv" hidden><div id="mvball" hidden><i></i></div><div class="fx" id="mvfx" hidden>
   <button data-fx="esq">Curva ↰</button><button data-fx="seca">Folha seca</button><button data-fx="dir">Curva ↱</button><button data-fx="chapada">Chapada</button>
@@ -2087,7 +2087,7 @@ function appFinish() {
   const pts = r.kick_points ? `+${fmtPts(r.kick_points)} pontos` : '';
   if (r.outcome === 'gol') { if (!flags.gol) { showMsg('GOL!', pts, 'gol'); sfx.crowd('gol'); } else $('sub').textContent = pts; return; }
   const [t, sub] = LOST[r.outcome];
-  const vidas = r.lives === 0 ? 'Fim da run' : r.lives === 1 ? 'Última vida!' : `Restam ${r.lives} vidas`;
+  const vidas = r.lives === 0 ? 'Apito final' : r.lives === 1 ? 'Última chance!' : `Restam ${r.lives} chances`;
   showMsg(t, sub ? `${sub} · ${vidas}` : vidas);
   sfx.crowd({ defesa: 'defesa', trave: 'quase', barreira: 'barreira', fora: 'fora' }[r.outcome]);
 }
@@ -2099,8 +2099,8 @@ function appReset() {
 function appEnd() {
   if (app.endShown) return; // o laço de quadros chama isto enquanto a run está no fim: mostra (e apita) uma vez só
   app.endShown = true;
-  $('fimgols').textContent = app.goals === 1 ? '1 gol na run' : `${app.goals} gols na run`;
-  $('fimcc').textContent = !app.counts ? 'Treino livre: sem prêmio' : app.coins > 0 ? `+${app.coins} CanchaCoins` : 'Sem moedas desta vez';
+  $('fimgols').textContent = app.goals === 1 ? '1 gol na série' : `${app.goals} gols na série`;
+  $('fimcc').textContent = !app.counts ? 'Treino: sem moedas' : app.coins > 0 ? `+${app.coins} CanchaCoins` : 'Sem moedas desta vez';
   $('fimpts').textContent = fmtPts(app.points) + ' pts';
   $('fim').classList.add('on');
   sfx.end(app.goals);
@@ -2134,7 +2134,7 @@ if (APP) {
   const paintSom = () => { somBtn.setAttribute('aria-pressed', String(!sfx.muted)); somBtn.setAttribute('aria-label', sfx.muted ? 'Som desligado' : 'Som ligado'); };
   somBtn.addEventListener('click', () => { sfx.unlock(); sfx.setMuted(!sfx.muted); paintSom(); });
   paintSom();
-  $('sairrun').addEventListener('click', () => { if (app.ended || confirm('Sair agora encerra a run com os pontos que você já fez. Sair?')) appPost({ type: 'arcade:exit' }); });
+  $('sairrun').addEventListener('click', () => { if (app.ended || confirm('Encerrar a série agora? Os pontos que você já fez ficam valendo.')) appPost({ type: 'arcade:exit' }); });
 }
 
 // ---------- Início (com estado guardado entre versões) ----------

@@ -1,6 +1,15 @@
 # Decisões · Minigame
 
-A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
+A mais nova em cima. Formato: `### 2026-12-21 · Nomes do minigame: chances, série e Apito final
+O dono: "as chances ali estão como vida. Não tem nada a ver ser vida, né? Porque ninguém morre no bagulho" e pediu para trabalhar as outras nomenclaturas "pra ficar mais bonitinho". Ele aprovou a proposta ("Pode aplicar aí").
+- **vidas → chances** ("Restam 2 chances", "Última chance!"). O ícone continua sendo a bola de futebol. Em "Como funciona", o coração virou bola.
+- **run → série** ("Série de pênaltis", "Bater série de pênaltis", "Séries valendo hoje", "Moedas por série"), como na série de pênaltis do futebol. Não usar "rodada", que é a partida real.
+- **Fim da run → Apito final**, junto com o apito que já toca. Botões: "Nova série" e "Encerrar série". Aviso ao sair: "Encerrar a série agora? Os pontos que você já fez ficam valendo."
+- **Treino livre (sem prêmio) → Treinar (sem moedas)**. No fim: "Treino: sem moedas".
+- O resto ficou como estava: GOL!, DEFESA!, NA TRAVE!, NA BARREIRA, PRA FORA, Rei do Pênalti, Rei da Falta.
+- No código e no banco, os nomes continuam `lives` e `run`. Versão do jogo no iframe: `2026-12-21i`.
+
+### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
 ### 2026-12-21 · Toque: o ponto da bola funciona como um chute de verdade
 O dono: "quando eu miro o meu pé mais embaixo da bola, a tendência é a bola ir pra cima, não pra baixo… como se aquela mira fosse uma bola e… aonde eu tô escolhendo a bola é onde que o meu pé vai chutar"; e "independente de eu colocar a mira mais pra cima ou mais pra baixo, tava batendo na barreira".

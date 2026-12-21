@@ -1,6 +1,9 @@
 # Decisões · Interface
 
-A mais nova em cima. Formato: `### 2026-12-21 · Página do Cancha Arcade redesenhada
+A mais nova em cima. Formato: `### 2026-12-21 · Arcade: "chances" e "série" no lugar de "vidas" e "run"
+A troca de nomes do minigame também vale nas telas do app: cartão do modo, Como funciona, objetivo da semana, balão do cabeçalho e slide da Home. Os detalhes estão em `setor-minigame/decisoes.md`.
+
+### 2026-12-21 · Página do Cancha Arcade redesenhada
 O dono pediu para usar as skills de design, front-end e UI/UX "para criar uma página bonita ali na parte do arcade, para deixar mais bem acabado". A prévia no celular, com dados fictícios, foi aprovada ("Está aprovado").
 - **Topo:** linha "Minigame de pênalti e falta" em lima, título "Cancha Arcade" grande e uma frase de chamada.
 - **Cartão de cada modo** (`run-card.tsx`): a capa do jogo ocupa o cartão todo, com degradê de baixo para cima. Mostra o nome do modo grande, uma frase do modo, as 3 vidas no canto, as runs que valem hoje em 3 tracinhos lima, o recorde com troféu e o botão grande, que afunda ao tocar. Sem runs que valem, o botão fica escuro e diz "Treino livre (sem prêmio)".

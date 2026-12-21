@@ -77,7 +77,7 @@ function RankingList({ kind, rows, currentMemberId }: { kind: ArcadeKind; rows: 
   );
 }
 
-/** Ranking da semana na pelada, pela melhor run de cada um (só as que valem), com um seletor Pênalti/Falta. */
+/** Ranking da semana na pelada, pela melhor série de cada um (só as que valem moedas), com um seletor Pênalti/Falta. */
 export function ArcadeRanking({
   ranking,
   currentMemberId,

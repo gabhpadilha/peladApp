@@ -28,7 +28,7 @@ export function GoalNetIcon({ className }: { className?: string }) {
 
 /**
  * Botão "Arcade" no cabeçalho (decisão do dono em 2026-12-20: com a palavra escrita, nunca "Jogar", para não confundir com a
- * partida real). Bolinha enquanto houver runs que valem hoje; balão uma vez só, na primeira vez.
+ * partida real). Bolinha enquanto houver séries valendo hoje; balão uma vez só, na primeira vez.
  */
 export function ArcadeHeaderButton({ hasRuns }: { hasRuns: boolean }) {
   const pathname = usePathname();
@@ -48,7 +48,7 @@ export function ArcadeHeaderButton({ hasRuns }: { hasRuns: boolean }) {
         href="/arcade"
         onClick={dismiss}
         aria-current={isCurrent ? "page" : undefined}
-        aria-label={hasRuns ? "Cancha Arcade · runs de hoje disponíveis" : "Cancha Arcade"}
+        aria-label={hasRuns ? "Cancha Arcade · séries de hoje disponíveis" : "Cancha Arcade"}
         className={cn(
           "relative inline-flex h-9 items-center gap-1.5 rounded-full border border-primary/30 pr-3 pl-2.5 text-sm font-semibold text-primary transition-colors",
           isCurrent ? "bg-primary/20" : "bg-primary/10 hover:bg-primary/20",
@@ -62,7 +62,7 @@ export function ArcadeHeaderButton({ hasRuns }: { hasRuns: boolean }) {
         <div className="absolute top-[calc(100%+10px)] right-0 z-30 w-64 rounded-lg border border-primary/40 bg-card p-3 text-sm shadow-lg">
           <span aria-hidden className="absolute -top-1.5 right-8 size-3 rotate-45 border-t border-l border-primary/40 bg-card" />
           <p className="font-semibold text-primary">Novo: Cancha Arcade</p>
-          <p className="mt-0.5 text-muted-foreground">Um minigame de pênalti e falta. Jogue suas runs do dia aqui.</p>
+          <p className="mt-0.5 text-muted-foreground">Um minigame de pênalti e falta. Bata suas séries do dia aqui.</p>
           <button type="button" onClick={dismiss} className="mt-2 h-9 w-full rounded-md bg-muted text-sm font-medium">
             Entendi
           </button>

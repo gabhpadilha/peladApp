@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: "Cancha Arcade · Cancha Club",
 };
 
-/** Cancha Arcade: minigame de pênalti e falta, com runs de 3 vidas, recorde e ranking da semana na pelada. */
+/** Cancha Arcade: minigame de pênalti e falta, com séries de 3 chances, recorde e ranking da semana na pelada. */
 export default function ArcadePage() {
   return (
     // Depende da sessão: faz streaming atrás do Suspense.
