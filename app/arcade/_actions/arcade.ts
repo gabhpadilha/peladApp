@@ -52,6 +52,8 @@ const kickSchema = z.object({
   aimY: z.number().min(0).max(GH + 3),
   cx: z.number().min(-1).max(1),
   cy: z.number().min(-1.2).max(1.2),
+  // falta com a mira "Toque": o jogador escolheu onde bater na bola, sem folha seca automática
+  manual: z.boolean().optional(),
   // segundos que cada barra correu até o toque
   tPow: z.number().min(0).max(120),
   tPerf: z.number().min(0).max(120),
@@ -100,7 +102,7 @@ export async function arcadeKick(input: ArcadeKickInput): Promise<KickResult> {
   const shot = planShot({
     mode: run.kind,
     spot: run.next_spot,
-    aim: { x: kick.aimX, y: kick.aimY, cx: kick.cx, cy: kick.cy },
+    aim: { x: kick.aimX, y: kick.aimY, cx: kick.cx, cy: kick.cy, manual: run.kind === "falta" && kick.manual === true },
     p: power,
     u: cursorOf(power, kick.tPerf, run.next_bar),
     noise: [gaussian(), gaussian()],

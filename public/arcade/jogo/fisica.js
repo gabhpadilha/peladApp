@@ -136,11 +136,11 @@ export function wallClear(p0, v0, w, pts) {
 // mira atrás da barreira: põe efeito por cima (folha seca) até a bola passar, como faria o batedor.
 // A folha seca depende da batida (pedido do dono em 2026-12-21: controlar a parábola sem ficar fácil): com perfeito ou bom
 // a bola cai como planejado; com normal cai menos (DIP_BY_GRADE) e tende a pegar na barreira; com ruim quase não cai.
-// Sem grade (a prévia do celular) mostra a batida certa.
+// Sem grade (a prévia do celular) mostra a batida certa. aim.manual: o jogador escolheu o efeito (protótipo das miras), sem ajuda.
 export const DIP_BY_GRADE = { perfeito: 1, bom: 1, normal: 0.7, ruim: 0.3 };
 export function fkSpin(ballPos, aim, pts, p, v, grade) {
   let w = spinOf(aim.cx, aim.cy, p), sol = solve(ballPos, v, w, aim.x, aim.y);
-  if (!pts || aim.cy !== 0 || aim.y < 1.75 || wallClear(ballPos, launchVel(v, sol.yaw, sol.pitch), w, pts)) return { w, sol, dip: 0 };
+  if (!pts || aim.manual || aim.cy !== 0 || aim.y < 1.75 || wallClear(ballPos, launchVel(v, sol.yaw, sol.pitch), w, pts)) return { w, sol, dip: 0 };
   for (const need of [0.35, 0.6, 0.85, 1.1]) {
     const w2 = spinOf(aim.cx, need, p), s2 = solve(ballPos, v, w2, aim.x, aim.y);
     if (!wallClear(ballPos, launchVel(v, s2.yaw, s2.pitch), w2, pts)) continue;

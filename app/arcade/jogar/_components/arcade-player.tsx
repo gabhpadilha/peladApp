@@ -6,7 +6,7 @@ import type { ArcadeKind } from "@/lib/arcade";
 import { arcadeKick, startArcadeRun, type ArcadeKickInput } from "../../_actions/arcade";
 
 /** Versão do jogo na URL do iframe: suba ao mudar os arquivos de `public/arcade/jogo/` (o navegador guarda o antigo). */
-const GAME_VERSION = "2026-12-21e";
+const GAME_VERSION = "2026-12-21f";
 
 type GameMessage =
   | { type: "arcade:ready" }
@@ -56,7 +56,7 @@ export function ArcadePlayer({ kind }: { kind: ArcadeKind }) {
       } else if (message.type === "arcade:kick") {
         const runId = runIdRef.current;
         if (!runId) return;
-        const kick = { seq: message.seq, aimX: message.aimX, aimY: message.aimY, cx: message.cx, cy: message.cy, tPow: message.tPow, tPerf: message.tPerf };
+        const kick = { seq: message.seq, aimX: message.aimX, aimY: message.aimY, cx: message.cx, cy: message.cy, manual: message.manual === true, tPow: message.tPow, tPerf: message.tPerf };
         const answer = await arcadeKick({ ...kick, runId });
         if (answer.success) post({ type: "arcade:result", seq: kick.seq, result: answer.result });
         else {

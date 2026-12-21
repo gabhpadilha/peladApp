@@ -31,7 +31,7 @@ export function gradeOf(p: number, u: number): { e: number; m: number; grade: Ar
 export function planShot(input: {
   mode: ArcadeMode;
   spot: number;
-  aim: { x: number; y: number; cx: number; cy: number };
+  aim: { x: number; y: number; cx: number; cy: number; manual?: boolean };
   p: number;
   u: number;
   noise?: [number, number];
