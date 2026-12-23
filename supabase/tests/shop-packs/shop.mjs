@@ -44,9 +44,9 @@ let first;
 {
   const S = "3 abrir";
   const opened = await W.as(A.users[0], () => db.query("select * from public.open_pack($1)", [first]));
-  check(S, "abre e entra na coleção", opened.rows.length === 1 && ["lend-1", "epic-1", "rara-1", "comum-1"].includes(opened.rows[0].skin) && opened.rows[0].was_duplicate === false);
+  check(S, "abre e entra na coleção", opened.rows.length === 3 && ["lend-1", "epic-1", "rara-1", "comum-1"].includes(opened.rows[0].skin) && opened.rows[0].was_duplicate === false);
   const own = (await db.query("select skin, source from public.card_skin_purchases where member_id = $1", [A.ids[0]])).rows;
-  check(S, "a skin vem com source pack e preço 0 (não mexe no saldo)", own.length === 1 && own[0].source === "pack");
+  check(S, "a skin vem com source pack e preço 0 (não mexe no saldo)", own.length === 3 && own.every((r) => r.source === "pack"));
   const again = await W.as(A.users[0], () => db.query("select * from public.open_pack($1)", [first]));
   check(S, "abrir de novo é idempotente", again.rows[0].skin === opened.rows[0].skin);
   const unopened = (await W.as(A.users[0], () => db.query("select public.count_my_unopened_packs() as n"))).rows[0].n;
@@ -73,7 +73,34 @@ let first;
   const rows = (await db.query("select rarity from public.packs where member_id = $1 and source = 'shop'", [B.ids[1]])).rows;
   lend = rows.filter((r) => r.rarity === "lendaria").length;
   check(S, "60 compras sorteiam as 4 raridades possíveis (nenhuma fora do conjunto)", rows.length === 60 && rows.every((r) => ["lendaria", "epica", "rara", "comum"].includes(r.rarity)));
-  check(S, "a lendária é rara na faixa A (5%): bem menos da metade", lend < 30);
+  check(S, "a lendária é rara na faixa A: bem menos da metade", lend < 30);
+}
+
+{
+  const S = "6 garantias";
+  await db.query(`insert into public.pack_sets (month, skin, design, rarity)
+    select '${MONTH}', r || '-x' || n, r || '-x' || n, r from (values ('comum',5),('rara',5),('epica',7),('lendaria',2)) v(r, c), generate_series(1, c) n`);
+  const N = 1500;
+  const RANK = { comum: 1, rara: 2, epica: 3, lendaria: 4 };
+  const SIZES = { A: 3, B: 2, C: 1, D: 1 };
+  for (const tier of ["A", "B", "C", "D"]) {
+    const packs = [];
+    for (let i = 0; i < N; i++) packs.push((await db.query("select * from public.draw_shop_pack($1,$2)", [MONTH, tier])).rows);
+    check(S, `${tier}: sempre ${SIZES[tier]} skin(s), sem repetir`, packs.every((p) => p.length === SIZES[tier] && new Set(p.map((i) => i.skin)).size === p.length));
+    check(S, `${tier}: da mais rara para a mais comum`, packs.every((p) => p.every((i, n) => i.item_position === n + 1 && (n === 0 || RANK[i.rarity] <= RANK[p[n - 1].rarity]))));
+    const floor = { A: 3, B: 2 }[tier];
+    if (floor) check(S, `${tier}: garantia em todos`, packs.every((p) => RANK[p[0].rarity] >= floor));
+    const share = packs.filter((p) => p[0].rarity === "lendaria").length / N;
+    console.log(`   ${tier}: com lendária ${(share * 100).toFixed(1)}%`);
+    if (tier === "A") check(S, "A: lendária em ~14% dos pacotes", share > 0.1 && share < 0.19, String(share));
+  }
+  const id = (await buy(B, 0, "B", 1, 999999)).rows[0].id;
+  const row = (await mine(B, 0)).find((p) => p.pack_id === id);
+  check(S, "Destaque comprado tem tamanho 2 e segue lacrado", row.size === 2 && row.items === null && row.skin === null);
+  await db.query("delete from public.pack_sets where month = $1 and rarity = 'epica'", [MONTH]);
+  let refused = 0;
+  for (let i = 0; i < 40; i++) { const r = await buy(B, 0, "A", 1, 999999); if (!r.ok && r.code === "PA042") refused++; }
+  check(S, "sem a raridade garantida no conjunto, não cobra um pacote que não cumpre", refused > 0);
 }
 const bad = results.filter((r) => !r.ok);
 console.log(`\n${results.length - bad.length}/${results.length} verificações OK`);

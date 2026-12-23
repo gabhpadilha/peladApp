@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { FlameIcon } from "lucide-react";
 import { openPack, refreshAfterPack, type GarraGain } from "@/app/loja/_actions/open-pack";
 import { GARRA_GOAL } from "@/lib/garra";
-import { monthlyPrizeLabel, type MyPack, type OpenedPack } from "@/lib/packs";
+import { PACK_TIER_NAMES, monthlyPrizeLabel, type MyPack, type OpenedPack } from "@/lib/packs";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -23,7 +23,7 @@ type Step =
   | { status: "opening" }
   | { status: "error"; message: string }
   | { status: "revealed"; pack: OpenedPack; garra: GarraGain | null }
-  /** Pacote de várias skins (prêmio do mês, Pacote do Mês, Pacote Lendário): depois da animação da mais rara, "O que veio no pacote". */
+  /** Pacote de várias skins (prêmio do mês, Pacote do Mês, Pacote Lendário, Craque e Destaque da Loja): depois da animação da mais rara, "O que veio no pacote". */
   | { status: "contents"; pack: OpenedPack; garra: GarraGain | null };
 
 type OpenerPack = Pick<MyPack, "id" | "round" | "odds" | "tier" | "month"> & Partial<Pick<MyPack, "source" | "place">>;
@@ -32,6 +32,7 @@ type OpenerPack = Pick<MyPack, "id" | "round" | "odds" | "tier" | "month"> & Par
 function contentsSubtitle(pack: OpenerPack): string {
   if (pack.source === "login_month") return "Bônus diário · Pacote do Mês";
   if (pack.source === "garra") return "Garra cheia · Pacote Lendário";
+  if (pack.source === "shop") return `Comprado na Loja · ${PACK_TIER_NAMES[pack.tier]}`;
   return `Prêmio do mês · ${monthlyPrizeLabel(pack.place ?? null, pack.month)}`;
 }
 
@@ -116,7 +117,9 @@ export function PackOpener({ packs, onClose }: { packs: readonly OpenerPack[]; o
   const continueLabel = next?.source === "garra" ? "Abrir o Pacote Lendário" : remaining > 0 ? `Abrir o próximo (${remaining})` : "Fechar";
   const garra = step.status === "revealed" ? step.garra : null;
   const handleContinue = remaining > 0 ? handleNext : handleClose;
-  const oddsPercent = step.status === "revealed" && current ? (current.odds[step.pack.rarity] ?? null) : null;
+  // Pacote da Loja com garantia: a chance por skin não é a chance do pacote, então não aparece.
+  const isGuaranteedShopPack = current?.source === "shop" && items !== null;
+  const oddsPercent = !isGuaranteedShopPack && step.status === "revealed" && current ? (current.odds[step.pack.rarity] ?? null) : null;
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Abrindo pacote" className="fixed inset-0 z-50 bg-black">

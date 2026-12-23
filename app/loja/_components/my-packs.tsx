@@ -24,7 +24,7 @@ function packOrigin(pack: MyPack): string {
     case "goal":
       return `Objetivo cumprido · ${monthName(pack.month)}`;
     case "shop":
-      return `Comprado na Loja · ${monthName(pack.month)}`;
+      return `Comprado na Loja · ${pack.size > 1 ? `${pack.size} skins` : monthName(pack.month)}`;
     case "gift":
       return "Presente de boas-vindas";
     case "login_day":

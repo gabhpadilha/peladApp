@@ -18,6 +18,24 @@ export const PACK_TIER_NAMES: Record<PackTier, string> = {
  */
 export const PACK_SHOP_PRICES: Record<PackTier, number> = { A: 1000, B: 700, C: 400, D: 200 };
 
+/**
+ * O que cada pacote da Loja traz (2026-12-23): quantas skins e a raridade mínima garantida de uma delas. Só para mostrar; quem sorteia
+ * é o banco (`draw_shop_pack`), então mude os dois juntos. Os pacotes ganhos no jogo não têm isso.
+ */
+export const PACK_SHOP_CONTENTS: Record<PackTier, { size: number; guaranteed: PackRarity | null }> = {
+  A: { size: 3, guaranteed: "epica" },
+  B: { size: 2, guaranteed: "rara" },
+  C: { size: 1, guaranteed: null },
+  D: { size: 1, guaranteed: null },
+};
+
+/** "3 skins · 1 épica ou melhor garantida" (ou só "1 skin"). */
+export function shopPackContentsLabel(tier: PackTier): string {
+  const { size, guaranteed } = PACK_SHOP_CONTENTS[tier];
+  const count = size === 1 ? "1 skin" : `${size} skins`;
+  return guaranteed ? `${count} · 1 ${PACK_RARITY_NAMES[guaranteed].toLowerCase()} ou melhor garantida` : count;
+}
+
 export const PACK_SHOP_TIERS: readonly PackTier[] = ["A", "B", "C", "D"];
 
 export const PACK_RARITY_NAMES: Record<PackRarity, string> = {
@@ -121,7 +139,7 @@ export type MyPack = {
   source: PackSource;
   /** CanchaCoins pagas (só no pacote da Loja). */
   price: number | null;
-  /** Quantas skins o pacote traz (prêmio do mês: 4 para o 1º, 3 para o 2º e o 3º; Pacote do Mês: 5; Pacote Lendário: 3; o resto: 1). */
+  /** Quantas skins o pacote traz (prêmio do mês: 4 para o 1º, 3 para o 2º e o 3º; Pacote do Mês: 5; Pacote Lendário: 3; Craque da Loja: 3 e Destaque da Loja: 2; o resto: 1). */
   size: number;
   /** Posição no ranking de pontos do mês (só nos pacotes de prêmio do mês). */
   place: number | null;

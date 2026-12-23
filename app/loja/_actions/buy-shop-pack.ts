@@ -12,7 +12,7 @@ import { getActiveSale, getSalePrice } from "@/lib/shop-sale";
 const todayFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" });
 
 /** O que o aparelho precisa para abrir o pacote comprado (a skin só é revelada ao abrir). */
-export type BoughtPack = Pick<MyPack, "id" | "round" | "odds" | "tier" | "month">;
+export type BoughtPack = Pick<MyPack, "id" | "round" | "odds" | "tier" | "month" | "source">;
 export type BuyShopPackResult = { success: true; pack: BoughtPack } | { success: false; message: string };
 
 const inputSchema = z.object({ tier: z.string().refine(isPackTier) });
@@ -26,7 +26,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 /**
  * Compra um pacote da Loja com CanchaCoins. O servidor calcula o preço (tabela e promoção) e o saldo; o banco confere o saldo de novo com
- * o comprador travado e sorteia a skin (sem proteção contra azar). O pacote volta lacrado: quem chama abre em seguida ou guarda.
+ * o comprador travado e sorteia as skins (Craque 3 e Destaque 2, com garantia; `draw_shop_pack`). O pacote volta lacrado: quem chama abre em seguida ou guarda.
  */
 export async function buyShopPack(input: { tier: string }): Promise<BuyShopPackResult> {
   const membership = await requireActiveMembership("/loja");
@@ -70,5 +70,5 @@ export async function buyShopPack(input: { tier: string }): Promise<BuyShopPackR
     if (isPackRarity(rarity) && typeof value === "number") odds[rarity] = value;
   }
   // A página (saldo, Meus pacotes) é atualizada ao fechar a abertura; revalidar aqui refaria a tela antes da animação.
-  return { success: true, pack: { id: row.id, round: null, month: row.month, tier: row.tier, odds } };
+  return { success: true, pack: { id: row.id, round: null, month: row.month, tier: row.tier, odds, source: "shop" } };
 }

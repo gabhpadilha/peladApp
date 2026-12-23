@@ -7,7 +7,7 @@ import { formatCoins } from "@/components/coin-pill";
 import { PackOpener } from "@/components/pack-opener";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { PACK_RARITY_NAMES, PACK_RARITY_ORDER, PACK_TIER_NAMES, type PackRarity, type PackTier } from "@/lib/packs";
+import { PACK_RARITY_NAMES, PACK_RARITY_ORDER, PACK_TIER_NAMES, shopPackContentsLabel, type PackRarity, type PackTier } from "@/lib/packs";
 import { cn } from "@/lib/utils";
 import { ShopPackCover } from "./shop-pack-cover";
 import { buyShopPack, type BoughtPack } from "../_actions/buy-shop-pack";
@@ -50,7 +50,7 @@ function OddsBar({ odds }: { odds: ShopPack["odds"] }) {
         ))}
       </div>
       <p className="text-xs text-muted-foreground">
-        {top.map((rarity) => `${PACK_RARITY_NAMES[rarity]} ${String(odds[rarity]).replace(".", ",")}%`).join(" · ")}
+        {top.map((rarity) => `${PACK_RARITY_NAMES[rarity]} ${String(odds[rarity]).replace(".", ",")}%`).join(" · ")} por skin
       </p>
     </div>
   );
@@ -121,7 +121,7 @@ export function ShopPacksSection({ packs, balance }: { packs: ShopPacks; balance
           Pacotes{packs.eventLabel ? ` · ${packs.eventLabel}` : ""}
         </h2>
         <p className="text-sm text-muted-foreground">
-          Cada pacote traz 1 skin do conjunto do mês, sorteada. Quanto mais caro, melhores as chances. As skins do evento só saem em pacote.
+          Skins do conjunto do mês, sorteadas. Quanto mais caro o pacote, mais skins e melhores as chances. As skins do evento só saem em pacote.
         </p>
       </div>
       {featured && (
@@ -135,6 +135,7 @@ export function ShopPacksSection({ packs, balance }: { packs: ShopPacks; balance
             <ShopPackCover tier={featured.tier} month={packs.month} priority className="w-[42%] max-w-48" />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <h3 className="font-display text-3xl leading-none font-extrabold text-amber-300 uppercase">{PACK_TIER_NAMES[featured.tier]}</h3>
+              <p className="text-sm font-semibold">{shopPackContentsLabel(featured.tier)}</p>
               <p className="text-sm text-muted-foreground">{TIER_TEXT[featured.tier]}</p>
               <OddsBar odds={featured.odds} />
             </div>
@@ -150,6 +151,7 @@ export function ShopPacksSection({ packs, balance }: { packs: ShopPacks; balance
               <ShopPackCover tier={item.tier} month={packs.month} className="w-12" />
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="font-display text-lg leading-tight font-bold uppercase">{PACK_TIER_NAMES[item.tier]}</span>
+                <span className="text-xs font-semibold">{shopPackContentsLabel(item.tier)}</span>
                 <span className="line-clamp-2 text-xs text-muted-foreground">{TIER_TEXT[item.tier]}</span>
               </div>
               <BuyButton item={item} balance={balance} isPending={isPending} onSelect={handleSelect} />
@@ -165,11 +167,12 @@ export function ShopPacksSection({ packs, balance }: { packs: ShopPacks; balance
               <SheetHeader className="items-center gap-1 pt-8 text-center">
                 <ShopPackCover tier={selected.tier} month={packs.month} className="mb-3 w-40" />
                 <SheetTitle className="font-display text-3xl font-extrabold uppercase">{PACK_TIER_NAMES[selected.tier]}</SheetTitle>
+                <p className="text-sm font-semibold">{shopPackContentsLabel(selected.tier)}</p>
                 <SheetDescription>{TIER_TEXT[selected.tier]}</SheetDescription>
               </SheetHeader>
               <div className="flex flex-col gap-3 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <div className="flex flex-col gap-1 rounded-xl border px-4 py-3 text-sm">
-                  <span className="text-xs tracking-wide text-muted-foreground uppercase">Chances de cada raridade</span>
+                  <span className="text-xs tracking-wide text-muted-foreground uppercase">Chances por skin sorteada</span>
                   {PACK_RARITY_ORDER.filter((rarity) => selected.odds[rarity] !== undefined).map((rarity) => (
                     <div key={rarity} className="flex items-center justify-between">
                       <span>{PACK_RARITY_NAMES[rarity]}</span>

@@ -2,6 +2,14 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-23 · Pacotes da Loja mais fortes: Craque com 3 skins e épica garantida
+O dono juntou 1.000 CC "quase um mês", comprou um Craque e veio só uma rara: "esse pacote tinha que ser muito melhor". Aprovado ("pode sim"), **só para os pacotes comprados na Loja, sem mudar preços**:
+- **Craque (1.000 CC):** 3 skins diferentes, 1 épica ou melhor garantida (lendária em ~14% dos pacotes; antes 5%).
+- **Destaque (700 CC):** 2 skins diferentes, 1 rara ou melhor garantida (lendária em ~9%).
+- **Pelada e Reserva:** 1 skin, como antes. Os pacotes ganhos no jogo (rodada, bônus, objetivos, Arcade) não mudam. A lendária garantida continua só no Pacote Lendário (Garra).
+- Se a garantia não sai na sorte, a skin mais comum dá lugar a uma exatamente da raridade garantida (não aumenta a lendária). Conjunto do mês sem essa raridade: a compra é recusada.
+- Código: migration `20261224130000_shop_pack_guarantees.sql` (`draw_shop_pack`, `shop_buy_pack`), `PACK_SHOP_CONTENTS` em `lib/packs.ts` (mude junto com o banco), `shop-packs.tsx`, `pack-opener.tsx`, `pack-contents.tsx`; teste `supabase/tests/shop-packs/shop.mjs` (34 verificações). **Migration ainda não aplicada em produção ao escrever isto.**
+
 ### 2026-12-21 · Cancha Arcade não dá insígnia
 O dono: "esse modo de jogo não vai dar insígnia". Substitui a insígnia do 1º lugar do ranking semanal. As moedas, os pacotes (objetivo semanal e ranking) e a Garra ficam: "isso pode deixar como tá". **Em aberto:** uma premiação para cada run, além das moedas, que o dono quer elaborar em 2026-12-21.
 
