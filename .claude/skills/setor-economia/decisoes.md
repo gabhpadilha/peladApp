@@ -8,7 +8,7 @@ O dono juntou 1.000 CC "quase um mês", comprou um Craque e veio só uma rara: "
 - **Destaque (700 CC):** 2 skins diferentes, 1 rara ou melhor garantida (lendária em ~9%).
 - **Pelada e Reserva:** 1 skin, como antes. Os pacotes ganhos no jogo (rodada, bônus, objetivos, Arcade) não mudam. A lendária garantida continua só no Pacote Lendário (Garra).
 - Se a garantia não sai na sorte, a skin mais comum dá lugar a uma exatamente da raridade garantida (não aumenta a lendária). Conjunto do mês sem essa raridade: a compra é recusada.
-- Código: migration `20261224130000_shop_pack_guarantees.sql` (`draw_shop_pack`, `shop_buy_pack`), `PACK_SHOP_CONTENTS` em `lib/packs.ts` (mude junto com o banco), `shop-packs.tsx`, `pack-opener.tsx`, `pack-contents.tsx`; teste `supabase/tests/shop-packs/shop.mjs` (34 verificações). **Migration ainda não aplicada em produção ao escrever isto.**
+- Código: migration `20261224130000_shop_pack_guarantees.sql` (`draw_shop_pack`, `shop_buy_pack`), `PACK_SHOP_CONTENTS` em `lib/packs.ts` (mude junto com o banco), `shop-packs.tsx`, `pack-opener.tsx`, `pack-contents.tsx`; teste `supabase/tests/shop-packs/shop.mjs` (34 verificações). Migration aplicada em produção em 2026-12-23, versão 3.69.0.
 
 ### 2026-12-21 · Cancha Arcade não dá insígnia
 O dono: "esse modo de jogo não vai dar insígnia". Substitui a insígnia do 1º lugar do ranking semanal. As moedas, os pacotes (objetivo semanal e ranking) e a Garra ficam: "isso pode deixar como tá". **Em aberto:** uma premiação para cada run, além das moedas, que o dono quer elaborar em 2026-12-21.
