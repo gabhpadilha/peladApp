@@ -1,5 +1,5 @@
-// Cancha Arcade (migration 20261221120000): runs de 3 vidas, servidor decide o goleiro, 3 runs que valem por dia de cada tipo,
-// moedas por gols (máx. 5 por run, 30 por dia), Garra +1 por dia jogado, objetivo da semana com épica garantida e ranking.
+// Cancha Arcade (migration 20261221120000): runs de 3 vidas, servidor decide o goleiro, 1 run que vale por dia de cada tipo,
+// moedas por gols (máx. 75 por run, 150 por dia), Garra +1 por dia jogado, objetivo da semana com épica garantida e ranking.
 // Roda no PGlite com todas as migrations; não toca no banco real. Uso:
 //   npm install --no-save @electric-sql/pglite && REPO=$(pwd) node supabase/tests/arcade/arcade.mjs
 import { world, check, results } from "../goals-flow/lib.mjs";
@@ -37,7 +37,7 @@ const runRow = async (id) => (await q("select * from public.arcade_runs where id
 {
   const S = "1 começar e errar";
   const r = await start(A.users[0], A.group, "penalti");
-  check(S, "primeira run vale, 3 restantes", r.counts === true && r.runs_left === 3);
+  check(S, "primeira run vale, 1 restante", r.counts === true && r.runs_left === 1);
   const k = await kick(A.users[0], r.run_id, 1, { claim: "fora" });
   check(S, "chute fora tira uma vida", k.ok && k.rows[0].outcome === "fora" && k.rows[0].lives === 2 && k.rows[0].kick_points === 0);
   const fast = await asService(KICK_SQL, [A.ids[0], r.run_id, 2, 0, 1, 0.5, "ruim", 0, "alvo", 0, 0, 0.5]);
@@ -98,13 +98,13 @@ const runRow = async (id) => (await q("select * from public.arcade_runs where id
 {
   const S = "3 limite de runs e moedas";
   const counted = await q("select kind, count(*)::int as n from public.arcade_runs where member_id = $1 and counts group by kind", [A.ids[2]]);
-  check(S, "só 3 runs de cada valem por dia", counted.every((c) => c.n === 3), JSON.stringify(counted));
+  check(S, "só 1 run de cada vale por dia", counted.length === 2 && counted.every((c) => c.n === 1), JSON.stringify(counted));
   const extra = await q("select * from public.arcade_runs where member_id = $1 and not counts", [A.ids[2]]);
-  check(S, "as outras são treino, sem moeda", extra.length === 4 && extra.every((r) => r.coins === 0));
+  check(S, "as outras são treino, sem moeda", extra.length === 8 && extra.every((r) => r.coins === 0));
   const coins = await q("select sum(coins)::int as c, max(coins)::int as m from public.arcade_runs where member_id = $1", [A.ids[2]]);
-  check(S, "no máximo 25 por run e 150 por dia", coins[0].m <= 25 && coins[0].c <= 150, JSON.stringify(coins[0]));
+  check(S, "no máximo 75 por run e 150 por dia", coins[0].m <= 75 && coins[0].c <= 150, JSON.stringify(coins[0]));
   const bands = await q("select public.arcade_run_coins(0) a, public.arcade_run_coins(2) b, public.arcade_run_coins(4) c, public.arcade_run_coins(7) d, public.arcade_run_coins(11) e, public.arcade_run_coins(99) f");
-  check(S, "faixas 0/5/10/15/20/25", JSON.stringify(Object.values(bands[0])) === "[0,5,10,15,20,25]");
+  check(S, "faixas 0/15/30/45/60/75", JSON.stringify(Object.values(bands[0])) === "[0,15,30,45,60,75]");
   const summary = (await tryAs(A.users[2], "select * from public.get_my_arcade($1)", [A.group])).rows[0];
   check(S, "resumo: nenhuma run restante hoje", summary.penalty_runs_left === 0 && summary.free_kick_runs_left === 0);
   check(S, "resumo: moedas de hoje batem", summary.coins_today === coins[0].c && summary.coins_total === coins[0].c);
@@ -118,7 +118,18 @@ const runRow = async (id) => (await q("select * from public.arcade_runs where id
   const r2 = await start(B.users[0], B.group, "falta");
   const old = await runRow(r1.run_id);
   check(S, "começar outra fecha a aberta", old.ended_at !== null && old.lives === 2);
-  check(S, "a abandonada gastou uma run", r2.runs_left === 2);
+  check(S, "a abandonada gastou uma run", r2.runs_left === 0 && r2.counts === false);
+
+  // Abrir e sair sem bater não gasta a série do dia, nem trocando de modo.
+  const left = async () => (await tryAs(B.users[1], "select * from public.get_my_arcade($1)", [B.group])).rows[0];
+  const a = await start(B.users[1], B.group, "falta");
+  check(S, "aberta sem cobrança ainda aparece disponível", (await left()).free_kick_runs_left === 1);
+  const again = await start(B.users[1], B.group, "falta");
+  check(S, "reabrir retoma a mesma série, sem novo sorteio", again.run_id === a.run_id && again.counts && again.runs_left === 1);
+  const other = await start(B.users[1], B.group, "penalti");
+  check(S, "trocar de modo não gasta a outra", other.counts && (await left()).free_kick_runs_left === 1 && (await left()).penalty_runs_left === 1);
+  await kick(B.users[1], (await start(B.users[1], B.group, "falta")).run_id, 1, { claim: "fora" });
+  check(S, "bateu uma vez, gastou a do dia", (await left()).free_kick_runs_left === 0);
 }
 
 {

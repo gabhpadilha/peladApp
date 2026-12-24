@@ -1,11 +1,11 @@
 import { CoinsIcon, TrendingUpIcon, type LucideIcon } from "lucide-react";
-import { ARCADE_COIN_BANDS, ARCADE_LIVES, ARCADE_RUNS_PER_DAY } from "@/lib/arcade";
+import { ARCADE_COIN_BANDS, ARCADE_LIVES } from "@/lib/arcade";
 import { BallIcon } from "./run-card";
 
 const RULES: { icon: LucideIcon | typeof BallIcon; title: string; text: string }[] = [
   { icon: BallIcon, title: `${ARCADE_LIVES} chances`, text: "Gol soma pontos. Errou, perde uma chance." },
   { icon: TrendingUpIcon, title: "Fica difícil", text: "O goleiro melhora a cada gol." },
-  { icon: CoinsIcon, title: `${ARCADE_RUNS_PER_DAY} séries valendo`, text: "Por dia, de cada modo, pagam moedas." },
+  { icon: CoinsIcon, title: "1 por dia", text: "Uma série de cada modo paga moedas. Depois, é treino." },
 ];
 
 /** Regras da série em três blocos e quanto cada série valendo paga, pelas faixas de gols. */

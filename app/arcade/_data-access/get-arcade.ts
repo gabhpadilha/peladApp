@@ -1,5 +1,5 @@
 import "server-only";
-import type { ArcadeKind, ArcadeRankingRow, ArcadeSummary } from "@/lib/arcade";
+import { ARCADE_RUNS_PER_DAY, type ArcadeKind, type ArcadeRankingRow, type ArcadeSummary } from "@/lib/arcade";
 import { createClient } from "@/lib/supabase/server";
 
 /** Resumo do logado nesta pelada: runs que valem restantes hoje, recordes, dias da semana e moedas de hoje. */
@@ -8,7 +8,7 @@ export async function getArcadeSummary(groupId: string): Promise<ArcadeSummary> 
   if (error) throw error;
   const row = data[0];
   return {
-    runsLeft: { penalti: row?.penalty_runs_left ?? 3, falta: row?.free_kick_runs_left ?? 3 },
+    runsLeft: { penalti: row?.penalty_runs_left ?? ARCADE_RUNS_PER_DAY, falta: row?.free_kick_runs_left ?? ARCADE_RUNS_PER_DAY },
     record: { penalti: row?.penalty_record ?? 0, falta: row?.free_kick_record ?? 0 },
     weekDays: row?.week_days ?? 0,
     coinsToday: row?.coins_today ?? 0,

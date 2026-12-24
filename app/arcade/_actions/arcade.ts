@@ -16,7 +16,7 @@ export type StartRunResult =
 
 const CONNECTION_ERROR = "Não deu para falar com o servidor. Confira a conexão.";
 
-/** Começa uma run do Cancha Arcade. O banco fecha a que ficou aberta e diz se esta vale prêmio (3 por dia de cada tipo). */
+/** Começa uma run do Cancha Arcade. O banco fecha a que ficou aberta e diz se esta vale prêmio (1 por dia de cada tipo). */
 export async function startArcadeRun(kind: string): Promise<StartRunResult> {
   const membership = await requireActiveMembership("/arcade");
   const parsed = kindSchema.safeParse(kind);

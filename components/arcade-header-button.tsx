@@ -62,7 +62,7 @@ export function ArcadeHeaderButton({ hasRuns }: { hasRuns: boolean }) {
         <div className="absolute top-[calc(100%+10px)] right-0 z-30 w-64 rounded-lg border border-primary/40 bg-card p-3 text-sm shadow-lg">
           <span aria-hidden className="absolute -top-1.5 right-8 size-3 rotate-45 border-t border-l border-primary/40 bg-card" />
           <p className="font-semibold text-primary">Novo: Cancha Arcade</p>
-          <p className="mt-0.5 text-muted-foreground">Um minigame de pênalti e falta. Bata suas séries do dia aqui.</p>
+          <p className="mt-0.5 text-muted-foreground">Um minigame de pênalti e falta. Bata a sua série do dia aqui.</p>
           <button type="button" onClick={dismiss} className="mt-2 h-9 w-full rounded-md bg-muted text-sm font-medium">
             Entendi
           </button>

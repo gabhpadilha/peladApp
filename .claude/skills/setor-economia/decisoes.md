@@ -2,6 +2,9 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-24 · Arcade: 1 série de cada modo por dia, até 75 CC cada
+Menos farm, mesmo teto (150 CC por dia). Detalhes em `setor-minigame/decisoes.md`.
+
 ### 2026-12-23 · Pacotes da Loja mais fortes: Craque com 3 skins e épica garantida
 O dono juntou 1.000 CC "quase um mês", comprou um Craque e veio só uma rara: "esse pacote tinha que ser muito melhor". Aprovado ("pode sim"), **só para os pacotes comprados na Loja, sem mudar preços**:
 - **Craque (1.000 CC):** 3 skins diferentes, 1 épica ou melhor garantida (lendária em ~14% dos pacotes; antes 5%).

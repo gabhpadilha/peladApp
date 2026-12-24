@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PlayIcon, TrophyIcon } from "lucide-react";
-import { ARCADE_KIND_LABEL, ARCADE_LIVES, ARCADE_RUNS_PER_DAY, formatPoints, type ArcadeKind } from "@/lib/arcade";
+import { CheckIcon, CoinsIcon, PlayIcon, TrophyIcon } from "lucide-react";
+import { ARCADE_KIND_LABEL, ARCADE_LIVES, ARCADE_MAX_COINS_PER_RUN, formatPoints, type ArcadeKind } from "@/lib/arcade";
 import { cn } from "@/lib/utils";
 
 const COVER: Record<ArcadeKind, { src: string; position: string }> = {
@@ -37,32 +37,31 @@ export function ArcadeLives({ className }: { className?: string }) {
   );
 }
 
-/** Séries que valem moedas hoje, em tracinhos: cheio = ainda dá para jogar. */
-function RunsLeft({ runsLeft }: { runsLeft: number }) {
+/** A série do dia (a que paga moedas): ainda dá para bater, ou já foi. */
+function DailyRun({ canEarn }: { canEarn: boolean }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-xs text-white/70">Séries valendo hoje</span>
-      <span className="flex items-center gap-2">
-        <span className="flex gap-1" aria-hidden>
-          {Array.from({ length: ARCADE_RUNS_PER_DAY }, (_, index) => (
-            <span
-              key={index}
-              className={cn("h-1.5 w-5 rounded-full", index < runsLeft ? "bg-primary shadow-[0_0_8px] shadow-primary/60" : "bg-white/20")}
-            />
-          ))}
-        </span>
-        <span className="font-display text-lg leading-none font-bold tabular-nums">
-          {runsLeft}
-          <span className="text-sm font-semibold text-white/60">/{ARCADE_RUNS_PER_DAY}</span>
-        </span>
+      <span className="text-xs text-white/70">Série do dia</span>
+      <span className="flex items-center gap-1.5 font-display text-lg leading-none font-bold tabular-nums">
+        {canEarn ? (
+          <>
+            <CoinsIcon aria-hidden className="size-4 text-amber-300" />
+            Até {ARCADE_MAX_COINS_PER_RUN} CC
+          </>
+        ) : (
+          <>
+            <CheckIcon aria-hidden className="size-4 text-primary" strokeWidth={3} />
+            Batida hoje
+          </>
+        )}
       </span>
     </div>
   );
 }
 
 /**
- * Cartão de um modo do Arcade: a capa do jogo de fundo, nome grande, séries valendo hoje, recorde e o botão de jogar.
- * Depois das 3 séries do dia, o botão vira treino (sem moedas).
+ * Cartão de um modo do Arcade: a capa do jogo de fundo, nome grande, a série do dia, recorde e o botão de jogar.
+ * Depois da série do dia, o botão vira treino (sem moedas).
  */
 export function RunCard({ kind, runsLeft, record }: { kind: ArcadeKind; runsLeft: number; record: number }) {
   const label = ARCADE_KIND_LABEL[kind];
@@ -94,7 +93,7 @@ export function RunCard({ kind, runsLeft, record }: { kind: ArcadeKind; runsLeft
         </div>
 
         <div className="flex items-end justify-between gap-3 border-t border-white/15 pt-3">
-          <RunsLeft runsLeft={runsLeft} />
+          <DailyRun canEarn={canEarn} />
           <div className="flex flex-col items-end gap-1.5">
             <span className="flex items-center gap-1 text-xs text-white/70">
               <TrophyIcon aria-hidden className="size-3.5 text-amber-300" />

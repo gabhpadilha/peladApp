@@ -2,6 +2,14 @@
 
 A mais nova em cima. Formato: `### AAAA-MM-DD · título`, depois a decisão, o motivo nas palavras do dono e o que mudou.
 
+### 2026-12-24 · Uma série valendo por dia de cada modo, pagando o triplo
+O dono: "uma chance só por dia e aumenta bastante a quantidade de moedas... proporcionalmente"; "3 chances acho que é muita coisa para a pessoa ficar jogando, para ficar farmando moedinha".
+- **1 série de pênaltis + 1 de faltas por dia** (eram 3 de cada). As 3 cobranças que se pode errar na série continuam.
+- **Moedas ×3 por série:** 1–2 gols 15, 3–4 30, 5–7 45, 8–11 60, 12+ 75. O teto do dia segue em 150 CC, em 2 séries no lugar de 6.
+- Depois da série do dia, só treino (sem moedas, recorde nem ranking). Objetivo da semana, Garra e ranking não mudam.
+- **Abrir e sair sem bater não gasta a série:** o banco retoma a mesma. Depois da primeira cobrança, sair encerra a série.
+- Código: migration `20261224140000_arcade_one_run_per_day.sql`, `lib/arcade.ts`, `run-card.tsx`, `how-it-works.tsx`; teste `supabase/tests/arcade/arcade.mjs` (81 verificações). **Migration ainda não aplicada em produção ao escrever isto.**
+
 ### 2026-12-21 · Pênalti: barra do perfeito mais fina e mais rápida (no ar, 3.68.2)
 O dono: "tô achando os pênaltis muito fáceis... deixar a barra do perfect mais fininha ou deixar mais rápido de selecionar pra ter um nível de dificuldade um pouquinho maior".
 - **Medido no banco** (147 pênaltis reais, só um jogador): força de 50 a 80%, 80% de perfeitos e 72% de gols; força de 80% para cima, 39% de perfeitos e 52% de gols. Compensava bater com meia força.
